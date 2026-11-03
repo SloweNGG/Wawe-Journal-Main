@@ -1411,34 +1411,6 @@ window.loadNotifications = async function() {
   }
 };
 
-// Doğrulama ve test için konsoldan çağrılabilir yardımcı
-window.testSendNotification = async function(type, title, message) {
-  var sb = window.sb || window.supabase;
-  var user = window.SETTINGS_STATE?.currentUser;
-  if (!user || !user.id) {
-    var s = await sb?.auth?.getSession();
-    user = s?.data?.session?.user;
-  }
-  if (!sb || !user || !user.id) {
-    console.error('❌ Oturum açmış kullanıcı bulunamadı! Lütfen önce giriş yapın.');
-    return;
-  }
-  var { data, error } = await sb.from('notifications').insert([{
-    user_id: user.id,
-    type: type || 'info',
-    title_key: title || 'Test Bildirimi',
-    message_key: message || 'Bu bir test sistem bildirimidir.',
-    meta_data: {},
-    is_read: false
-  }]).select();
-  if (error) {
-    console.error('❌ Bildirim eklenirken hata oluştu:', error);
-  } else {
-    console.log('✅ Bildirim veritabanına eklendi:', data);
-    await window.loadNotifications();
-  }
-};
-
 var _lastBadgeFetch = 0;
 var _isFetchingBadge = false;
 
