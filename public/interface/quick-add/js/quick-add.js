@@ -949,22 +949,6 @@ async function fileToCsvText(file) {
                 </div>
                 <input type="file" id="quick-csv-file" accept=".csv,.xlsx,.xls,.htm,.html,.txt" multiple hidden>
 
-                <div class="qa-csv-options">
-                  <label for="quick-csv-broker" data-quick-i18n="quickmodal.broker_format">Broker Formatı</label>
-                  <div class="quick-add-field">
-                    <select id="quick-csv-broker">
-                      <option value="auto" data-quick-i18n="quickmodal.broker_auto">Otomatik Algıla</option>
-                      <option value="turkish" data-quick-i18n="quickmodal.broker_turkish">Türk Broker</option>
-                      <option value="mt5">MetaTrader 4/5</option>
-                      <option value="ctrader">cTrader</option>
-                      <option value="tradovate">Tradovate</option>
-                      <option value="binance">Binance</option>
-                      <option value="bybit">Bybit</option>
-                      <option value="coinbase">Coinbase</option>
-                      <option value="generic" data-quick-i18n="quickmodal.broker_generic">Genel Format</option>
-                    </select>
-                  </div>
-                </div>
 
                 <div class="quick-import-status" id="quick-csv-status" style="display:none;">
                   <span class="status-icon">${ICONS.file}</span>
@@ -2201,8 +2185,6 @@ async function fileToCsvText(file) {
     if (csvLog) { csvLog.style.display = 'none'; csvLog.innerHTML = ''; }
     const csvStatus = el('quick-csv-status');
     if (csvStatus) csvStatus.style.display = 'none';
-    const brokerSelect = el('quick-csv-broker');
-    if (brokerSelect) brokerSelect.value = 'auto';
 
     const bulkLog = el('quick-bulk-log');
     if (bulkLog) { bulkLog.style.display = 'none'; bulkLog.innerHTML = ''; }
@@ -2730,12 +2712,12 @@ async function fileToCsvText(file) {
         return;
       }
 
-      const brokerSelect = el('quick-csv-broker');
-      const selectedBroker = brokerSelect ? brokerSelect.value : 'auto';
-
+      // Format her zaman otomatik algılanır (ParserV2 / broker-detector.js)
       if (typeof window.parseCsvByBroker === 'function') {
-        const parsed = window.parseCsvByBroker(csvText, selectedBroker, opts.cash ? { tradovateCashHistory: opts.cash.text } : undefined);
-        const detected = parsed.detected || selectedBroker;
+        // the parser detects the format itself (the old broker select never reached it); options only carry the
+        // attached Tradovate cash history
+        const parsed = window.parseCsvByBroker(csvText, null, opts.cash ? { tradovateCashHistory: opts.cash.text } : undefined);
+        const detected = parsed.detected || 'generic';
 
         if (detected === 'tradovate-cash') {
           if (prevFile && prevPreview && isTradovateTrades(prevPreview.detected)) {
@@ -3867,13 +3849,6 @@ async function fileToCsvText(file) {
         bulkTa.value = bulkTa.value.trim() ? bulkTa.value.replace(/\s*$/, '\n') + sample : sample;
         updateBulkCount();
         bulkTa.focus();
-      });
-    }
-
-    const brokerSelect = document.getElementById('quick-csv-broker');
-    if (brokerSelect) {
-      brokerSelect.addEventListener('change', function() {
-        if (csvFile) handleCsvFileSelect(csvFile, { cash: csvCash });
       });
     }
 

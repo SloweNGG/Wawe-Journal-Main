@@ -1637,27 +1637,6 @@ body.light-theme .qa-comm-btn-cancel:hover {
   display: none;
 }
 
-/* Broker formatı: tek satır, etiket solda */
-.qa-csv-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.qa-csv-options > label {
-  font-family: var(--qa-font-body);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--qa-muted);
-  white-space: nowrap;
-}
-.qa-csv-options .quick-add-field {
-  width: 230px;
-  max-width: 60%;
-}
-
 /* Seçilen dosya satırı */
 .quick-import-status {
   display: flex;
