@@ -401,8 +401,8 @@
         else alert(typeMsg);
         return false;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        var msg = T('bug_report.err_filesize', 'Dosya boyutu en fazla 10MB olabilir.');
+      if (file.size > 5 * 1024 * 1024) {
+        var msg = T('bug_report.err_filesize', 'Dosya boyutu en fazla 5MB olabilir.');
         if (typeof showToast === 'function') showToast(msg, 'error');
         else alert(msg);
         return false;
