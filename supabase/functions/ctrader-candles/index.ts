@@ -9,12 +9,16 @@
 //   - Hesap, ctrader_accounts'ta (user_id + ctid) çağıranla eşleşmeli; 'month' ise backtestAccountId üzerinden gider ve
 //     hesap/sembol veritabanındaki satırdan türetilir (istemcinin gönderdiği ctid/sembol yok sayılır).
 //   - Sunucuda mum SAKLANMAZ (ne veritabanı ne Storage); yanıt Cache-Control: private.
+// Hata kodları: AUTH (token yenilenmeli), ACCESS_LOST (token bu broker hesabını artık kapsamıyor: cTrader onay ekranında hesap yeniden
+//   işaretlenmeli; ctrader_accounts.access_revoked_at doluysa cTrader'a hiç bağlanılmaz), RATE, NOT_FOUND, UPSTREAM.
+// İstemci isteği bırakırsa (sayfa yenilendi / başka sayfaya geçildi) cTrader bağlantısı hemen kapatılır: kullanıcı başına 2 iş
+// sınırını eski sayfanın indirmeleri doldurup yeni sayfayı 429'a düşürmesin.
 // Token yenileme ctrader-sync ile ortak ve kilitli: _shared/ctrader.ts.
 
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
-  CTraderWsClient, MIN_INTERVAL_MS, classifyCtraderError, findFirstMinuteBar, fetchMinuteBars, getAccessToken,
+  ACCESS_LOST_MESSAGE, CTraderWsClient, MIN_INTERVAL_MS, classifyCtraderError, isAccountAccessLost, findFirstMinuteBar, fetchMinuteBars, getAccessToken,
   getCorsHeaders, jsonRes, monthKeyOf, monthStartMs, addMonthsKey, supabaseTokenStore,
 } from '../_shared/ctrader.ts';
 
@@ -74,6 +78,10 @@ serve(async (req: Request) => {
 
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const client = new CTraderWsClient(MIN_INTERVAL_MS);
+  // the browser gave up (reload, another page, its own time limit): free the slot now instead of finishing a download nobody reads
+  const onClientGone = () => client.close();
+  req.signal?.addEventListener('abort', onClientGone, { once: true });
+  const accessLost = () => fail('ACCESS_LOST', ACCESS_LOST_MESSAGE, 403, cors, { needs_reconnect: true });
   try {
     // 3) Hesap ve sembolü çöz (sahiplik burada doğrulanır)
     let ctid: number | null = null;
@@ -96,8 +104,10 @@ serve(async (req: Request) => {
     if (action !== 'symbols' && (!Number.isSafeInteger(symbolId) || (symbolId as number) <= 0)) return fail('BAD_REQUEST', 'Geçersiz sembol.', 400, cors);
 
     const { data: acc } = await admin.from('ctrader_accounts')
-      .select('id, is_live').eq('user_id', user.id).eq('ctid_trader_account_id', ctid).maybeSingle();
+      .select('id, is_live, access_revoked_at').eq('user_id', user.id).eq('ctid_trader_account_id', ctid).maybeSingle();
     if (!acc) return fail('NO_ACCOUNT', 'Bu cTrader hesabı bağlı değil. Lütfen hesabı yeniden bağlayın.', 404, cors, { needs_reconnect: true });
+    // the last authorization left this account out (ctrader-connect / ctrader-sync mark it): cTrader would refuse it anyway
+    if (acc.access_revoked_at) return accessLost();
 
     // ay doğrulaması (bağlanmadan önce)
     let month = '';
@@ -120,6 +130,7 @@ serve(async (req: Request) => {
       await client.sendRequest(2100, { clientId: CTRADER_CLIENT_ID, clientSecret: CTRADER_CLIENT_SECRET });
       await client.sendRequest(2102, { ctidTraderAccountId: ctid, accessToken: tk.accessToken });
     } catch (e: any) {
+      if (isAccountAccessLost(e)) return accessLost();
       const c = classifyCtraderError(e);
       if (c.code === 'AUTH') return fail('AUTH', c.message, 401, cors, { needs_reconnect: true });
       return fail('UPSTREAM', 'cTrader sunucusuna bağlanılamadı. Birazdan tekrar deneyin.', 502, cors);
@@ -167,6 +178,7 @@ serve(async (req: Request) => {
     out.n = out.tm.length;
     return jsonRes(out, 200, okHeaders);
   } catch (e: any) {
+    if (isAccountAccessLost(e)) return accessLost();
     const c = classifyCtraderError(e);
     if (c.code === 'AUTH') return fail('AUTH', c.message, 401, cors, { needs_reconnect: true });
     if (c.code === 'RATE') return fail('RATE', c.message, 429, cors);
@@ -175,6 +187,7 @@ serve(async (req: Request) => {
     console.error('ctrader-candles error:', action, c.code, ec);
     return fail('UPSTREAM', 'Mum verisi alınamadı. Birazdan tekrar deneyin.', 502, cors);
   } finally {
+    req.signal?.removeEventListener('abort', onClientGone);
     client.close();
     running.set(user.id, Math.max(0, (running.get(user.id) || 1) - 1));
   }

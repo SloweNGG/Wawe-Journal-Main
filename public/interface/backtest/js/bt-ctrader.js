@@ -4,8 +4,9 @@
 // Implements the CandleSource interface of bt-data.js:
 //   kind 'ctrader', provider(), label() -> 'cTrader · <broker>', coverage(symbolId), getMonthMinutes(symbolId, key, {signal}),
 //   getMonth(...), prefetch(...), isCached(...).
-// Errors reject with Error{code}: 'AUTH' (cTrader connection lost / token expired: reconnect), 'SESSION' (Wawe session),
-//   'RATE', 'NETWORK', 'UPSTREAM', 'NOT_FOUND', 'ABORTED'.
+// Errors reject with Error{code}: 'AUTH' (cTrader connection lost / token expired: reconnect), 'ACCESS_LOST' (the token no longer
+//   covers the broker account: it has to be ticked again on the cTrader consent screen), 'SESSION' (Wawe session),
+//   'RATE' (after the automatic retries), 'TIMEOUT', 'NETWORK', 'UPSTREAM', 'NOT_FOUND', 'ABORTED'.
 // Depends on WwBtSymbols, WwBtCandles (loaded before this file). Pure apart from the injected api / cache / clock.
 (function (global) {
   'use strict';
@@ -55,31 +56,69 @@
   }
 
   // ---------------------------------------------------------------- Edge Function client
-  // o: { url, anonKey, getToken: () => Promise<string|null>, fetch }
+  // o: { url, anonKey, getToken: () => Promise<string|null>, fetch, retryDelays, timeoutMs, sleep }
+  //   retryDelays: waits (ms) before each new try after a RATE answer. The server allows two jobs per user at a time; a reload or a
+  //     quick way back to the page meets the previous page's downloads still running there (2026-11-29). Default 1 s, 2.5 s, 4 s.
+  //   timeoutMs: one request never waits longer (default 45 s; a month of M1 bars takes a few seconds) -> 'TIMEOUT'.
   function createApi(o) {
     var doFetch = o.fetch || (typeof fetch === 'function' ? fetch.bind(global) : null);
+    var delays = Array.isArray(o.retryDelays) ? o.retryDelays : [1000, 2500, 4000];
+    var timeoutMs = o.timeoutMs > 0 ? o.timeoutMs : 45000;
+    var sleep = o.sleep || function (ms, signal) {
+      return new Promise(function (resolve) {
+        var id = setTimeout(done, ms);
+        function done() { clearTimeout(id); if (signal) signal.removeEventListener('abort', done); resolve(); }
+        if (signal) signal.addEventListener('abort', done, { once: true });
+      });
+    };
     function mapCode(code, status) {
+      if (code === 'ACCESS_LOST') return 'ACCESS_LOST';
       if (code === 'AUTH' || code === 'NO_ACCOUNT') return 'AUTH';
       if (code === 'UNAUTHORIZED' || status === 401) return 'SESSION';
       if (code === 'RATE' || status === 429) return 'RATE';
       if (code === 'NOT_FOUND') return 'NOT_FOUND';
       return 'UPSTREAM';
     }
-    function call(body, signal) {
+    // one request; the caller's signal and the time limit both abort it
+    function once(body, signal) {
       return Promise.resolve().then(function () { return o.getToken(); }).then(function (token) {
         if (!token) throw fail('SESSION', 'no session');
         if (signal && signal.aborted) throw fail('ABORTED');
-        return doFetch(o.url + '/functions/v1/ctrader-candles', {
-          method: 'POST', signal: signal,
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null, timer = 0;
+        var onAbort = function () { if (ctrl) ctrl.abort(); };
+        if (signal && ctrl) signal.addEventListener('abort', onAbort, { once: true });
+        var cleanup = function () { clearTimeout(timer); if (signal && ctrl) signal.removeEventListener('abort', onAbort); };
+        var request = doFetch(o.url + '/functions/v1/ctrader-candles', {
+          method: 'POST', signal: ctrl ? ctrl.signal : signal,
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': o.anonKey || '' },
           body: JSON.stringify(body)
         }).then(function (res) {
           return res.json().then(function (j) { return { res: res, j: j }; }, function () { return { res: res, j: null }; });
         }, function (e) { throw (e && e.name === 'AbortError') ? fail('ABORTED') : fail('NETWORK', 'network error'); });
+        // the time limit does not depend on AbortController: the hung request is also aborted where it exists
+        var limit = new Promise(function (resolve, reject) {
+          timer = setTimeout(function () { reject(fail('TIMEOUT', 'request timed out')); if (ctrl) ctrl.abort(); }, timeoutMs);
+        });
+        request.catch(function () { /* settled by the race below */ });
+        return Promise.race([request, limit]).then(function (r) { cleanup(); return r; }, function (e) { cleanup(); throw e; });
       }).then(function (r) {
         if (r.res.ok && r.j && r.j.ok) return r.j;
         throw fail(mapCode(r.j && r.j.code, r.res.status), (r.j && r.j.error) || 'request failed', { needsReconnect: !!(r.j && r.j.needs_reconnect), status: r.res.status });
       });
+    }
+    function call(body, signal) {
+      var attempt = 0;
+      function run() {
+        return once(body, signal).catch(function (e) {
+          if (!e || e.code !== 'RATE' || attempt >= delays.length || (signal && signal.aborted)) throw e;
+          var wait = delays[attempt++];
+          return sleep(wait, signal).then(function () {
+            if (signal && signal.aborted) throw fail('ABORTED');
+            return run();
+          });
+        });
+      }
+      return run();
     }
     return {
       call: call,

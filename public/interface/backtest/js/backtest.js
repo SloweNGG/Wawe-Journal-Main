@@ -12,6 +12,9 @@
   var MAX_BARS_PER_FRAME = 3000, SAVE_EVERY_MS = 5000, LIVE_UI_MS = 100, PREFETCH_AHEAD_SEC = 2 * 86400;
   var MAX_CHART_CANDLES = 25000, TRIM_TO = 20000, MAX_MARKER_TRADES = 300, MAX_HISTORY_ROWS = 200;
   var BOOT_POLL_MS = 50, BOOT_MAX_TRIES = 160;
+  // Boot time limits (2026-11-29): a hung session check or account list used to leave the skeleton on screen forever, with no
+  // message and no way out. Past these the page shows the error banner with a retry / reload button instead.
+  var AUTH_TIMEOUT_MS = 15000, LIST_TIMEOUT_MS = 20000;
   var CENTER_BARS = 100, RIGHT_OFFSET = 6;          // "center the chart": about 100 candles, the cursor candle on the right
   var FREE_LIMIT = 1, PRO_LIMIT = 10;
   var EXTRA_COLUMNS = true;
@@ -67,6 +70,11 @@
   function toast(msg, type) { if (typeof window.showToast === 'function') window.showToast(msg, type); }
   function icons() { try { if (window.lucide) window.lucide.createIcons(); } catch (e) { /* optional */ } }
   function later(fn, ms) { var id = setTimeout(function () { if (PAGE.alive) fn(); }, ms); return id; }
+  // rejects with Error{code:'TIMEOUT'} when p has not settled within ms
+  function withTimeout(p, ms) {
+    var id, limit = new Promise(function (_, reject) { id = setTimeout(function () { var e = new Error('timeout'); e.code = 'TIMEOUT'; reject(e); }, ms); });
+    return Promise.race([p, limit]).then(function (v) { clearTimeout(id); return v; }, function (e) { clearTimeout(id); throw e; });
+  }
   function stale(tok) { return !PAGE.alive || !R || tok !== R.token; }
   function newId() { return window.WwBtStore.newId(); }
   function tz() { return window.WwTime ? window.WwTime.getTz() : 'UTC'; }
@@ -146,12 +154,25 @@
     }
     S = window.WwBtSymbols; C = window.WwBtCandles; E = window.WwBtEngine;
     SYNC = BACKEND === 'supabase' ? window.WwBtSync : null;
-    init();
+    init().catch(bootFailed);
+  }
+  // anything that throws while the page boots: the error banner with the reload button, never an endless skeleton
+  function bootFailed(e) {
+    if (!PAGE.alive) return;
+    wwLogWarn(e);
+    if (!booted) setPageState('fatal');
+  }
+  // the parts of the boot that need the account list and the plan (also run by the retry button after a failed first load)
+  function finishBoot() {
+    LAY.setMode(planMode(), true); DESK.apply(); placeCells(); placeStatsHost(); booted = true;
   }
 
   async function init() {
-    var user = await window.requireAuth();
-    if (!PAGE.alive || !user) return;
+    var user = await withTimeout(Promise.resolve().then(function () { return window.requireAuth(); }), AUTH_TIMEOUT_MS);
+    if (!PAGE.alive) return;
+    // no user: requireAuth is on its way to /login (no session), or it failed and returned null. The page is left in the second
+    // case only: the reload banner, shortly after (a redirect replaces the page before it shows).
+    if (!user) { later(function () { if (!booted) setPageState('fatal'); }, 2500); return; }
     var gate = window.WwBtGate.decide(user);
     if (gate === 'demo') return setPageState('demo');         // nothing is generated, loaded or stored for the ?test=1 fake user
     if (gate !== 'member') return;
@@ -197,10 +218,12 @@
       onChange: onDeskChange, icons: icons, placed: function (kind) { placeDrawBar(kind); if (FSEDIT) FSEDIT.apply(); },
       fsShown: function (id) { return !!FSEDIT && FSEDIT.shownWin(id); } });
     bindStaticUi(); setupThemeObserver(); setupI18n(); setupKeyboard(); setupFocusOrigin(); setupVisibility();
-    var ok = (await Promise.all([loadList(), planReady]))[0];
+    var ok = false;
+    try { ok = (await withTimeout(Promise.all([loadList(), planReady]), LIST_TIMEOUT_MS))[0]; }
+    catch (e) { wwLogWarn(e); listFailed(); }                       // hung requests: the same banner as a failed load
     if (!PAGE.alive) return;
     if (!ok) { setPageState('list'); return; }                 // the list's error banner and retry button
-    LAY.setMode(planMode(), true); DESK.apply(); placeCells(); placeStatsHost(); booted = true;
+    finishBoot();
     if (resume && findAccount(resume)) { await whenActivated(); if (PAGE.alive) openAccount(resume); } else showList();
   }
   // the remembered account of this user (another user on the same browser starts on the list)
@@ -370,7 +393,9 @@
           tr.forEach(function (t) { if (t.exit_time) { s.closed++; s.realizedCents += E.toCents(t.pnl) || 0; } else s.open++; });
           summaries[a.id] = s;
         });
-      }).concat(accounts.some(function (a) { return a.dataSource === 'ctrader'; }) ? [ensureJournals()] : []));
+      }).concat(accounts.some(function (a) { return a.dataSource === 'ctrader'; })
+        // cTrader accounts: the journals, and the connection status (access_revoked per broker account, 4 s limit, never fails)
+        ? [ensureJournals(), loadCtStatus().catch(function () { return null; })] : []));
       L.accounts = accounts; L.summaries = summaries;
       if (!PAGE.alive) return false;
       syncOnList();
@@ -378,10 +403,11 @@
       return true;
     } catch (e) {
       wwLogWarn(e);
-      show($('bt-list-error'), true); show($('bt-accounts'), false); $('bt-accounts').setAttribute('aria-busy', 'false');
+      listFailed();
       return false;
     }
   }
+  function listFailed() { show($('bt-list-error'), true); show($('bt-accounts'), false); $('bt-accounts').setAttribute('aria-busy', 'false'); }
   // List screen: heal stale mirrors (rarely) and retry accounts whose last sync failed
   function syncOnList() {
     if (!SYNC || !L.user) return;
@@ -436,8 +462,25 @@
     if (a.dataSource === 'ctrader') { e.removeAttribute('data-i18n'); e.textContent = sourceText(a); }
     else { e.setAttribute('data-i18n', 'backtest.source.synthetic'); e.textContent = sourceText(a); }
   }
-  // list banner "cTrader connection required" (the account's candles cannot be loaded; nothing else is lost)
-  function showCtNeeded(on) { show($('bt-ctrader-needed'), !!on); }
+  // list banner "cTrader connection required" (the account's candles cannot be loaded; nothing else is lost).
+  // kind 'access': the token no longer covers the broker account (ACCESS_LOST / access_revoked): reconnecting alone does not help,
+  // the account has to be ticked again on the cTrader consent screen. Otherwise the connection itself has to be renewed.
+  function showCtNeeded(on, kind) {
+    var box = $('bt-ctrader-needed'); show(box, !!on);
+    var span = box && box.querySelector('span'); if (!on || !span) return;
+    var access = kind === 'access', key = access ? 'backtest.ctrader.access_needed' : 'backtest.ctrader.needed';
+    span.setAttribute('data-i18n', key);
+    span.textContent = access
+      ? _t(key, 'cTrader erişimi gerekli: bu hesabın mumları bir cTrader hesabından gelir, ancak cTrader artık bu hesaba erişim izni vermiyor. Bağlantıyı yenilerken cTrader onay ekranında bu hesabı da işaretle. İşlemlerin ve defter kopyaları korunur.')
+      : _t(key, 'cTrader bağlantısı gerekli: bu hesabın mumları cTrader hesabından gelir, ancak bağlantı koptu ya da süresi doldu. İşlemlerin ve defter kopyaları korunur; bağlantıyı yenileyince devam edebilirsin.');
+  }
+  // the cTrader connection is the problem (renew it, or tick the account again), not the data
+  function ctLostErr(e) { return !!(e && (e.code === 'AUTH' || e.code === 'ACCESS_LOST')); }
+  // the latest authorization left the broker account of this backtest account out (get_ctrader_status: access_revoked)
+  function revokedCt(a) {
+    if (!a || a.dataSource !== 'ctrader' || !a.source || !L.ct || !L.ct.accounts) return false;
+    return L.ct.accounts.some(function (c) { return Number(c.ctid_trader_account_id) === Number(a.source.ctid) && c.access_revoked === true; });
+  }
   // the list on purpose ("Accounts", a deleted account, an account that cannot open): the next visit starts here too
   function showList() {
     if (R) closeReplayState();
@@ -454,6 +497,7 @@
   function renderList() {
     var box = $('bt-accounts'); box.textContent = ''; box.setAttribute('aria-busy', 'false');
     var n = L.accounts.length;
+    if (L.accounts.some(revokedCt)) showCtNeeded(true, 'access');            // said up front, not only when such an account fails to open
     show($('bt-accounts-empty'), n === 0); show(box, n > 0);
     show($('bt-storage-warning'), !L.store.persistent);
     setText('bt-quota', _t('backtest.quota.label', 'Hesap {n}/{max}', { n: n, max: quotaLimit() }) + ' · ' +
@@ -488,6 +532,7 @@
   function sourceBadge(a) {
     var b = el('p', 'bt-source', sourceText(a));
     b.setAttribute('data-source', a.dataSource || 'synthetic');
+    if (revokedCt(a)) { b.setAttribute('data-revoked', ''); b.appendChild(el('span', 'bt-source-warn', ' · ' + _t('backtest.ctrader.access_badge', 'erişim yok'))); }
     return b;
   }
   function onAccountsClick(e) {
@@ -746,6 +791,8 @@
   function ctErrorText(e) {
     var c = e && e.code;
     if (c === 'AUTH') return _t('backtest.ctrader.err_auth', 'cTrader bağlantısı gerekli: bağlantı koptu ya da süresi doldu. Hesabını yeniden bağla.');
+    if (c === 'ACCESS_LOST') return _t('backtest.ctrader.access_short', 'cTrader bu hesaba erişim izni vermiyor. Yeniden bağlanırken onay ekranında bu hesabı da işaretle.');
+    if (c === 'TIMEOUT') return _t('backtest.ctrader.err_timeout', 'cTrader verisi zamanında gelmedi. Birazdan tekrar dene.');
     if (c === 'RATE') return _t('backtest.ctrader.err_rate', 'Çok sık istek gönderildi. Birkaç saniye sonra tekrar dene.');
     if (c === 'SESSION') return _t('backtest.ctrader.err_session', 'Oturumun sona ermiş. Sayfayı yenileyip tekrar giriş yap.');
     if (c === 'NETWORK') return _t('backtest.ctrader.err_network', 'Bağlantı hatası. İnternetini kontrol edip tekrar dene.');
@@ -763,6 +810,7 @@
   function fillCtAccounts() {
     var sel = $('bt-f-ct-account'); sel.textContent = ''; L.ctFormAccts = {};
     ((L.ct && L.ct.accounts) || []).forEach(function (a) {
+      if (a.access_revoked === true) return;                                  // the token cannot read it: no new account on it
       var o = document.createElement('option'); o.value = String(a.ctid_trader_account_id); o.textContent = ctAccountLabel(a); sel.appendChild(o);
       L.ctFormAccts[o.value] = a;
     });
@@ -818,7 +866,7 @@
       if (reloadSymbols !== 'keepStart') $('bt-f-start').value = toLocalInput(defaultStart(cov));
     } catch (e) {
       if (seq !== ctSeq || !PAGE.alive) return;
-      var lost = !!(e && (e.code === 'AUTH' || e.needsReconnect));
+      var lost = !!(e && (ctLostErr(e) || e.needsReconnect));
       if (e && e.code === 'NOT_FOUND') ctDepth(_t('backtest.ctrader.no_data', 'Bu hesapta bu sembol için mum verisi yok.'), true);
       else ctDepth(ctErrorText(e), true, lost);
       if (lost) { if (L.ct) L.ct.at = 0; }                                   // refetch the status on the next open; the open form keeps its accounts
@@ -979,6 +1027,13 @@
     opts = opts || {};
     var acc = findAccount(id); if (!acc) return showList();
     var sym = S.get(acc.symbol); if (!sym) return showList();
+    // cTrader no longer gives access to the broker account: say so at once instead of waiting for the server to refuse it
+    // (the status is usually loaded with the list already; at most 4 s, and when it cannot be read the account is tried as before)
+    if (acc.dataSource === 'ctrader') {
+      await loadCtStatus().catch(function () { return null; });
+      if (!PAGE.alive) return;
+      if (revokedCt(acc)) { showList(); showCtNeeded(true, 'access'); return; }
+    }
     showCtNeeded(false);
     try {
       var rows = await L.store.listTrades(id);
@@ -1026,9 +1081,9 @@
     } catch (e) {
       if (!PAGE.alive) return;
       wwLogWarn(e);
-      var ctLost = acc.dataSource === 'ctrader' && e && e.code === 'AUTH';
+      var ctLost = acc.dataSource === 'ctrader' && ctLostErr(e);
       closeReplayState(); showList();
-      if (ctLost) { L.ct = null; showCtNeeded(true); }                        // trades and journal copies stay; only the data needs the connection
+      if (ctLost) { L.ct = null; showCtNeeded(true, e.code === 'ACCESS_LOST' ? 'access' : 'auth'); }                        // trades and journal copies stay; only the data needs the connection
       else toast(acc.dataSource === 'ctrader' && e && e.code ? ctErrorText(e) : _t('backtest.data.unavailable', 'Mum verisi şu an kullanılamıyor.'), 'error');
     }
   }
@@ -2337,8 +2392,10 @@
     if (!ns) return;
     box.hidden = false; btn.hidden = true;
     if (ns.kind === 'end') setText('bt-data-banner-text', _t('backtest.data.end_reached', 'Verinin sonuna ulaşıldı: {time}', { time: fmtDateTime(R.cov.lastT) }));
-    else if (ns.err && ns.err.code === 'AUTH') {                              // the cTrader connection is gone: the data cannot be loaded until it is renewed
-      setText('bt-data-banner-text', _t('backtest.ctrader.needed_short', 'cTrader bağlantısı gerekli. Bağlantıyı yenileyince devam edebilirsin.'));
+    else if (ctLostErr(ns.err)) {                                             // the cTrader connection is gone: the data cannot be loaded until it is renewed
+      setText('bt-data-banner-text', ns.err.code === 'ACCESS_LOST'
+        ? _t('backtest.ctrader.access_short', 'cTrader bu hesaba erişim izni vermiyor. Yeniden bağlanırken onay ekranında bu hesabı da işaretle.')
+        : _t('backtest.ctrader.needed_short', 'cTrader bağlantısı gerekli. Bağlantıyı yenileyince devam edebilirsin.'));
       btn.hidden = false; btn.textContent = _t('backtest.ctrader.reconnect', 'cTrader bağlantısını yenile'); btn.onclick = function () { window.location.href = '/journals'; };
     } else {
       setText('bt-data-banner-text', (R && R.acc.dataSource === 'ctrader' && ns.err && ns.err.code && ns.err.code !== 'NOT_FOUND' && ns.err.code !== 'CORRUPT') ? ctErrorText(ns.err) : _t('backtest.data.load_failed', 'Mum verisi yüklenemedi.'));
@@ -2598,7 +2655,12 @@
     });
     $('bt-new-account-btn').addEventListener('click', function (e) { newAccountClicked(e.currentTarget); });
     $('bt-empty-create-btn').addEventListener('click', function (e) { newAccountClicked(e.currentTarget); });
-    $('bt-list-retry-btn').addEventListener('click', async function () { showSkeleton(); if (await loadList()) { setPageState('list'); renderList(); } });
+    $('bt-list-retry-btn').addEventListener('click', async function () {
+      showSkeleton();
+      if (!(await loadList()) || !PAGE.alive) return;
+      if (!booted) { await withTimeout(loadPlan(), 8000).catch(function () { /* the free plan */ }); if (!PAGE.alive) return; finishBoot(); }
+      setPageState('list'); renderList();
+    });
     $('bt-back-btn').addEventListener('click', backToList);
     $('bt-acc-settings-btn').addEventListener('click', function (e) { if (R) openAccountModal('edit', R.acc, e.currentTarget); });
     // account modal
@@ -3060,6 +3122,9 @@
   // browser smoke tests only (tests/smoke/make.py sets __BT_TEST__): read access to the chart and the drawings
   if (window.__BT_TEST__) PAGE.expose('__btTest', { chart: function () { return R && R.chart; }, series: function () { return R && R.series; },
     bars: function () { return R && R.bars; }, tfSec: function () { return R && R.tfMin * 60; }, draw: function () { return DRAW; }, R: function () { return R; }, desk: function () { return DESK; }, openWin: showWin, stats: function () { return STATS; } });
+
+  // the reload button of the error banner: bound here, so it works even when the boot failed before bindStaticUi
+  if ($('bt-fatal-reload')) PAGE.on($('bt-fatal-reload'), 'click', function () { location.reload(); });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

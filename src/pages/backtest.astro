@@ -148,7 +148,11 @@ const skelCandles = (() => {
         <button type="button" id="bt-list-retry-btn" class="btn btn-ghost"><span data-i18n="backtest.retry">Tekrar dene</span></button>
       </div>
       <p id="bt-demo" class="bt-banner" data-i18n="backtest.demo_mode" hidden>Demo modunda backtest kullanılamaz. Lütfen giriş yapın.</p>
-      <p id="bt-fatal" class="bt-banner bt-banner-error" role="alert" data-i18n="backtest.deps_error" hidden>Sayfa bileşenleri yüklenemedi. Lütfen sayfayı yenileyin.</p>
+      <!-- boot failed (a library missing, the session check or the account list hung): never an endless skeleton -->
+      <div id="bt-fatal" class="bt-banner bt-banner-error" role="alert" hidden>
+        <span data-i18n="backtest.deps_error">Backtest yüklenemedi. Sayfayı yenileyip tekrar dene.</span>
+        <button type="button" id="bt-fatal-reload" class="btn btn-ghost"><span data-i18n="backtest.reload">Sayfayı yenile</span></button>
+      </div>
     </section>
 
     <!-- ================= REPLAY SKELETON ================= -->

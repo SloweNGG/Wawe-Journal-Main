@@ -81,7 +81,7 @@ describe('matchBrokerSymbols', () => {
 
 describe('createApi', () => {
   const mkFetch = (status, body, calls = []) => async (url, init) => { calls.push({ url, init }); return { ok: status >= 200 && status < 300, status, json: async () => body }; };
-  const api = (f, token = 'jwt-123') => X.createApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => token, fetch: f });
+  const api = (f, token = 'jwt-123', extra = {}) => X.createApi(Object.assign({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => token, fetch: f, retryDelays: [] }, extra));
   it('POSTs to the Edge Function with the user JWT and the action', async () => {
     const calls = [];
     const r = await api(mkFetch(200, { ok: true, symbols: [[1, 'EURUSD']] }, calls)).symbols(4455667);
@@ -109,6 +109,39 @@ describe('createApi', () => {
     assert.equal((await code(mkFetch(500, null))).code, 'UPSTREAM');
     assert.equal((await code(async () => { throw new TypeError('fetch failed'); })).code, 'NETWORK');
     assert.equal((await code(async () => { const x = new Error('a'); x.name = 'AbortError'; throw x; })).code, 'ABORTED');
+  });
+  it('a broker account the token no longer covers -> ACCESS_LOST (not the generic AUTH)', async () => {
+    let e; try { await api(mkFetch(403, { ok: false, code: 'ACCESS_LOST', error: 'x', needs_reconnect: true })).month(ACC.id, '2024-03'); } catch (x) { e = x; }
+    assert.equal(e.code, 'ACCESS_LOST'); assert.equal(e.needsReconnect, true); assert.equal(e.status, 403);
+  });
+  it('RATE (the previous page downloads still run on the server) is retried after the given waits, then succeeds', async () => {
+    const calls = [], waits = [];
+    let n = 0;
+    const f = async (url, init) => { calls.push(init); n++; return n < 3 ? { ok: false, status: 429, json: async () => ({ ok: false, code: 'RATE' }) } : { ok: true, status: 200, json: async () => ({ ok: true, n: 0 }) }; };
+    const r = await api(f, 'jwt', { retryDelays: [5, 6, 7], sleep: async (ms) => { waits.push(ms); } }).month(ACC.id, '2024-03');
+    assert.equal(r.ok, true); assert.equal(calls.length, 3); assert.deepEqual(waits, [5, 6]);
+  });
+  it('RATE after every retry still rejects with RATE; other errors are never retried', async () => {
+    let calls = 0;
+    const f = async () => { calls++; return { ok: false, status: 429, json: async () => ({ ok: false, code: 'RATE' }) }; };
+    let e; try { await api(f, 'jwt', { retryDelays: [1, 1], sleep: async () => {} }).month(ACC.id, '2024-03'); } catch (x) { e = x; }
+    assert.equal(e.code, 'RATE'); assert.equal(calls, 3);
+    calls = 0;
+    const g = async () => { calls++; return { ok: false, status: 502, json: async () => ({ ok: false, code: 'UPSTREAM' }) }; };
+    try { await api(g, 'jwt', { retryDelays: [1, 1], sleep: async () => {} }).month(ACC.id, '2024-03'); } catch (x) { e = x; }
+    assert.equal(e.code, 'UPSTREAM'); assert.equal(calls, 1);
+  });
+  it('an aborted caller stops the retries', async () => {
+    const ctrl = new AbortController();
+    let calls = 0;
+    const f = async () => { calls++; return { ok: false, status: 429, json: async () => ({ ok: false, code: 'RATE' }) }; };
+    let e; try { await api(f, 'jwt', { retryDelays: [1, 1, 1], sleep: async () => { ctrl.abort(); } }).call({ action: 'month' }, ctrl.signal); } catch (x) { e = x; }
+    assert.equal(e.code, 'ABORTED'); assert.equal(calls, 1);
+  });
+  it('a request that hangs ends with TIMEOUT', async () => {
+    const f = () => new Promise(() => {});                                        // never answers
+    let e; try { await api(f, 'jwt', { timeoutMs: 20 }).month(ACC.id, '2024-03'); } catch (x) { e = x; }
+    assert.equal(e.code, 'TIMEOUT');
   });
 });
 
