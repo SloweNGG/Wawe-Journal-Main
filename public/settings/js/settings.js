@@ -124,6 +124,10 @@ function themeDesc(isLight) {
 
       if (window.WWTheme) window.WWTheme.apply();
       if (typeof window.updateThemeModeCards === 'function') window.updateThemeModeCards();
+      // Tema stüdyosu etkin modun paletini düzenler: yeniden kurulmazsa eski modun paletini yeni moda
+      // önizler / kaydederdi
+      var studioBox = document.getElementById('theme-customization-container');
+      if (studioBox && window.WWThemeStudio) window.WWThemeStudio.mount(studioBox);
     }
   });
 
@@ -3291,7 +3295,10 @@ function initBackgroundStudio() {
   var glowRow = safeEl('bg-glow-row'), glow = safeEl('bg-glow-toggle');
   var strengthBtns = root.querySelectorAll('#bg-strength [data-strength]');
   var chips = root.querySelectorAll('#bg-preview-chips [data-state]');
-  var shown = A.read().style;   // görüntülenen sekme (seçilen stil ile aynı başlar)
+  // görüntülenen sekme (seçilen stil ile aynı başlar). Panel her açılışta yeniden kurulur ama sekme düğmeleri bir kez
+  // bağlanır: değer öğede tutulur, her kurulumun sync'i aynı sekmeyi görür.
+  if (!root._bgShown) root._bgShown = A.read().style;
+  var shown = root._bgShown;
   safeEl('bg-tabs').setAttribute('aria-label', t('settings.bg_title', 'Arka plan'));
   if (glow) glow.setAttribute('aria-label', t('settings.bg_glow', 'K/Z ışığını ekle'));
 
@@ -3339,6 +3346,7 @@ function initBackgroundStudio() {
 
   function sync() {
     var p = A.read();
+    shown = root._bgShown || shown;
     tabs.forEach(function (tb) {
       var s = tb.dataset.bgStyle;
       tb.classList.toggle('active', s === shown);
@@ -3365,7 +3373,7 @@ function initBackgroundStudio() {
     if (tb._bound) return;
     tb._bound = true;
     tb.addEventListener('click', function () {
-      shown = tb.dataset.bgStyle;
+      shown = root._bgShown = tb.dataset.bgStyle;
       // "Kapalı" ve tek seçenekli olmayan sekmeler: sekmeye geçmek o stili hemen uygular (son seçilen ya da ilk seçenek)
       var cur = A.read();
       if (cur.style !== shown) A.set({ style: shown });
@@ -3390,6 +3398,16 @@ function initBackgroundStudio() {
       sync();
     });
   });
+  // Açık / koyu mod değişince (bu sayfadan, başka sekmeden) motor yeniden uygular ve ww-ambient-change yayar:
+  // önizleme kutuları yeni modun renkleriyle yeniden çizilir (yoksa koyu modda açık tema renkleri kalıyordu).
+  // Panel her açılışta yeniden kurulur: dinleyici bir kez, her zaman son kurulumun sync'ini çağırır.
+  SETTINGS_PAGE._bgSync = sync;
+  if (!SETTINGS_PAGE._bgSyncBound) {
+    SETTINGS_PAGE._bgSyncBound = true;
+    SETTINGS_PAGE.on(window, 'ww-ambient-change', function () {
+      if (SETTINGS_PAGE._bgSync && document.getElementById('bg-studio')) SETTINGS_PAGE._bgSync();
+    });
+  }
   sync();
 }
 

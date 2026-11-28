@@ -162,7 +162,7 @@
   function resolve(prefs, ctx) {
     var p = normalize(prefs), light = !!ctx.light, L = light ? 1 : 0;
     var t = tierOf(ctx.pnl, ctx.avgAbs);
-    var attrs = { 'data-ww-bg': p.style, 'data-ww-bg-preset': '', 'data-ambient-state': t.state, 'data-ambient-tier': ['soft', 'mid', 'strong'][t.tier], 'data-ww-glow': 'off', 'data-ww-orbs': 'off', 'data-ww-daypart': '' };
+    var attrs = { 'data-ww-bg': p.style, 'data-ww-bg-preset': '', 'data-ambient-state': t.state, 'data-ambient-tier': ['soft', 'mid', 'strong'][t.tier], 'data-ww-glow': 'off', 'data-ww-orbs': 'off', 'data-ww-daypart': '', 'data-ww-scene': 'off' };
     var vars = { '--wwbg-base': 'transparent', '--wwbg-scene': 'none', '--wwbg-scene-filter': 'none', '--wwbg-scene-o': '1', '--wwbg-scrim': '0', '--amb-k': '0' };
     if (p.style === 'off') return { attrs: attrs, vars: vars, enabled: false };
 
@@ -191,12 +191,15 @@
       def = { scene: DAYPART[part].scene, base: [DAYPART[part].base, 'var(--bg)'], scrim: DAYPART[part].scrim };
     }
     if (!def) return { attrs: attrs, vars: vars, enabled: true };
-    if (def.base) vars['--wwbg-base'] = def.base[L];
+    // Sahne görselleri (orman, dağ, günün saati) kendi gökyüzüyle tam ekran: açık temada da önizlemedeki gibi
+    // net görünür (taban, görsel yüklenene kadar sahnenin koyu rengi). Açık temada karartma yerine yalnızca üstte
+    // tema renginde perde (ambient.css: html.light-theme .wj-bg-scrim) koyu başlıkları okunur tutar.
+    if (def.base) vars['--wwbg-base'] = def.scene ? def.base[0] : def.base[L];
     if (def.scene) {
+      attrs['data-ww-scene'] = 'on';
       vars['--wwbg-scene'] = 'url("' + sceneUrl(def.scene) + '")';
       var filt = def.pnlHue ? PNL_HUE[t.state] : (def.filter || 'none');
       vars['--wwbg-scene-filter'] = filt;
-      vars['--wwbg-scene-o'] = light ? '0.22' : '1';
       vars['--wwbg-scrim'] = String(light ? 0 : (def.scrim || 0));
     }
     if (def.orbs) {

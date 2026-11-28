@@ -92,11 +92,23 @@ describe('ambient: resolve', () => {
     assert.match(f(-100), /hue-rotate\(1/);
     assert.equal(f(0), 'none');
   });
-  it('light theme: softer glow, faint scenes, light solids', () => {
+  it('light theme: softer glow, light solids', () => {
     const dark = A.resolve({}, ctx({ pnl: 100, avgAbs: 100 })), light = A.resolve({}, ctx({ pnl: 100, avgAbs: 100, light: true }));
     assert.ok(+light.vars['--pnl-k'] < +dark.vars['--pnl-k']);
-    assert.equal(A.resolve({ style: 'forest' }, ctx({ light: true })).vars['--wwbg-scene-o'], '0.22');
     assert.equal(A.resolve({ style: 'solid', presets: { solid: 'black' } }, ctx({ light: true })).vars['--wwbg-base'], '#ffffff');
+  });
+  it('light theme: scenes stay as clear as in the preview (full opacity, scene base, no dark scrim)', () => {
+    ['forest', 'mountain', 'daytime'].forEach((style) => {
+      const r = A.resolve({ style }, ctx({ light: true })), d = A.resolve({ style }, ctx());
+      assert.equal(r.vars['--wwbg-scene-o'], '1', style);
+      assert.equal(r.vars['--wwbg-scrim'], '0', style);
+      assert.equal(r.vars['--wwbg-base'], d.vars['--wwbg-base'], style);
+      assert.equal(r.attrs['data-ww-scene'], 'on', style);
+    });
+    // sahnesiz seçenekler (Yosun, gradyan) perdesiz ve açık tabanlı kalır
+    const moss = A.resolve({ style: 'forest', presets: { forest: 'moss' } }, ctx({ light: true }));
+    assert.equal(moss.attrs['data-ww-scene'], 'off');
+    assert.match(moss.vars['--wwbg-base'], /#f0f7f1/);
   });
   it('strength scales the glow', () => {
     const k = (s) => +A.resolve({ strength: s }, ctx({ pnl: 100, avgAbs: 100 })).vars['--pnl-k'];

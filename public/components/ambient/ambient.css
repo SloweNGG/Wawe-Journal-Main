@@ -7,8 +7,8 @@
      --wwbg-scrim        sahnenin karartması (0..1)
      --amb-c1..3, --amb-k   ışık topları (r,g,b) ve şiddet
      --pnl-c1..3, --pnl-k   K/Z ışığı (üst parıltı + alt aurora)
-   Öznitelikler: data-ww-bg (stil), data-ww-orbs, data-ww-glow (on/off), data-ambient-state (profit/loss/neutral),
-   data-ambient-tier (soft/mid/strong).
+   Öznitelikler: data-ww-bg (stil), data-ww-scene (sahne görseli var: on/off), data-ww-orbs, data-ww-glow (on/off),
+   data-ambient-state (profit/loss/neutral), data-ambient-tier (soft/mid/strong).
    Kartlar opak (--card-bg): arka plan yalnızca boşluklarda ve kenarlarda görünür, okunurluğu bozmaz.
    ============================================================ */
 .wj-ambient-backdrop {
@@ -57,8 +57,21 @@ body.ambient-enabled::before { display: none !important; }
     rgba(0, 0, 0, calc(var(--wwbg-scrim, 0) * .5)) 100%);
   opacity: 1;
 }
-html:not([data-ww-bg="forest"]):not([data-ww-bg="mountain"]):not([data-ww-bg="daytime"]) .wj-bg-scrim { display: none; }
-html.light-theme .wj-bg-scrim { display: none; }
+html:not([data-ww-scene="on"]) .wj-bg-scrim { display: none; }
+/* açık tema: sahne önizlemedeki gibi net; karartma yerine yalnızca üstte (menü + sayfa başlıkları koyu yazı)
+   tema zemini renginde perde, aşağı doğru kaybolur; manzara (görselin alt kısmı) olduğu gibi görünür */
+html.light-theme .wj-bg-scrim {
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, .78) 0%,
+    rgba(255, 255, 255, .5) 16%,
+    rgba(255, 255, 255, .14) 40%,
+    rgba(255, 255, 255, 0) 62%);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg) 78%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 50%, transparent) 16%,
+    color-mix(in srgb, var(--bg) 14%, transparent) 40%,
+    transparent 62%);
+}
 
 /* ── ışık topları ─────────────────────────────────────────── */
 .wj-ambient-orb {
