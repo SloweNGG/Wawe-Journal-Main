@@ -1610,6 +1610,16 @@ body.light-theme .journal-prop-inactive-tip {
 }
 .light-theme .journal-card-prop-badge .prop-badge-phase { color: var(--muted); }
 .light-theme .journal-card-prop-badge .prop-badge-sep { color: var(--border2, var(--border)); }
+/* firma adı: koyu tema renkleri açık zeminde okunmuyordu (FTMO 1.5:1); aynı renk ailesinin koyu tonu */
+.light-theme .journal-card-prop-badge.prop-ftmo .prop-badge-firm { color: #0e7490; }
+.light-theme .journal-card-prop-badge.prop-fundednext .prop-badge-firm { color: #be185d; }
+.light-theme .journal-card-prop-badge.prop-fundingpips .prop-badge-firm { color: #0369a1; }
+.light-theme .journal-card-prop-badge.prop-apex .prop-badge-firm { color: #c2410c; }
+.light-theme .journal-card-prop-badge.prop-topstep .prop-badge-firm { color: #a16207; }
+.light-theme .journal-card-prop-badge.prop-the5ers .prop-badge-firm { color: #15803d; }
+.light-theme .journal-card-prop-badge.prop-e8 .prop-badge-firm { color: #047857; }
+.light-theme .journal-card-prop-badge.prop-alpha .prop-badge-firm { color: #b45309; }
+.light-theme .journal-card-prop-badge.prop-custom .prop-badge-firm { color: var(--ac-d1); }
 
 /* ---- modal footer: same pill buttons as the rest of the app ---- */
 .journal-modal-footer .journal-btn-cancel,

@@ -375,6 +375,9 @@ body.light-theme .ww-up-plan-price[data-ww-up],
 body.light-theme .ww-up-notice-title[data-ww-up] {
   color: #0f172a;
 }
+/* özellik listesi: koyu tema grisi beyaz kartta 2.6:1 kalıyordu */
+body.light-theme .ww-up-features-grid[data-ww-up] .ww-up-feat-item { color: #475569; }
+body.light-theme .ww-up-features-grid[data-ww-up] .ww-up-check-svg { color: #64748b; }
 body.light-theme .ww-up-pill-btn[data-ww-up] {
   background: #fff;
   color: #64748b;

@@ -107,7 +107,8 @@ body.light-theme {
   --accent-tertiary: #3aa8d8;
   --accent-tertiary-bg: rgba(58,168,216,0.08);
 
-  --green: #10b981;
+  /* yazı olarak beyaz kartta okunur olsun: #10b981 beyazda 2.5:1 kalıyordu, #059669 3.8:1 */
+  --green: #059669;
   --green-bg: rgba(16,185,129,0.1);
   --green-glow: rgba(16,185,129,0.25);
   --red: #dc2626;

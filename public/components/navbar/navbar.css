@@ -2004,6 +2004,17 @@ body.light-theme .wj-journal-transit-dot {
   color: var(--ac-p1);
 }
 
+/* açık tema: firma renkleri koyu zemin için açık tonlar (açık zeminde ~1.5:1); aynı renk ailesinin koyu tonu */
+.light-theme .nav-prop-tag.prop-ftmo { color: #0e7490; }
+.light-theme .nav-prop-tag.prop-fundednext { color: #be185d; }
+.light-theme .nav-prop-tag.prop-fundingpips { color: #0369a1; }
+.light-theme .nav-prop-tag.prop-apex { color: #c2410c; }
+.light-theme .nav-prop-tag.prop-topstep { color: #a16207; }
+.light-theme .nav-prop-tag.prop-the5ers { color: #15803d; }
+.light-theme .nav-prop-tag.prop-e8 { color: #047857; }
+.light-theme .nav-prop-tag.prop-alpha { color: #b45309; }
+.light-theme .nav-prop-tag.prop-custom { color: var(--ac-d1); }
+
 .journal-switch-btn {
   display: flex;
   align-items: center;

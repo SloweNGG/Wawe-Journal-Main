@@ -1042,11 +1042,11 @@ body.light-theme .panel-glow.overtrade-glow {
   display: inline-block;
 }
 .ambient-test-chip.profit {
-  color: #22c55e;
+  color: var(--green, #22c55e);
   border-color: rgba(34,197,94,0.3);
   background: rgba(34,197,94,0.05);
 }
-.ambient-test-chip.profit .chip-dot { background: #22c55e; }
+.ambient-test-chip.profit .chip-dot { background: var(--green, #22c55e); }
 .ambient-test-chip.profit:hover,
 .ambient-test-chip.profit.active {
   background: rgba(34,197,94,0.2);
@@ -1395,13 +1395,13 @@ body.light-theme .panel-glow.overtrade-glow {
   padding: 2px 6px;
   border-radius: 4px;
   background: rgba(34,197,94,0.12);
-  color: #22c55e;
+  color: var(--green, #22c55e);
 }
 .mini-trade-pnl.positive {
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 700;
-  color: #22c55e;
+  color: var(--green, #22c55e);
 }
 .mini-trade-details {
   display: flex;
