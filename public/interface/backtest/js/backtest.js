@@ -18,9 +18,9 @@
   var CENTER_BARS = 100, RIGHT_OFFSET = 6;          // "center the chart": about 100 candles, the cursor candle on the right
   var FREE_LIMIT = 1, PRO_LIMIT = 10;
   var EXTRA_COLUMNS = true;
-  // exit_rule (migration 202610290001): set to true once that migration runs on the live database. Until then the close patch leaves
-  // the column out, because an unknown column fails the whole close and the trade would stay open in the database.
-  var EXIT_RULE_LIVE = false;
+  // exit_rule (migration 202610290001, applied to the live database on 2026-11-29): the close patch sends the column. Before the
+  // migration it had to be left out, because an unknown column fails the whole close and the trade would stay open in the database.
+  var EXIT_RULE_LIVE = true;
   var MONTHS = {
     tr: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
