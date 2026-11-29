@@ -475,6 +475,7 @@ Navbar'daki geri sayım rozeti, takvim paneli ve haber öncesi uyarılar (`publi
 - `econ_events` (migration `202611170001`, `202611170002`): olaylar; `impact` (en yüksek) ve `impacts` (site başına), `currency` (`ALL` = küresel). Geçmiş haftalar 400 gün tutulur; önbellek 2026-11-15'te başladığı için daha eski haber yoktur.
 - `econ_feed_state`: tek satır, son deneme/başarı zamanı. Dışa aktarım 5 dakikada ~2 isteğe izin verdiği için yenilemeyi tek bir çağrı üstlenir; veri 30 dakikadan eskiyse tazelenir.
 - İki tabloya da üyelerin doğrudan erişimi yok; `econ-calendar` ve `ai-coach` service role ile okur. Parite → para birimi eşlemesi yalnızca sunucuda (`_shared/econ-calendar.ts`).
+- Koça sor: panel başlığındaki buton haftanın haberlerini (filtrede seçili pariteler, yoksa üyenin pariteleri), açılan haber detayındaki buton o haberi `WwAiCoach.ask` ile sorar; yazı seçili koçun adı ("Kai'ye sor"). Takvim sayfasının gün penceresinde her haber satırında ayrı buton var; ortak detay (`WWEcon.detail`) butonu yalnızca navbar paneli `{ ask: true }` verince gösterir.
 
 ---
 
@@ -614,7 +615,11 @@ Böylece font, eksen yazısı, ızgara ve tooltip görünümü diğer sayfalarla
 - **K/Z:** çapraz paritelerde (EURJPY, GBPJPY) kur verisi yok.
 - **MT5:** EA'yı MQL5 Market'te yayınlamak (mql5.com hesabı gerekir). İsteğe bağlı kısa `api.wawejournal.com` adresi.
 - **SEO:** HSTS Cloudflare panelinden açılacak. Marka profilleri (Product Hunt, AlternativeTo vb.) açılınca URL'leri Organization `sameAs` ve footer'a ekle. Sıradaki sayfa adayları: MT5, cTrader, AI koç özellik sayfaları. Prop preset'leri yalnızca FTMO, FundedNext ve FundingPips için var; başka firma için preset iddia etme.
-- **Ekonomik takvim:** Forex Factory beslemesinde gerçekleşen değer ve gelecek hafta dosyası yok. Üyelere Web Push yok (yalnızca uygulama açıkken uyarı); istenirse abonelik tablosu + pg_cron gerekir.
+- **Ekonomik takvim (kaldığımız yer, 2026-11-29):** navbar panelinde "Koça sor" butonu canlı (`fcd1f5bd`). Kullanıcı "AI'ye sor" demişti; yazı koçun adıyla ("Kai'ye sor") yapıldı, tam "AI'ye sor" istenirse tek satır. Yer yetmeyince başlıktaki "Forex Factory +3" etiketi gizleniyor (TR masaüstünde de; kaynaklar altta yazıyor). Takvimi "akıllı" yapma planı önerildi, hangisiyle başlanacağı kullanıcıdan bekleniyor (öneri: 1 + 2):
+  1. **Haber performansı** (migration yok): senkron işlemlerde `trade_date` tam saatli. Paritesini etkileyen yüksek etkili haberin ±15 dk'sında açılan işlem "haber işlemi" sayılır → haber detayında geçmiş sonuç ("son 6 USD haberinde 4 işlem · 1K/3Z · −$280"), işlem listesi / takvim günlerinde etiket, koça "haber saatlerinde kazanma oranın" verisi. Haber geçmişi 2026-11-15'ten beri; n<3 ise gösterme; saati olmayan (yalnızca tarihli) işlemler hesaba girmez (elle girilenlerin saat durumu henüz kontrol edilmedi).
+  2. **Ucuz arayüz işleri:** üyenin işlem saatlerine göre o saatlerin dışındaki haberleri soluk göster / uyarma; aynı saatteki haberleri tek satırda grupla; haber bazında yıldız / sessize al ve birden çok uyarı süresi (60 + 5 dk); panelin üstüne hafta özeti şeridi.
+  3. **Migration + onay ister:** üyelere Web Push ile haber uyarısı (admin push altyapısı canlı; tercihler localStorage'dan DB'ye, abonelik tablosu + pg_cron). Prop firm haber kuralı (±2–5 dk yasak; önceden uyarı, ihlal eden işleme işaret; prop kurallarında şu an haber alanı yok).
+  4. **Uzun vade:** Backtest v2 1m arşivinden haber sonrası ortalama oynaklık; gerçekleşen değer (actual) için ücretli kaynak (Forex Factory dışa aktarımında yok, gelecek hafta dosyası da yok); pazartesi koç brifingi (push).
 - **Admin Web Push:** sunucu tarafı canlı, yalnızca telefonda test kaldı.
 - **Hız:** geç LCP: backtest (~4,6 sn) ve strategies mobil (~3,8 sn).
 - **İsteğe bağlı:** Cloudflare Email Address Obfuscation'ı kapatmak. Giriş/kayıt sayfasındaki `%c%d` konsol satırları Cloudflare Turnstile'dan geliyor, site kodundan değil.
