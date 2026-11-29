@@ -241,15 +241,21 @@ describe('upgrade modal: only on app pages, script and styles in their own files
   it('upgrade-modal.js defines open/close synchronously and binds its controls on DOMContentLoaded', () => {
     const listeners = {};
     const classes = new Set();
+    const attrs = { 'aria-hidden': 'true' };
     const backdrop = {
       style: { display: 'none' },
       classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c), toggle() {} },
       addEventListener() {},
+      // accessibility (fix/ux-bugs 3): aria-hidden comes off while open and back on when closed
+      hasAttribute: (a) => a in attrs, removeAttribute: (a) => { delete attrs[a]; }, setAttribute: (a, v) => { attrs[a] = String(v); },
+      querySelector: () => null, contains: () => false,
     };
     const timers = [];
     const raf = [];
     const doc = {
       body: { style: {} },
+      activeElement: null,
+      contains: () => false,
       documentElement: { getAttribute: () => null },
       getElementById: (id) => (id === 'ww-upgrade-modal-backdrop' ? backdrop : null),
       querySelectorAll: () => [],
@@ -264,12 +270,14 @@ describe('upgrade modal: only on app pages, script and styles in their own files
     assert.equal(listeners.DOMContentLoaded.length, 1);
     win.openUpgradeModal({ feature: 'journal' });
     assert.equal(backdrop.style.display, 'flex');
+    assert.equal(backdrop.hasAttribute('aria-hidden'), false, 'screen readers see the open dialog');
     raf.forEach((f) => f());
     assert.ok(classes.has('active'));
     assert.equal(doc.body.style.overflow, 'hidden');
     listeners.DOMContentLoaded[0]();
     listeners.keydown.forEach((f) => f({ key: 'Escape' }));
     assert.ok(!classes.has('active'), 'Escape closes');
+    assert.equal(backdrop.hasAttribute('aria-hidden'), true, 'hidden again once closed');
     timers.forEach((f) => f());
     assert.equal(backdrop.style.display, 'none');
     assert.equal(doc.body.style.overflow, '');

@@ -73,7 +73,8 @@ function usedKeys() {
   const add = (d, k, f) => { if (!used[d].has(k)) used[d].set(k, new Set()); used[d].get(k).add(f); };
   for (const f of [...sourceFiles('src'), ...sourceFiles('public')]) {
     const s = fs.readFileSync(f, 'utf8');
-    const isLanding = LANDING_PAGE.test(f), isAuth = AUTH_PAGE.test(f), isQuick = f.startsWith('public/interface/quick-add/');
+    // pages built on PageLayout load index-i18n.js (the landing dictionary): 404, disclaimer and the others added since
+    const isLanding = LANDING_PAGE.test(f) || (f.startsWith('src/pages/') && /import PageLayout from/.test(s)), isAuth = AUTH_PAGE.test(f), isQuick = f.startsWith('public/interface/quick-add/');
     for (const m of s.matchAll(ATTR.main)) add(m[2].startsWith('lp.') || isLanding ? 'landing' : 'main', m[2], f);
     for (const m of s.matchAll(ATTR.auth)) add('auth', m[2], f);
     for (const m of s.matchAll(ATTR.quick)) add('quick', m[2], f);
