@@ -253,12 +253,12 @@ trades ──N:1──► strategies        prop_accounts      ctrader_accounts 
                  deftere bağlı)     en fazla 1 aktif)    fazla 1 hesap)        başına en fazla 1)
 ```
 
-Her tabloda `user_id` sahiplik alanıdır ve RLS politikaları `user_id = auth.uid() OR is_admin()` kalıbını izler. Bazı tablolarda (cTrader token'ları, MT5 köprüsü, ekonomik takvim, admin push) RLS açık ama politika yoktur: yalnızca service role (Edge Function) erişir, site RPC'lerle çalışır.
+Her tabloda `user_id` sahiplik alanıdır ve RLS politikaları `user_id = auth.uid() OR is_admin()` kalıbını izler. Bazı tablolarda (cTrader token'ları, MT5 köprüsü, ekonomik takvim, admin push, üye push) RLS açık ama politika yoktur: yalnızca service role (Edge Function) erişir, site RPC'lerle çalışır.
 
 ### 5.2 Kullanıcı ve defterler
 
 **`user_profiles`** — PK `id` = `auth.users.id`
-- Alanlar: `email`, `username`, `avatar_url`, `plan` (`'free'` / `'premium'`), `plan_expires_at`, `role` (yalnızca gösterim için), `is_active`, `max_journals` (varsayılan 2), `last_active`, `created_at`, `preferred_currency`, `onboarding_completed`, `onboarding_tour_completed`, `btc_payout_address`, `ltc_payout_address`, `theme` (jsonb, en fazla 4 KB: tema stüdyosu paleti, cihazlar arası; migration `202611050001`), `quick_add_prefs` (jsonb, en fazla 8 KB: Hızlı Ekle'deki "Sembollerim" ve sembol başına enstrüman/çarpan, cihazlar arası; migration `202611230001`).
+- Alanlar: `email`, `username`, `avatar_url`, `plan` (`'free'` / `'premium'`), `plan_expires_at`, `role` (yalnızca gösterim için), `is_active`, `max_journals` (varsayılan 2), `last_active`, `created_at`, `preferred_currency`, `onboarding_completed`, `onboarding_tour_completed`, `btc_payout_address`, `ltc_payout_address`, `theme` (jsonb, en fazla 4 KB: tema stüdyosu paleti, cihazlar arası; migration `202611050001`), `quick_add_prefs` (jsonb, en fazla 8 KB: Hızlı Ekle'deki "Sembollerim" ve sembol başına enstrüman/çarpan, cihazlar arası; migration `202611230001`), `econ_prefs` (jsonb, en fazla 8 KB: ekonomik takvim paneli ayarları, push ve pazartesi brifingi; migration `202611290001`, bkz. 5.9).
 - `guard_user_profile_privileges` trigger'ı (migration `202611050002`) API rollerinden gelen isteklerde admin olmayan kullanıcının `plan`, `plan_expires_at`, `role`, `is_active`, `max_journals`, `id`, `created_at` alanlarını değiştirmesini engeller; INSERT'te bunları güvenli varsayılanlara çeker. SECURITY DEFINER fonksiyonlar ve service role etkilenmez. (Baseline'daki `protect_user_profile_privileges` canlıda hiç uygulanmamıştı.)
 - Realtime yayınında.
 
@@ -367,7 +367,8 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 | `ctrader-candles` | Backtest için kullanıcının kendi cTrader hesabından M1 mumları (`symbols`, `symbolInfo`, `coverage`, `month`); sunucuda saklamaz | Aynı |
 | `mt5-bridge` | WaweSync EA (MT5/MT4) köprüsü: `pair_start`, `pair_poll`, `sync` | `--no-verify-jwt`, cihaz token'ı |
 | `ai-coach` | AI koç sohbeti (akışlı) ve yan işlemler: `snapshot`, `alerts`, `goal`, `commit`, `apply` (bkz. 5.8) | Kullanıcı JWT'si; bayraksız deploy |
-| `econ-calendar` | Navbar rozeti ve takvim sayfası için ekonomik takvim (önbellekli) ve kullanıcının pariteleri | Kullanıcı JWT'si, `verify_jwt` açık |
+| `econ-calendar` | Navbar rozeti ve takvim sayfası için ekonomik takvim (önbellekli), kullanıcının pariteleri, işlem saatleri (`active_hours`), en sıkı prop haber kuralı; `{ perf: true }` ile haber performansı ve prop haber kuralı ihlalleri | Kullanıcı JWT'si, `verify_jwt` açık |
+| `econ-push` | Üyelere ekonomik takvim Web Push'u: pg_cron her dakika `run` (uyarılar, pazartesi brifingi); panelden `config` / `subscribe` / `unsubscribe` / `test` | `--no-verify-jwt`; üye işlemleri JWT'yi kendisi doğrular |
 | `admin-notify` | Admin Web Push: DB tetikleyici çağrıları (`signup`, `report`, `payout`) ve admin panelinden `config` / `subscribe` / `unsubscribe` / `test` | `--no-verify-jwt`; satır service role ile yeniden okunur |
 | `get-candles` | Eski backtest için mum verisi. **Repodan silindi**; canlıdaki kopyası hâlâ duruyor olabilir, silinmesi ayrı bir adım (canlı yazma). | — |
 
@@ -389,6 +390,7 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 | `prop-context.ts`, `backtest-context.ts` | Koça aktif prop challenge durumu ve backtest hesapları |
 | `prop-calculator.js`, `prop-montecarlo.js` | `public/src/utils/` dosyalarının birebir kopyaları |
 | `econ-calendar.ts`, `econ-feed.ts` | Ekonomik takvim kaynakları ve parite eşlemesi; `econ_events` önbelleğinin tazelenmesi |
+| `news-perf.ts`, `econ-push.ts` | Haber performansı (haber işlemi kuralı, işlem saatleri, prop haber kuralı ihlalleri); üye push uyarılarının kuralları, metinleri ve pazartesi brifingi |
 | `paged.ts` | PostgREST'in 1000 satır sınırını sayfalı okumayla aşar |
 
 ### 5.7 Backtest v2
@@ -476,6 +478,11 @@ Navbar'daki geri sayım rozeti, takvim paneli ve haber öncesi uyarılar (`publi
 - `econ_feed_state`: tek satır, son deneme/başarı zamanı. Dışa aktarım 5 dakikada ~2 isteğe izin verdiği için yenilemeyi tek bir çağrı üstlenir; veri 30 dakikadan eskiyse tazelenir.
 - İki tabloya da üyelerin doğrudan erişimi yok; `econ-calendar` ve `ai-coach` service role ile okur. Parite → para birimi eşlemesi yalnızca sunucuda (`_shared/econ-calendar.ts`).
 - Koça sor: panel başlığındaki buton haftanın haberlerini (filtrede seçili pariteler, yoksa üyenin pariteleri), açılan haber detayındaki buton o haberi `WwAiCoach.ask` ile sorar; yazı seçili koçun adı ("Kai'ye sor"). Takvim sayfasının gün penceresinde her haber satırında ayrı buton var; ortak detay (`WWEcon.detail`) butonu yalnızca navbar paneli `{ ask: true }` verince gösterir.
+- **Haber performansı** (`_shared/news-perf.ts`, migration yok): saati bilinen, kapanmış canlı bir işlemin zaman aralığı, paritesini etkileyen yüksek etkili bir haberin 15 dk öncesi ile 30 dk sonrası arasına değiyorsa "haber işlemi"dir. Senkron işlemlerde (cTrader, MT5) `trade_date` = kapanış saati; UTC gece yarısındaki (yalnızca tarihli) işlemler ve backtest sayılmaz; geçmiş 2026-11-15'ten başlar. `econ-calendar { perf: true }` döner: toplam / diğer işlemler, haber türü ve para birimi başına sonuç, haber işlemlerinin id'leri. Panelin hafta şeridi ve haber detayı ("Senin geçmişin", en az 3 işlem), işlem listesindeki ve takvimdeki "Haber" etiketi bunu kullanır; koç `economic_calendar.my_news_performance` olarak okur.
+- **Panel:** işlem saatleri dışındaki haberler soluk (`active_hours`, son 300 saatli işlemden, 20'den azsa yok), aynı saatteki haberler tek satırda toplanır, haber türü başına yıldız (her zaman göster/uyar) ve sessize al, en fazla 3 uyarı süresi (ör. 60 + 5 dk; her süre bir kez, `"<id>@<dk>"`), "yalnızca işlem saatlerimde uyar".
+- **Ayarlar hesapta** (`user_profiles.econ_prefs`, migration `202611290001`): panel ayarları + `push`, `brief`, `tz`, `lang` ve sunucunun ihtiyaç duyduğu `mine` (parite etiketleri) / `hours`. Yeni olan taraf kazanır (`ts`); sütun yoksa ayarlar yalnızca tarayıcıda kalır.
+- **Web Push** (migration `202611290001`, `econ-push`): `member_push_subscriptions` (cihazlar), `econ_push_sent` (gönderilenler, 3 gün), `econ_push_state` (50 sn'de bir çalışma kilidi), pg_cron `econ-push-minute` her dakika `econ-push { action: "run" }` çağırır. Kurallar panelle aynı (`_shared/econ-push.ts`); pazartesi 08:00–08:09 (üyenin saat dilimi) hafta özeti. Panelde "Uygulama kapalıyken de bildir (bu cihaz)" yalnızca Push API ve `econ-push` varsa görünür; bildirime dokununca `/dashboard?econ=1` paneli açar. VAPID anahtarları admin push ile ortak.
+- **Prop haber kuralı** (`prop_accounts.rules.news_rule = { enabled, minutes }`, migration yok): hesap sihirbazında "Haber kuralı (dk)", firmalar farklı olduğu için hazır değer yok. Uyarı kartı ve yüksek etkili haber detayı yasak aralığı gösterir; `perf.prop_news` kuralı bozan işlemleri dashboard'daki prop uyarılarına koyar; koç `news_rule_minutes` okur.
 
 ---
 
@@ -615,11 +622,7 @@ Böylece font, eksen yazısı, ızgara ve tooltip görünümü diğer sayfalarla
 - **K/Z:** çapraz paritelerde (EURJPY, GBPJPY) kur verisi yok.
 - **MT5:** EA'yı MQL5 Market'te yayınlamak (mql5.com hesabı gerekir). İsteğe bağlı kısa `api.wawejournal.com` adresi.
 - **SEO:** HSTS Cloudflare panelinden açılacak. Marka profilleri (Product Hunt, AlternativeTo vb.) açılınca URL'leri Organization `sameAs` ve footer'a ekle. Sıradaki sayfa adayları: MT5, cTrader, AI koç özellik sayfaları. Prop preset'leri yalnızca FTMO, FundedNext ve FundingPips için var; başka firma için preset iddia etme.
-- **Ekonomik takvim (kaldığımız yer, 2026-11-29):** navbar panelinde "Koça sor" butonu canlı (`fcd1f5bd`). Kullanıcı "AI'ye sor" demişti; yazı koçun adıyla ("Kai'ye sor") yapıldı, tam "AI'ye sor" istenirse tek satır. Yer yetmeyince başlıktaki "Forex Factory +3" etiketi gizleniyor (TR masaüstünde de; kaynaklar altta yazıyor). Takvimi "akıllı" yapma planı önerildi, hangisiyle başlanacağı kullanıcıdan bekleniyor (öneri: 1 + 2):
-  1. **Haber performansı** (migration yok): senkron işlemlerde `trade_date` tam saatli. Paritesini etkileyen yüksek etkili haberin ±15 dk'sında açılan işlem "haber işlemi" sayılır → haber detayında geçmiş sonuç ("son 6 USD haberinde 4 işlem · 1K/3Z · −$280"), işlem listesi / takvim günlerinde etiket, koça "haber saatlerinde kazanma oranın" verisi. Haber geçmişi 2026-11-15'ten beri; n<3 ise gösterme; saati olmayan (yalnızca tarihli) işlemler hesaba girmez (elle girilenlerin saat durumu henüz kontrol edilmedi).
-  2. **Ucuz arayüz işleri:** üyenin işlem saatlerine göre o saatlerin dışındaki haberleri soluk göster / uyarma; aynı saatteki haberleri tek satırda grupla; haber bazında yıldız / sessize al ve birden çok uyarı süresi (60 + 5 dk); panelin üstüne hafta özeti şeridi.
-  3. **Migration + onay ister:** üyelere Web Push ile haber uyarısı (admin push altyapısı canlı; tercihler localStorage'dan DB'ye, abonelik tablosu + pg_cron). Prop firm haber kuralı (±2–5 dk yasak; önceden uyarı, ihlal eden işleme işaret; prop kurallarında şu an haber alanı yok).
-  4. **Uzun vade:** Backtest v2 1m arşivinden haber sonrası ortalama oynaklık; gerçekleşen değer (actual) için ücretli kaynak (Forex Factory dışa aktarımında yok, gelecek hafta dosyası da yok); pazartesi koç brifingi (push).
+- **Ekonomik takvim (2026-11-29):** "akıllı takvim" planının 1–3. maddeleri ve pazartesi brifingi yapıldı (dal `feat/smart-econ-calendar`; canlıya çıkış durumu için commit geçmişine bak). Açık kalanlar: (a) etiket "Koça sor" / koçun adı ("Kai'ye sor"); kullanıcı "AI'ye sor" demişti, istenirse tek satır. (b) Haber sonrası ortalama oynaklık: kendi 1 dakikalık mum arşivimiz (Backtest Faz E) olmadan yapılamaz; alternatif, cTrader bağlı üyeler için `ctrader-candles` ile tarayıcıda hesaplamak. (c) Gerçekleşen değer (actual) için ücretli kaynak: kullanıcı kararı. (d) Haber performansında elle girilen saatli işlemlerin saatlerinin gerçek olup olmadığı canlı veride kontrol edilmedi (yalnızca tarihli olanlar zaten sayılmıyor). (e) iPhone'da push yalnızca ana ekrana eklenmiş uygulamada çalışır; gerçek telefonda deneme kaldı.
 - **Admin Web Push:** sunucu tarafı canlı, yalnızca telefonda test kaldı.
 - **Hız:** geç LCP: backtest (~4,6 sn) ve strategies mobil (~3,8 sn).
 - **İsteğe bağlı:** Cloudflare Email Address Obfuscation'ı kapatmak. Giriş/kayıt sayfasındaki `%c%d` konsol satırları Cloudflare Turnstile'dan geliyor, site kodundan değil.
