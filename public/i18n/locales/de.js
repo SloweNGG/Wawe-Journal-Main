@@ -319,7 +319,6 @@ export default {
   "bug_report.banned_reason_label": "Grund der Sperrung:",
   "bug_report.banned_blocked_msg": "Sie können derzeit keine Berichte senden.",
   "bug_report.filter_pending": "In Prüfung",
-  "bug_report.err_filesize": "Die maximale Dateigröße beträgt 10 MB.",
   "bug_report.tab_new": "Neue Meldung",
   "bug_report.tab_history": "Meine Meldungen",
   "bug_report.prio_low": "Niedrig",

@@ -325,7 +325,6 @@ export default {
   "bug_report.draft_restored": "Kaydedilmemiş taslağınız geri yüklendi",
   "bug_report.screenshot_added": "Ekran görüntüsü eklendi",
   "bug_report.err_image_only": "Yalnızca PNG, JPG veya WEBP görsel ekleyebilirsiniz.",
-  "bug_report.err_filesize": "Dosya boyutu en fazla 10MB olabilir.",
   "bug_report.uploading_image": "Görsel yükleniyor...",
   "bug_report.remove": "Kaldır",
   "bug_report.support_s_online": "Destek çevrim içi",

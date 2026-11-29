@@ -380,10 +380,6 @@ const quickTranslations = {
     "quickmodal.tv_row_invalid_orders": "Satır {{line}}: yön/kontrat/fiyat eksik ya da geçersiz, atlandı.",
     "quickmodal.csv_required_fields": "{{row}}. satırda zorunlu alanlar eksik",
     "quickmodal.csv_invalid_date": "{{row}}. satırda geçersiz tarih formatı",
-    "quickmodal.csv_drop_hint": "📁 Dosyayı buraya bırak",
-    "quickmodal.records": "işlem",
-    "quickmodal.more_records": "...ve {{count}} işlem daha",
-    "quickmodal.more_errors": "...ve {{count}} hata daha",
 
     "quickmodal.bulk_title": "Toplu İşlem Ekle",
     "quickmodal.bulk_desc": "Her satıra bir işlem gelecek şekilde aşağıdaki formatta girin:",

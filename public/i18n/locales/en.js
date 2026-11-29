@@ -334,7 +334,6 @@ export default {
   "bug_report.banned_blocked_msg": "You are currently blocked from submitting reports.",
   "bug_report.filter_answered": "Answered",
   "bug_report.filter_pending": "In Review",
-  "bug_report.err_filesize": "Maximum file size is 10MB.",
   "bug_report.tab_new": "New Report",
   "bug_report.tab_history": "My Reports",
   "bug_report.prio_low": "Low",
