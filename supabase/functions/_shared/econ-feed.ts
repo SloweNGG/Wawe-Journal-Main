@@ -12,6 +12,7 @@
 //     every site's error when none answered.
 
 import { SOURCES, SOURCE_KEYS, parseFeed, mergeFeeds, type EconEvent, type Source } from './econ-calendar.ts';
+import { readPaged } from './paged.ts';
 
 export const REFRESH_MS = 30 * 60_000;
 export const CLAIM_MS = 5 * 60_000;
@@ -19,6 +20,8 @@ const FETCH_TIMEOUT_MS = 6_000;
 // past weeks stay for the trading calendar page (news of the days the member traded); ~170 events a week
 const KEEP_DAYS = 400;
 const COLS = 'id, title, currency, impact, event_at, forecast, previous, impacts';
+// a trade closed now can touch a release up to 15 minutes ahead (news-perf.ts NEWS_BEFORE_MS)
+const NEWS_PERF_AHEAD_MS = 15 * 60e3;
 
 export interface FeedState { last_attempt_at: string | null; last_success_at: string | null; last_status: string | null }
 
@@ -90,6 +93,14 @@ export async function loadEvents(admin: any, fromIso: string, toIso: string): Pr
   return (data || []) as EconEvent[];
 }
 
+// the high-impact releases from `fromIso` to now, oldest first (news performance, _shared/news-perf.ts): the history grows
+// ~50 rows a week, so it is read in pages (PostgREST's 1000-row cap)
+export async function loadHighEvents(admin: any, fromIso: string, now = Date.now(), max = 5000): Promise<EconEvent[]> {
+  const toIso = new Date(now + NEWS_PERF_AHEAD_MS).toISOString();
+  const rows = await readPaged((a, b) => admin.from('econ_events').select(COLS).eq('impact', 'high').gte('event_at', fromIso).lte('event_at', toIso)
+    .order('event_at', { ascending: true }).range(a, b), max);
+  return (rows || []) as EconEvent[];
+}
 // for ai-coach: the cached rows around now and when they were loaded, read only (the navbar badge keeps them fresh; a
 // chat must not wait for the exports). null when the tables are missing.
 export async function readCalendar(admin: any, now = Date.now()): Promise<{ events: EconEvent[]; fetchedAt: string | null } | null> {

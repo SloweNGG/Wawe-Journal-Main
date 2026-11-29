@@ -421,6 +421,7 @@ function getDayPerformance(dateStr) {
     instrumentMap[instKey].pnl += pnl;
 
     return {
+      id: t.id,
       trade_date: t.trade_date || t.date || dateStr,
       symbol: t.symbol || '—',
       instrument: t.instrument || 'forex',
@@ -590,7 +591,7 @@ function openDayModal(dateStr) {
           var dStr = t.trade_date ? t.trade_date.split('T')[0] : dateStr;
           return '<tr>' +
             '<td>' + dStr + '</td>' +
-            '<td><strong>' + sanitizeHTML(t.symbol) + '</strong></td>' +
+            '<td><strong>' + sanitizeHTML(t.symbol) + '</strong>' + calNewsTradeBadge(t.id) + '</td>' +
             '<td>' + sanitizeHTML(t.instrument) + '</td>' +
             '<td><span style="color:' + (t.direction === 'LONG' || t.direction === 'BUY' ? 'var(--green)' : 'var(--red)') + ';font-weight:700;">' + sanitizeHTML(t.direction) + '</span></td>' +
             '<td>' + (t.entry_price != null ? t.entry_price : '—') + '</td>' +
@@ -1131,6 +1132,14 @@ var calNews = { key: '', events: [], loading: '', openId: null };   // openId: t
 
 function calNewsApi() { return window.WWEcon && typeof window.WWEcon.range === 'function' ? window.WWEcon : null; }
 
+// haber işlemi rozeti (haber performansı: yüksek etkili ve paritesini etkileyen haberin 15 dk öncesi - 30 dk sonrası):
+// gün penceresindeki işlem satırında ve ay görünümünde o günün hücresinde
+function calNewsTradeBadge(id) {
+  var api = calNewsApi(), tag = api && typeof api.newsTag === 'function' ? api.newsTag(id) : null;
+  if (!tag) return '';
+  return ' <span class="cal-news-trade" title="' + sanitizeHTML(calT('trades.news_badge_tip', '{news} haberinin yakınında', { news: tag.t })) + '">' + sanitizeHTML(calT('trades.news_badge', 'Haber')) + '</span>';
+}
+
 // ayın günleri + iki gün pay (saat dilimi farkı); ay ekrandayken bir kez istenir, WWEcon 5 dk önbellekler
 function calNewsAfterRender() {
   var api = calNewsApi();
@@ -1162,10 +1171,22 @@ function newsOfDays() {
 function decorateNewsCells() {
   var grid = document.getElementById('cal-grid');
   if (!grid) return;
-  var days = newsOfDays();
+  var days = newsOfDays(), api = calNewsApi();
   grid.querySelectorAll('.cal-day[data-date]').forEach(function (cell) {
     var old = cell.querySelector('.day-news');
     if (old) old.remove();
+    var oldT = cell.querySelector('.day-news-trades');
+    if (oldT) oldT.remove();
+    // the day's news trades (news performance): a small mark with their count
+    var dayTrades = tradesByDate[cell.getAttribute('data-date')] || [];
+    var nt = api && typeof api.newsTag === 'function' ? dayTrades.filter(function (t) { return api.newsTag(t.id); }) : [];
+    if (nt.length) {
+      var m = document.createElement('div');
+      m.className = 'day-news-trades';
+      m.textContent = calT('calendar.news.trades', 'Haber işlemi: {n}', { n: nt.length });
+      m.title = nt.map(function (t) { return (t.symbol || '') + ' · ' + api.newsTag(t.id).t; }).join('\n');
+      cell.appendChild(m);
+    }
     var list = days[cell.getAttribute('data-date')];
     if (!list || !list.length) return;
     var hi = list.filter(function (e) { return e.impact === 'high'; }).length, md = list.filter(function (e) { return e.impact === 'medium'; }).length;
@@ -1276,6 +1297,10 @@ function refreshDayNews(dateStr) {
 }
 
 // navbar takviminin filtresi değişti / veri geldi; modül sonradan yüklendiyse ayın haberleri şimdi istenir
+// news trades arrived (econ-calendar { perf: true }): the cells' marks and an open day's trade list
+CAL_PAGE.on(window, 'ww:econ-perf', function () { decorateNewsCells(); var dm = document.getElementById('calendar-day-modal'); if (currentModalDateStr && dm && dm.classList.contains('active')) openDayModal(currentModalDateStr); });
+CAL_PAGE.on(window, 'ww:econ-ready', function () { var a = calNewsApi(); if (a && a.loadPerf) a.loadPerf(); });
+if (calNewsApi() && calNewsApi().loadPerf) calNewsApi().loadPerf();
 CAL_PAGE.on(window, 'ww:econ-change', function () { decorateNewsCells(); if (currentModalDateStr && document.getElementById('cal-day-news')) refreshDayNews(currentModalDateStr); });
 CAL_PAGE.on(window, 'ww:econ-ready', function () { calNewsAfterRender(); });
 

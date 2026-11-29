@@ -240,9 +240,30 @@ describe('econ-calendar: navbar badge helpers', () => {
   const mine = [{ label: 'EUR/USD', currencies: ['EUR', 'USD'], market: 'fx' }, { label: 'XAU/USD', currencies: ['USD'], market: 'metals' }];
   const catalog = [{ label: 'GBP/USD', currencies: ['GBP', 'USD'], market: 'fx' }, { label: 'USD/JPY', currencies: ['USD', 'JPY'], market: 'fx' }];
   it('prefs are cleaned (old currency filters dropped)', () => {
-    assert.deepEqual(E.cleanPrefs(null), { impact: 'high', pairs: null, alert: true, minutes: 15, desktop: false });
+    const base = { hoursOnly: false, star: [], mute: [] };
+    assert.deepEqual(E.cleanPrefs(null), { impact: 'high', pairs: null, alert: true, minutes: 15, alerts: [15], desktop: false, ...base });
     assert.deepEqual(E.cleanPrefs({ impact: 'x', ccys: ['EUR'], pairs: ['EUR/USD', 'bad pair!', 3], minutes: 7, alert: false, desktop: true }),
-      { impact: 'high', pairs: ['EUR/USD'], alert: false, minutes: 15, desktop: true });
+      { impact: 'high', pairs: ['EUR/USD'], alert: false, minutes: 15, alerts: [15], desktop: true, ...base });
+    // the single-alert version's minutes becomes the only lead time; lead times: known, unique, largest first, at most 3
+    assert.deepEqual(E.cleanPrefs({ minutes: 30 }).alerts, [30]);
+    const multi = E.cleanPrefs({ alerts: [5, 60, 60, 7, 15, 30], hoursOnly: true });
+    assert.deepEqual(multi.alerts, [60, 30, 15]); assert.equal(multi.minutes, 60); assert.equal(multi.hoursOnly, true);
+    assert.deepEqual(E.cleanPrefs({ star: ['USD|CPI y/y', 'USD|CPI y/y', 'bad', 3, 'usd|x'], mute: ['EUR|ZEW'] }).star, ['USD|CPI y/y']);
+  });
+  it('lead times, star / mute toggles', () => {
+    const p = E.cleanPrefs({ alerts: [15] });
+    assert.deepEqual(E.toggleAlertMinute(p, 60), [60, 15]);
+    assert.deepEqual(E.toggleAlertMinute(p, 15), [15], 'the last one stays');
+    assert.deepEqual(E.toggleAlertMinute(E.cleanPrefs({ alerts: [60, 30, 15] }), 5), [30, 15, 5]);
+    assert.deepEqual(E.toggleMark([], 'USD|CPI y/y'), ['USD|CPI y/y']);
+    assert.deepEqual(E.toggleMark(['USD|CPI y/y'], 'USD|CPI y/y'), []);
+    assert.equal(E.kindKey({ currency: 'USD', title: 'CPI y/y' }), 'USD|CPI y/y');
+  });
+  it('starred kinds always pass, muted never (list, badge, alerts)', () => {
+    const p = E.cleanPrefs({ star: ['EUR|d'], mute: ['EUR|c'] });
+    assert.equal(E.passes(events[3], p, mine), true, 'starred low-impact');
+    assert.equal(E.passes(events[2], p, mine), false, 'muted high-impact');
+    assert.deepEqual(E.nextGroup(events, p, mine, now).events.map((e) => e.id), ['d']);
   });
   it('pairs: null = mine, [] = all, picked from mine and the catalog', () => {
     assert.deepEqual(E.activePairs(E.cleanPrefs({}), mine, catalog).map((p) => p.label), ['EUR/USD', 'XAU/USD']);
@@ -295,6 +316,44 @@ describe('econ-calendar: navbar badge helpers', () => {
     assert.deepEqual(E.dueAlerts(events, E.cleanPrefs({ minutes: 60 }), [], now, {}).map((g) => g.events.map((e) => e.id)), [['c', 'e']]);
     assert.deepEqual(E.dueAlerts(events, p, mine, now, { b: 1 }), []);
     assert.deepEqual(E.dueAlerts(events, E.cleanPrefs({ impact: 'medium', minutes: 30, alert: false }), mine, now, {}), []);
+  });
+  it('several lead times: each alerts once, the smallest one the event is already inside of', () => {
+    const p = E.cleanPrefs({ alerts: [60, 5] });
+    const g = E.dueAlerts(events, p, mine, now, {});                          // c is 45 min away: the 60-minute alert
+    assert.deepEqual(g.map((x) => [x.mins, x.events.map((e) => e.id)]), [[60, ['c']]]);
+    assert.deepEqual(E.claimKeys(g[0], p), ['c@60']);
+    assert.deepEqual(E.dueAlerts(events, p, mine, now, { 'c@60': 1 }), [], 'not again until 5 minutes before');
+    const later = now + 41 * 60e3;                                             // 4 minutes before c
+    const g2 = E.dueAlerts(events, p, mine, later, { 'c@60': 1 });
+    assert.deepEqual(g2.map((x) => [x.mins, x.events.map((e) => e.id)]), [[5, ['c']]]);
+    assert.deepEqual(E.claimKeys(g2[0], p).sort(), ['c@5', 'c@60']);
+    // opened 4 minutes before: only the 5-minute alert, and it claims the 60 too
+    assert.deepEqual(E.dueAlerts(events, p, mine, later, {}).map((x) => x.mins), [5]);
+    assert.deepEqual(E.dueAlerts(events, p, mine, later, { c: 1 }), [], 'a bare id (single-alert version) counts as all');
+  });
+  it('trading hours: dimmed outside them, alerts skipped only with hoursOnly', () => {
+    const hours = new Array(24).fill(0); hours[new Date(Date.parse(events[2].event_at)).getUTCHours()] = 1;
+    assert.equal(E.offHours(events[2], hours), false);
+    const other = { ...events[2], event_at: new Date(Date.parse(events[2].event_at) + 3 * 3600e3).toISOString() };
+    assert.equal(E.offHours(other, hours), true);
+    assert.equal(E.offHours(other, null), false);
+    assert.equal(E.offHours({ ...other, impact: 'holiday' }, hours), false);
+    const p = E.cleanPrefs({ minutes: 60 });
+    assert.equal(E.dueAlerts([other], p, mine, Date.parse(other.event_at) - 10 * 60e3, {}, hours).length, 1);
+    assert.equal(E.dueAlerts([other], E.cleanPrefs({ minutes: 60, hoursOnly: true }), mine, Date.parse(other.event_at) - 10 * 60e3, {}, hours).length, 0);
+  });
+  it('week strip, same-time groups, history', () => {
+    const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const list = [ev('h1', 'USD', 'high', 30), ev('h2', 'USD', 'high', 30), ev('h3', 'EUR', 'high', 26 * 60), ev('m', 'USD', 'medium', 40), ev('old', 'USD', 'high', -60)];
+    assert.deepEqual(E.weekSummary(list, now, day), { high: 3, busiest: { day: day(now + 30 * 60e3), n: 2 } });
+    assert.deepEqual(E.weekSummary([list[2]], now, day), { high: 1, busiest: null });
+    assert.deepEqual(E.sameTimeGroups([list[0], list[1], list[3], list[2]]).map((g) => g.map((e) => e.id)), [['h1', 'h2'], ['m'], ['h3']]);
+    const perf = { by_kind: { 'USD|h1': { n: 4, wins: 1, losses: 3, pnl: -50 }, 'USD|h2': { n: 2 } }, by_currency: { USD: { n: 5 }, EUR: { n: 1 } } };
+    assert.equal(E.historyFor(list[0], perf).scope, 'kind');
+    assert.equal(E.historyFor(list[1], perf).scope, 'ccy', 'too few for the kind: the currency');
+    assert.equal(E.historyFor(list[2], perf), null, 'too few anywhere');
+    assert.equal(E.historyFor({ ...list[0], impact: 'holiday' }, perf), null);
+    assert.equal(E.historyFor(list[0], null), null);
   });
 });
 
@@ -464,7 +523,7 @@ describe('econ-calendar: news detail (click on an event)', () => {
       assert.equal(W.ask(ev), false);
     } finally { delete globalThis.WwAiCoach; delete globalThis.document; }
     const src = fs.readFileSync('public/components/econ-calendar/econ-calendar.js', 'utf8');
-    assert.match(src, /\(open \? detailHtml\(e, \{ ask: ask \}\) : ''\)/);
+    assert.match(src, /\(open \? detailHtml\(e, \{ ask: ask, marks: true \}\) : ''\)/);
     assert.match(src, /data-act="ask-week" title="' \+ esc\(weekQuestion\(\)\)/);
     assert.match(src, /if \(act === 'ask-week'\) \{ askCoach\(weekQuestion\(\)\); return; \}/);
   });

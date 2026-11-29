@@ -11,8 +11,16 @@
 //     drives every .bell-tab-btn on the page). Impact tabs with counts; pair chips: "My pairs" (default, from the trades),
 //     "All", or any pairs picked (a pair = the news of both its currencies). Each event lists the pairs it moves.
 //   - Filters, alert settings: this browser (localStorage ww_econ_prefs). pairs null = my pairs, [] = all, [..] = picked.
-//   - Alerts while the app is open in any tab: `minutes` before an event an on-screen card (same-minute events grouped),
-//     plus a desktop notification when turned on and allowed. One tab claims each alert (localStorage ww_econ_alerted).
+//     star / mute per release kind ("USD|CPI m/m", buttons in the detail): starred always shown and alerted, muted never
+//     (the week strip can show them again for the open panel).
+//   - Alerts while the app is open in any tab: up to 3 lead times (e.g. 60 + 5 minutes) before an event an on-screen card
+//     (same-minute events grouped), plus a desktop notification when turned on and allowed. One tab claims each alert
+//     (localStorage ww_econ_alerted, "<id>@<minutes>"). "Only in my trading hours": no alert for news outside them.
+//   - Trading hours (active_hours from the server, UTC, from the member's timed trades): rows outside them are dimmed.
+//   - Same-time releases (CPI m/m, Core CPI, CPI y/y) collapse behind the top one ("+2 aynı saatte").
+//   - News performance (econ-calendar { perf: true }, _shared/news-perf.ts): the week strip shows how the member's news
+//     trades did against the others, a detail shows their history on that release kind (else that currency), only with
+//     3+ trades. The news trades' ids (newsTag) mark the trades list and the trading calendar ("Haber").
 //   - "Ask the coach" (window.WwAiCoach.ask, labelled with the selected coach's name: "Kai'ye sor"): the panel header asks
 //     about the week's news, an opened event's detail about that event (detailHtml(e, { ask: true }), the navbar panel
 //     only: the trading calendar page's day modal has its own button on each row, through the API below: ask(e)).
@@ -27,8 +35,9 @@
   'use strict';
   if (global.WWEcon && global.WWEcon.ready) return;
 
-  var PREF_KEY = 'ww_econ_prefs', ALERTED_KEY = 'ww_econ_alerted', CACHE_KEY = 'ww_econ_cache';
-  var REFRESH_MS = 15 * 60e3, CACHE_MS = 5 * 60e3, NOW_WINDOW_MS = 2 * 60e3;
+  var PREF_KEY = 'ww_econ_prefs', ALERTED_KEY = 'ww_econ_alerted', CACHE_KEY = 'ww_econ_cache', PERF_KEY = 'ww_econ_perf';
+  var REFRESH_MS = 15 * 60e3, CACHE_MS = 5 * 60e3, NOW_WINDOW_MS = 2 * 60e3, PERF_MS = 10 * 60e3;
+  var NEWS_MIN_N = 3, ALERTS_MAX = 3, MARKS_MAX = 60;
   var FALLBACK_URL = 'https://odasapyhtdopbnlfhwde.supabase.co';
   var MINUTES = [5, 10, 15, 30, 60];
   var IMPACT_RANK = { high: 3, medium: 2, low: 1, holiday: 0 };
@@ -41,7 +50,9 @@
   var MARKET_FALLBACK = { energy: 'Enerji', metals: 'Metal', crypto: 'Kripto' };
   var IMPACT_FALLBACK = { high: 'Yüksek etki', medium: 'Orta etki', low: 'Düşük etki', holiday: 'Tatil' };
   var SVG_X = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-  var SVG_SPARK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+  var SVG_STAR = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  var SVG_MUTE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17.9 17.9 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M2 2l20 20"/></svg>';
+  var SVG_SPARK ='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 
   // ---------------------------------------------------------------- helpers
   function _t(key, fallback, params) {
@@ -71,15 +82,47 @@
   }
 
   // ---------------------------------------------------------------- pure (tested)
+  // alerts: up to ALERTS_MAX lead times (e.g. 60 + 5 minutes), largest first; minutes = the largest (older code and the
+  // badge's "soon" state read it). star / mute: release kinds (kindKey: "USD|Non-Farm Employment Change"): a starred
+  // kind always passes the filters, a muted one never does (list, badge, alerts). hoursOnly: alert only for news inside
+  // the member's trading hours (active_hours from the server).
+  function cleanMarks(a) {
+    return Array.isArray(a) ? a.filter(function (x, i) { return typeof x === 'string' && x.length <= 180 && /^[A-Z]{3}\|./.test(x) && a.indexOf(x) === i; }).slice(0, MARKS_MAX) : [];
+  }
   function cleanPrefs(p) {
     p = p && typeof p === 'object' ? p : {};
+    var alerts = (Array.isArray(p.alerts) ? p.alerts : [p.minutes]).map(Number)
+      .filter(function (m, i, a) { return MINUTES.indexOf(m) >= 0 && a.indexOf(m) === i; }).sort(function (a, b) { return b - a; }).slice(0, ALERTS_MAX);
+    if (!alerts.length) alerts = [15];
     return {
       impact: p.impact === 'medium' || p.impact === 'all' ? p.impact : 'high',
       pairs: Array.isArray(p.pairs) ? p.pairs.filter(function (x) { return typeof x === 'string' && /^[A-Z0-9/]{2,12}$/.test(x); }).slice(0, 20) : null,
       alert: p.alert !== false,
-      minutes: MINUTES.indexOf(+p.minutes) >= 0 ? +p.minutes : 15,
+      minutes: alerts[0],
+      alerts: alerts,
       desktop: p.desktop === true,
+      hoursOnly: p.hoursOnly === true,
+      star: cleanMarks(p.star),
+      mute: cleanMarks(p.mute),
     };
+  }
+  function kindKey(e) { return e.currency + '|' + e.title; }
+  // a lead time chip clicked: add / remove it (at least one stays, at most ALERTS_MAX: the largest one goes)
+  function toggleAlertMinute(prefs, m) {
+    var cur = prefs.alerts.slice(), i = cur.indexOf(m);
+    if (i >= 0) { if (cur.length > 1) cur.splice(i, 1); }
+    else { cur.push(m); if (cur.length > ALERTS_MAX) cur.shift(); }
+    return cur.sort(function (a, b) { return b - a; });
+  }
+  function toggleMark(list, key) {
+    var cur = list.slice(), i = cur.indexOf(key);
+    if (i >= 0) cur.splice(i, 1); else cur.unshift(key);
+    return cur.slice(0, MARKS_MAX);
+  }
+  // outside the member's trading hours (hours: 24 numbers, UTC, from the server; null = unknown -> never)
+  function offHours(e, hours) {
+    if (!hours || hours.length !== 24 || e.impact === 'holiday') return false;
+    return !hours[new Date(Date.parse(e.event_at)).getUTCHours()];
   }
   // the pairs the filter uses: null = the member's pairs; [] = every pair (no pair filter)
   function activePairs(prefs, mine, catalog) {
@@ -106,6 +149,8 @@
     return null;
   }
   function passes(e, prefs, pairs) {
+    if (prefs.mute && prefs.mute.length && prefs.mute.indexOf(kindKey(e)) >= 0) return false;
+    if (prefs.star && prefs.star.length && prefs.star.indexOf(kindKey(e)) >= 0) return true;
     var min = prefs.impact === 'high' ? 3 : prefs.impact === 'medium' ? 2 : 0;
     if ((IMPACT_RANK[e.impact] || 0) < min) return false;
     return !pairs.length || affects(pairs, e).length > 0;
@@ -145,17 +190,54 @@
     done.sort(function (a, b) { return t(b) - t(a) || (IMPACT_RANK[b.impact] - IMPACT_RANK[a.impact]); });
     return { upcoming: up, released: done };
   }
-  // groups due for an alert now: start within `minutes`, not started, not alerted
-  function dueAlerts(events, prefs, pairs, now, alerted) {
+  // groups due for an alert now. Each lead time alerts once: the smallest lead time the event is already inside of
+  // (opened 3 minutes before with 60 + 5: only the 5-minute alert). Claimed keys: "<id>@<minutes>"; a bare "<id>" (the
+  // single-alert version) counts as every lead time. g.mins = that lead time. hours + prefs.hoursOnly: skip news outside
+  // the member's trading hours.
+  function alertKey(id, m) { return id + '@' + m; }
+  function dueAlerts(events, prefs, pairs, now, alerted, hours) {
     if (!prefs.alert) return [];
-    var groups = {};
+    var groups = {}, leads = (prefs.alerts || [prefs.minutes]).slice().sort(function (a, b) { return a - b; });
     events.forEach(function (e) {
-      if (!passes(e, prefs, pairs)) return;
+      if (!passes(e, prefs, pairs) || (prefs.hoursOnly && offHours(e, hours))) return;
       var t = Date.parse(e.event_at);
-      if (t <= now || t - now > prefs.minutes * 60e3 || alerted[e.id]) return;
-      (groups[e.event_at] = groups[e.event_at] || []).push(e);
+      if (t <= now || alerted[e.id]) return;
+      var m = null;
+      for (var i = 0; i < leads.length; i++) if (t - now <= leads[i] * 60e3) { m = leads[i]; break; }
+      if (m == null || alerted[alertKey(e.id, m)]) return;
+      var k = e.event_at + '|' + m;
+      (groups[k] = groups[k] || { at: t, mins: m, events: [] }).events.push(e);
     });
-    return Object.keys(groups).sort().map(function (k) { return { at: Date.parse(k), events: groups[k] }; });
+    return Object.keys(groups).sort().map(function (k) { return groups[k]; });
+  }
+  // the keys a delivered alert claims: its lead time and every larger one (they are past)
+  function claimKeys(g, prefs) {
+    var out = [];
+    g.events.forEach(function (e) { (prefs.alerts || [prefs.minutes]).forEach(function (m) { if (m >= g.mins) out.push(alertKey(e.id, m)); }); });
+    return out;
+  }
+  // the panel's week strip: high-impact releases still to come in the list, the busiest day of them
+  function weekSummary(list, now, dayOf) {
+    var up = list.filter(function (e) { return e.impact === 'high' && Date.parse(e.event_at) > now - NOW_WINDOW_MS; });
+    var days = {}, best = null;
+    up.forEach(function (e) { var d = dayOf(Date.parse(e.event_at)); days[d] = (days[d] || 0) + 1; if (!best || days[d] > days[best] || (days[d] === days[best] && d < best)) best = d; });
+    return { high: up.length, busiest: best && days[best] > 1 ? { day: best, n: days[best] } : null };
+  }
+  // consecutive events at the same time -> groups (the list collapses a group of 2+ behind its top event)
+  function sameTimeGroups(list) {
+    var out = [];
+    list.forEach(function (e) { var g = out[out.length - 1]; if (g && g[0].event_at === e.event_at) g.push(e); else out.push([e]); });
+    return out;
+  }
+  // the member's history for an event: the same release kind when it has NEWS_MIN_N+ trades, else its currency's high
+  // impact news; null when neither has enough (never quote a thin number)
+  function historyFor(e, perf) {
+    if (!perf || e.impact === 'holiday') return null;
+    var k = perf.by_kind && perf.by_kind[kindKey(e)];
+    if (k && k.n >= NEWS_MIN_N) return { scope: 'kind', b: k };
+    var c = perf.by_currency && perf.by_currency[e.currency];
+    if (c && c.n >= NEWS_MIN_N) return { scope: 'ccy', b: c };
+    return null;
   }
   // the source site's calendar page of the event's day (the sites show New York days): Forex Factory when it lists it
   function sourceDay(e) {
@@ -180,8 +262,9 @@
 
   // ---------------------------------------------------------------- state
   var S = { events: [], mine: [], catalog: [], coversUntil: null, fetchedAt: 0, loading: false, error: false, open: false,
-    prefs: cleanPrefs(store(PREF_KEY)), timer: null, tickSig: '', listScroll: null, openId: null };
-  function savePrefs() { store(PREF_KEY, S.prefs); changed(); }
+    prefs: cleanPrefs(store(PREF_KEY)), timer: null, tickSig: '', listScroll: null, openId: null,
+    hours: null, perf: null, perfAt: 0, perfTried: 0, perfP: null, expanded: {}, showMuted: false };
+  function savePrefs() { S.prefs = cleanPrefs(S.prefs); store(PREF_KEY, S.prefs); changed(); }
   function pairs() { return activePairs(S.prefs, S.mine, S.catalog); }
   // pairs shown under each event: the active filter, else the member's own
   function shownPairs() { var p = pairs(); return p.length ? p : S.mine; }
@@ -193,6 +276,45 @@
     S.events = Array.isArray(d.events) ? d.events : [];
     S.mine = cleanPairs(d.pairs); S.catalog = cleanPairs(d.catalog);
     S.coversUntil = d.covers_until || null; S.error = false;
+    S.hours = Array.isArray(d.active_hours) && d.active_hours.length === 24 ? d.active_hours.map(function (v) { return v ? 1 : 0; }) : null;
+  }
+
+  // ---------------------------------------------------------------- news performance (econ-calendar { perf: true })
+  // How the member's trades did around high-impact news: by release kind and currency, and the ids of the news trades
+  // (tags on the trades list and the calendar). Asked when the panel opens or a page asks for tags; 10 minutes cache.
+  function applyPerf(p, at) {
+    S.perf = p && typeof p === 'object' && p.news ? p : null; S.perfAt = at;
+    try { global.dispatchEvent(new CustomEvent('ww:econ-perf')); } catch (e) { /* old browsers */ }
+  }
+  function loadPerf(force) {
+    if (S.perfP) return S.perfP;
+    if (!force && S.perf && Date.now() - S.perfAt < PERF_MS) return Promise.resolve(S.perf);
+    var c = store(PERF_KEY);
+    if (!force && c && c.perf && Date.now() - c.at < PERF_MS) { applyPerf(c.perf, c.at); return Promise.resolve(S.perf); }
+    S.perfTried = Date.now();                                          // a failed try waits PERF_MS (no render loop)
+    S.perfP = session().then(function (s) {
+      if (!s) return null;
+      return fetch(endpoint() + '/functions/v1/econ-calendar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: anonKey() }, body: '{"perf":true}' })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (j) {
+          if (!j || !j.ok || !j.perf) return S.perf;
+          var at = Date.now();
+          store(PERF_KEY, { at: at, perf: j.perf });
+          applyPerf(j.perf, at);
+          if (S.open) renderPanel();
+          return S.perf;
+        });
+    }).catch(function () { return S.perf; }).then(function (p) { S.perfP = null; return p; });
+    return S.perfP;
+  }
+  function money(v) {
+    var n = Number(v) || 0;
+    try { if (typeof global.formatCurrency === 'function') return global.formatCurrency(n); } catch (e) { /* fallback */ }
+    return (n < 0 ? '-' : '+') + '$' + Math.abs(n).toFixed(2);
+  }
+  // "5 işlem · 1K/4Z · -$310"
+  function bucketText(b) {
+    return _t('econ.h_bucket', '{n} işlem · {w}K/{l}Z · {pnl}', { n: b.n, w: b.wins, l: b.losses, pnl: money(b.pnl) });
   }
 
   function load(force) {
@@ -210,7 +332,7 @@
           S.loading = false;
           if (!j || !j.ok || !Array.isArray(j.events)) { S.error = !S.events.length; render(); return; }
           apply(j); S.fetchedAt = Date.now();
-          store(CACHE_KEY, { at: S.fetchedAt, events: j.events, covers_until: S.coversUntil, pairs: j.pairs || [], catalog: j.catalog || [] });
+          store(CACHE_KEY, { at: S.fetchedAt, events: j.events, covers_until: S.coversUntil, pairs: j.pairs || [], catalog: j.catalog || [], active_hours: j.active_hours || null });
           S.tickSig = ''; render(); changed();
         });
     }).catch(function () { S.loading = false; S.error = !S.events.length; render(); });
@@ -332,7 +454,27 @@
       h += '<p class="econ-d-note">' + esc(I || infoFailed ? _t('econ.d_no_info', 'Bu gösterge için hazır bir açıklama yok.') : _t('econ.loading', 'Yükleniyor…')) + '</p>';
     }
     if (hit.length) h += '<div class="econ-d-pairs"><span>' + esc(_t('econ.d_pairs', 'Etkileyebileceği pariteler')) + '</span>' + hit.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</div>';
+    // the member's own trades around this kind of news (news performance); asked on the first detail
+    if (e.impact !== 'holiday') {
+      if (!S.perf && !S.perfP && Date.now() - S.perfTried > PERF_MS) loadPerf(false).then(function (p) { if (p) { render(); changed(); } });
+      var hist = historyFor(e, S.perf);
+      if (hist) {
+        var b = hist.b, bad = b.pnl < 0;
+        h += '<div class="econ-d-hist' + (bad ? ' neg' : ' pos') + '"><b>' + esc(_t('econ.h_title', 'Senin geçmişin')) + '</b><p>' +
+          esc(hist.scope === 'kind'
+            ? _t('econ.h_kind', 'Bu haberin son {e} açıklamasında: {txt}', { e: b.events || 1, txt: bucketText(b) })
+            : _t('econ.h_ccy', 'Yüksek etkili {ccy} haberlerinde: {txt}', { ccy: ccyText(e.currency), txt: bucketText(b) })) +
+          '</p><small>' + esc(_t('econ.h_rule', 'Haberden 15 dk önce ile 30 dk sonra arasında kapanan ya da açık olan işlemlerin. Saati olmayan işlemler sayılmaz.')) + '</small></div>';
+      }
+    }
     h += '<div class="econ-d-foot"><a class="econ-d-link" href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(_t('econ.d_open', '{site} sayfasında aç', { site: link.site })) + ' ↗</a>';
+    if (opts && opts.marks && e.impact !== 'holiday') {
+      var k = kindKey(e), starred = S.prefs.star.indexOf(k) >= 0, muted = S.prefs.mute.indexOf(k) >= 0;
+      h += '<span class="econ-d-marks"><button type="button" class="econ-mark' + (starred ? ' on' : '') + '" data-act="star" data-v="' + esc(e.id) + '" aria-pressed="' + starred + '" title="' + esc(_t('econ.star_tip', 'Bu haber her hafta, filtrelerden bağımsız gösterilir ve uyarılır')) + '">' +
+        SVG_STAR + '<span>' + esc(starred ? _t('econ.starred', 'Takipte') : _t('econ.star', 'Takip et')) + '</span></button>' +
+        '<button type="button" class="econ-mark' + (muted ? ' on' : '') + '" data-act="mute" data-v="' + esc(e.id) + '" aria-pressed="' + muted + '" title="' + esc(_t('econ.mute_tip', 'Bu haber listede, rozette ve uyarılarda gösterilmez')) + '">' +
+        SVG_MUTE + '<span>' + esc(muted ? _t('econ.muted', 'Sessizde') : _t('econ.mute', 'Sessize al')) + '</span></button></span>';
+    }
     if (opts && opts.ask && e.impact !== 'holiday' && coach()) {
       h += '<button type="button" class="econ-ask econ-d-ask" data-act="ask" data-v="' + esc(e.id) + '" title="' + esc(eventQuestion(e)) + '">' + SVG_SPARK + '<span>' + esc(askLabel()) + '</span></button>';
     }
@@ -355,9 +497,13 @@
     var now = Date.now(), pr = S.prefs, ps = pairs(), shown = shownPairs(), ask = !!coach();
     var today = dayKey(now);
     var week = S.events.filter(function (e) { return dayKey(Date.parse(e.event_at)) >= today; });
-    var list = week.filter(function (e) { return passes(e, pr, ps); });
+    // "show muted" (this panel only): the list as if nothing were muted; muted rows are marked
+    var lp = S.showMuted ? Object.assign({}, pr, { mute: [] }) : pr;
+    var list = week.filter(function (e) { return passes(e, lp, ps); });
+    var mutedN = pr.mute.length ? week.filter(function (e) { return pr.mute.indexOf(kindKey(e)) >= 0; }).length : 0;
     var next = nextGroup(S.events, pr, ps, now);
     var countFor = function (imp) { var x = cleanPrefs(pr); x.impact = imp; return week.filter(function (e) { return passes(e, x, ps) && Date.parse(e.event_at) > now - NOW_WINDOW_MS; }).length; };
+    if (!S.perf && !S.perfP && Date.now() - S.perfTried > PERF_MS) loadPerf(false);
 
     var h = '<div class="econ-panel-header"><div class="econ-title-wrap"><h3>' + esc(_t('econ.title_long', 'Ekonomik takvim')) + '</h3>' +
       '<span class="econ-src" title="' + esc(Object.keys(SOURCE_NAMES).map(function (k) { return SOURCE_NAMES[k]; }).join(' · ')) + '">Forex Factory +3</span></div><div class="econ-head-actions">' +
@@ -381,36 +527,70 @@
       }).join('') + '</div>';
 
     h += '<div class="econ-panel-body">';
+    // the week strip: what is left this week (filtered list) and how the member does on news
+    if (S.events.length && !S.error) {
+      var ws = weekSummary(list, now, dayKey), bits = [];
+      bits.push('<span>' + esc(ws.high ? _t('econ.w_high', 'Bu hafta {n} yüksek etkili haber kaldı', { n: ws.high }) : _t('econ.w_none', 'Bu hafta yüksek etkili haber kalmadı')) + '</span>');
+      if (ws.busiest) {
+        var bt = Date.parse(list.filter(function (e) { return dayKey(Date.parse(e.event_at)) === ws.busiest.day; })[0].event_at);
+        bits.push('<span>' + esc(_t('econ.w_busiest', 'En yoğun: {day} ({n})', { day: dayLabel(bt, now), n: ws.busiest.n })) + '</span>');
+      }
+      if (S.perf && S.perf.news && S.perf.news.n >= NEWS_MIN_N) {
+        var nb = S.perf.news, ob = S.perf.other;
+        bits.push('<span class="econ-w-perf ' + (nb.pnl < 0 ? 'neg' : 'pos') + '" title="' + esc(_t('econ.h_rule', 'Haberden 15 dk önce ile 30 dk sonra arasında kapanan ya da açık olan işlemlerin. Saati olmayan işlemler sayılmaz.')) + '">' +
+          esc(_t('econ.w_perf', 'Haber işlemlerin: {txt}', { txt: bucketText(nb) }) +
+          (ob && ob.win_rate != null && nb.win_rate != null ? ' · ' + _t('econ.w_vs', 'kazanma %{a}, diğerlerinde %{b}', { a: nb.win_rate, b: ob.win_rate }) : '')) + '</span>');
+      }
+      if (mutedN) bits.push('<button type="button" class="econ-w-muted" data-act="showmuted">' + esc(S.showMuted ? _t('econ.w_hide_muted', 'Sessizdekileri gizle') : _t('econ.w_muted', '{n} sessizde · göster', { n: mutedN })) + '</button>');
+      h += '<div class="econ-week">' + bits.join('') + '</div>';
+    }
     if (S.error) h += '<div class="econ-empty">' + esc(_t('econ.error', 'Takvim şu an yüklenemedi. Biraz sonra tekrar dene.')) + '</div>';
     else if (!S.events.length) h += '<div class="econ-empty">' + esc(S.loading ? _t('econ.loading', 'Yükleniyor…') : _t('econ.empty', 'Takvim henüz yüklenmedi.')) + '</div>';
     else if (!list.length) h += '<div class="econ-empty">' + esc(_t('econ.none_filter', 'Bu filtrelere uyan haber yok.')) + '</div>';
     else {
       var parts = splitByRelease(list, now);
+      var offTip = _t('econ.off_hours', 'İşlem yaptığın saatlerin dışında');
       var row = function (e) {
         var t = Date.parse(e.event_at), past = t <= now - NOW_WINDOW_MS, isNext = next && next.at === t, hit = affects(shown, e), mk = marketOf(e);
-        var vals = [];
+        var vals = [], k = kindKey(e), starred = pr.star.indexOf(k) >= 0, muted = pr.mute.indexOf(k) >= 0, off = offHours(e, S.hours);
         if (e.forecast) vals.push(_t('econ.forecast', 'Bkl') + ' ' + e.forecast);
         if (e.previous) vals.push(_t('econ.previous', 'Önc') + ' ' + e.previous);
         var open = S.openId === e.id;
-        return '<div class="econ-row imp-' + e.impact + (past ? ' past' : '') + (isNext ? ' next' : '') + (open ? ' open' : '') + '" data-act="detail" data-v="' + esc(e.id) + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
+        return '<div class="econ-row imp-' + e.impact + (past ? ' past' : '') + (isNext ? ' next' : '') + (open ? ' open' : '') + (off ? ' off' : '') + (muted ? ' muted' : '') + '" data-act="detail" data-v="' + esc(e.id) + '" role="button" tabindex="0" aria-expanded="' + open + '"' + (off ? ' title="' + esc(offTip) + '"' : '') + '>' +
           '<span class="econ-time">' + (e.impact === 'holiday' ? esc(_t('econ.allday', 'Tatil')) : esc(fmtTime(t))) + '</span>' +
           '<span class="econ-dot" title="' + esc(_t('econ.impact_' + e.impact, e.impact)) + '"></span>' +
           '<span class="econ-ccy">' + esc(e.currency === 'ALL' ? '🌐' : e.currency) + '</span>' +
-          '<span class="econ-title">' + esc(e.title) +
-            (mk ? '<em class="econ-mkt econ-mkt-' + mk + '" title="' + esc(sourcesOf(e).map(function (k) { return SOURCE_NAMES[k]; }).join(', ')) + '">' + esc(_t('econ.market_' + mk, MARKET_FALLBACK[mk] || mk)) + '</em>' : '') +
+          '<span class="econ-title">' + (starred ? '<i class="econ-star" title="' + esc(_t('econ.starred', 'Takipte')) + '">' + SVG_STAR + '</i>' : '') + esc(e.title) +
+            (mk ? '<em class="econ-mkt econ-mkt-' + mk + '" title="' + esc(sourcesOf(e).map(function (x) { return SOURCE_NAMES[x]; }).join(', ')) + '">' + esc(_t('econ.market_' + mk, MARKET_FALLBACK[mk] || mk)) + '</em>' : '') +
             (vals.length ? '<small>' + esc(vals.join(' · ')) + '</small>' : '') +
             (hit.length ? '<span class="econ-hits">' + hit.slice(0, 4).map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + (hit.length > 4 ? '<b>+' + (hit.length - 4) + '</b>' : '') + '</span>' : '') +
           '</span>' +
           '<span class="econ-end">' + (isNext ? '<span class="econ-cd">' + esc(countdown(t - now) || _t('econ.now', 'ŞİMDİ')) + '</span>' : '') + '<span class="econ-chev" aria-hidden="true"></span></span></div>' +
-          (open ? detailHtml(e, { ask: ask }) : '');
+          (open ? detailHtml(e, { ask: ask, marks: true }) : '');
+      };
+      // same-time releases (CPI m/m, Core CPI, CPI y/y at 14:30) collapse behind the top one until expanded
+      var group = function (g) {
+        if (g.length < 2) { h += row(g[0]); return; }
+        var at = g[0].event_at, exp = S.expanded[at] || g.some(function (e) { return e.id === S.openId; });
+        if (exp) {
+          g.forEach(function (e) { h += row(e); });
+          h += '<button type="button" class="econ-more-row" data-act="group" data-v="' + esc(at) + '" aria-expanded="true">' + esc(_t('econ.g_less', 'Daralt')) + '</button>';
+          return;
+        }
+        h += row(g[0]);
+        var rest = g.slice(1);
+        h += '<button type="button" class="econ-more-row" data-act="group" data-v="' + esc(at) + '" aria-expanded="false">' +
+          esc(_t('econ.g_more', '+{n} aynı saatte: {list}', { n: rest.length, list: rest.map(function (e) { return e.title; }).join(', ') })) + '</button>';
       };
       var byDay = function (arr) {
-        var lastDay = '';
+        var lastDay = '', run = [];
+        var flush = function () { sameTimeGroups(run).forEach(group); run = []; };
         arr.forEach(function (e) {
           var t = Date.parse(e.event_at), dk = dayKey(t);
-          if (dk !== lastDay) { lastDay = dk; h += '<div class="econ-day">' + esc(dayLabel(t, now)) + '</div>'; }
-          h += row(e);
+          if (dk !== lastDay) { flush(); lastDay = dk; h += '<div class="econ-day">' + esc(dayLabel(t, now)) + '</div>'; }
+          run.push(e);
         });
+        flush();
       };
       h += '<div class="econ-sect">' + esc(_t('econ.upcoming', 'Yaklaşan')) + '<span class="econ-count">' + parts.upcoming.length + '</span></div>';
       if (parts.upcoming.length) byDay(parts.upcoming);
@@ -422,15 +602,7 @@
       }
     }
     h += '</div>';
-    var perm = global.Notification ? global.Notification.permission : 'unsupported';
-    h += '<div class="econ-panel-footer"><div class="econ-foot-row"><label class="econ-sw"><input type="checkbox" data-act="alert"' + (pr.alert ? ' checked' : '') + '> ' +
-      esc(_t('econ.alert', 'Haberden önce uyar')) + '</label><select data-act="minutes" aria-label="' + esc(_t('econ.minutes', 'Kaç dakika önce')) + '"' + (pr.alert ? '' : ' disabled') + '>' +
-      MINUTES.map(function (m) { return '<option value="' + m + '"' + (pr.minutes === m ? ' selected' : '') + '>' + esc(_t('econ.min_before', '{n} dk önce', { n: m })) + '</option>'; }).join('') + '</select>' +
-      (perm === 'unsupported' ? '' : '<label class="econ-sw"><input type="checkbox" data-act="desktop"' + (pr.desktop && perm === 'granted' ? ' checked' : '') + (pr.alert && perm !== 'denied' ? '' : ' disabled') + '> ' +
-        esc(perm === 'denied' ? _t('econ.desktop_denied', 'Masaüstü bildirimi tarayıcıda engelli') : _t('econ.desktop', 'Masaüstü bildirimi')) + '</label>') +
-      '</div><div class="econ-fine">' + esc(_t('econ.sub', 'Saatler: {tz} · Kaynak: Forex Factory, CryptoCraft, MetalsMine, EnergyExch', { tz: tz() || 'local' })) + ' · ' +
-      esc(_t('econ.fine', 'Uyarılar uygulama açıkken çalışır. Açıklanan sonuçlar (actual) bu takvimde yok.')) + '</div></div>';
-
+    h += footerHtml();
     var sc = p.querySelector('.econ-panel-body'), keep = sc && S.listScroll != null ? S.listScroll : null;
     p.innerHTML = h;
     sc = p.querySelector('.econ-panel-body');
@@ -440,11 +612,29 @@
     S.listScroll = sc.scrollTop;
     sc.addEventListener('scroll', function () { S.listScroll = sc.scrollTop; }, { passive: true });
   }
+  // footer: alerts on/off, lead times (up to ALERTS_MAX, e.g. 60 + 5 minutes), only inside my trading hours, desktop
+  function footerHtml() {
+    var pr = S.prefs, perm = global.Notification ? global.Notification.permission : 'unsupported', dis = pr.alert ? '' : ' disabled';
+    var h = '<div class="econ-panel-footer"><div class="econ-foot-row"><label class="econ-sw"><input type="checkbox" data-act="alert"' + (pr.alert ? ' checked' : '') + '> ' +
+      esc(_t('econ.alert', 'Haberden önce uyar')) + '</label>' +
+      '<span class="econ-leads" role="group" aria-label="' + esc(_t('econ.minutes', 'Kaç dakika önce')) + '" title="' + esc(_t('econ.leads_tip', 'En fazla 3 süre seçebilirsin')) + '">' +
+      MINUTES.map(function (m) {
+        var on = pr.alerts.indexOf(m) >= 0;
+        return '<button type="button" class="econ-lead' + (on ? ' on' : '') + '" data-act="lead" data-v="' + m + '" aria-pressed="' + on + '"' + dis + '>' + esc(_t('econ.min', '{n} dk', { n: m })) + '</button>';
+      }).join('') + '</span></div><div class="econ-foot-row">' +
+      (S.hours ? '<label class="econ-sw" title="' + esc(_t('econ.hours_tip', 'Son işlemlerinin saatlerine göre; dışında kalan haberler listede soluk görünür')) + '"><input type="checkbox" data-act="hours"' + (pr.hoursOnly ? ' checked' : '') + dis + '> ' +
+        esc(_t('econ.hours_only', 'Yalnızca işlem saatlerimde')) + '</label>' : '') +
+      (perm === 'unsupported' ? '' : '<label class="econ-sw"><input type="checkbox" data-act="desktop"' + (pr.desktop && perm === 'granted' ? ' checked' : '') + (pr.alert && perm !== 'denied' ? '' : ' disabled') + '> ' +
+        esc(perm === 'denied' ? _t('econ.desktop_denied', 'Masaüstü bildirimi tarayıcıda engelli') : _t('econ.desktop', 'Masaüstü bildirimi')) + '</label>') +
+      '</div><div class="econ-fine">' + esc(_t('econ.sub', 'Saatler: {tz} · Kaynak: Forex Factory, CryptoCraft, MetalsMine, EnergyExch', { tz: tz() || 'local' })) + ' · ' +
+      esc(_t('econ.fine', 'Uyarılar uygulama açıkken çalışır. Açıklanan sonuçlar (actual) bu takvimde yok.')) + '</div></div>';
+    return h;
+  }
   function toggle(force) {
     var p = document.getElementById('econ-panel'), b = document.getElementById('econ-btn');
     if (!p || !b) return;
     S.open = force != null ? force : !S.open;
-    S.listScroll = null; S.upCount = -1; S.openId = null;
+    S.listScroll = null; S.upCount = -1; S.openId = null; S.expanded = {}; S.showMuted = false;
     if (S.open && typeof global.closeAllNavDropdowns === 'function') { try { global.closeAllNavDropdowns('econ'); } catch (e) { /* ignore */ } }
     p.classList.toggle('open', S.open);
     b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
@@ -493,6 +683,17 @@
       }
       return;
     }
+    if (act === 'group') { S.expanded[v] = !S.expanded[v]; renderPanel(); return; }
+    if (act === 'showmuted') { S.showMuted = !S.showMuted; renderPanel(); return; }
+    if (act === 'star' || act === 'mute') {
+      var me = S.events.filter(function (x) { return x.id === v; })[0];
+      if (!me) return;
+      var mk = kindKey(me), other = act === 'star' ? 'mute' : 'star';
+      S.prefs[act] = toggleMark(S.prefs[act], mk);
+      if (S.prefs[act].indexOf(mk) >= 0) S.prefs[other] = S.prefs[other].filter(function (x) { return x !== mk; });   // one or the other
+      if (act === 'mute' && S.prefs.mute.indexOf(mk) >= 0) S.openId = null;          // the row leaves the list
+    }
+    if (act === 'lead') S.prefs.alerts = toggleAlertMinute(S.prefs, +v);
     if (act === 'impact') S.prefs.impact = v;
     if (act === 'mine') S.prefs.pairs = null;
     if (act === 'allpairs') S.prefs.pairs = [];
@@ -502,7 +703,7 @@
   function onPanelChange(ev) {
     var t = ev.target, act = t.getAttribute('data-act');
     if (act === 'alert') S.prefs.alert = t.checked;
-    if (act === 'minutes') S.prefs.minutes = +t.value;
+    if (act === 'hours') S.prefs.hoursOnly = t.checked;
     if (act === 'desktop') {
       if (!t.checked) S.prefs.desktop = false;
       else if (global.Notification) {
@@ -517,24 +718,25 @@
   }
 
   // ---------------------------------------------------------------- alerts
-  function claim(ids) {
+  // one tab delivers each alert: `check` (the alert's own keys) must be free; `keys` (it and the larger lead times) are taken
+  function claim(check, keys) {
     var a = store(ALERTED_KEY) || {}, now = Date.now(), fresh = {};
     Object.keys(a).forEach(function (k) { if (now - a[k] < 2 * 86400e3) fresh[k] = a[k]; });   // keep two days
-    if (ids.some(function (id) { return fresh[id]; })) return false;
-    ids.forEach(function (id) { fresh[id] = now; });
+    if (check.some(function (id) { return fresh[id]; })) return false;
+    keys.forEach(function (id) { fresh[id] = now; });
     store(ALERTED_KEY, fresh);
     return true;
   }
   function checkAlerts() {
     var now = Date.now();
-    dueAlerts(S.events, S.prefs, pairs(), now, store(ALERTED_KEY) || {}).forEach(function (g) {
-      if (!claim(g.events.map(function (e) { return e.id; }))) return;
+    dueAlerts(S.events, S.prefs, pairs(), now, store(ALERTED_KEY) || {}, S.hours).forEach(function (g) {
+      if (!claim(g.events.map(function (e) { return alertKey(e.id, g.mins); }), claimKeys(g, S.prefs))) return;
       var mins = Math.max(1, Math.round((g.at - now) / 60000)), gp = groupPairs(g, shownPairs());
       var title = groupTitle(g) + (gp.length ? ' · ' + gp.join(', ') : '');
       var body = _t('econ.alert_body', '{t} · {n} dk sonra ({time})', { t: title, n: mins, time: fmtTime(g.at) });
       showCard(g, body);
       if (S.prefs.desktop && global.Notification && global.Notification.permission === 'granted') {
-        try { new global.Notification(_t('econ.alert_title', 'Yaklaşan haber'), { body: body, tag: 'ww-econ-' + g.at, icon: '/favicon.svg' }); } catch (e) { /* some browsers need the SW */ }
+        try { new global.Notification(_t('econ.alert_title', 'Yaklaşan haber'), { body: body, tag: 'ww-econ-' + g.at + '-' + g.mins, icon: '/favicon.svg' }); } catch (e) { /* some browsers need the SW */ }
       }
     });
   }
@@ -554,7 +756,7 @@
   }
 
   // ---------------------------------------------------------------- loop
-  function render() { if (!mount()) return; renderBadge(); renderPanel(); }
+  function render() { if (typeof document === 'undefined' || !mount()) return; renderBadge(); renderPanel(); }
   function tick() {
     if (!mount()) return;
     renderBadge();
@@ -637,12 +839,18 @@
     },
     openPanel: function () { toggle(true); },
     detail: detailHtml,
+    // news trades (news performance): newsTag(tradeId) -> { e: event id, t: "USD Non-Farm Employment Change" } or null;
+    // loadPerf() asks for them (cached 10 minutes); window event "ww:econ-perf" when they arrive.
+    newsTag: function (id) { return S.perf && S.perf.tagged && id != null ? S.perf.tagged[String(id)] || null : null; },
+    loadPerf: function () { return loadPerf(false); },
   };
 
   global.WWEcon = { ready: true, reload: function () { return load(true); }, open: function () { toggle(true); },
     range: api.range, visible: api.visible, describe: api.describe, detail: api.detail, reveal: api.reveal, ask: api.ask, canAsk: api.canAsk, dayKey: api.dayKey, split: api.split, filterLabel: api.filterLabel,
+    newsTag: api.newsTag, loadPerf: api.loadPerf,
     _test: { cleanPrefs: cleanPrefs, activePairs: activePairs, affects: affects, moves: moves, marketOf: marketOf, passes: passes, togglePair: togglePair, nextGroup: nextGroup,
-      countdown: countdown, sourceDay: sourceDay, dueAlerts: dueAlerts, splitByRelease: splitByRelease, groupTitle: groupTitle, groupMore: groupMore, groupPairs: groupPairs } };
+      countdown: countdown, sourceDay: sourceDay, dueAlerts: dueAlerts, splitByRelease: splitByRelease, groupTitle: groupTitle, groupMore: groupMore, groupPairs: groupPairs,
+      claimKeys: claimKeys, toggleAlertMinute: toggleAlertMinute, toggleMark: toggleMark, offHours: offHours, weekSummary: weekSummary, sameTimeGroups: sameTimeGroups, historyFor: historyFor, kindKey: kindKey } };
   if (typeof document === 'undefined') return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   try { global.dispatchEvent(new CustomEvent('ww:econ-ready')); } catch (e) { /* old browsers */ }

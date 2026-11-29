@@ -53,7 +53,8 @@ import { resolveActions, applyAction } from '../_shared/actions.ts';
 import { backtestContext } from '../_shared/backtest-context.ts';
 import { resolveCoach, coachIntro, suggestCoach, type Coach } from '../_shared/coach-personas.ts';
 import { runChain, modelHealth } from '../_shared/model-chain.ts';
-import { readCalendar } from '../_shared/econ-feed.ts';
+import { readCalendar, loadHighEvents } from '../_shared/econ-feed.ts';
+import { newsPerformance, coachNewsPerformance, NEWS_HISTORY_FROM } from '../_shared/news-perf.ts';
 import { coachCalendar } from '../_shared/econ-calendar.ts';
 import { normalizeUsage, promptParts } from '../_shared/token-usage.ts';
 import { OPENROUTER_URL, isOpenRouter, openRouterChain, chatMessages, chatRequest, createChatBuilder, chatOutcome } from '../_shared/openrouter-stream.ts';
@@ -504,8 +505,8 @@ serve(async (req: Request) => {
   async function run(send: (event: string, data: unknown) => void): Promise<Outcome> {
     try {
       const t0 = Date.now();
-      const [loaded, daily, cal] = await Promise.all([loadContext(admin, user!.id, scopeJournal, tz), coachDaily(admin, user!.id, tz).catch(() => null),
-        readCalendar(admin).catch(() => null)]);
+      const [loaded, daily, cal, newsHist] = await Promise.all([loadContext(admin, user!.id, scopeJournal, tz), coachDaily(admin, user!.id, tz).catch(() => null),
+        readCalendar(admin).catch(() => null), loadHighEvents(admin, NEWS_HISTORY_FROM).catch(() => null)]);
       const tCtx = Date.now();
       if (!loaded) { await refund(); return { ok: false, code: 'SERVER', message: 'Could not read the journal.', status: 500 }; }
       const context = loaded.summary;
@@ -518,6 +519,10 @@ serve(async (req: Request) => {
       // upcoming economic news (Forex Factory, _shared/econ-calendar.ts) in the currencies of the member's recent symbols
       if (cal) {
         context.economic_calendar = coachCalendar(cal.events, loaded.trades.slice(0, 300).map((t: any) => String(t.symbol || '')), Date.now(), tz, cal.fetchedAt);
+        // how the member's trades did around high-impact news (_shared/news-perf.ts), for "haber saatlerinde kazanma oranım"
+        if (newsHist && newsHist.length) {
+          try { (context.economic_calendar as any).my_news_performance = coachNewsPerformance(newsPerformance(loaded.trades, newsHist)); } catch (_) { /* optional */ }
+        }
       }
 
       // earlier messages: the last 20-25 (never fewer than the 20 sent before), the window's start snapped in steps

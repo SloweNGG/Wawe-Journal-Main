@@ -196,6 +196,50 @@ body.light-theme .econ-d-link { color: var(--ac-d1); }
 .econ-d-foot .econ-d-link { margin-top: 0; }
 @media (max-width: 374px) { .econ-d-stats { grid-template-columns: 1fr 1fr; } }
 
+/* ── the member's history on a news detail, star / mute ── */
+.econ-d-hist { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(127,127,127,.18); background: rgba(127,127,127,.06); }
+.econ-d-hist b { display: block; font-size: 11px; font-weight: 700; color: var(--text); }
+.econ-d-hist p { margin: 3px 0 0; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.econ-d-hist.neg p { color: var(--red, #ef4444); }
+.econ-d-hist.pos p { color: var(--green, #22c55e); }
+.econ-d-hist small { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); line-height: 1.35; }
+.econ-d-marks { display: inline-flex; gap: 6px; margin-left: auto; }
+.econ-mark { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 99px; cursor: pointer;
+  font: 600 11px/1 var(--font); color: var(--muted); background: rgba(127,127,127,.08); border: 1px solid rgba(127,127,127,.2); }
+.econ-mark:hover { color: var(--text); border-color: rgba(127,127,127,.35); }
+.econ-mark:focus-visible { outline: 2px solid rgba(var(--ac-rgb), .6); outline-offset: 1px; }
+.econ-mark.on { color: var(--ac-l2); background: rgba(var(--ac-rgb), .12); border-color: rgba(var(--ac-rgb), .35); }
+.econ-mark.on[data-act="star"] svg { fill: currentColor; }
+body.light-theme .econ-mark.on { color: var(--ac-d1); }
+.econ-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; color: var(--econ-medium); }
+.econ-star svg { fill: currentColor; width: 11px; height: 11px; }
+
+/* ── the week strip, rows outside the trading hours, muted rows, same-time groups ── */
+.econ-week { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 4px 2px; padding: 7px 9px; border-radius: 9px;
+  background: rgba(var(--ac-rgb), .07); border: 1px solid rgba(var(--ac-rgb), .16); font-size: 11px; color: var(--muted); line-height: 1.35; }
+.econ-week > span + span::before { content: '·'; margin-right: 6px; opacity: .6; }
+.econ-week > span:first-child { color: var(--text); font-weight: 600; }
+.econ-w-perf { font-weight: 600; font-variant-numeric: tabular-nums; }
+.econ-w-perf.neg { color: var(--red, #ef4444); }
+.econ-w-perf.pos { color: var(--green, #22c55e); }
+.econ-w-muted { margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer; font: 600 11px/1.35 var(--font); color: var(--ac-l2); }
+.econ-w-muted:hover { text-decoration: underline; }
+body.light-theme .econ-w-muted { color: var(--ac-d1); }
+.econ-row.off:not(.open) .econ-title, .econ-row.off:not(.open) .econ-ccy, .econ-row.off:not(.open) .econ-time { opacity: .55; }
+.econ-row.muted { opacity: .5; }
+.econ-row.muted .econ-title { text-decoration: line-through; text-decoration-color: rgba(127,127,127,.6); }
+.econ-more-row { display: block; width: calc(100% - 12px); margin: -2px 6px 3px 92px; padding: 3px 0 5px; text-align: left; background: none; border: 0; cursor: pointer;
+  font: 600 10.5px/1.35 var(--font); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: auto; max-width: calc(100% - 98px); }
+.econ-more-row:hover { color: var(--text); }
+.econ-more-row:focus-visible { outline: 2px solid rgba(var(--ac-rgb), .6); outline-offset: 1px; border-radius: 4px; }
+.econ-leads { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.econ-lead { padding: 3px 7px; border-radius: 99px; cursor: pointer; font: 600 10.5px/1.2 var(--font); color: var(--muted);
+  background: rgba(127,127,127,.08); border: 1px solid rgba(127,127,127,.2); font-variant-numeric: tabular-nums; }
+.econ-lead.on { color: var(--ac-l2); background: rgba(var(--ac-rgb), .16); border-color: rgba(var(--ac-rgb), .4); }
+body.light-theme .econ-lead.on { color: var(--ac-d1); }
+.econ-lead:disabled { opacity: .5; cursor: default; }
+.econ-foot-row + .econ-foot-row { margin-top: 5px; }
+
 /* footer = .bell-panel-footer */
 .econ-panel-footer {
   padding: 8px 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); background: rgba(0, 0, 0, 0.22); flex-shrink: 0; font-size: 11.5px; color: var(--text);

@@ -909,7 +909,7 @@
         : '';
       var delBtn = isBt ? '' : '<button type="button" class="btn-icon del" onclick="deleteTrade(\'' + t.id + '\')" title="' + deleteTitle + '" aria-label="' + deleteTitle + '"><i data-lucide="trash-2"></i></button>';
 
-      rows += '\n        <tr onclick="toggleNote(\'' + t.id + '\')">\n          ' + selectCell + '\n          <td>\n            <div class="symbol-cell">\n              <span class="row-indicator ' + indClass + '"></span>\n              <span class="symbol-text">' + safeSymbol + '</span>' + btBadge + '\n            </div>\n          </td>\n          <td>' + (t.direction === 'LONG' || t.direction === 'BUY' ? '<span class="badge-long">LONG</span>' : '<span class="badge-short">SHORT</span>') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.lot ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.entry_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.exit_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.stop_loss ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.take_profit ?? '—') + '</td>\n          <td>' + pnlStr + '</td>\n          <td>' + rrStr + '</td>\n          <td>' + (strategyName !== '—' ? '<span class="strategy-badge" title="' + safeStrategy + '">' + safeStrategy + '</span>' : '—') + '</td>\n          <td class="trade-date-time" style="font-variant-numeric:tabular-nums;">' + dateTimeStr + '</td>\n          <td onclick="event.stopPropagation()">\n            <div class="tt-actions">\n              <button type="button" class="btn-icon" onclick="openEdit(\'' + t.id + '\')" title="' + editTitle + '" aria-label="' + editTitle + '"><i data-lucide="pencil"></i></button>\n              ' + delBtn + '\n            </div>\n          </td>\n        </tr>\n        <tr id="note-row-' + t.id + '" style="display:none;" class="trade-note-row">\n          <td colspan="13">\n            <strong class="trade-note-label"><i data-lucide="sticky-note"></i>' + notesLabel + '</strong>\n            ' + (hasNote ? safeNotes : '<span style="opacity:0.5;">' + noNotesText + '</span>') + '\n          </td>\n        </tr>\n      ';
+      rows += '\n        <tr data-tid="' + t.id + '" onclick="toggleNote(\'' + t.id + '\')">\n          ' + selectCell + '\n          <td>\n            <div class="symbol-cell">\n              <span class="row-indicator ' + indClass + '"></span>\n              <span class="symbol-text">' + safeSymbol + '</span>' + btBadge + '\n            </div>\n          </td>\n          <td>' + (t.direction === 'LONG' || t.direction === 'BUY' ? '<span class="badge-long">LONG</span>' : '<span class="badge-short">SHORT</span>') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.lot ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.entry_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.exit_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.stop_loss ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.take_profit ?? '—') + '</td>\n          <td>' + pnlStr + '</td>\n          <td>' + rrStr + '</td>\n          <td>' + (strategyName !== '—' ? '<span class="strategy-badge" title="' + safeStrategy + '">' + safeStrategy + '</span>' : '—') + '</td>\n          <td class="trade-date-time" style="font-variant-numeric:tabular-nums;">' + dateTimeStr + '</td>\n          <td onclick="event.stopPropagation()">\n            <div class="tt-actions">\n              <button type="button" class="btn-icon" onclick="openEdit(\'' + t.id + '\')" title="' + editTitle + '" aria-label="' + editTitle + '"><i data-lucide="pencil"></i></button>\n              ' + delBtn + '\n            </div>\n          </td>\n        </tr>\n        <tr id="note-row-' + t.id + '" style="display:none;" class="trade-note-row">\n          <td colspan="13">\n            <strong class="trade-note-label"><i data-lucide="sticky-note"></i>' + notesLabel + '</strong>\n            ' + (hasNote ? safeNotes : '<span style="opacity:0.5;">' + noNotesText + '</span>') + '\n          </td>\n        </tr>\n      ';
     }
     return '\n      <div style="overflow-x:auto;">\n        <table class="ww-table">\n          <thead>\n            <tr>\n              <th style="width:36px;">' + (anySelectable ? '<input type="checkbox" class="trade-checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this)">' : '') + '</th>\n              <th>' + _t('trades.th_symbol') + '</th><th>' + _t('trades.th_direction') + '</th><th>' + _t('trades.th_lot') + '</th><th>' + _t('trades.th_entry') + '</th><th>' + _t('trades.th_exit') + '</th><th>' + _t('trades.th_sl') + '</th><th>' + _t('trades.th_tp') + '</th><th>' + _t('trades.th_pnl') + '</th><th>' + _t('trades.th_rr') + '</th><th>' + _t('trades.th_strategy') + '</th><th>' + _t('trades.th_date') + '</th><th style="width:70px;"></th>\n            </tr>\n          </thead>\n          <tbody>' + rows + '</tbody>\n        </table>\n      </div>\n    ';
   }
@@ -1043,7 +1043,33 @@
     if (typeof i18n !== 'undefined' && i18n.apply) i18n.apply();
     refreshIcons();
     renderPagination();
+    decorateNewsTrades();
   }
+
+  // Haber işlemi etiketi (ekonomik takvim, haber performansı): yüksek etkili ve paritesini etkileyen bir haberin 15 dk
+  // öncesi ile 30 dk sonrası arasında kapanan / açık olan işlemler. Liste WWEcon.newsTag ile işaretlenir; veri gelince
+  // ('ww:econ-perf') tablo yeniden çizilmeden yerinde eklenir (seçim ve açık notlar korunur).
+  function decorateNewsTrades() {
+    var E = window.WWEcon;
+    if (!E || typeof E.newsTag !== 'function') return;
+    var wrap = safeEl('table-wrap');
+    if (!wrap) return;
+    var label = _tf('trades.news_badge', 'Haber');
+    wrap.querySelectorAll('tr[data-tid], .trade-card[data-id]').forEach(function (el) {
+      var id = el.getAttribute('data-tid') || el.getAttribute('data-id');
+      var tag = E.newsTag(id), host = el.querySelector('.symbol-cell') || el.querySelector('.trade-card-header');
+      if (!host || !tag || host.querySelector('.badge-news')) return;
+      var b = document.createElement('span');
+      b.className = 'badge-news';
+      b.textContent = label;
+      b.title = _tf('trades.news_badge_tip', '{news} haberinin yakınında', { news: tag.t });
+      var sym = host.querySelector('.symbol-text');
+      if (sym && sym.nextSibling) host.insertBefore(b, sym.nextSibling); else host.appendChild(b);
+    });
+  }
+  PAGE.on(window, 'ww:econ-perf', decorateNewsTrades);
+  PAGE.on(window, 'ww:econ-ready', function () { if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf(); });
+  if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf();
 
   // ============================================================
   // İŞLEM SİLME

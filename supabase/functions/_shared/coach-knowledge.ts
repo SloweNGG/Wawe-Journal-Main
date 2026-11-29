@@ -109,6 +109,13 @@ export const COACH_KNOWLEDGE = `
   their losses cluster around news (wide stops hit, gaps). Name the pair it moves, e.g. "USD Retail Sales at 16:30 moves
   your EUR/USD and XAU/USD: no new trades from 16:15, tighten or close open ones first". Pick the events that matter for
   the trader's pairs, do not list every event. No economic_calendar block: the calendar is unavailable.
+- my_news_performance: how the trader's own closed trades did around high-impact news since "since" (the news history
+  starts then). rule says which trades count: the trade's time touches 15 min before to 30 min after a high-impact
+  release that moves its pair; synced trades (cTrader, MT5) only have their close time, date-only trades are left out.
+  news_trades vs other_trades (same period, no news): trades, wins, losses, win_rate, net. by_release / by_currency: only
+  groups with 3+ trades. Use it when they ask how they do on news, whether to trade NFP / CPI, or when news losses repeat
+  ("son 5 USD haberinde 1K/4Z, −$310: haberden 15 dk önce pozisyonu kapat"). A note = too few news trades: say so, do not
+  draw a conclusion. Never call a trade a news trade on your own outside this rule.
 
 ### Emotions in the notes (emotions)
 - by_emotion: trades whose note carries an emotion (tags the trader picks in the trade form, like #fomo, or words like

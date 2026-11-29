@@ -146,6 +146,13 @@
   border: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent);
 }
 .trade-card-header .badge-backtest { margin-left: 0; flex-shrink: 0; }
+/* haber işlemi (ekonomik takvim, haber performansı): yüksek etkili haberin yakınında kapanan / açık olan işlem */
+.badge-news {
+  display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-family: var(--font);
+  font-weight: 600; letter-spacing: 0.02em; line-height: 1.4; white-space: nowrap; vertical-align: middle; cursor: help;
+  color: var(--red); background: var(--red-bg); border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+}
+.trade-card-header .badge-news { margin-left: 0; flex-shrink: 0; }
 #edit-modal .edit-bt-note { font-size: 12px; color: var(--yellow); background: var(--yellow-bg); border: 1px solid color-mix(in srgb, var(--yellow) 30%, transparent); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0 0 0.85rem; }
 #edit-modal.is-backtest .field :disabled { opacity: 0.55; cursor: not-allowed; }
 

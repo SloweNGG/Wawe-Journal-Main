@@ -11,13 +11,20 @@
 //   The data is Forex Factory's weekly export cached in public.econ_events (migration 202611170001); a call refreshes it
 //   when it is older than 30 minutes (_shared/econ-feed.ts: one refresh at a time, at most one try per 5 minutes).
 //   covers_until: the last event the export has; the export only has this week, so after it nothing is known yet.
+//   active_hours: 24 numbers (UTC hours, 1 = the member trades then, ±1 hour) from the last 300 trades with a real time,
+//   null with fewer than 20 (_shared/news-perf.ts activeHours): the panel dims news outside them.
+//   POST { perf: true }: { ok, perf } instead: how the member's trades since 2026-11-15 did around high-impact news
+//   (_shared/news-perf.ts newsPerformance: totals, per release kind and currency, the news trades' ids for the tags on the
+//   trades list and the calendar). Asked when the panel opens (cached in the browser 10 minutes).
 // Security: a signed-in member is required (the data is public, the refresh is not something to hand to anyone);
 // the tables are service-role only. verify_jwt stays on.
 
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders, jsonRes } from '../_shared/ctrader.ts';
-import { ensureFresh, loadEvents } from '../_shared/econ-feed.ts';
+import { ensureFresh, loadEvents, loadHighEvents } from '../_shared/econ-feed.ts';
+import { activeHours, newsPerformance, NEWS_HISTORY_FROM } from '../_shared/news-perf.ts';
+import { readPaged } from '../_shared/paged.ts';
 import { memberPairs, pairOf, PAIR_CATALOG, parseRange } from '../_shared/econ-calendar.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
@@ -42,13 +49,24 @@ serve(async (req: Request) => {
 
   try {
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+    if (body && body.perf === true) {
+      // trade_date is the entry for manual trades and the close for synced ones: a week of margin before the history
+      const since = new Date(Date.parse(NEWS_HISTORY_FROM) - 7 * 86400e3).toISOString();
+      const [events, trades] = await Promise.all([
+        loadHighEvents(admin, NEWS_HISTORY_FROM),
+        readPaged((a, b) => admin.from('trades').select('id, symbol, trade_date, exit_date, pnl, exit_price, platform_source').eq('user_id', user.id)
+          .gte('trade_date', since).order('trade_date', { ascending: false }).range(a, b), 5000),
+      ]);
+      if (!trades) return jsonRes({ ok: false, code: 'SERVER' }, 500, { ...cors, 'Cache-Control': 'no-store' });
+      return jsonRes({ ok: true, perf: newsPerformance(trades, events) }, 200, { ...cors, 'Cache-Control': 'private, max-age=60' });
+    }
     const state = await ensureFresh(admin);
     if (!state) return jsonRes({ ok: false, code: 'NOT_CONFIGURED' }, 503, cors);
     const now = Date.now();
     const [events, { data: trades }] = await Promise.all([
       range ? loadEvents(admin, new Date(range.from).toISOString(), new Date(range.to).toISOString())
         : loadEvents(admin, new Date(now - 86400e3).toISOString(), new Date(now + 14 * 86400e3).toISOString()),
-      admin.from('trades').select('symbol').eq('user_id', user.id).order('trade_date', { ascending: false }).limit(300),
+      admin.from('trades').select('symbol, trade_date, exit_date, exit_price, platform_source').eq('user_id', user.id).order('trade_date', { ascending: false }).limit(300),
     ]);
     return jsonRes({
       ok: true, events,
@@ -56,6 +74,7 @@ serve(async (req: Request) => {
       covers_until: events.length ? events[events.length - 1].event_at : null,
       pairs: memberPairs((trades || []).map((t: any) => String(t.symbol || ''))),
       catalog: PAIR_CATALOG.map(pairOf),
+      active_hours: activeHours((trades || []) as any[]),
     }, 200, { ...cors, 'Cache-Control': 'private, max-age=60' });
   } catch (_) {
     console.error('econ-calendar error');
