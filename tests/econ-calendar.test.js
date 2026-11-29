@@ -240,7 +240,7 @@ describe('econ-calendar: navbar badge helpers', () => {
   const mine = [{ label: 'EUR/USD', currencies: ['EUR', 'USD'], market: 'fx' }, { label: 'XAU/USD', currencies: ['USD'], market: 'metals' }];
   const catalog = [{ label: 'GBP/USD', currencies: ['GBP', 'USD'], market: 'fx' }, { label: 'USD/JPY', currencies: ['USD', 'JPY'], market: 'fx' }];
   it('prefs are cleaned (old currency filters dropped)', () => {
-    const base = { hoursOnly: false, star: [], mute: [] };
+    const base = { hoursOnly: false, star: [], mute: [], push: false, brief: false, ts: 0 };
     assert.deepEqual(E.cleanPrefs(null), { impact: 'high', pairs: null, alert: true, minutes: 15, alerts: [15], desktop: false, ...base });
     assert.deepEqual(E.cleanPrefs({ impact: 'x', ccys: ['EUR'], pairs: ['EUR/USD', 'bad pair!', 3], minutes: 7, alert: false, desktop: true }),
       { impact: 'high', pairs: ['EUR/USD'], alert: false, minutes: 15, alerts: [15], desktop: true, ...base });

@@ -256,8 +256,8 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ⭐ Yönetici telefon bildirimleri (Web Push; gönderen: Edge Function admin-notify ve ödeme webhook'ları).
-// Yük: { title, body, url, tag }. Abonelik yalnızca admin panelinden açılır; diğer kullanıcılara push gelmez.
+// ⭐ Web Push: yönetici bildirimleri (admin-notify ve ödeme webhook'ları; abonelik admin panelinden) ve üyelerin ekonomik
+// takvim uyarıları (econ-push; abonelik takvim panelinden, url /dashboard?econ=1 paneli açar). Yük: { title, body, url, tag }.
 self.addEventListener('push', (event) => {
   let data = {};
   try {

@@ -104,6 +104,9 @@
       hoursOnly: p.hoursOnly === true,
       star: cleanMarks(p.star),
       mute: cleanMarks(p.mute),
+      push: p.push === true,
+      brief: p.brief === true,
+      ts: typeof p.ts === 'number' && isFinite(p.ts) ? p.ts : 0,
     };
   }
   function kindKey(e) { return e.currency + '|' + e.title; }
@@ -263,8 +266,111 @@
   // ---------------------------------------------------------------- state
   var S = { events: [], mine: [], catalog: [], coversUntil: null, fetchedAt: 0, loading: false, error: false, open: false,
     prefs: cleanPrefs(store(PREF_KEY)), timer: null, tickSig: '', listScroll: null, openId: null,
-    hours: null, perf: null, perfAt: 0, perfTried: 0, perfP: null, expanded: {}, showMuted: false };
-  function savePrefs() { S.prefs = cleanPrefs(S.prefs); store(PREF_KEY, S.prefs); changed(); }
+    hours: null, propMin: 0, perf: null, perfAt: 0, perfTried: 0, perfP: null, expanded: {}, showMuted: false };
+  function savePrefs() { S.prefs = cleanPrefs(S.prefs); S.prefs.ts = Date.now(); store(PREF_KEY, S.prefs); changed(); syncRemote(); }
+
+  // ---------------------------------------------------------------- settings on the account (user_profiles.econ_prefs)
+  // Migration 202611290001: the same settings on every device, and what econ-push needs to send alerts with the app
+  // closed (the member's pair labels, trading hours, time zone, language). Newer side wins (ts). Without the column
+  // (older database) the settings stay in this browser only.
+  var remote = { uid: null, loaded: false, timer: null, sig: '', off: false };
+  function remoteBody() {
+    return Object.assign({}, S.prefs, { v: 1, tz: tz() || 'UTC', lang: lang(), mine: S.mine.map(function (p) { return p.label; }).slice(0, 8), hours: S.hours });
+  }
+  function loadRemote() {
+    if (remote.loaded || remote.off || !global.sb || typeof global.sb.from !== 'function') return Promise.resolve();
+    return session().then(function (s) {
+      if (!s || !s.user) return;
+      remote.uid = s.user.id;
+      return global.sb.from('user_profiles').select('econ_prefs').eq('id', s.user.id).maybeSingle().then(function (r) {
+        if (r.error) { remote.off = true; return; }                        // no column yet: this browser only
+        remote.loaded = true;
+        var rp = r.data && r.data.econ_prefs;
+        if (rp && typeof rp === 'object' && (+rp.ts || 0) > (S.prefs.ts || 0)) {
+          S.prefs = cleanPrefs(rp); store(PREF_KEY, S.prefs); S.tickSig = ''; render(); changed();
+        } else if (S.prefs.ts && (!rp || (+rp.ts || 0) < S.prefs.ts)) syncRemote();
+      });
+    }).catch(function () { /* offline: retry on the next start */ });
+  }
+  function syncRemote(now) {
+    if (remote.off || !remote.uid || !remote.loaded) return;
+    clearTimeout(remote.timer);
+    remote.timer = setTimeout(function () {
+      var body = remoteBody(), sig = JSON.stringify(body);
+      if (sig === remote.sig) return;
+      remote.sig = sig;
+      global.sb.from('user_profiles').update({ econ_prefs: body }).eq('id', remote.uid).then(function (r) { if (r && r.error) remote.sig = ''; }, function () { remote.sig = ''; });
+    }, now ? 0 : 1500);
+  }
+  // with push on, econ-push reads the pairs and hours from the account: keep them current when the calendar reloads
+  function syncDerived() {
+    if (!S.prefs.push || !remote.loaded) return;
+    var cur = JSON.stringify([S.mine.map(function (p) { return p.label; }).slice(0, 8), S.hours, tz(), lang()]);
+    if (cur !== remote.derived) { remote.derived = cur; syncRemote(); }
+  }
+
+  // ---------------------------------------------------------------- Web Push on this device (econ-push Edge Function)
+  // "Uygulama kapalıyken de bildir": the browser's PushSubscription goes to econ-push; the cron job sends the alerts
+  // (_shared/econ-push.ts, the same rules as here). state: unknown (not checked yet), on / off (this device), na (not
+  // possible here: no Push API, e.g. iPhone Safari outside the home-screen app, or econ-push not deployed).
+  var PUSH = { state: 'unknown', busy: false, checked: false, key: null };
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in global && 'Notification' in global; }
+  function pushFn(action, extra) {
+    return session().then(function (s) {
+      if (!s) throw new Error('auth');
+      return fetch(endpoint() + '/functions/v1/econ-push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: anonKey() },
+        body: JSON.stringify(Object.assign({ action: action }, extra || {})) });
+    }).then(function (r) {
+      if (r.status === 404) throw new Error('missing');
+      return r.json().then(function (j) { if (!r.ok || !j || !j.ok) throw new Error((j && j.code) || 'http'); return j; });
+    });
+  }
+  function b64urlToBytes(str) {
+    var b = String(str || '').replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b + '==='.slice((b.length + 3) % 4)), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function currentSub() {
+    return navigator.serviceWorker.getRegistration('/').then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; });
+  }
+  function checkPush() {
+    if (PUSH.checked) return;
+    PUSH.checked = true;
+    if (!pushSupported()) { PUSH.state = 'na'; return; }
+    currentSub().then(function (sub) {
+      return pushFn('config', { endpoint: sub ? sub.endpoint : '' }).then(function (c) {
+        PUSH.key = c.publicKey || null;
+        PUSH.state = !c.configured || !c.publicKey ? 'na' : (sub && c.thisDevice ? 'on' : 'off');
+      });
+    }).catch(function () { PUSH.state = 'na'; }).then(function () { if (S.open) renderPanel(); });
+  }
+  function enablePush() {
+    if (PUSH.busy || !PUSH.key) return;
+    PUSH.busy = true; renderPanel();
+    Promise.resolve(global.Notification.permission === 'granted' ? 'granted' : global.Notification.requestPermission()).then(function (perm) {
+      if (perm !== 'granted') throw new Error(perm === 'denied' ? 'denied' : 'dismissed');
+      return navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; });
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(PUSH.key) });
+      });
+    }).then(function (sub) { return pushFn('subscribe', { subscription: sub.toJSON() }); })
+      .then(function () { PUSH.state = 'on'; S.prefs.push = true; savePrefs(); syncRemote(true); toast(_t('econ.push_on', 'Haber uyarıları bu cihaza, uygulama kapalıyken de gelecek.'), 'success'); })
+      .catch(function (e) { toast(e && e.message === 'denied' ? _t('econ.push_denied', 'Bildirim izni tarayıcıda engelli. Site ayarlarından izin verebilirsin.') : _t('econ.push_failed', 'Bildirim açılamadı. Biraz sonra tekrar dene.'), 'error'); })
+      .then(function () { PUSH.busy = false; renderPanel(); });
+  }
+  function disablePush() {
+    if (PUSH.busy) return;
+    PUSH.busy = true; renderPanel();
+    currentSub().then(function (sub) {
+      if (!sub) return null;
+      return pushFn('unsubscribe', { endpoint: sub.endpoint }).catch(function () { return null; }).then(function () { return sub.unsubscribe(); });
+    }).then(function () { return pushFn('config', {}).catch(function () { return { devices: 0 }; }); })
+      .then(function (c) { PUSH.state = 'off'; if (!c || !c.devices) { S.prefs.push = false; savePrefs(); } })
+      .catch(function () { /* keep the state */ })
+      .then(function () { PUSH.busy = false; renderPanel(); });
+  }
+  function toast(msg, kind) { try { if (typeof global.showToast === 'function') global.showToast(msg, kind || 'info'); } catch (e) { /* no toast here */ } }
   function pairs() { return activePairs(S.prefs, S.mine, S.catalog); }
   // pairs shown under each event: the active filter, else the member's own
   function shownPairs() { var p = pairs(); return p.length ? p : S.mine; }
@@ -277,6 +383,7 @@
     S.mine = cleanPairs(d.pairs); S.catalog = cleanPairs(d.catalog);
     S.coversUntil = d.covers_until || null; S.error = false;
     S.hours = Array.isArray(d.active_hours) && d.active_hours.length === 24 ? d.active_hours.map(function (v) { return v ? 1 : 0; }) : null;
+    S.propMin = Math.max(0, Math.min(30, Math.round(+d.prop_news_minutes) || 0));       // strictest prop news rule, minutes
   }
 
   // ---------------------------------------------------------------- news performance (econ-calendar { perf: true })
@@ -332,8 +439,8 @@
           S.loading = false;
           if (!j || !j.ok || !Array.isArray(j.events)) { S.error = !S.events.length; render(); return; }
           apply(j); S.fetchedAt = Date.now();
-          store(CACHE_KEY, { at: S.fetchedAt, events: j.events, covers_until: S.coversUntil, pairs: j.pairs || [], catalog: j.catalog || [], active_hours: j.active_hours || null });
-          S.tickSig = ''; render(); changed();
+          store(CACHE_KEY, { at: S.fetchedAt, events: j.events, covers_until: S.coversUntil, pairs: j.pairs || [], catalog: j.catalog || [], active_hours: j.active_hours || null, prop_news_minutes: j.prop_news_minutes || 0 });
+          S.tickSig = ''; render(); changed(); syncDerived();
         });
     }).catch(function () { S.loading = false; S.error = !S.events.length; render(); });
   }
@@ -452,6 +559,9 @@
       if (ex.read) h += '<div class="econ-d-sec"><b>' + esc(_t('econ.d_read', 'Nasıl okunur?')) + '</b><p>' + esc(ex.read) + '</p></div>';
     } else {
       h += '<p class="econ-d-note">' + esc(I || infoFailed ? _t('econ.d_no_info', 'Bu gösterge için hazır bir açıklama yok.') : _t('econ.loading', 'Yükleniyor…')) + '</p>';
+    }
+    if (S.propMin && e.impact === 'high' && hit.length) {
+      h += '<p class="econ-d-prop">' + esc(_t('econ.d_prop', 'Prop kuralı: {from}–{to} arası işlem yok', { from: fmtTime(t - S.propMin * 60e3), to: fmtTime(t + S.propMin * 60e3) })) + '</p>';
     }
     if (hit.length) h += '<div class="econ-d-pairs"><span>' + esc(_t('econ.d_pairs', 'Etkileyebileceği pariteler')) + '</span>' + hit.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</div>';
     // the member's own trades around this kind of news (news performance); asked on the first detail
@@ -626,8 +736,18 @@
         esc(_t('econ.hours_only', 'Yalnızca işlem saatlerimde')) + '</label>' : '') +
       (perm === 'unsupported' ? '' : '<label class="econ-sw"><input type="checkbox" data-act="desktop"' + (pr.desktop && perm === 'granted' ? ' checked' : '') + (pr.alert && perm !== 'denied' ? '' : ' disabled') + '> ' +
         esc(perm === 'denied' ? _t('econ.desktop_denied', 'Masaüstü bildirimi tarayıcıda engelli') : _t('econ.desktop', 'Masaüstü bildirimi')) + '</label>') +
-      '</div><div class="econ-fine">' + esc(_t('econ.sub', 'Saatler: {tz} · Kaynak: Forex Factory, CryptoCraft, MetalsMine, EnergyExch', { tz: tz() || 'local' })) + ' · ' +
-      esc(_t('econ.fine', 'Uyarılar uygulama açıkken çalışır. Açıklanan sonuçlar (actual) bu takvimde yok.')) + '</div></div>';
+      '</div>';
+    // push on this device (app closed) + the Monday brief: only where the browser and the server can do it
+    if (PUSH.state === 'on' || PUSH.state === 'off') {
+      var on = PUSH.state === 'on', pb = PUSH.busy ? ' disabled' : '';
+      h += '<div class="econ-foot-row"><label class="econ-sw" title="' + esc(_t('econ.push_tip', 'Telefonda ana ekrana eklenmiş uygulamada da çalışır')) + '"><input type="checkbox" data-act="push"' + (on ? ' checked' : '') + pb + '> ' +
+        esc(_t('econ.push', 'Uygulama kapalıyken de bildir (bu cihaz)')) + '</label>' +
+        (on ? '<label class="econ-sw"><input type="checkbox" data-act="brief"' + (pr.brief ? ' checked' : '') + pb + '> ' + esc(_t('econ.brief', 'Pazartesi 08:00 hafta özeti')) + '</label>' +
+          '<button type="button" class="econ-lead" data-act="push-test"' + pb + '>' + esc(_t('econ.push_test', 'Dene')) + '</button>' : '') + '</div>';
+    }
+    h += '<div class="econ-fine">' + esc(_t('econ.sub', 'Saatler: {tz} · Kaynak: Forex Factory, CryptoCraft, MetalsMine, EnergyExch', { tz: tz() || 'local' })) + ' · ' +
+      esc(PUSH.state === 'on' ? _t('econ.fine_push', 'Uyarılar bu cihaza uygulama kapalıyken de gelir. Açıklanan sonuçlar (actual) bu takvimde yok.')
+        : _t('econ.fine', 'Uyarılar uygulama açıkken çalışır. Açıklanan sonuçlar (actual) bu takvimde yok.')) + '</div></div>';
     return h;
   }
   function toggle(force) {
@@ -638,7 +758,7 @@
     if (S.open && typeof global.closeAllNavDropdowns === 'function') { try { global.closeAllNavDropdowns('econ'); } catch (e) { /* ignore */ } }
     p.classList.toggle('open', S.open);
     b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
-    if (S.open) { renderPanel(); if (Date.now() - S.fetchedAt > CACHE_MS) load(true).then(renderPanel); }
+    if (S.open) { checkPush(); renderPanel(); if (Date.now() - S.fetchedAt > CACHE_MS) load(true).then(renderPanel); }
   }
   // hands the question to the coach; the panel closes only when the coach took it (false: no coach panel on this page)
   function askCoach(text) {
@@ -684,6 +804,11 @@
       return;
     }
     if (act === 'group') { S.expanded[v] = !S.expanded[v]; renderPanel(); return; }
+    if (act === 'push-test') {
+      pushFn('test').then(function (r) { toast(r.sent ? _t('econ.push_test_ok', 'Deneme bildirimi gönderildi.') : _t('econ.push_failed', 'Bildirim açılamadı. Biraz sonra tekrar dene.'), r.sent ? 'success' : 'error'); },
+        function () { toast(_t('econ.push_failed', 'Bildirim açılamadı. Biraz sonra tekrar dene.'), 'error'); });
+      return;
+    }
     if (act === 'showmuted') { S.showMuted = !S.showMuted; renderPanel(); return; }
     if (act === 'star' || act === 'mute') {
       var me = S.events.filter(function (x) { return x.id === v; })[0];
@@ -704,6 +829,8 @@
     var t = ev.target, act = t.getAttribute('data-act');
     if (act === 'alert') S.prefs.alert = t.checked;
     if (act === 'hours') S.prefs.hoursOnly = t.checked;
+    if (act === 'push') { if (t.checked) enablePush(); else disablePush(); return; }
+    if (act === 'brief') S.prefs.brief = t.checked;
     if (act === 'desktop') {
       if (!t.checked) S.prefs.desktop = false;
       else if (global.Notification) {
@@ -735,7 +862,8 @@
       var title = groupTitle(g) + (gp.length ? ' · ' + gp.join(', ') : '');
       var body = _t('econ.alert_body', '{t} · {n} dk sonra ({time})', { t: title, n: mins, time: fmtTime(g.at) });
       showCard(g, body);
-      if (S.prefs.desktop && global.Notification && global.Notification.permission === 'granted') {
+      // this device gets the same alert as a push (econ-push): no second desktop notification
+      if (S.prefs.desktop && PUSH.state !== 'on' && global.Notification && global.Notification.permission === 'granted') {
         try { new global.Notification(_t('econ.alert_title', 'Yaklaşan haber'), { body: body, tag: 'ww-econ-' + g.at + '-' + g.mins, icon: '/favicon.svg' }); } catch (e) { /* some browsers need the SW */ }
       }
     });
@@ -746,7 +874,8 @@
     var c = document.createElement('div');
     c.className = 'econ-card imp-' + groupTop(g).impact;
     c.innerHTML = '<span class="econ-dot" aria-hidden="true"></span><div><b>' + esc(_t('econ.alert_title', 'Yaklaşan haber')) + '</b><div>' + esc(body) + '</div>' +
-      '<small>' + esc(_t('econ.alert_tip', 'Yeni pozisyon açmadan önce spread ve kaymaya dikkat et.')) + '</small></div>' +
+      '<small>' + esc(S.propMin && groupTop(g).impact === 'high' ? _t('econ.prop_rule', 'Prop kuralın: haberden {m} dk önce ve sonra işlem yok.', { m: S.propMin })
+        : _t('econ.alert_tip', 'Yeni pozisyon açmadan önce spread ve kaymaya dikkat et.')) + '</small></div>' +
       '<button type="button" aria-label="' + esc(_t('econ.close', 'Kapat')) + '">' + SVG_X + '</button>';
     var close = function () { if (c.parentNode) c.parentNode.removeChild(c); };
     c.querySelector('button').addEventListener('click', function (ev) { ev.stopPropagation(); close(); });
@@ -775,6 +904,9 @@
     if (S.timer) return;
     render();
     load(false);
+    loadRemote();
+    // a tapped news push opens /dashboard?econ=1: open the panel
+    try { if (/[?&]econ=1(&|$)/.test(location.search)) setTimeout(function () { toggle(true); }, 300); } catch (e) { /* no location */ }
     S.timer = setInterval(tick, 1000);
     // capture: the bell and other navbar buttons stop their clicks from bubbling
     document.addEventListener('click', function (ev) { if (S.open && host() && !host().contains(ev.target)) toggle(false); }, true);
@@ -789,7 +921,7 @@
     // ilk dil yüklemesi onChange'i tetiklemez: rozet çeviriler gelmeden çizildiyse yedek Türkçe metin ("Haberler") kalıyordu
     if (global.i18nReady && typeof global.i18nReady.then === 'function') global.i18nReady.then(function () { S.tickSig = ''; render(); });
     if (global.sb && global.sb.auth && typeof global.sb.auth.onAuthStateChange === 'function') {
-      global.sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_IN' && !S.events.length) load(true); });
+      global.sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_IN') { if (!S.events.length) load(true); loadRemote(); } });
     }
   }
 
@@ -843,11 +975,17 @@
     // loadPerf() asks for them (cached 10 minutes); window event "ww:econ-perf" when they arrive.
     newsTag: function (id) { return S.perf && S.perf.tagged && id != null ? S.perf.tagged[String(id)] || null : null; },
     loadPerf: function () { return loadPerf(false); },
+    // prop news rule (perf.prop_news): { minutes, count, violations: [{ trade_id, symbol, at, event, event_at }] } or null
+    propNews: function (journalId) {
+      var l = S.perf && Array.isArray(S.perf.prop_news) ? S.perf.prop_news : [];
+      for (var i = 0; i < l.length; i++) if (l[i] && l[i].journal_id === journalId) return l[i];
+      return null;
+    },
   };
 
   global.WWEcon = { ready: true, reload: function () { return load(true); }, open: function () { toggle(true); },
     range: api.range, visible: api.visible, describe: api.describe, detail: api.detail, reveal: api.reveal, ask: api.ask, canAsk: api.canAsk, dayKey: api.dayKey, split: api.split, filterLabel: api.filterLabel,
-    newsTag: api.newsTag, loadPerf: api.loadPerf,
+    newsTag: api.newsTag, loadPerf: api.loadPerf, propNews: api.propNews,
     _test: { cleanPrefs: cleanPrefs, activePairs: activePairs, affects: affects, moves: moves, marketOf: marketOf, passes: passes, togglePair: togglePair, nextGroup: nextGroup,
       countdown: countdown, sourceDay: sourceDay, dueAlerts: dueAlerts, splitByRelease: splitByRelease, groupTitle: groupTitle, groupMore: groupMore, groupPairs: groupPairs,
       claimKeys: claimKeys, toggleAlertMinute: toggleAlertMinute, toggleMark: toggleMark, offHours: offHours, weekSummary: weekSummary, sameTimeGroups: sameTimeGroups, historyFor: historyFor, kindKey: kindKey } };

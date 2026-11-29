@@ -88,6 +88,9 @@ export const COACH_KNOWLEDGE = `
   rule not met, extra_profit_needed must come from several ordinary days, not one big day.
 - When the trader asks about a challenge, lead with the numbers that decide it: room left today, room to the max loss,
   distance to the target and days left. A failed account: say which rule broke and what to do differently in the next one.
+- news_rule_minutes (only when the trader set one): no trades from that many minutes before to that many after a
+  high-impact release that moves the pair. With economic_calendar: name the upcoming high-impact news of their pairs and
+  the exact no-trade window ("16:28–16:32: EUR/USD işlem yok"). The firm's real rule may differ: it is what the trader typed.
 
 ### Economic calendar (economic_calendar)
 - The week's economic news, read by you like the calendar the trader sees in the app (sources: Forex Factory for macro

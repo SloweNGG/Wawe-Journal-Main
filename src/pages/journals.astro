@@ -354,6 +354,11 @@ import Layout from '../layouts/Layout.astro';
                 <label data-i18n="prop.consistency_rule">Tutarlılık Kuralı (%)</label>
                 <input type="number" id="prop-rule-consistency" class="journal-prop-input" data-i18n-placeholder="prop.consistency_placeholder" placeholder="Yok (Örn: 50)" step="1" min="0" max="100">
               </div>
+              <div class="journal-field" style="margin-bottom:0;grid-column:1/-1;">
+                <label for="prop-rule-news" data-i18n="prop.news_rule">Haber kuralı (dk)</label>
+                <input type="number" id="prop-rule-news" class="journal-prop-input" data-i18n-placeholder="prop.news_rule_placeholder" placeholder="Yok (Örn: 2)" step="1" min="0" max="30" inputmode="numeric">
+                <small class="journal-prop-hint" data-i18n="prop.news_rule_hint">Yüksek etkili haberden bu kadar dakika önce ve sonra işlem yasaksa yaz. Firmanın güncel kuralına bak; uygulama uyarır ve kuralı bozan işlemleri gösterir.</small>
+              </div>
             </div>
           </details>
         </div>

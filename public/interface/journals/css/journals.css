@@ -873,6 +873,10 @@ body.light-theme .journal-prop-section {
 
 .journal-field select:focus,
 .journal-prop-select:focus,
+/* prop haber kuralı alanının açıklaması */
+.journal-prop-hint { display: block; margin-top: 4px; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+#prop-rule-news { max-width: 140px; }
+
 .journal-prop-input:focus {
   border-color: var(--ac);
   box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.22);

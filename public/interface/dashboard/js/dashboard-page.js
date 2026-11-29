@@ -146,6 +146,9 @@
         if (account.rules && account.rules.verified === false) {
           warningsList.unshift('UNVERIFIED_PHASE_RULES');
         }
+        // haber kuralı (rules.news_rule): yüksek etkili haberin yakınında açık / kapanmış işlemler (econ-calendar perf.prop_news)
+        var newsRule = window.WWEcon && typeof window.WWEcon.propNews === 'function' ? window.WWEcon.propNews(account.journal_id) : null;
+        if (newsRule && newsRule.count > 0) warningsList.push({ code: 'NEWS_RULE', rule: newsRule });
         var currentPhaseIdx = account.phase_index !== undefined ? account.phase_index : 0;
         var nextPhaseIdx = currentPhaseIdx + 1;
         var hasNextPhase = Boolean(tmpl && tmpl.phases && tmpl.phases.length > nextPhaseIdx);
@@ -675,6 +678,14 @@
           else if (w === 'INTRADAY_BREACH_POSSIBLE') msg = t('prop.warn_intraday_breach');
           else if (w === 'INTRADAY_ORDER_UNKNOWN') msg = t('prop.warn_intraday_order');
           else if (w === 'CONSISTENCY_NOT_MET') msg = t('prop.warn_consistency');
+          else if (w && w.code === 'NEWS_RULE') {
+            var nr = w.rule, lng = (window.i18n && i18n.getCurrentLanguage) ? i18n.getCurrentLanguage() : 'tr';
+            var when = function (iso) { return window.WwTime && WwTime.formatDateTime ? WwTime.formatDateTime(iso, lng) : String(iso).slice(0, 16).replace('T', ' '); };
+            itemsHtml += '<div class="prop-notice-item prop-notice-news"><span>' + escapeHtml(t('prop.warn_news_rule', { m: nr.minutes, n: nr.count })) + '</span><ul>' +
+              nr.violations.slice(0, 8).map(function (v) { return '<li>' + escapeHtml(t('prop.warn_news_rule_item', { symbol: v.symbol, time: when(v.at), news: v.event })) + '</li>'; }).join('') +
+              (nr.count > 8 ? '<li>…</li>' : '') + '</ul></div>';
+            return;
+          }
           else msg = w;
           itemsHtml += `
             <div class="prop-notice-item">
@@ -972,6 +983,15 @@
     DASH_PAGE.on(window, 'dashboard-refreshed', function() {
       refreshDashboardPropBanner();
     });
+    // prop haber kuralı ihlalleri gelince (ekonomik takvim, haber performansı) kartın uyarı sayısı güncellenir
+    var lastNewsSig = '';
+    DASH_PAGE.on(window, 'ww:econ-perf', function() {
+      var E = window.WWEcon, id = window.journal && window.journal.getActiveJournalId ? window.journal.getActiveJournalId() : null;
+      var r = E && E.propNews && id ? E.propNews(id) : null, sig = r ? r.count + ':' + r.minutes : '';
+      if (sig !== lastNewsSig) { lastNewsSig = sig; if (window._isPropAccountActive) refreshDashboardPropBanner(); }
+    });
+    DASH_PAGE.on(window, 'ww:econ-ready', function() { if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf(); });
+    if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf();
     // i18n.js defer: tam yüklemede bu dosya ondan önce çalışır (window.i18n henüz yok) ve dinleyici hiç kurulmuyordu
     // (ör. karşılama sihirbazında dil seçilince banner eski dilde kalıyordu). DOMContentLoaded'da i18n hazırdır;
     // SPA girişinde router dinleyiciyi biriktirip tetikler.

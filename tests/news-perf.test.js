@@ -5,7 +5,7 @@
 // ============================================================
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { timedTrade, tradeSpan, newsHits, newsPerformance, coachNewsPerformance, activeHours, kindKey, NEWS_MIN_N, HOURS_MIN_TRADES } from '../supabase/functions/_shared/news-perf.ts';
+import { timedTrade, tradeSpan, newsHits, newsPerformance, coachNewsPerformance, activeHours, kindKey, NEWS_MIN_N, HOURS_MIN_TRADES, newsRuleMinutes, propNewsViolations } from '../supabase/functions/_shared/news-perf.ts';
 
 const ev = (id, currency, title, at, impact = 'high', impacts) => ({ id, currency, title, impact, event_at: at, forecast: null, previous: null, impacts: impacts || { ff: impact } });
 const NFP1 = ev('nfp1', 'USD', 'Non-Farm Employment Change', '2026-11-20T13:30:00.000Z');
@@ -113,5 +113,32 @@ describe('news-perf: active hours', () => {
     // a held trade covers its hours
     list.push({ symbol: 'EURUSD', trade_date: '2026-11-20T20:10:00Z', exit_date: '2026-11-20T22:30:00Z', exit_price: 1, pnl: 1 });
     assert.deepEqual(activeHours(list).map((v, i) => v ? i : null).filter((v) => v != null), [12, 13, 14, 19, 20, 21, 22, 23]);
+  });
+});
+
+describe('news-perf: prop firm news rule', () => {
+  it('reads rules.news_rule: 1-30 minutes when enabled, else 0', () => {
+    assert.equal(newsRuleMinutes({ news_rule: { enabled: true, minutes: 2 } }), 2);
+    assert.equal(newsRuleMinutes({ news_rule: { enabled: false, minutes: 2 } }), 0);
+    assert.equal(newsRuleMinutes({ news_rule: { enabled: true, minutes: 0 } }), 0);
+    assert.equal(newsRuleMinutes({ news_rule: { enabled: true, minutes: 45 } }), 0);
+    assert.equal(newsRuleMinutes({}), 0);
+    assert.equal(newsRuleMinutes(null), 0);
+  });
+  it('the account journal\'s trades from the start date that touch ±N minutes of a high-impact release moving the pair', () => {
+    const acc = { id: 'p1', journal_id: 'j1', start_date: '2026-11-18', rules: { news_rule: { enabled: true, minutes: 2 } } };
+    const trades = [
+      tr('EURUSD', '2026-11-20T13:31:00.000Z', -10, { journal_id: 'j1' }),   // 1 min after NFP: broke it
+      tr('EURUSD', '2026-11-20T13:33:00.000Z', 10, { journal_id: 'j1' }),    // 3 min after: fine with 2 min
+      tr('EURUSD', '2026-11-20T13:30:00.000Z', 10, { journal_id: 'j2' }),    // another journal
+      tr('GBPUSD', '2026-11-18T06:59:00.000Z', 10, { journal_id: 'j1' }),    // GBP CPI, on the start day
+      tr('EURUSD', '2026-11-17T13:30:30.000Z', 10, { journal_id: 'j1' }),    // before the start date
+      { id: 'held', journal_id: 'j1', symbol: 'XAUUSD', trade_date: '2026-11-27T12:00:00Z', exit_date: '2026-11-27T15:00:00Z', exit_price: 1, pnl: 5 },   // held over NFP 2
+    ];
+    const r = propNewsViolations(acc, trades, EVENTS);
+    assert.equal(r.minutes, 2); assert.equal(r.count, 3);
+    assert.deepEqual(r.violations.map((v) => v.trade_id), ['held', trades[0].id, trades[3].id]);
+    assert.equal(r.violations[1].event, 'USD Non-Farm Employment Change');
+    assert.equal(propNewsViolations({ ...acc, rules: {} }, trades, EVENTS), null);
   });
 });

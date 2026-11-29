@@ -22,7 +22,7 @@ export const TAGGED_MAX = 1000;
 export const KINDS_MAX = 60;
 
 export interface PerfTrade {
-  id?: string; symbol: string; trade_date: string; exit_date?: string | null;
+  id?: string; journal_id?: string | null; symbol: string; trade_date: string; exit_date?: string | null;
   pnl?: number | string | null; exit_price?: number | string | null; platform_source?: string | null;
 }
 export interface Bucket { n: number; wins: number; losses: number; pnl: number; win_rate: number | null; thin: boolean }
@@ -52,16 +52,16 @@ function done(b: Bucket): Bucket {
   return { ...b, pnl: r2(b.pnl), win_rate: b.wins + b.losses ? Math.round((b.wins / (b.wins + b.losses)) * 1000) / 10 : null, thin: b.n < NEWS_MIN_N };
 }
 
-// the high-impact events whose window a trade touches and that move its pair; events sorted by time
-export function newsHits(t: PerfTrade, events: EconEvent[]): EconEvent[] {
+// the high-impact events whose window (before / after, ms) a trade touches and that move its pair; events sorted by time
+export function newsHits(t: PerfTrade, events: EconEvent[], before = NEWS_BEFORE_MS, after = NEWS_AFTER_MS): EconEvent[] {
   const label = pairLabel(t.symbol);
   if (!label || !symbolCurrencies(label).length) return [];
   const p = pairOf(label), [a, b] = tradeSpan(t), out: EconEvent[] = [];
   for (const e of events) {
     if (e.impact !== 'high') continue;
     const at = Date.parse(e.event_at);
-    if (at - NEWS_BEFORE_MS > b) break;                      // sorted: everything after starts later
-    if (at + NEWS_AFTER_MS < a) continue;
+    if (at - before > b) break;                              // sorted: everything after starts later
+    if (at + after < a) continue;
     if (moves(p, e)) out.push(e);
   }
   return out;
@@ -137,4 +137,33 @@ export function coachNewsPerformance(perf: ReturnType<typeof newsPerformance>) {
     ...(perf.news.thin ? { note: `fewer than ${NEWS_MIN_N} news trades: too few to judge` } : {}),
     ...(kinds.length ? { by_release: kinds } : {}), ...(ccys.length ? { by_currency: ccys } : {}),
   };
+}
+
+// ---------------------------------------------------------------- prop firm news rule
+// prop_accounts.rules.news_rule = { enabled: true, minutes: N } (set in the journal's prop wizard, no migration: rules is
+// jsonb): no trade from N minutes before to N minutes after a high-impact release that moves the pair. The firms' own
+// rules differ (and change), so the member types N; nothing is preset. 0 = no rule.
+export const NEWS_RULE_MAX_MIN = 30;
+export function newsRuleMinutes(rules: any): number {
+  const r = rules && typeof rules === 'object' ? rules.news_rule : null;
+  const m = r && r.enabled ? Math.round(Number(r.minutes)) : 0;
+  return Number.isFinite(m) && m >= 1 && m <= NEWS_RULE_MAX_MIN ? m : 0;
+}
+export const VIOLATIONS_MAX = 50;
+// the account's trades (its journal, from its start date) that touch the rule's window; newest first
+export function propNewsViolations(acc: { id: string; journal_id: string; rules?: any; start_date?: string | null }, trades: PerfTrade[], events: EconEvent[]) {
+  const m = newsRuleMinutes(acc.rules);
+  if (!m) return null;
+  const evs = events.filter((e) => e.impact === 'high').slice().sort((x, y) => Date.parse(x.event_at) - Date.parse(y.event_at));
+  const start = Date.parse(String(acc.start_date || '').slice(0, 10) + 'T00:00:00Z');
+  const list: { trade_id: string | null; symbol: string; at: string; event: string; event_at: string }[] = [];
+  const mine = trades.filter((t) => t.journal_id === acc.journal_id && timedTrade(t) && (!Number.isFinite(start) || tradeSpan(t)[1] >= start))
+    .sort((x, y) => tradeSpan(y)[1] - tradeSpan(x)[1]);
+  for (const t of mine) {
+    const hits = newsHits(t, evs, m * 60e3, m * 60e3);
+    if (!hits.length) continue;
+    const e = hits[0];
+    list.push({ trade_id: t.id || null, symbol: t.symbol, at: new Date(tradeSpan(t)[1]).toISOString(), event: `${e.currency === 'ALL' ? '' : e.currency + ' '}${e.title}`, event_at: e.event_at });
+  }
+  return { account_id: acc.id, journal_id: acc.journal_id, minutes: m, count: list.length, violations: list.slice(0, VIOLATIONS_MAX) };
 }

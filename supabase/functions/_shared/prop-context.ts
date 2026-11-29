@@ -6,6 +6,7 @@
 import './prop-calculator.js';
 import './prop-montecarlo.js';
 import { readPaged } from './paged.ts';
+import { newsRuleMinutes } from './news-perf.ts';
 
 const PC = (globalThis as any).PropCalculator as { calculatePropStatus: (p: Record<string, unknown>) => any };
 const MC = (globalThis as any).PropMonteCarlo as { simulate: (p: Record<string, unknown>) => any };
@@ -30,7 +31,10 @@ export function propContext(acc: PropAccountRow, journalName: string | null, row
   try { st = PC.calculatePropStatus({ account: acc, trades, ...(opts.currentDate ? { currentDate: opts.currentDate } : {}) }); } catch (_) { return null; }
   if (!st) return null;
   const rules = acc.rules || {};
-  const base = { account_id: acc.id, journal: journalName || null, firm_template: acc.template_key || null, phase: rules.phase_name || null };
+  // news rule (rules.news_rule, _shared/news-perf.ts): no trades within N minutes of high-impact news moving the pair
+  const newsMin = newsRuleMinutes(rules);
+  const base = { account_id: acc.id, journal: journalName || null, firm_template: acc.template_key || null, phase: rules.phase_name || null,
+    ...(newsMin ? { news_rule_minutes: newsMin } : {}) };
   if (st.overall_status === 'invalid_rules') return { ...base, status: 'invalid_rules' };
 
   // the phase's own trades (from the start date, prop-day rules) give the typical loss: how many of them the limits still allow

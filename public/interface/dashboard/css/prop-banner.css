@@ -172,6 +172,10 @@
   padding: 8px 10px;
 }
 
+/* haber kuralı ihlalleri: açıklama + işlem listesi alt alta */
+.prop-notice-item.prop-notice-news { flex-direction: column; gap: 4px; border-color: color-mix(in srgb, var(--red, #ef4444) 30%, transparent); }
+.prop-notice-news ul { margin: 0; padding-left: 1.1rem; font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 .prop-notice-item svg {
   width: 15px;
   height: 15px;

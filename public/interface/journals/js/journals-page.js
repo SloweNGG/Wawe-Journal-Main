@@ -144,7 +144,17 @@
       var cPct = (phaseRules.consistency_rule && phaseRules.consistency_rule.enabled) ? phaseRules.consistency_rule.max_single_day_profit_pct : '';
       consistencyEl.value = cPct || '';
     }
+    // haber kuralı: şablonlarda yok (firmaların kuralı değişiyor, üye kendisi yazar); şablon değişince silinmez
+    var newsEl = document.getElementById('prop-rule-news');
+    if (newsEl && phaseRules.news_rule !== undefined) {
+      newsEl.value = (phaseRules.news_rule && phaseRules.news_rule.enabled && phaseRules.news_rule.minutes) ? phaseRules.news_rule.minutes : '';
+    }
     checkIsCustomized();
+  }
+  // "Haber kuralı (dk)": 1-30 dakika = haberden o kadar önce ve sonra işlem yok; boş / 0 = kural yok
+  function readNewsRule() {
+    var v = Math.round(Number(document.getElementById('prop-rule-news')?.value));
+    return v >= 1 && v <= 30 ? { enabled: true, minutes: v } : { enabled: false, minutes: null };
   }
 
   function checkIsCustomized() {
@@ -1139,6 +1149,8 @@
                 }
               }
 
+              var newsInp = document.getElementById('prop-rule-news');
+              if (newsInp) newsInp.value = '';
               if (propAcc.rules) {
                 syncAdvancedRulesInputs(propAcc.rules);
               }
@@ -1936,6 +1948,7 @@
             }
             propRules.reset_tz = propResetTz;
             propRules.phase_index = propPhaseIdx;
+            propRules.news_rule = readNewsRule();
 
             var chosenPhase = getSelectedPhase();
             if (chosenPhase) {
