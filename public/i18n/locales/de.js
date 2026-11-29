@@ -3084,6 +3084,8 @@ export default {
   "econ.ask_event": "Wie wirkt sich {ccy} {title} ({when}) auf {pairs}aus? Wie sollte ich mich um diese Zeit verhalten?",
   "econ.ask_event_pairs": "meine Paare {list} ",
   "econ.ask_event_mine": "meine Trades ",
+  "econ.ask_week": "Worauf sollte ich laut dem Wirtschaftskalender dieser Woche bei meinen Paaren achten? Welche Tage und Uhrzeiten sind am riskantesten?",
+  "econ.ask_week_pairs": "Worauf sollte ich laut dem Wirtschaftskalender dieser Woche bei {list} achten? Welche Tage und Uhrzeiten sind am riskantesten?",
   "econ.pairs": "Paare",
   "econ.my_pairs": "Meine Paare",
   "econ.all_pairs": "Alle Paare",

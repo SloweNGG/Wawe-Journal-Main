@@ -13,8 +13,10 @@
 //   - Filters, alert settings: this browser (localStorage ww_econ_prefs). pairs null = my pairs, [] = all, [..] = picked.
 //   - Alerts while the app is open in any tab: `minutes` before an event an on-screen card (same-minute events grouped),
 //     plus a desktop notification when turned on and allowed. One tab claims each alert (localStorage ww_econ_alerted).
-//   - "Ask the coach" lives on the trading calendar page (day modal, through the API below: ask(e) ->
-//     window.WwAiCoach.ask); the navbar panel has none. The coach reads the same calendar on the server.
+//   - "Ask the coach" (window.WwAiCoach.ask, labelled with the selected coach's name: "Kai'ye sor"): the panel header asks
+//     about the week's news, an opened event's detail about that event (detailHtml(e, { ask: true }), the navbar panel
+//     only: the trading calendar page's day modal has its own button on each row, through the API below: ask(e)).
+//     The coach reads the same calendar on the server.
 //   - The export has no actual results and only this week: the panel says so.
 //   - A click on an event (panel row, calendar day modal row) opens its detail below the row (detailHtml / WWEcon.detail):
 //     time and status, each site's impact, forecast / previous, what it is and how to read it (econ-info.js, loaded on
@@ -39,6 +41,7 @@
   var MARKET_FALLBACK = { energy: 'Enerji', metals: 'Metal', crypto: 'Kripto' };
   var IMPACT_FALLBACK = { high: 'Yüksek etki', medium: 'Orta etki', low: 'Düşük etki', holiday: 'Tatil' };
   var SVG_X = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var SVG_SPARK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 
   // ---------------------------------------------------------------- helpers
   function _t(key, fallback, params) {
@@ -58,6 +61,14 @@
     return global.sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session : null; }, function () { return null; });
   }
   function coach() { return global.WwAiCoach && typeof global.WwAiCoach.ask === 'function' ? global.WwAiCoach : null; }
+  // "Kai'ye sor": the selected coach's name. The Turkish dative suffix depends on the name, so each coach has its own key
+  // ("{coach}'ye sor"); "Koça sor" without a coach name (same rule as calendar.js calAskCoachLabel)
+  function askLabel() {
+    var c = coach(), id = null, name = null;
+    try { id = c && c.coachId && c.coachId(); name = c && c.coachName && c.coachName(); } catch (e) { /* no coach panel */ }
+    if (!id || !name) return _t('econ.ask', 'Koça sor');
+    return _t('econ.ask_coach.' + id, _t('econ.ask_named', '{coach} sor', { coach: name }), { coach: name });
+  }
 
   // ---------------------------------------------------------------- pure (tested)
   function cleanPrefs(p) {
@@ -276,6 +287,7 @@
   // Navbar panel and the trading calendar's day modal use the same html (WWEcon.detail). The exports have no description
   // or actual: the detail shows the time and status, each site's impact, forecast / previous, what the indicator is and
   // how to read it (econ-info.js glossary), the member's pairs it moves and a link to the source site's day.
+  // opts.ask (navbar panel): an "ask the coach" button next to the link (not for holidays, not without the coach).
   var infoP = null, infoFailed = false;
   function info() { return global.WWEconInfo && typeof global.WWEconInfo.explain === 'function' ? global.WWEconInfo : null; }
   function loadInfo() {
@@ -294,7 +306,7 @@
     });
     return infoP;
   }
-  function detailHtml(e) {
+  function detailHtml(e, opts) {
     var now = Date.now(), t = Date.parse(e.event_at), I = info(), ex = I ? I.explain(e, lang()) : null, link = sourceDay(e), hit = affects(shownPairs(), e);
     if (!I && !infoFailed) loadInfo();
     var cd = countdown(t - now);
@@ -320,8 +332,11 @@
       h += '<p class="econ-d-note">' + esc(I || infoFailed ? _t('econ.d_no_info', 'Bu gösterge için hazır bir açıklama yok.') : _t('econ.loading', 'Yükleniyor…')) + '</p>';
     }
     if (hit.length) h += '<div class="econ-d-pairs"><span>' + esc(_t('econ.d_pairs', 'Etkileyebileceği pariteler')) + '</span>' + hit.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '</div>';
-    h += '<a class="econ-d-link" href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(_t('econ.d_open', '{site} sayfasında aç', { site: link.site })) + ' ↗</a>';
-    return h + '</div>';
+    h += '<div class="econ-d-foot"><a class="econ-d-link" href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(_t('econ.d_open', '{site} sayfasında aç', { site: link.site })) + ' ↗</a>';
+    if (opts && opts.ask && e.impact !== 'holiday' && coach()) {
+      h += '<button type="button" class="econ-ask econ-d-ask" data-act="ask" data-v="' + esc(e.id) + '" title="' + esc(eventQuestion(e)) + '">' + SVG_SPARK + '<span>' + esc(askLabel()) + '</span></button>';
+    }
+    return h + '</div></div>';
   }
   function toggleDetail(id) { S.openId = S.openId === id ? null : id; }
   // scroll an opened detail into view, but never push its row under the sticky day header (`top`): the row stays clickable
@@ -337,7 +352,7 @@
   function renderPanel() {
     var p = document.getElementById('econ-panel');
     if (!p || !S.open) return;
-    var now = Date.now(), pr = S.prefs, ps = pairs(), shown = shownPairs();
+    var now = Date.now(), pr = S.prefs, ps = pairs(), shown = shownPairs(), ask = !!coach();
     var today = dayKey(now);
     var week = S.events.filter(function (e) { return dayKey(Date.parse(e.event_at)) >= today; });
     var list = week.filter(function (e) { return passes(e, pr, ps); });
@@ -346,6 +361,7 @@
 
     var h = '<div class="econ-panel-header"><div class="econ-title-wrap"><h3>' + esc(_t('econ.title_long', 'Ekonomik takvim')) + '</h3>' +
       '<span class="econ-src" title="' + esc(Object.keys(SOURCE_NAMES).map(function (k) { return SOURCE_NAMES[k]; }).join(' · ')) + '">Forex Factory +3</span></div><div class="econ-head-actions">' +
+      (ask ? '<button type="button" class="econ-ask econ-ask-week" data-act="ask-week" title="' + esc(weekQuestion()) + '" aria-label="' + esc(askLabel()) + '">' + SVG_SPARK + '<span>' + esc(askLabel()) + '</span></button>' : '') +
       '<button type="button" class="econ-close" data-act="close" aria-label="' + esc(_t('econ.close', 'Kapat')) + '" title="' + esc(_t('econ.close', 'Kapat')) + '">' + SVG_X + '</button></div></div>';
 
     h += '<div class="econ-tabs" role="tablist">' + [['high', _t('econ.f_high', 'Yüksek')], ['medium', _t('econ.f_medium', 'Yüksek + Orta')], ['all', _t('econ.f_all', 'Tümü')]].map(function (o) {
@@ -386,7 +402,7 @@
             (hit.length ? '<span class="econ-hits">' + hit.slice(0, 4).map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + (hit.length > 4 ? '<b>+' + (hit.length - 4) + '</b>' : '') + '</span>' : '') +
           '</span>' +
           '<span class="econ-end">' + (isNext ? '<span class="econ-cd">' + esc(countdown(t - now) || _t('econ.now', 'ŞİMDİ')) + '</span>' : '') + '<span class="econ-chev" aria-hidden="true"></span></span></div>' +
-          (open ? detailHtml(e) : '');
+          (open ? detailHtml(e, { ask: ask }) : '');
       };
       var byDay = function (arr) {
         var lastDay = '';
@@ -434,11 +450,18 @@
     b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
     if (S.open) { renderPanel(); if (Date.now() - S.fetchedAt > CACHE_MS) load(true).then(renderPanel); }
   }
+  // hands the question to the coach; the panel closes only when the coach took it (false: no coach panel on this page)
   function askCoach(text) {
     var c = coach();
-    if (!c) return;
+    if (!c || c.ask(text) === false) return false;
     toggle(false);
-    c.ask(text);
+    return true;
+  }
+  // the header button: this week's news for the pairs picked in the filter, else for the member's own pairs
+  function weekQuestion() {
+    var picked = S.prefs.pairs && S.prefs.pairs.length ? pairs().map(function (p) { return p.label; }) : [];
+    if (picked.length) return _t('econ.ask_week_pairs', 'Bu haftaki ekonomik takvime göre {list} için nelere dikkat etmeliyim? En riskli gün ve saatler hangileri?', { list: picked.join(', ') });
+    return _t('econ.ask_week', 'Bu haftaki ekonomik takvime göre paritelerimde nelere dikkat etmeliyim? En riskli gün ve saatler hangileri?');
   }
   function eventQuestion(e) {
     var t = Date.parse(e.event_at), hit = affects(shownPairs(), e);
@@ -453,6 +476,12 @@
     if (!t || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
     var act = t.getAttribute('data-act'), v = t.getAttribute('data-v');
     if (act === 'close') return toggle(false);
+    if (act === 'ask-week') { askCoach(weekQuestion()); return; }
+    if (act === 'ask') {
+      var ae = S.events.filter(function (x) { return x.id === v; })[0];
+      if (ae) askCoach(eventQuestion(ae));
+      return;
+    }
     if (act === 'detail') {
       toggleDetail(v);
       renderPanel();
@@ -596,7 +625,7 @@
         market: mk, marketLabel: mk ? _t('econ.market_' + mk, MARKET_FALLBACK[mk] || mk) : '', impactLabel: _t('econ.impact_' + e.impact, e.impact),
         sites: sourcesOf(e).map(function (k) { return SOURCE_NAMES[k]; }) };
     },
-    ask: function (e) { if (!coach()) return false; askCoach(eventQuestion(e)); return true; },
+    ask: function (e) { return askCoach(eventQuestion(e)); },
     canAsk: function () { return !!coach(); },
     dayKey: dayKey,
     split: function (list) { return splitByRelease(list || [], Date.now()); },

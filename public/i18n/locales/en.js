@@ -3119,6 +3119,8 @@ export default {
   "econ.ask_event": "How does {ccy} {title} ({when}) affect {pairs}? How should I act around that time?",
   "econ.ask_event_pairs": "my {list} pairs",
   "econ.ask_event_mine": "my trades",
+  "econ.ask_week": "Based on this week's economic calendar, what should I watch out for on my pairs? Which days and times are the riskiest?",
+  "econ.ask_week_pairs": "Based on this week's economic calendar, what should I watch out for on {list}? Which days and times are the riskiest?",
   "econ.pairs": "Pairs",
   "econ.my_pairs": "My pairs",
   "econ.all_pairs": "All pairs",

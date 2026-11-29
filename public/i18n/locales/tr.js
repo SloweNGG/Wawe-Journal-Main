@@ -3061,6 +3061,8 @@ export default {
   "econ.ask_event": "{ccy} {title} ({when}) {pairs}nasıl etkiler? O saatte nasıl davranmalıyım?",
   "econ.ask_event_pairs": "{list} paritelerimi ",
   "econ.ask_event_mine": "işlemlerimi ",
+  "econ.ask_week": "Bu haftaki ekonomik takvime göre paritelerimde nelere dikkat etmeliyim? En riskli gün ve saatler hangileri?",
+  "econ.ask_week_pairs": "Bu haftaki ekonomik takvime göre {list} için nelere dikkat etmeliyim? En riskli gün ve saatler hangileri?",
   "econ.pairs": "Pariteler",
   "econ.my_pairs": "Paritelerim",
   "econ.all_pairs": "Tüm pariteler",

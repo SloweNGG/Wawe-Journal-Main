@@ -442,6 +442,32 @@ describe('econ-calendar: news detail (click on an event)', () => {
     const unk = W.detail({ id: 'c', title: 'Some Unknown Release', currency: 'USD', impact: 'low', event_at: later });
     assert.match(unk, /econ-d-note/);
   });
+  it('ask the coach: the navbar detail has the button (not holidays, not without the coach); the calendar page detail does not', () => {
+    const later = new Date(Date.now() + 3 * 3600e3).toISOString();
+    const ev = { id: 'a1', title: 'CPI y/y', currency: 'USD', impact: 'high', event_at: later, forecast: '3.0%', previous: '2.9%', impacts: { ff: 'high' } };
+    const hol = { id: 'h1', title: 'Bank Holiday', currency: 'JPY', impact: 'holiday', event_at: later, impacts: { ff: 'holiday' } };
+    assert.doesNotMatch(W.detail(ev, { ask: true }), /data-act="ask"/);               // no coach in Node
+    const asked = [];
+    let take = true;
+    globalThis.WwAiCoach = { ask: (t) => { asked.push(t); return take; }, coachId: () => 'kai', coachName: () => 'Kai' };
+    globalThis.document = { getElementById: () => null };                               // the panel closes after a question
+    try {
+      const h = W.detail(ev, { ask: true });
+      assert.match(h, /<div class="econ-d-foot"><a class="econ-d-link"/);
+      assert.match(h, /<button type="button" class="econ-ask econ-d-ask" data-act="ask" data-v="a1" title="[^"]*CPI y\/y[^"]*">/);
+      assert.match(h, /<span>Kai sor<\/span>/);                                        // the coach's name (no i18n in Node: the fallback)
+      assert.doesNotMatch(W.detail(ev), /data-act="ask"/);                              // the calendar page: its rows have the button
+      assert.doesNotMatch(W.detail(hol, { ask: true }), /data-act="ask"/);
+      assert.equal(W.ask(ev), true);
+      assert.match(asked[0], /^USD CPI y\/y \(/);
+      take = false;                                                                     // the coach panel is not mounted
+      assert.equal(W.ask(ev), false);
+    } finally { delete globalThis.WwAiCoach; delete globalThis.document; }
+    const src = fs.readFileSync('public/components/econ-calendar/econ-calendar.js', 'utf8');
+    assert.match(src, /\(open \? detailHtml\(e, \{ ask: ask \}\) : ''\)/);
+    assert.match(src, /data-act="ask-week" title="' \+ esc\(weekQuestion\(\)\)/);
+    assert.match(src, /if \(act === 'ask-week'\) \{ askCoach\(weekQuestion\(\)\); return; \}/);
+  });
   it('wiring: panel rows and the calendar day modal rows open the detail; the glossary file is loaded on demand', () => {
     const src = fs.readFileSync('public/components/econ-calendar/econ-calendar.js', 'utf8');
     assert.match(src, /data-act="detail" data-v="' \+ esc\(e\.id\)/);
