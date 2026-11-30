@@ -665,15 +665,21 @@ import Layout from '../layouts/Layout.astro';
       try {
         var p = new URLSearchParams(window.location.search).get('plan');
         if (p === 'monthly' || p === 'yearly') sessionStorage.setItem('ww_plan_intent', p);
+        // /affiliate "Apply as a partner" (?next=partner): giriş / kayıt sonrası partner başvuru formu açılır
+        if (new URLSearchParams(window.location.search).get('next') === 'partner') sessionStorage.setItem('ww_next_intent', 'partner');
       } catch (e) {}
     })();
     function afterAuthUrl() {
       var plan = null;
+      var next = null;
       try {
         plan = sessionStorage.getItem('ww_plan_intent');
         sessionStorage.removeItem('ww_plan_intent');
+        next = sessionStorage.getItem('ww_next_intent');
+        sessionStorage.removeItem('ww_next_intent');
       } catch (e) {}
-      return (plan === 'monthly' || plan === 'yearly') ? '/settings?plan=' + plan + '#panel-plan' : '/dashboard';
+      if (plan === 'monthly' || plan === 'yearly') return '/settings?plan=' + plan + '#panel-plan';
+      return next === 'partner' ? '/my-earnings#apply' : '/dashboard';
     }
 
     function getSupabase() {

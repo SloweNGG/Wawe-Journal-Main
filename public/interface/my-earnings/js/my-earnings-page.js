@@ -380,6 +380,11 @@
 
       if (type === 'can_apply') {
         if (canApplyEl) canApplyEl.style.display = 'block';
+        // /affiliate'ten gelen (/my-earnings#apply): başvuru formu bir kez kendiliğinden açılır
+        if (window.location.hash === '#apply') {
+          try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch (e) {}
+          openApplyModal();
+        }
       } else if (type === 'pending') {
         if (pendingEl) pendingEl.style.display = 'block';
       } else if (type === 'rejected') {

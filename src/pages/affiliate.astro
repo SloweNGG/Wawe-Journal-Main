@@ -1,0 +1,162 @@
+---
+// Herkese açık partner (affiliate) programı sayfası. Başvuru ve kazanç takibi uygulamadaki /my-earnings'te.
+// Rakamlar şunlarla aynı tutulmalı: standart komisyon (admin varsayılanı $2.40 aylık / $20 yıllık, yalnızca ilk satın alma),
+// minimum çekim $20, ödeme BTC/LTC, başvuru 24-48 saat, ret sonrası 14 gün bekleme (my-earnings), terms.astro madde 9.
+// "Başvur" düğmesi: ziyaretçi → /register?next=partner (giriş/kayıt sonrası /my-earnings#apply), oturum açık → /my-earnings#apply.
+import PageLayout from '../layouts/PageLayout.astro';
+
+const MONTHLY = 12;
+const YEARLY = 99;
+const COMMISSION_MONTHLY = '2.40';
+const COMMISSION_YEARLY = '20';
+const MIN_PAYOUT = 20;
+
+const faq = [
+  {
+    q: 'Do I need a Wawe Journal account to apply?',
+    a: 'Yes. Create a free account, then open My Earnings in the app and send the short application: your Instagram profile, your audience size and a note on how you plan to share Wawe Journal. No payment or Pro plan is needed.',
+  },
+  {
+    q: 'How much do I earn?',
+    a: `Standard rates are $${COMMISSION_MONTHLY} for every new monthly subscriber and $${COMMISSION_YEARLY} for every new yearly subscriber who uses your code. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission.`,
+  },
+  {
+    q: 'What does my audience get?',
+    a: 'Your code gives them a discount on their first Pro payment. It works with both card and crypto payments at checkout.',
+  },
+  {
+    q: 'How and when do I get paid?',
+    a: `Your balance grows with each new subscriber. Once it reaches $${MIN_PAYOUT}, request a payout in My Earnings and we send it in BTC or LTC to the wallet address you saved, after reviewing the request.`,
+  },
+  {
+    q: 'Which purchases do not count?',
+    a: 'Refunded or fraudulent purchases, purchases made with your own code (self-referrals) and sales from misleading promotion. Commission on a refunded purchase is reversed.',
+  },
+  {
+    q: 'What happens if my application is not approved?',
+    a: 'You will see the result in the app and get a notification. You can send a new application 14 days later.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/affiliate#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const steps = [
+  { t: 'Apply in the app', d: 'Sign up for free, open My Earnings and send a short application. Every application is reviewed by hand within 24–48 hours.' },
+  { t: 'Share your code', d: 'Once approved you get your own referral code. Your audience uses it at checkout and gets a discount on their first Pro payment.' },
+  { t: 'Withdraw in crypto', d: `Every new subscriber adds a fixed commission to your balance. From $${MIN_PAYOUT}, request a payout in BTC or LTC.` },
+];
+
+const fits = ['Trading educators', 'Instagram, YouTube & TikTok creators', 'Telegram & Discord communities', 'Prop firm traders', 'Trading newsletters'];
+---
+<PageLayout
+  title="Affiliate Program: Earn With Every New Subscriber | Wawe Journal"
+  description={`Join the Wawe Journal partner program: give your audience a discount on Pro and earn $${COMMISSION_MONTHLY} per monthly or $${COMMISSION_YEARLY} per yearly subscriber, paid in BTC or LTC.`}
+  crumb="Affiliate program"
+  schema={schema}
+>
+  <Fragment slot="head">
+    <style is:global>
+      .af-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:900px;margin:40px auto 0;text-align:left}
+      .af-stat{padding:18px 18px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+      .af-stat b{display:block;font-size:clamp(24px,2.6vw,30px);font-weight:600;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+      .af-stat span{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+      .af-rules{margin-top:24px;display:grid;gap:0;border-top:1px solid var(--line)}
+      .af-rules li{display:flex;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--muted)}
+      .af-rules li::before{content:'—';color:var(--accent);font-family:var(--mono);flex-shrink:0}
+      @media (max-width:760px){.af-stats{grid-template-columns:repeat(2,1fr)}}
+    </style>
+  </Fragment>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Affiliate program</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Earn with every trader you bring.</h1>
+      <p class="page-lead anim" style="--d:.2s">Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.</p>
+      <div class="hero-actions anim" style="--d:.25s">
+        <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply>Apply as a partner</a>
+        <a href="#how" class="btn btn-line btn-lg">How it works</a>
+      </div>
+      <div class="af-stats anim" style="--d:.3s">
+        <div class="af-stat"><b>${COMMISSION_MONTHLY}</b><span>per new monthly subscriber</span></div>
+        <div class="af-stat"><b>${COMMISSION_YEARLY}</b><span>per new yearly subscriber</span></div>
+        <div class="af-stat"><b>${MIN_PAYOUT}</b><span>minimum payout, BTC or LTC</span></div>
+        <div class="af-stat"><b>24–48 h</b><span>application review</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal" id="how">
+      <h2>How it works</h2>
+      <div class="fp-grid">
+        {steps.map((s, i) => (
+          <div class="fp-item"><span class="num">0{i + 1}</span><h3>{s.t}</h3><p>{s.d}</p></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Commission per plan</h2>
+      <p class="lead">Standard rates. You earn once per new subscriber, on their first purchase with your code.</p>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th>Plan</th><th>List price</th><th>Your audience</th><th>You earn</th></tr></thead>
+          <tbody>
+            <tr><td>Pro monthly</td><td>${MONTHLY} / month</td><td>Discount on the first payment</td><td class="yes">${COMMISSION_MONTHLY}</td></tr>
+            <tr><td>Pro yearly</td><td>${YEARLY} / year</td><td>Discount on the first payment</td><td class="yes">${COMMISSION_YEARLY}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note">One yearly subscriber reaches the ${MIN_PAYOUT} payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Who it is for</h2>
+      <p class="lead">Anyone with a trading audience that would benefit from journaling their trades. The application asks for your Instagram profile and your audience size, from 1K followers.</p>
+      <div class="fp-chips">
+        {fits.map((f) => <span>{f}</span>)}
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Fair-play rules</h2>
+      <ul class="af-rules">
+        <li>No self-referrals: your own code cannot be used on your account.</li>
+        <li>No misleading promotion. Do not promise profits; trading involves real risk.</li>
+        <li>Refunded and fraudulent purchases do not earn commission, and earned commission on them is reversed.</li>
+        <li>We may change or end the program, or remove a partner who breaks these rules.</li>
+      </ul>
+      <p class="fp-note">Full terms: <a href="/terms">Terms of Service</a>, section 9 (Partner program).</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Partner questions</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <p class="fp-note">Other questions: <a href="mailto:support@wawejournal.com">support@wawejournal.com</a></p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Ready to partner with us?</h2>
+      <p>Create a free account and send your application in under two minutes.</p>
+      <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply>Apply as a partner</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  (function() {
+    // Oturum açıksa (NavAuth ilk boyamadan önce html.ww-authed ekler) başvuru formu doğrudan açılsın
+    if (!document.documentElement.classList.contains('ww-authed')) return;
+    document.querySelectorAll('[data-af-apply]').forEach(function(a) { a.setAttribute('href', '/my-earnings#apply'); });
+  })();
+  </script>
+</PageLayout>

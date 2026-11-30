@@ -184,6 +184,7 @@ Sayfalar `/ad.html` olarak üretilir; Cloudflare `/ad` adresini de sunar. Uygula
 | `/` | `index.astro` | Ana sayfa (landing), kendi çevirileri; `/tr/` ve `/de/` kopyaları derlemede üretilir |
 | `/about`, `/contact`, `/privacy`, `/terms`, `/disclaimer` | `PageLayout` ile | Bilgi ve hukuk sayfaları (`/disclaimer`: risk açıklaması; AI sağlayıcı ayrıntısı yalnızca `/privacy#ai-coach`'ta) |
 | `/pricing` | `pricing.astro` | Fiyatlar; landing, `config.js` ve `terms.astro` iade maddeleriyle aynı tutulmalı |
+| `/affiliate` | `affiliate.astro` | Herkese açık partner programı tanıtımı; oranlar admin varsayılanı ($2.40 / $20, yalnızca ilk satın alma) ve `terms.astro` madde 9 ile aynı tutulmalı. "Apply" → `/register?next=partner` → giriş/kayıt sonrası `/my-earnings#apply` (başvuru formu kendiliğinden açılır) |
 | `/support` | `support.astro` | Yardım merkezi: konu menüsü, açık cevaplar, tarayıcıda arama |
 | `/ai-trading-coach`, `/backtesting`, `/ctrader-trading-journal`, `/prop-firm-tracker` | ayrı dosyalar | Özellik sayfaları (İngilizce, sunucuda hazır); iddialar uygulamadaki davranışla aynı kalmalı |
 | `/integrations`, `/integrations/<ad>` | `integrations/` | İçe aktarma rehberleri: metatrader, tradingview, binance, bybit, interactive-brokers, xtb, oanda, csv-excel |
