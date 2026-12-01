@@ -1,0 +1,63 @@
+/* WAWE JOURNAL - SHARE CARD window (share-card.js). Dark: pure black surface + neutral hairlines; light theme: white. */
+.ww-share-overlay {
+  position: fixed; inset: 0; z-index: 10050; display: none; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.ww-share-overlay.open { display: flex; }
+html.ww-share-lock { overflow: hidden; }
+.ww-share-box {
+  width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+}
+.ww-share-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ww-share-title { margin: 0; font-size: 1.02rem; font-weight: 700; }
+.ww-share-x {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent; color: inherit; cursor: pointer; font-size: 0.9rem;
+}
+.ww-share-x:hover { border-color: rgba(255, 255, 255, 0.2); }
+.ww-share-preview {
+  border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; overflow: hidden; background: #000;
+  display: flex; align-items: center; justify-content: center;
+}
+.ww-share-canvas { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; }
+.ww-share-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.ww-share-seg {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ww-share-seg button {
+  border: 0; background: transparent; color: rgba(255, 255, 255, 0.62); font: inherit; font-size: 0.8rem; font-weight: 600;
+  padding: 6px 10px; border-radius: 7px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.ww-share-seg button.on { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.ww-share-seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+.ww-share-note { margin: 0; font-size: 0.78rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }
+.ww-share-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ww-share-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1); background: #000; color: #fff; font: inherit; font-size: 0.86rem; font-weight: 600;
+}
+.ww-share-btn:hover { border-color: rgba(255, 255, 255, 0.24); }
+.ww-share-btn.primary { background: #fff; color: #000; border-color: #fff; }
+.ww-share-btn[hidden] { display: none; }
+
+.ww-share-overlay.light .ww-share-box { background: #fff; color: #111; border-color: #e5e7eb; }
+.ww-share-overlay.light .ww-share-x,
+.ww-share-overlay.light .ww-share-seg,
+.ww-share-overlay.light .ww-share-btn { border-color: #e5e7eb; }
+.ww-share-overlay.light .ww-share-seg button { color: #6b7280; }
+.ww-share-overlay.light .ww-share-seg button.on { background: #f3f4f6; color: #111; }
+.ww-share-overlay.light .ww-share-note { color: #6b7280; }
+.ww-share-overlay.light .ww-share-btn { background: #fff; color: #111; }
+.ww-share-overlay.light .ww-share-btn.primary { background: #111; color: #fff; border-color: #111; }
+
+/* share button next to the trade row actions (trades / calendar) */
+.ww-share-trigger svg { width: 16px; height: 16px; }
+
+@media (max-width: 560px) {
+  .ww-share-box { padding: 14px; border-radius: 14px; }
+  .ww-share-controls { flex-direction: column; }
+  .ww-share-actions .ww-share-btn { flex: 1; justify-content: center; }
+}

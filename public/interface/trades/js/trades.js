@@ -908,10 +908,13 @@
         ? '<span class="badge-backtest" title="' + escAttr(_tf('trades.backtest_readonly_hint', 'Backtest hesabından aktarıldı. Yalnızca not ve strateji düzenlenebilir.')) + '" data-i18n="trades.badge_backtest">Backtest</span>'
         : '';
       var delBtn = isBt ? '' : '<button type="button" class="btn-icon del" onclick="deleteTrade(\'' + t.id + '\')" title="' + deleteTitle + '" aria-label="' + deleteTitle + '"><i data-lucide="trash-2"></i></button>';
+      // Paylaş: yalnızca kapanmış canlı işlemler (backtest aynaları gerçek işlem gibi paylaşılmasın)
+      var shareTitle = escAttr(_tf('trades.share', 'Paylaş'));
+      var shareBtn = (isBt || isOpen) ? '' : '<button type="button" class="btn-icon ww-share-trigger" onclick="shareTrade(\'' + t.id + '\')" title="' + shareTitle + '" aria-label="' + shareTitle + '"><i data-lucide="share-2"></i></button>';
 
-      rows += '\n        <tr data-tid="' + t.id + '" onclick="toggleNote(\'' + t.id + '\')">\n          ' + selectCell + '\n          <td>\n            <div class="symbol-cell">\n              <span class="row-indicator ' + indClass + '"></span>\n              <span class="symbol-text">' + safeSymbol + '</span>' + btBadge + '\n            </div>\n          </td>\n          <td>' + (t.direction === 'LONG' || t.direction === 'BUY' ? '<span class="badge-long">LONG</span>' : '<span class="badge-short">SHORT</span>') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.lot ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.entry_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.exit_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.stop_loss ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.take_profit ?? '—') + '</td>\n          <td>' + pnlStr + '</td>\n          <td>' + rrStr + '</td>\n          <td>' + (strategyName !== '—' ? '<span class="strategy-badge" title="' + safeStrategy + '">' + safeStrategy + '</span>' : '—') + '</td>\n          <td class="trade-date-time" style="font-variant-numeric:tabular-nums;">' + dateTimeStr + '</td>\n          <td onclick="event.stopPropagation()">\n            <div class="tt-actions">\n              <button type="button" class="btn-icon" onclick="openEdit(\'' + t.id + '\')" title="' + editTitle + '" aria-label="' + editTitle + '"><i data-lucide="pencil"></i></button>\n              ' + delBtn + '\n            </div>\n          </td>\n        </tr>\n        <tr id="note-row-' + t.id + '" style="display:none;" class="trade-note-row">\n          <td colspan="13">\n            <strong class="trade-note-label"><i data-lucide="sticky-note"></i>' + notesLabel + '</strong>\n            ' + (hasNote ? safeNotes : '<span style="opacity:0.5;">' + noNotesText + '</span>') + '\n          </td>\n        </tr>\n      ';
+      rows += '\n        <tr data-tid="' + t.id + '" onclick="toggleNote(\'' + t.id + '\')">\n          ' + selectCell + '\n          <td>\n            <div class="symbol-cell">\n              <span class="row-indicator ' + indClass + '"></span>\n              <span class="symbol-text">' + safeSymbol + '</span>' + btBadge + '\n            </div>\n          </td>\n          <td>' + (t.direction === 'LONG' || t.direction === 'BUY' ? '<span class="badge-long">LONG</span>' : '<span class="badge-short">SHORT</span>') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.lot ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.entry_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.exit_price ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.stop_loss ?? '—') + '</td>\n          <td style="font-variant-numeric:tabular-nums;">' + (t.take_profit ?? '—') + '</td>\n          <td>' + pnlStr + '</td>\n          <td>' + rrStr + '</td>\n          <td>' + (strategyName !== '—' ? '<span class="strategy-badge" title="' + safeStrategy + '">' + safeStrategy + '</span>' : '—') + '</td>\n          <td class="trade-date-time" style="font-variant-numeric:tabular-nums;">' + dateTimeStr + '</td>\n          <td onclick="event.stopPropagation()">\n            <div class="tt-actions">\n              ' + shareBtn + '<button type="button" class="btn-icon" onclick="openEdit(\'' + t.id + '\')" title="' + editTitle + '" aria-label="' + editTitle + '"><i data-lucide="pencil"></i></button>\n              ' + delBtn + '\n            </div>\n          </td>\n        </tr>\n        <tr id="note-row-' + t.id + '" style="display:none;" class="trade-note-row">\n          <td colspan="13">\n            <strong class="trade-note-label"><i data-lucide="sticky-note"></i>' + notesLabel + '</strong>\n            ' + (hasNote ? safeNotes : '<span style="opacity:0.5;">' + noNotesText + '</span>') + '\n          </td>\n        </tr>\n      ';
     }
-    return '\n      <div style="overflow-x:auto;">\n        <table class="ww-table">\n          <thead>\n            <tr>\n              <th style="width:36px;">' + (anySelectable ? '<input type="checkbox" class="trade-checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this)">' : '') + '</th>\n              <th>' + _t('trades.th_symbol') + '</th><th>' + _t('trades.th_direction') + '</th><th>' + _t('trades.th_lot') + '</th><th>' + _t('trades.th_entry') + '</th><th>' + _t('trades.th_exit') + '</th><th>' + _t('trades.th_sl') + '</th><th>' + _t('trades.th_tp') + '</th><th>' + _t('trades.th_pnl') + '</th><th>' + _t('trades.th_rr') + '</th><th>' + _t('trades.th_strategy') + '</th><th>' + _t('trades.th_date') + '</th><th style="width:70px;"></th>\n            </tr>\n          </thead>\n          <tbody>' + rows + '</tbody>\n        </table>\n      </div>\n    ';
+    return '\n      <div style="overflow-x:auto;">\n        <table class="ww-table">\n          <thead>\n            <tr>\n              <th style="width:36px;">' + (anySelectable ? '<input type="checkbox" class="trade-checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this)">' : '') + '</th>\n              <th>' + _t('trades.th_symbol') + '</th><th>' + _t('trades.th_direction') + '</th><th>' + _t('trades.th_lot') + '</th><th>' + _t('trades.th_entry') + '</th><th>' + _t('trades.th_exit') + '</th><th>' + _t('trades.th_sl') + '</th><th>' + _t('trades.th_tp') + '</th><th>' + _t('trades.th_pnl') + '</th><th>' + _t('trades.th_rr') + '</th><th>' + _t('trades.th_strategy') + '</th><th>' + _t('trades.th_date') + '</th><th style="width:104px;"></th>\n            </tr>\n          </thead>\n          <tbody>' + rows + '</tbody>\n        </table>\n      </div>\n    ';
   }
 
   // ============================================================
@@ -987,6 +990,7 @@
       html +=         '<div class="trade-card-field trade-card-field-full"><label data-i18n="trades.notes">Not</label><span>' + notesDisplay + '</span></div>';
       html +=       '</div>';
       html +=       '<div class="trade-card-actions">';
+      if (!isBtCard && !isOpen) html +=         '<button type="button" class="trade-card-btn ww-share-trigger" onclick="event.stopPropagation();shareTrade(\'' + t.id + '\')"><i data-lucide="share-2"></i><span data-i18n="trades.share">Paylaş</span></button>';
       html +=         '<button type="button" class="trade-card-btn edit" onclick="event.stopPropagation();openEdit(\'' + t.id + '\')"><i data-lucide="pencil"></i><span data-i18n="common.edit">Düzenle</span></button>';
       if (!isBtCard) html +=         '<button type="button" class="trade-card-btn del" onclick="event.stopPropagation();deleteTrade(\'' + t.id + '\')"><i data-lucide="trash-2"></i><span data-i18n="common.delete">Sil</span></button>';
       html +=       '</div>';
@@ -1252,6 +1256,33 @@
     refreshIcons();
   }
   window.openEdit = openEdit;
+
+  // ---- Paylaşım kartı (components/share-card): ilk tıklamada CSS + JS yüklenir, sayfa açılışını etkilemez
+  function loadShareCard() {
+    if (!document.getElementById('ww-share-css')) {
+      var l = document.createElement('link'); l.id = 'ww-share-css'; l.rel = 'stylesheet';
+      l.href = '/components/share-card/share-card.css?v=__WW_BUILD_ID__'; document.head.appendChild(l);
+    }
+    if (window.WwShareCard) return Promise.resolve(window.WwShareCard);
+    var url = '/components/share-card/share-card.js?v=__WW_BUILD_ID__';
+    var p = (window.WwLazy && window.WwLazy.loadScriptOnce)
+      ? window.WwLazy.loadScriptOnce(url, { test: function () { return !!window.WwShareCard; } })
+      : new Promise(function (resolve, reject) { var s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s); });
+    return p.then(function () { return window.WwShareCard; });
+  }
+
+  function shareTrade(id) {
+    var t = null;
+    for (var i = 0; i < allTrades.length; i++) if (String(allTrades[i].id) === String(id)) { t = allTrades[i]; break; }
+    if (!t) return;
+    loadShareCard().then(function (SC) {
+      if (!PAGE.alive || !SC) return;
+      SC.open({ kind: 'trade', trade: t, formatMoney: formatCurrency });
+    }).catch(function () {
+      if (typeof window.showToast === 'function') window.showToast(_tf('share.failed', 'Görsel oluşturulamadı.'), 'error');
+    });
+  }
+  window.shareTrade = shareTrade;
 
   // Backtest aynasında yalnızca not + strateji düzenlenir (para/fiyat alanları motorundur; trg_calc_pnl dokunmaz)
   var EDIT_LOCKED_IDS = ['edit-instrument', 'edit-multiplier', 'edit-symbol', 'edit-direction', 'edit-lot', 'edit-entry', 'edit-exit', 'edit-sl', 'edit-tp', 'edit-commission', 'edit-swap', 'edit-date'];

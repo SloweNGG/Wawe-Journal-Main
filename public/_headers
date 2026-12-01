@@ -101,6 +101,9 @@
 # Kökteki JS/CSS — tek tek (kök için "/*" yazılamaz; sw.js yukarıda, immutable DEĞİL).
 # Köke yeni bir .js/.css eklerseniz buraya da ekleyin (eklemezseniz yalnızca
 # varsayılan "değişti mi?" davranışında kalır, bozulmaz).
+/auth-core.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /auth-i18n.js
   Cache-Control: public, max-age=31536000, immutable
 

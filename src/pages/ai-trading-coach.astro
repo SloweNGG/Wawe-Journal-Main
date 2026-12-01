@@ -51,74 +51,74 @@ const schema = [
 >
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>AI trading coach</span></nav>
-      <h1 class="anim wide" style="--d:.1s">An AI trading coach that knows your trades.</h1>
-      <p class="page-lead anim" style="--d:.2s">Ask anything about your trading. Wawe Journal’s coach answers from your own journal, your trades, strategies, notes, prop challenges and backtests, with numbers, tables and charts instead of generic tips.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.coach.crumb">AI trading coach</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.coach.h1">An AI trading coach that knows your trades.</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.coach.lead">Ask anything about your trading. Wawe Journal’s coach answers from your own journal, your trades, strategies, notes, prop challenges and backtests, with numbers, tables and charts instead of generic tips.</p>
       <div class="hero-actions anim" style="--d:.3s">
-        <a href="/register" class="btn btn-accent btn-lg">Meet your coach free</a>
-        <a href="/#coach" class="btn btn-line btn-lg">See example chats</a>
+        <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.coach.cta_meet">Meet your coach free</a>
+        <a href="/#coach" class="btn btn-line btn-lg" data-i18n="pg.coach.cta_examples">See example chats</a>
       </div>
     </div>
   </section>
 
   <div class="wrap">
     <section class="fp-sec reveal">
-      <h2>Questions it answers <span class="dim">from your own data.</span></h2>
+      <h2 data-i18n-html="pg.coach.q_h2">Questions it answers <span class="dim">from your own data.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><h3>“When does my day start going wrong?”</h3><p>Win rate and P&amp;L by trade number of the day, so you see whether your 4th or 5th trade is where the losses begin.</p></div>
-        <div class="fp-item"><h3>“Which emotions cost me money?”</h3><p>Trades tagged or noted with FOMO, revenge or boredom compared with your calm trades, in money and win rate.</p></div>
-        <div class="fp-item"><h3>“Which strategy should I drop?”</h3><p>Every strategy’s win rate, profit factor and expectancy side by side, including what your backtests say about it.</p></div>
-        <div class="fp-item"><h3>“What do trades without a stop cost me?”</h3><p>Trades without a stop loss and losses that went beyond −1R, and the total they cost you.</p></div>
-        <div class="fp-item"><h3>“How much room is left on my challenge?”</h3><p>Daily loss and max drawdown used on each active prop challenge, and how many average losses you can still afford.</p></div>
-        <div class="fp-item"><h3>“Any news I should know about?”</h3><p>The coach knows this week’s economic calendar for the pairs you trade, so you can ask which high-impact releases are coming up.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.0.t">“When does my day start going wrong?”</h3><p data-i18n="pg.coach.q.0.d">Win rate and P&amp;L by trade number of the day, so you see whether your 4th or 5th trade is where the losses begin.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.1.t">“Which emotions cost me money?”</h3><p data-i18n="pg.coach.q.1.d">Trades tagged or noted with FOMO, revenge or boredom compared with your calm trades, in money and win rate.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.2.t">“Which strategy should I drop?”</h3><p data-i18n="pg.coach.q.2.d">Every strategy’s win rate, profit factor and expectancy side by side, including what your backtests say about it.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.3.t">“What do trades without a stop cost me?”</h3><p data-i18n="pg.coach.q.3.d">Trades without a stop loss and losses that went beyond −1R, and the total they cost you.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.4.t">“How much room is left on my challenge?”</h3><p data-i18n="pg.coach.q.4.d">Daily loss and max drawdown used on each active prop challenge, and how many average losses you can still afford.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.q.5.t">“Any news I should know about?”</h3><p data-i18n="pg.coach.q.5.d">The coach knows this week’s economic calendar for the pairs you trade, so you can ask which high-impact releases are coming up.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Pick the coach <span class="dim">for what holds you back.</span></h2>
-      <p class="lead">Five coaches share the same data and differ in focus and tone. Switch at any time.</p>
+      <h2 data-i18n-html="pg.coach.pick_h2">Pick the coach <span class="dim">for what holds you back.</span></h2>
+      <p class="lead" data-i18n="pg.coach.pick_lead">Five coaches share the same data and differ in focus and tone. Switch at any time.</p>
       <div class="fp-grid">
-        {coaches.map((c) => (
-          <div class="fp-item"><span class="num">{c.r.toUpperCase()}</span><h3>{c.n}</h3><p>{c.d}</p></div>
+        {coaches.map((c, i) => (
+          <div class="fp-item"><span class="num" data-i18n={`pg.coach.coaches.${i}.r`}>{c.r.toUpperCase()}</span><h3>{c.n}</h3><p data-i18n={`pg.coach.coaches.${i}.d`}>{c.d}</p></div>
         ))}
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>More than a chat. <span class="dim">A coach that follows up.</span></h2>
+      <h2 data-i18n-html="pg.coach.more_h2">More than a chat. <span class="dim">A coach that follows up.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><h3>Live alerts</h3><p>Right after a trade is imported, the coach warns you about a losing streak, a bigger size after a loss, a broken plan rule or a prop limit getting close.</p></div>
-        <div class="fp-item"><h3>Your trading plan</h3><p>Write your own rules, like a daily trade cap or a stop on every trade. Every trade is scored against them and broken rules are flagged.</p></div>
-        <div class="fp-item"><h3>Daily promises</h3><p>Commit to one concrete promise for the day, such as “no more than 3 trades”. The coach checks it against your trades and keeps the record.</p></div>
-        <div class="fp-item"><h3>Weekly review</h3><p>Each week: what worked, what cost you, and one goal to focus on next week.</p></div>
-        <div class="fp-item"><h3>One-click actions</h3><p>When the coach suggests a plan rule, a goal or a new strategy, you can apply it with one click after you review it. Nothing changes without your OK.</p></div>
-        <div class="fp-item"><h3>Screenshots and voice</h3><p>Send a chart screenshot with your question or dictate it instead of typing.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.0.t">Live alerts</h3><p data-i18n="pg.coach.f.0.d">Right after a trade is imported, the coach warns you about a losing streak, a bigger size after a loss, a broken plan rule or a prop limit getting close.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.1.t">Your trading plan</h3><p data-i18n="pg.coach.f.1.d">Write your own rules, like a daily trade cap or a stop on every trade. Every trade is scored against them and broken rules are flagged.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.2.t">Daily promises</h3><p data-i18n="pg.coach.f.2.d">Commit to one concrete promise for the day, such as “no more than 3 trades”. The coach checks it against your trades and keeps the record.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.3.t">Weekly review</h3><p data-i18n="pg.coach.f.3.d">Each week: what worked, what cost you, and one goal to focus on next week.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.4.t">One-click actions</h3><p data-i18n="pg.coach.f.4.d">When the coach suggests a plan rule, a goal or a new strategy, you can apply it with one click after you review it. Nothing changes without your OK.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.coach.f.5.t">Screenshots and voice</h3><p data-i18n="pg.coach.f.5.d">Send a chart screenshot with your question or dictate it instead of typing.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Your data, <span class="dim">used only when you ask.</span></h2>
-      <p class="lead">The coach is optional. Your data goes to it only when you send a message, and it never receives your email, name, payment data or broker tokens. Don’t write personal details into notes or chats. Read exactly <a href="/privacy#ai-coach">how the AI coach uses your data</a>. AI answers can be wrong and are not investment advice.</p>
+      <h2 data-i18n-html="pg.coach.data_h2">Your data, <span class="dim">used only when you ask.</span></h2>
+      <p class="lead" data-i18n-html="pg.coach.data_lead">The coach is optional. Your data goes to it only when you send a message, and it never receives your email, name, payment data or broker tokens. Don’t write personal details into notes or chats. Read exactly <a href="/privacy#ai-coach">how the AI coach uses your data</a>. AI answers can be wrong and are not investment advice.</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>AI coach questions</h2>
+      <h2 data-i18n="pg.coach.faq_h2">AI coach questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.coach.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.coach.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
       <div class="fp-related">
-        <a href="/prop-firm-tracker" class="btn btn-line">Prop firm tracker →</a>
-        <a href="/backtesting" class="btn btn-line">Backtest replay →</a>
-        <a href="/pricing" class="btn btn-line">Plans →</a>
+        <a href="/prop-firm-tracker" class="btn btn-line" data-i18n="pg.coach.rel_prop">Prop firm tracker →</a>
+        <a href="/backtesting" class="btn btn-line" data-i18n="pg.coach.rel_bt">Backtest replay →</a>
+        <a href="/pricing" class="btn btn-line" data-i18n="pg.coach.rel_plans">Plans →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Stop guessing what works.</h2>
-      <p>Create a free Wawe Journal account, import your trades and ask your first question.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.coach.cta_h2">Stop guessing what works.</h2>
+      <p data-i18n="pg.coach.cta_p">Create a free Wawe Journal account, import your trades and ask your first question.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.coach.cta_start">Start for free</a>
     </section>
   </div>
 </PageLayout>

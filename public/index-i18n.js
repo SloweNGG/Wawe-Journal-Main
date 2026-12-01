@@ -8,6 +8,554 @@
 
   const translations = {
     en: {
+      // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
+      pg: {
+        "pricing": {
+          "crumb": "Pricing",
+          "h1": "Simple pricing. Start free.",
+          "lead": "Backtesting, prop firm tracking, cTrader and MetaTrader sync and the AI coach are on every plan. Pro is for traders running several accounts and strategies.",
+          "monthly": "Monthly",
+          "yearly": "Yearly · save 31%",
+          "starter": {
+            "tag": "Starter",
+            "forever": "forever",
+            "desc": "Everything you need to start journaling.",
+            "cta": "Start for free",
+            "f0": "Unlimited trade logging & calendar",
+            "f1": "CSV & broker import, cTrader & MetaTrader auto-sync",
+            "f2": "Core analytics",
+            "f3": "1 backtest account",
+            "f4": "1 prop firm rule tracker",
+            "f5": "AI coach with a daily message allowance"
+          },
+          "pro": {
+            "tag": "Pro · most popular",
+            "per_month": "/ month",
+            "per_year": "/ year",
+            "desc_m": "For traders running several accounts and strategies.",
+            "desc_y": "About $8.25 a month, 2 months free.",
+            "cta": "Go Pro",
+            "f0": "Everything in Starter",
+            "f1": "More AI coach messages every day",
+            "f2": "Up to 10 backtest accounts",
+            "f3": "Up to 10 prop firm rule trackers",
+            "f4": "Strategy comparison & advanced analytics",
+            "f5": "Overtrade & daily loss alerts"
+          },
+          "note": "Prices in USD. Card payments renew until you cancel; crypto payments cover one period.",
+          "compare_h2": "Compare every feature",
+          "th_feature": "Feature",
+          "th_starter": "Starter",
+          "th_pro": "Pro",
+          "rel_backtest": "Backtesting →",
+          "rel_prop": "Prop firm tracker →",
+          "rel_coach": "AI coach →",
+          "faq_h2": "Pricing questions",
+          "terms": "Full terms: <a href=\"/terms\">Terms of Service</a> · <a href=\"/privacy\">Privacy Policy</a>",
+          "cta_h2": "Your journal is one minute away.",
+          "cta_p": "Start on the free plan and upgrade only when you need more.",
+          "cta_btn": "Start for free",
+          "rows": {
+            "0": {
+              "f": "Trade logging & P&L calendar",
+              "p": "Unlimited",
+              "s": "Unlimited"
+            },
+            "1": {
+              "f": "Import (MetaTrader 4/5, TradingView, Binance, Bybit, IBKR, XTB, OANDA, CSV, Excel)",
+              "p": "Included",
+              "s": "Included"
+            },
+            "2": {
+              "f": "cTrader & MetaTrader auto-sync",
+              "p": "Included",
+              "s": "Included"
+            },
+            "3": {
+              "f": "Core analytics (win rate, profit factor, expectancy, drawdown)",
+              "p": "Included",
+              "s": "Included"
+            },
+            "4": {
+              "f": "Strategy comparison & advanced analytics",
+              "p": "Included"
+            },
+            "5": {
+              "f": "AI coach",
+              "p": "More messages every day",
+              "s": "Daily allowance"
+            },
+            "6": {
+              "f": "Backtest accounts",
+              "p": "Up to 10",
+              "s": "1"
+            },
+            "7": {
+              "f": "Trades on real-data backtests",
+              "p": "Unlimited",
+              "s": "Monthly allowance"
+            },
+            "8": {
+              "f": "Backtest chart drawings",
+              "p": "Saved to your account",
+              "s": "Kept for the session"
+            },
+            "9": {
+              "f": "Prop firm rule trackers",
+              "p": "Up to 10",
+              "s": "1"
+            },
+            "10": {
+              "f": "Overtrade & daily loss alerts",
+              "p": "Included"
+            },
+            "11": {
+              "f": "Customizable dashboard charts",
+              "p": "Included"
+            }
+          },
+          "faq": {
+            "0": {
+              "q": "Is Wawe Journal really free?",
+              "a": "Yes. The Starter plan is free with no time limit and no card required. It covers unlimited trade logging, imports, cTrader and MetaTrader auto-sync, core analytics, one backtest account, one prop firm tracker and the AI coach with a daily message allowance."
+            },
+            "1": {
+              "q": "What does Pro add?",
+              "a": "More AI coach messages every day, up to 10 backtest accounts and 10 prop firm trackers, unlimited trades on real-data backtests, saved chart drawings, strategy comparison and advanced analytics, overtrade and daily loss alerts, and a customizable dashboard."
+            },
+            "2": {
+              "q": "How can I pay?",
+              "a": "By credit or debit card (processed by Creem, renews automatically until you cancel) or by cryptocurrency (processed by NOWPayments, a one-time prepayment for one period that does not renew)."
+            },
+            "3": {
+              "q": "Can I cancel or get a refund?",
+              "a": "You can cancel a card subscription at any time from your account settings; Pro stays active until the end of the period you paid for. If you are not happy with Pro, you can request a full refund within 14 days of your first payment by emailing support@wawejournal.com."
+            },
+            "4": {
+              "q": "How much do I save with the yearly plan?",
+              "a": "The yearly plan is $99 a year, about $8.25 a month, compared with $144 for twelve monthly payments: roughly 31% less, or two months free."
+            }
+          }
+        },
+        "prop": {
+          "crumb": "Prop firm tracker",
+          "h1": "Pass the challenge. Watch every rule in real time.",
+          "lead": "Wawe Journal’s prop firm tracker checks your trades against your firm’s rule set: daily loss, max drawdown, profit target and trading days. You see how much room is left before a bad day ends the challenge.",
+          "cta_track": "Track a challenge free",
+          "cta_plans": "See plans",
+          "presets_title": "Ready presets for FTMO, FundedNext and FundingPips <span class=\"dim\">and a custom template for any other firm.</span>",
+          "custom_chip": "Custom rules for any firm",
+          "note": "Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.",
+          "rules_title": "Every rule that can fail a challenge, <span class=\"dim\">tracked.</span>",
+          "rules": {
+            "0": {
+              "t": "Daily loss limit",
+              "d": "Measured the way your firm measures it, from the day’s starting balance, with the firm’s own reset time zone (for example midnight in Prague for FTMO)."
+            },
+            "1": {
+              "t": "Max drawdown",
+              "d": "Static or end-of-day trailing drawdown, with the exact stop level and the distance left to it."
+            },
+            "2": {
+              "t": "Profit target",
+              "d": "Progress toward the target of the current phase, in money and percent."
+            },
+            "3": {
+              "t": "Trading days and consistency",
+              "d": "Minimum trading days and, where the firm has one, a consistency rule that caps how much of the profit can come from a single day."
+            },
+            "4": {
+              "t": "Phases",
+              "d": "Move from Phase 1 to verification and funded with one click, keeping your customized rules or switching to the next phase’s defaults."
+            },
+            "5": {
+              "t": "Pass probability",
+              "d": "A Monte Carlo simulation of the rest of the challenge, built from your own trades, shows your odds of passing."
+            }
+          },
+          "steps_title": "Stop the spiral <span class=\"dim\">before it starts.</span>",
+          "steps_lead": "Most challenges are lost on one emotional day, not on a bad strategy. The tracker shows how much daily loss and drawdown is left before every trade, Pro adds overtrade and daily loss alerts, and the <a href=\"/#coach\">AI coach</a> knows your active challenges, so you can ask it how much risk is left today.",
+          "steps": {
+            "0": {
+              "t": "Connect or import",
+              "d": "Sync cTrader automatically or import a MetaTrader 4/5, CSV or Excel statement."
+            },
+            "1": {
+              "t": "Pick your firm and size",
+              "d": "Choose the preset, the phase and the account size, from $5K to $200K or a custom balance."
+            },
+            "2": {
+              "t": "Trade with the numbers in view",
+              "d": "The dashboard card shows each rule as a meter, so you always know what is left."
+            }
+          },
+          "faq_title": "Prop firm tracker questions",
+          "faq": {
+            "0": {
+              "q": "Which prop firms are supported?",
+              "a": "Wawe Journal ships ready rule presets for FTMO (1-Step and 2-Step), FundedNext (Stellar 1-Step, 2-Step and Lite) and FundingPips (2-Step Standard and Pro). For any other firm, such as The5ers, Topstep, E8 Markets, Apex Trader Funding or Alpha Capital, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself."
+            },
+            "1": {
+              "q": "Are the rule presets always up to date?",
+              "a": "Presets are checked against each firm’s public rules, but firms change their terms. Every value stays editable, so confirm the numbers with your own firm’s dashboard and adjust them if needed. Wawe Journal is not affiliated with any prop firm."
+            },
+            "2": {
+              "q": "How does the tracker get my trades?",
+              "a": "From your journal: connect cTrader for automatic sync, import a MetaTrader 4/5 or other broker statement, or log trades by hand. The tracker recalculates every rule from those trades."
+            },
+            "3": {
+              "q": "Is the prop firm tracker free?",
+              "a": "Yes. The free Starter plan includes one prop firm rule tracker. Pro allows up to ten, for traders running several challenges or funded accounts at once."
+            },
+            "4": {
+              "q": "What is the pass probability?",
+              "a": "Once a challenge has enough trades, the tracker runs a Monte Carlo simulation of the rest of the challenge using your own trade results and shows how often you would hit the profit target before breaking a rule. It is an estimate from your past trades, not a promise."
+            }
+          },
+          "related": {
+            "0": "Drawdown calculator →",
+            "1": "Pass probability calculator →",
+            "2": "Practice with backtest replay →",
+            "3": "Compare plans →"
+          },
+          "cta_title": "Protect your funded account.",
+          "cta_text": "Create a free Wawe Journal account and add your first challenge in a minute.",
+          "cta_start": "Start for free"
+        },
+        "btl": {
+          "crumb": "Backtesting",
+          "h1": "Backtest your strategy, candle by candle.",
+          "lead": "Wawe Journal’s backtest replay lets you go back in time, trade a setup a hundred times with simulated orders and see in your journal whether it really has an edge. Free to start, right in your browser.",
+          "cta_primary": "Start backtesting free",
+          "cta_secondary": "See plans",
+          "how": {
+            "0": {
+              "h": "Pick your data and start date",
+              "p": "Create a backtest account, choose a symbol, a timeframe and the date the replay starts from. Start instantly on synthetic data, or connect cTrader for real candles."
+            },
+            "1": {
+              "h": "Replay and trade",
+              "p": "Step one candle at a time or play from 0.1 to 10 candles per second. Place buy and sell orders with lot size, stop loss and take profit, and see risk, reward and R:R before you click."
+            },
+            "2": {
+              "h": "Review the results",
+              "p": "Every closed trade is recorded with its balance, equity and statistics. Link a real-data account to a journal and analyze the trades next to your live ones, or keep them apart."
+            },
+            "h2a": "How backtest replay works",
+            "h2b": "in three steps."
+          },
+          "feat": {
+            "0": {
+              "h": "Seven timeframes",
+              "p": "M1, M5, M15, M30, H1, H4 and D1. Change the timeframe from the toolbar at any point of the replay."
+            },
+            "1": {
+              "h": "Multi-chart layouts",
+              "p": "One chart, two side by side or stacked, a 2×2 grid, or one large chart with three small ones, each on its own timeframe."
+            },
+            "2": {
+              "h": "18 drawing tools",
+              "p": "Trend lines with extensions and an info label, horizontal and vertical lines, rays, arrows, parallel channels, pitchforks, Fibonacci retracements and extensions, rectangles, ellipses, triangles, a brush, callouts, long and short position tools, text and a measure tool. Copy, paste and a magnet that snaps to candles."
+            },
+            "3": {
+              "h": "Seven indicators",
+              "p": "Simple and exponential moving averages, Bollinger Bands, RSI, MACD, Stochastic and ATR, with TradingView's formulas. Up to ten at once, each with its own settings and colors, updated candle by candle as the replay runs. Free on every plan."
+            },
+            "4": {
+              "h": "Realistic costs",
+              "p": "Set the spread and the commission per lot. Stops must respect the spread, and commission is deducted from the balance when a position closes."
+            },
+            "5": {
+              "h": "Go to any date",
+              "p": "Jump the replay to a specific date to study a news day, a trend or a range again. The replay pauses when it reaches the end of the data."
+            },
+            "6": {
+              "h": "Simple or advanced view",
+              "p": "Simple mode shows only the chart, replay controls and order panel. Advanced mode opens every panel and tool."
+            },
+            "h2a": "A full charting workspace,",
+            "h2b": "built for practice."
+          },
+          "data": {
+            "0": {
+              "h": "Synthetic data",
+              "p": "Candles generated in your browser for EURUSD, GBPUSD, USDJPY, gold (XAUUSD), Bitcoin and Ethereum. Ideal to learn the tools and drill execution. It is not real market data, so results on it are never proof of an edge."
+            },
+            "1": {
+              "h": "Real cTrader candles",
+              "p": "Connect a cTrader broker account (read-only) and replay its own price history, up to the previous day. Trades on real data can be linked to a journal and analyzed with your live statistics."
+            },
+            "h2a": "Synthetic or real data.",
+            "h2b": "You choose per account."
+          },
+          "plan": {
+            "h2a": "Free vs Pro",
+            "h2b": "for backtesting.",
+            "th_feature": "Feature",
+            "th_starter": "Starter (free)",
+            "th_pro": "Pro",
+            "r0": {
+              "l": "Backtest accounts",
+              "b": "Up to 10"
+            },
+            "r1": {
+              "l": "Replay, timeframes, multi-chart, orders with SL/TP"
+            },
+            "included": "Included",
+            "r2": {
+              "l": "Trades on real cTrader data",
+              "a": "Monthly allowance",
+              "b": "Unlimited"
+            },
+            "r3": {
+              "l": "Chart drawings",
+              "a": "Kept for the session",
+              "b": "Saved to your account"
+            },
+            "note": "Full plan details are on the <a href=\"/pricing\">pricing page</a>."
+          },
+          "faq": {
+            "0": {
+              "q": "Is the backtesting free?",
+              "a": "Yes. The free Starter plan includes one backtest account with every replay feature. Pro raises that to ten accounts, removes the monthly trade allowance on real-data accounts and saves your chart drawings to your account."
+            },
+            "1": {
+              "q": "Where does the candle data come from?",
+              "a": "You choose per account. Synthetic data is generated in your browser so you can start practicing immediately; it is not real market data. For real candles, connect a cTrader broker account and replay its own price history, available up to the previous day."
+            },
+            "2": {
+              "q": "Does backtesting place orders with my broker?",
+              "a": "No. Every order in a backtest account is simulated inside Wawe Journal. Nothing is ever sent to your broker, and connected broker accounts are read-only."
+            },
+            "3": {
+              "q": "Do backtest trades mix with my live statistics?",
+              "a": "Only if you want them to. A real-data backtest account can be linked to a journal, and you decide whether its trades are shown separately or combined with live trading. Synthetic-data accounts cannot be linked, because their trades do not come from real prices."
+            },
+            "4": {
+              "q": "Which timeframes and symbols can I replay?",
+              "a": "M1, M5, M15, M30, H1, H4 and D1. Synthetic data covers EURUSD, GBPUSD, USDJPY, gold (XAUUSD), Bitcoin and Ethereum; with cTrader you replay the symbols your broker offers."
+            },
+            "title": "Backtesting questions"
+          },
+          "rel": {
+            "prop": "Prop firm rule tracker →",
+            "coach": "AI trading coach →"
+          },
+          "cta": {
+            "h": "Practice before you risk it.",
+            "p": "Create a free Wawe Journal account and run your first backtest in a minute.",
+            "btn": "Start for free"
+          }
+        },
+        "coach": {
+          "crumb": "AI trading coach",
+          "h1": "An AI trading coach that knows your trades.",
+          "lead": "Ask anything about your trading. Wawe Journal’s coach answers from your own journal, your trades, strategies, notes, prop challenges and backtests, with numbers, tables and charts instead of generic tips.",
+          "cta_meet": "Meet your coach free",
+          "cta_examples": "See example chats",
+          "q_h2": "Questions it answers <span class=\"dim\">from your own data.</span>",
+          "q": {
+            "0": {
+              "t": "“When does my day start going wrong?”",
+              "d": "Win rate and P&L by trade number of the day, so you see whether your 4th or 5th trade is where the losses begin."
+            },
+            "1": {
+              "t": "“Which emotions cost me money?”",
+              "d": "Trades tagged or noted with FOMO, revenge or boredom compared with your calm trades, in money and win rate."
+            },
+            "2": {
+              "t": "“Which strategy should I drop?”",
+              "d": "Every strategy’s win rate, profit factor and expectancy side by side, including what your backtests say about it."
+            },
+            "3": {
+              "t": "“What do trades without a stop cost me?”",
+              "d": "Trades without a stop loss and losses that went beyond −1R, and the total they cost you."
+            },
+            "4": {
+              "t": "“How much room is left on my challenge?”",
+              "d": "Daily loss and max drawdown used on each active prop challenge, and how many average losses you can still afford."
+            },
+            "5": {
+              "t": "“Any news I should know about?”",
+              "d": "The coach knows this week’s economic calendar for the pairs you trade, so you can ask which high-impact releases are coming up."
+            }
+          },
+          "pick_h2": "Pick the coach <span class=\"dim\">for what holds you back.</span>",
+          "pick_lead": "Five coaches share the same data and differ in focus and tone. Switch at any time.",
+          "more_h2": "More than a chat. <span class=\"dim\">A coach that follows up.</span>",
+          "f": {
+            "0": {
+              "t": "Live alerts",
+              "d": "Right after a trade is imported, the coach warns you about a losing streak, a bigger size after a loss, a broken plan rule or a prop limit getting close."
+            },
+            "1": {
+              "t": "Your trading plan",
+              "d": "Write your own rules, like a daily trade cap or a stop on every trade. Every trade is scored against them and broken rules are flagged."
+            },
+            "2": {
+              "t": "Daily promises",
+              "d": "Commit to one concrete promise for the day, such as “no more than 3 trades”. The coach checks it against your trades and keeps the record."
+            },
+            "3": {
+              "t": "Weekly review",
+              "d": "Each week: what worked, what cost you, and one goal to focus on next week."
+            },
+            "4": {
+              "t": "One-click actions",
+              "d": "When the coach suggests a plan rule, a goal or a new strategy, you can apply it with one click after you review it. Nothing changes without your OK."
+            },
+            "5": {
+              "t": "Screenshots and voice",
+              "d": "Send a chart screenshot with your question or dictate it instead of typing."
+            }
+          },
+          "data_h2": "Your data, <span class=\"dim\">used only when you ask.</span>",
+          "data_lead": "The coach is optional. Your data goes to it only when you send a message, and it never receives your email, name, payment data or broker tokens. Don’t write personal details into notes or chats. Read exactly <a href=\"/privacy#ai-coach\">how the AI coach uses your data</a>. AI answers can be wrong and are not investment advice.",
+          "faq_h2": "AI coach questions",
+          "rel_prop": "Prop firm tracker →",
+          "rel_bt": "Backtest replay →",
+          "rel_plans": "Plans →",
+          "cta_h2": "Stop guessing what works.",
+          "cta_p": "Create a free Wawe Journal account, import your trades and ask your first question.",
+          "cta_start": "Start for free",
+          "coaches": {
+            "0": {
+              "r": "ALL-ROUND",
+              "d": "Your month, your best days, your weakest setups. The default coach for a full picture."
+            },
+            "1": {
+              "r": "PSYCHOLOGY",
+              "d": "Emotions in your notes and tags, revenge trades, sizing up after a loss."
+            },
+            "2": {
+              "r": "OVERTRADING",
+              "d": "How many trades a day you can take before your results turn, and a cap that holds."
+            },
+            "3": {
+              "r": "DISCIPLINE",
+              "d": "Your trading plan: which rules you keep, which you break and what breaking them costs."
+            },
+            "4": {
+              "r": "RISK",
+              "d": "Stops, R multiples and how much room is left on your prop challenge."
+            }
+          },
+          "faq": {
+            "0": {
+              "q": "What data does the AI coach use?",
+              "a": "Only when you send a message, the coach receives your question and a summary of your journal: statistics, strategies, recent and largest trades with their notes, prop challenges and backtests. It never receives your email, name, payment data or broker tokens. If you never use the coach, none of your data goes to it."
+            },
+            "1": {
+              "q": "Is the AI coach free?",
+              "a": "Yes. Every plan includes the coach: the free Starter plan has a few messages a day and Pro has more messages every day."
+            },
+            "2": {
+              "q": "Does the coach give trading signals or investment advice?",
+              "a": "No. It analyzes your own journal and habits. It does not predict prices or tell you what to buy or sell, its answers can be wrong, and nothing it says is investment advice."
+            },
+            "3": {
+              "q": "Can I send a chart screenshot?",
+              "a": "Yes. Drop in a chart screenshot with your question and the coach reads it together with your journal data. You can also dictate your question instead of typing."
+            },
+            "4": {
+              "q": "Which languages does it speak?",
+              "a": "English, Turkish and German, the same languages as the app."
+            }
+          }
+        },
+        "aff": {
+          "crumb": "Affiliate program",
+          "h1": "Earn with every trader you bring.",
+          "lead": "Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.",
+          "apply": "Apply as a partner",
+          "how_link": "How it works",
+          "stat": {
+            "monthly": "per new monthly subscriber",
+            "yearly": "per new yearly subscriber",
+            "payout": "minimum payout, BTC or LTC",
+            "review_v": "24–48 h",
+            "review": "application review"
+          },
+          "how_h": "How it works",
+          "steps": {
+            "0": {
+              "t": "Apply in the app",
+              "d": "Sign up for free, open My Earnings and send a short application. Every application is reviewed by hand within 24–48 hours."
+            },
+            "1": {
+              "t": "Share your code",
+              "d": "Once approved you get your own referral code. Your audience uses it at checkout and gets a discount on their first Pro payment."
+            },
+            "2": {
+              "t": "Withdraw in crypto",
+              "d": "Every new subscriber adds a fixed commission to your balance. From $20, request a payout in BTC or LTC."
+            }
+          },
+          "comm_h": "Commission per plan",
+          "comm_lead": "Standard rates. You earn once per new subscriber, on their first purchase with your code.",
+          "th": {
+            "plan": "Plan",
+            "price": "List price",
+            "audience": "Your audience",
+            "earn": "You earn"
+          },
+          "row": {
+            "monthly": "Pro monthly",
+            "yearly": "Pro yearly",
+            "per_month": "/ month",
+            "per_year": "/ year",
+            "discount": "Discount on the first payment"
+          },
+          "comm_note": "One yearly subscriber reaches the $20 payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.",
+          "who_h": "Who it is for",
+          "who_lead": "Anyone with a trading audience that would benefit from journaling their trades. The application asks for your Instagram profile and your audience size, from 1K followers.",
+          "fits": {
+            "0": "Trading educators",
+            "1": "Instagram, YouTube & TikTok creators",
+            "2": "Telegram & Discord communities",
+            "3": "Prop firm traders",
+            "4": "Trading newsletters"
+          },
+          "rules_h": "Fair-play rules",
+          "rules": {
+            "0": "No self-referrals: your own code cannot be used on your account.",
+            "1": "No misleading promotion. Do not promise profits; trading involves real risk.",
+            "2": "Refunded and fraudulent purchases do not earn commission, and earned commission on them is reversed.",
+            "3": "We may change or end the program, or remove a partner who breaks these rules."
+          },
+          "terms_note": "Full terms: <a href=\"/terms\">Terms of Service</a>, section 9 (Partner program).",
+          "faq_h": "Partner questions",
+          "faq": {
+            "0": {
+              "q": "Do I need a Wawe Journal account to apply?",
+              "a": "Yes. Create a free account, then open My Earnings in the app and send the short application: your Instagram profile, your audience size and a note on how you plan to share Wawe Journal. No payment or Pro plan is needed."
+            },
+            "1": {
+              "q": "How much do I earn?",
+              "a": "Standard rates are $2.40 for every new monthly subscriber and $20 for every new yearly subscriber who uses your code. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission."
+            },
+            "2": {
+              "q": "What does my audience get?",
+              "a": "Your code gives them a discount on their first Pro payment. It works with both card and crypto payments at checkout."
+            },
+            "3": {
+              "q": "How and when do I get paid?",
+              "a": "Your balance grows with each new subscriber. Once it reaches $20, request a payout in My Earnings and we send it in BTC or LTC to the wallet address you saved, after reviewing the request."
+            },
+            "4": {
+              "q": "Which purchases do not count?",
+              "a": "Refunded or fraudulent purchases, purchases made with your own code (self-referrals) and sales from misleading promotion. Commission on a refunded purchase is reversed."
+            },
+            "5": {
+              "q": "What happens if my application is not approved?",
+              "a": "You will see the result in the app and get a notification. You can send a new application 14 days later."
+            }
+          },
+          "other_q": "Other questions: <a href=\"mailto:support@wawejournal.com\">support@wawejournal.com</a>",
+          "cta_h": "Ready to partner with us?",
+          "cta_p": "Create a free account and send your application in under two minutes."
+        }
+      },
       lp: {
         "nav": {
           "journal": "Journal",
@@ -473,6 +1021,554 @@
     },
 
     tr: {
+      // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
+      pg: {
+        "pricing": {
+          "crumb": "Fiyatlandırma",
+          "h1": "Basit fiyatlandırma. Ücretsiz başla.",
+          "lead": "Backtest, prop firma takibi, cTrader ve MetaTrader senkronu ve AI koç her planda var. Pro, birden fazla hesap ve strateji yöneten trader'lar için.",
+          "monthly": "Aylık",
+          "yearly": "Yıllık · %31 tasarruf",
+          "starter": {
+            "tag": "Starter",
+            "forever": "süresiz",
+            "desc": "İşlem günlüğü tutmaya başlamak için ihtiyacın olan her şey.",
+            "cta": "Ücretsiz başla",
+            "f0": "Sınırsız işlem kaydı ve takvim",
+            "f1": "CSV ve broker içe aktarma, cTrader ve MetaTrader otomatik senkron",
+            "f2": "Temel analizler",
+            "f3": "1 backtest hesabı",
+            "f4": "1 prop firma kural takipçisi",
+            "f5": "Günlük mesaj hakkıyla AI koç"
+          },
+          "pro": {
+            "tag": "Pro · en popüler",
+            "per_month": "/ ay",
+            "per_year": "/ yıl",
+            "desc_m": "Birden fazla hesap ve strateji yöneten trader'lar için.",
+            "desc_y": "Ayda yaklaşık $8.25, 2 ay bedava.",
+            "cta": "Pro'ya geç",
+            "f0": "Starter'daki her şey",
+            "f1": "Her gün daha fazla AI koç mesajı",
+            "f2": "10'a kadar backtest hesabı",
+            "f3": "10'a kadar prop firma kural takipçisi",
+            "f4": "Strateji karşılaştırma ve gelişmiş analizler",
+            "f5": "Aşırı işlem ve günlük zarar uyarıları"
+          },
+          "note": "Fiyatlar USD cinsindendir. Kart ödemeleri sen iptal edene kadar yenilenir; kripto ödemeleri tek bir dönemi kapsar.",
+          "compare_h2": "Tüm özellikleri karşılaştır",
+          "th_feature": "Özellik",
+          "th_starter": "Starter",
+          "th_pro": "Pro",
+          "rel_backtest": "Backtest →",
+          "rel_prop": "Prop firma takipçisi →",
+          "rel_coach": "AI koç →",
+          "faq_h2": "Fiyat soruları",
+          "terms": "Tüm koşullar: <a href=\"/terms\">Kullanım Şartları</a> · <a href=\"/privacy\">Gizlilik Politikası</a>",
+          "cta_h2": "İşlem günlüğün bir dakika uzağında.",
+          "cta_p": "Ücretsiz planla başla, daha fazlasına ihtiyaç duyunca yükselt.",
+          "cta_btn": "Ücretsiz başla",
+          "rows": {
+            "0": {
+              "f": "İşlem kaydı ve K/Z takvimi",
+              "p": "Sınırsız",
+              "s": "Sınırsız"
+            },
+            "1": {
+              "f": "İçe aktarma (MetaTrader 4/5, TradingView, Binance, Bybit, IBKR, XTB, OANDA, CSV, Excel)",
+              "p": "Dahil",
+              "s": "Dahil"
+            },
+            "2": {
+              "f": "cTrader ve MetaTrader otomatik senkron",
+              "p": "Dahil",
+              "s": "Dahil"
+            },
+            "3": {
+              "f": "Temel analizler (kazanma oranı, profit factor, beklenti, drawdown)",
+              "p": "Dahil",
+              "s": "Dahil"
+            },
+            "4": {
+              "f": "Strateji karşılaştırma ve gelişmiş analizler",
+              "p": "Dahil"
+            },
+            "5": {
+              "f": "AI koç",
+              "p": "Her gün daha fazla mesaj",
+              "s": "Günlük hak"
+            },
+            "6": {
+              "f": "Backtest hesapları",
+              "p": "10'a kadar",
+              "s": "1"
+            },
+            "7": {
+              "f": "Gerçek veri backtestlerinde işlemler",
+              "p": "Sınırsız",
+              "s": "Aylık hak"
+            },
+            "8": {
+              "f": "Backtest grafik çizimleri",
+              "p": "Hesabına kaydedilir",
+              "s": "Oturum boyunca saklanır"
+            },
+            "9": {
+              "f": "Prop firma kural takipçileri",
+              "p": "10'a kadar",
+              "s": "1"
+            },
+            "10": {
+              "f": "Aşırı işlem ve günlük zarar uyarıları",
+              "p": "Dahil"
+            },
+            "11": {
+              "f": "Özelleştirilebilir panel grafikleri",
+              "p": "Dahil"
+            }
+          },
+          "faq": {
+            "0": {
+              "q": "Wawe Journal gerçekten ücretsiz mi?",
+              "a": "Evet. Starter planı süresiz ücretsiz ve kart gerektirmiyor. Sınırsız işlem kaydı, içe aktarma, cTrader ve MetaTrader otomatik senkron, temel analizler, bir backtest hesabı, bir prop firma takipçisi ve günlük mesaj hakkıyla AI koçu kapsıyor."
+            },
+            "1": {
+              "q": "Pro neler ekliyor?",
+              "a": "Her gün daha fazla AI koç mesajı, 10'a kadar backtest hesabı ve 10 prop firma takipçisi, gerçek veri backtestlerinde sınırsız işlem, kaydedilen grafik çizimleri, strateji karşılaştırma ve gelişmiş analizler, aşırı işlem ve günlük zarar uyarıları ve özelleştirilebilir bir panel."
+            },
+            "2": {
+              "q": "Nasıl ödeme yapabilirim?",
+              "a": "Kredi veya banka kartıyla (Creem işler, sen iptal edene kadar otomatik yenilenir) ya da kriptoyla (NOWPayments işler, yenilenmeyen, tek dönemlik peşin ödeme)."
+            },
+            "3": {
+              "q": "İptal edebilir miyim, iade alabilir miyim?",
+              "a": "Kartlı aboneliği istediğin zaman hesap ayarlarından iptal edebilirsin; Pro, ödediğin dönemin sonuna kadar aktif kalır. Pro'dan memnun kalmazsan ilk ödemenden sonraki 14 gün içinde support@wawejournal.com adresine e-posta atarak tam iade isteyebilirsin."
+            },
+            "4": {
+              "q": "Yıllık planla ne kadar tasarruf ederim?",
+              "a": "Yıllık plan yılda $99, yani ayda yaklaşık $8.25; on iki aylık ödemenin toplamı $144. Yaklaşık %31 daha az, yani iki ay bedava."
+            }
+          }
+        },
+        "prop": {
+          "crumb": "Prop firma takibi",
+          "h1": "Challenge’ı geç. Her kuralı anlık takip et.",
+          "lead": "Wawe Journal’ın prop firma takibi, işlemlerini firmanın kural setine göre kontrol eder: günlük kayıp limiti, maksimum düşüş, kâr hedefi ve işlem günleri. Kötü bir gün challenge’ı bitirmeden önce ne kadar payının kaldığını görürsün.",
+          "cta_track": "Challenge’ı ücretsiz takip et",
+          "cta_plans": "Planları gör",
+          "presets_title": "FTMO, FundedNext ve FundingPips için hazır ön ayarlar <span class=\"dim\">ve diğer tüm firmalar için özel şablon.</span>",
+          "custom_chip": "Her firma için özel kurallar",
+          "note": "Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.",
+          "rules_title": "Bir challenge’ı bozabilecek her kural, <span class=\"dim\">takipte.</span>",
+          "rules": {
+            "0": {
+              "t": "Günlük kayıp limiti",
+              "d": "Firmanın hesapladığı şekilde ölçülür: günün başlangıç bakiyesinden ve firmanın kendi sıfırlanma saat dilimiyle (örneğin FTMO için Prag’da gece yarısı)."
+            },
+            "1": {
+              "t": "Maksimum düşüş",
+              "d": "Statik ya da gün sonu takip eden düşüş; tam stop seviyesi ve ona kalan mesafe ile birlikte."
+            },
+            "2": {
+              "t": "Kâr hedefi",
+              "d": "Mevcut fazın hedefine doğru ilerleme, para ve yüzde olarak."
+            },
+            "3": {
+              "t": "İşlem günleri ve tutarlılık",
+              "d": "Minimum işlem günleri ve firmada varsa, kârın ne kadarının tek bir günden gelebileceğini sınırlayan tutarlılık kuralı."
+            },
+            "4": {
+              "t": "Fazlar",
+              "d": "Tek tıkla Faz 1’den doğrulamaya ve fonlu hesaba geç; özelleştirdiğin kuralları koru ya da bir sonraki fazın varsayılanlarına geç."
+            },
+            "5": {
+              "t": "Geçme olasılığı",
+              "d": "Kendi işlemlerinden oluşturulan, challenge’ın kalanına ait Monte Carlo simülasyonu geçme şansını gösterir."
+            }
+          },
+          "steps_title": "Kontrolden çıkmadan önce <span class=\"dim\">dur.</span>",
+          "steps_lead": "Çoğu challenge kötü bir stratejiyle değil, duygusal tek bir günde kaybedilir. Takipçi, her işlemden önce ne kadar günlük kayıp ve düşüş payının kaldığını gösterir, Pro overtrade ve günlük kayıp uyarıları ekler ve <a href=\"/#coach\">AI koç</a> aktif challenge’larını bilir; böylece bugün ne kadar riskin kaldığını ona sorabilirsin.",
+          "steps": {
+            "0": {
+              "t": "Bağla veya içe aktar",
+              "d": "cTrader’ı otomatik senkronize et ya da bir MetaTrader 4/5, CSV veya Excel ekstresi içe aktar."
+            },
+            "1": {
+              "t": "Firmanı ve boyutu seç",
+              "d": "Ön ayarı, fazı ve hesap boyutunu seç: 5K $’dan 200K $’a kadar veya özel bir bakiye."
+            },
+            "2": {
+              "t": "Rakamlar gözünün önünde işlem yap",
+              "d": "Panodaki kart her kuralı bir gösterge olarak gösterir, böylece ne kaldığını her zaman bilirsin."
+            }
+          },
+          "faq_title": "Prop firma takibi hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Hangi prop firmalar destekleniyor?",
+              "a": "Wawe Journal; FTMO (1-Step ve 2-Step), FundedNext (Stellar 1-Step, 2-Step ve Lite) ve FundingPips (2-Step Standard ve Pro) için hazır kural ön ayarları sunar. The5ers, Topstep, E8 Markets, Apex Trader Funding veya Alpha Capital gibi diğer firmalar için özel şablonla başla ve günlük kayıp, düşüş, hedef ve sıfırlanma saat dilimini kendin gir."
+            },
+            "1": {
+              "q": "Kural ön ayarları her zaman güncel mi?",
+              "a": "Ön ayarlar her firmanın herkese açık kurallarına göre kontrol edilir, ancak firmalar şartlarını değiştirir. Her değer düzenlenebilir kalır; rakamları kendi firmanın panelinden doğrula ve gerekirse ayarla. Wawe Journal hiçbir prop firmayla bağlantılı değildir."
+            },
+            "2": {
+              "q": "Takipçi işlemlerimi nasıl alıyor?",
+              "a": "İşlem günlüğünden: otomatik senkron için cTrader’ı bağla, bir MetaTrader 4/5 ya da başka bir broker ekstresini içe aktar veya işlemleri elle gir. Takipçi her kuralı bu işlemlerden yeniden hesaplar."
+            },
+            "3": {
+              "q": "Prop firma takibi ücretsiz mi?",
+              "a": "Evet. Ücretsiz Starter planı bir prop firma kural takibi içerir. Pro ise on taneye kadar izin verir; aynı anda birden fazla challenge veya fonlu hesap yürüten trader’lar için."
+            },
+            "4": {
+              "q": "Geçme olasılığı nedir?",
+              "a": "Bir challenge’da yeterli işlem olduğunda takipçi, kendi işlem sonuçlarını kullanarak challenge’ın kalanının Monte Carlo simülasyonunu çalıştırır ve bir kuralı bozmadan kâr hedefine ne sıklıkla ulaşacağını gösterir. Bu, geçmiş işlemlerinden bir tahmindir, söz değil."
+            }
+          },
+          "related": {
+            "0": "Düşüş hesaplayıcı →",
+            "1": "Geçme olasılığı hesaplayıcı →",
+            "2": "Backtest replay ile pratik yap →",
+            "3": "Planları karşılaştır →"
+          },
+          "cta_title": "Fonlu hesabını koru.",
+          "cta_text": "Ücretsiz bir Wawe Journal hesabı aç ve ilk challenge’ını bir dakikada ekle.",
+          "cta_start": "Ücretsiz başla"
+        },
+        "btl": {
+          "crumb": "Backtest",
+          "h1": "Stratejini mum mum backtest et.",
+          "lead": "Wawe Journal backtest replay, zamanda geriye gidip bir kurulumu yüz kez simüle emirlerle işlemeni ve gerçekten avantajın olup olmadığını işlem günlüğünde görmeni sağlar. Başlamak ücretsiz, doğrudan tarayıcında.",
+          "cta_primary": "Ücretsiz backtest'e başla",
+          "cta_secondary": "Planları gör",
+          "how": {
+            "0": {
+              "h": "Verini ve başlangıç tarihini seç",
+              "p": "Bir backtest hesabı oluştur, sembolü, zaman dilimini ve replay'in başlayacağı tarihi seç. Sentetik veriyle hemen başla ya da gerçek mumlar için cTrader'ı bağla."
+            },
+            "1": {
+              "h": "Replay et ve işlem yap",
+              "p": "Mumları tek tek ilerlet ya da saniyede 0,1 ile 10 mum hızında oynat. Lot, stop loss ve take profit ile alış ve satış emirleri ver; tıklamadan önce risk, kazanç ve R:R'yi gör."
+            },
+            "2": {
+              "h": "Sonuçları incele",
+              "p": "Kapanan her işlem bakiyesi, öz sermayesi ve istatistikleriyle kaydedilir. Gerçek veri hesabını bir işlem günlüğüne bağla ve işlemleri canlı işlemlerinin yanında analiz et ya da ayrı tut."
+            },
+            "h2a": "Backtest replay nasıl çalışır",
+            "h2b": "üç adımda."
+          },
+          "feat": {
+            "0": {
+              "h": "Yedi zaman dilimi",
+              "p": "M1, M5, M15, M30, H1, H4 ve D1. Replay'in herhangi bir anında zaman dilimini araç çubuğundan değiştir."
+            },
+            "1": {
+              "h": "Çoklu grafik düzenleri",
+              "p": "Tek grafik, yan yana ya da alt alta iki grafik, 2×2 ızgara veya üç küçük grafikle bir büyük grafik; her biri kendi zaman diliminde."
+            },
+            "2": {
+              "h": "18 çizim aracı",
+              "p": "Uzantılı ve bilgi etiketli trend çizgileri, yatay ve dikey çizgiler, ışınlar, oklar, paralel kanallar, pitchfork'lar, Fibonacci düzeltme ve uzantıları, dikdörtgenler, elipsler, üçgenler, fırça, açıklama kutuları, uzun ve kısa pozisyon araçları, metin ve ölçüm aracı. Kopyala, yapıştır ve mumlara yapışan mıknatıs."
+            },
+            "3": {
+              "h": "Yedi gösterge",
+              "p": "Basit ve üstel hareketli ortalamalar, Bollinger Bantları, RSI, MACD, Stochastic ve ATR; TradingView formülleriyle. Aynı anda en fazla on tane, her birinin kendi ayarları ve renkleriyle, replay ilerledikçe mum mum güncellenir. Her planda ücretsiz."
+            },
+            "4": {
+              "h": "Gerçekçi maliyetler",
+              "p": "Spread'i ve lot başına komisyonu ayarla. Stoplar spread'e uymalı ve komisyon, pozisyon kapandığında bakiyeden düşülür."
+            },
+            "5": {
+              "h": "İstediğin tarihe git",
+              "p": "Bir haber gününü, bir trendi ya da bir yatay bandı yeniden incelemek için replay'i belirli bir tarihe atlat. Replay verinin sonuna gelince durur."
+            },
+            "6": {
+              "h": "Basit veya gelişmiş görünüm",
+              "p": "Basit mod yalnızca grafiği, replay kontrollerini ve emir panelini gösterir. Gelişmiş mod tüm panelleri ve araçları açar."
+            },
+            "h2a": "Tam bir grafik çalışma alanı,",
+            "h2b": "pratik için tasarlandı."
+          },
+          "data": {
+            "0": {
+              "h": "Sentetik veri",
+              "p": "EURUSD, GBPUSD, USDJPY, altın (XAUUSD), Bitcoin ve Ethereum için tarayıcında üretilen mumlar. Araçları öğrenmek ve emir girişini çalışmak için ideal. Gerçek piyasa verisi değildir, bu yüzden bu veriyle elde edilen sonuçlar asla avantajın kanıtı olmaz."
+            },
+            "1": {
+              "h": "Gerçek cTrader mumları",
+              "p": "Bir cTrader broker hesabı bağla (salt okunur) ve kendi fiyat geçmişini önceki güne kadar replay et. Gerçek verideki işlemler bir işlem günlüğüne bağlanabilir ve canlı istatistiklerinle analiz edilebilir."
+            },
+            "h2a": "Sentetik ya da gerçek veri.",
+            "h2b": "Hesap başına sen seçersin."
+          },
+          "plan": {
+            "h2a": "Ücretsiz ve Pro",
+            "h2b": "backtest için.",
+            "th_feature": "Özellik",
+            "th_starter": "Starter (ücretsiz)",
+            "th_pro": "Pro",
+            "r0": {
+              "l": "Backtest hesapları",
+              "b": "10'a kadar"
+            },
+            "r1": {
+              "l": "Replay, zaman dilimleri, çoklu grafik, SL/TP'li emirler"
+            },
+            "included": "Dahil",
+            "r2": {
+              "l": "Gerçek cTrader verisinde işlemler",
+              "a": "Aylık hak",
+              "b": "Sınırsız"
+            },
+            "r3": {
+              "l": "Grafik çizimleri",
+              "a": "Oturum boyunca saklanır",
+              "b": "Hesabına kaydedilir"
+            },
+            "note": "Plan detaylarının tamamı <a href=\"/pricing\">fiyatlandırma sayfasında</a>."
+          },
+          "faq": {
+            "0": {
+              "q": "Backtest ücretsiz mi?",
+              "a": "Evet. Ücretsiz Starter plan, tüm replay özellikleriyle bir backtest hesabı içerir. Pro bunu on hesaba çıkarır, gerçek veri hesaplarındaki aylık işlem hakkını kaldırır ve grafik çizimlerini hesabına kaydeder."
+            },
+            "1": {
+              "q": "Mum verisi nereden geliyor?",
+              "a": "Hesap başına sen seçersin. Sentetik veri tarayıcında üretilir, böylece hemen pratiğe başlayabilirsin; gerçek piyasa verisi değildir. Gerçek mumlar için bir cTrader broker hesabı bağla ve kendi fiyat geçmişini önceki güne kadar replay et."
+            },
+            "2": {
+              "q": "Backtest brokerımda emir açar mı?",
+              "a": "Hayır. Bir backtest hesabındaki her emir Wawe Journal içinde simüle edilir. Brokerına hiçbir şey gönderilmez ve bağlı broker hesapları salt okunurdur."
+            },
+            "3": {
+              "q": "Backtest işlemleri canlı istatistiklerime karışır mı?",
+              "a": "Sadece sen istersen. Gerçek veri backtest hesabı bir işlem günlüğüne bağlanabilir ve işlemlerinin ayrı mı yoksa canlı işlemlerle birleşik mi gösterileceğine sen karar verirsin. Sentetik veri hesapları bağlanamaz, çünkü işlemleri gerçek fiyatlardan gelmez."
+            },
+            "4": {
+              "q": "Hangi zaman dilimlerini ve sembolleri replay edebilirim?",
+              "a": "M1, M5, M15, M30, H1, H4 ve D1. Sentetik veri EURUSD, GBPUSD, USDJPY, altın (XAUUSD), Bitcoin ve Ethereum'u kapsar; cTrader ile brokerının sunduğu sembolleri replay edersin."
+            },
+            "title": "Backtest hakkında sorular"
+          },
+          "rel": {
+            "prop": "Prop firma kural takipçisi →",
+            "coach": "AI trading koçu →"
+          },
+          "cta": {
+            "h": "Riske girmeden önce pratik yap.",
+            "p": "Ücretsiz bir Wawe Journal hesabı oluştur ve ilk backtest'ini bir dakikada çalıştır.",
+            "btn": "Ücretsiz başla"
+          }
+        },
+        "coach": {
+          "crumb": "AI koç",
+          "h1": "İşlemlerini tanıyan bir AI işlem koçu.",
+          "lead": "Trading’in hakkında her şeyi sor. Wawe Journal’ın koçu, genel tavsiyeler yerine kendi işlem günlüğünden; işlemlerinden, stratejilerinden, notlarından, prop challenge’larından ve backtestlerinden; sayılar, tablolar ve grafiklerle yanıt verir.",
+          "cta_meet": "Koçunla ücretsiz tanış",
+          "cta_examples": "Örnek sohbetleri gör",
+          "q_h2": "Yanıtladığı sorular <span class=\"dim\">kendi verinden.</span>",
+          "q": {
+            "0": {
+              "t": "“Günüm ne zaman bozulmaya başlıyor?”",
+              "d": "Günün işlem sırasına göre kazanma oranı ve K/Z; böylece kayıpların 4. veya 5. işlemde başlayıp başlamadığını görürsün."
+            },
+            "1": {
+              "t": "“Hangi duygular bana para kaybettiriyor?”",
+              "d": "FOMO, intikam veya sıkıntı etiketli ya da notlu işlemlerin, sakin işlemlerinle karşılaştırması; para ve kazanma oranı olarak."
+            },
+            "2": {
+              "t": "“Hangi stratejiyi bırakmalıyım?”",
+              "d": "Her stratejinin kazanma oranı, profit factor ve beklentisi yan yana; backtestlerinin ne dediği de dahil."
+            },
+            "3": {
+              "t": "“Stop’suz işlemler bana neye mal oluyor?”",
+              "d": "Stop loss’suz işlemler ve −1R’yi aşan kayıplar, ayrıca sana toplam maliyetleri."
+            },
+            "4": {
+              "t": "“Challenge’ımda ne kadar alan kaldı?”",
+              "d": "Her aktif prop challenge’da kullanılan günlük kayıp ve maksimum drawdown, ayrıca ortalama kaç kaybı daha kaldırabileceğin."
+            },
+            "5": {
+              "t": "“Bilmem gereken haber var mı?”",
+              "d": "Koç, işlem yaptığın pariteler için bu haftanın ekonomik takvimini bilir; yaklaşan yüksek etkili verileri sorabilirsin."
+            }
+          },
+          "pick_h2": "Koçunu seç <span class=\"dim\">seni neyin geride tuttuğuna göre.</span>",
+          "pick_lead": "Beş koç aynı verileri paylaşır, odak ve üslupta ayrışır. İstediğin zaman değiştir.",
+          "coaches": {
+            "0": {
+              "r": "GENEL",
+              "d": "Ayın, en iyi günlerin, en zayıf kurulumların. Tam bir resim için varsayılan koç."
+            },
+            "1": {
+              "r": "PSİKOLOJİ",
+              "d": "Notlarındaki ve etiketlerindeki duygular, intikam işlemleri, kayıptan sonra lotu büyütme."
+            },
+            "2": {
+              "r": "AŞIRI İŞLEM",
+              "d": "Sonuçların bozulmadan önce günde kaç işlem alabileceğin ve işe yarayan bir üst sınır."
+            },
+            "3": {
+              "r": "DİSİPLİN",
+              "d": "İşlem planın: hangi kurallara uyuyorsun, hangilerini bozuyorsun ve bozmanın maliyeti ne."
+            },
+            "4": {
+              "r": "RİSK",
+              "d": "Stoplar, R katları ve prop challenge’ında ne kadar alan kaldığı."
+            }
+          },
+          "more_h2": "Sohbetten fazlası. <span class=\"dim\">Takip eden bir koç.</span>",
+          "f": {
+            "0": {
+              "t": "Canlı uyarılar",
+              "d": "Bir işlem içe aktarılır aktarılmaz koç seni kayıp serisi, kayıptan sonra büyütülen lot, bozulan plan kuralı veya yaklaşan prop limiti konusunda uyarır."
+            },
+            "1": {
+              "t": "İşlem planın",
+              "d": "Günlük işlem sınırı veya her işlemde stop gibi kendi kurallarını yaz. Her işlem bunlara göre puanlanır, bozulan kurallar işaretlenir."
+            },
+            "2": {
+              "t": "Günlük sözler",
+              "d": "Gün için somut bir söz ver, örneğin “en fazla 3 işlem”. Koç bunu işlemlerinle karşılaştırır ve kaydı tutar."
+            },
+            "3": {
+              "t": "Haftalık değerlendirme",
+              "d": "Her hafta: neyin işe yaradığı, neyin sana pahalıya mal olduğu ve gelecek hafta odaklanacağın tek hedef."
+            },
+            "4": {
+              "t": "Tek tıkla aksiyonlar",
+              "d": "Koç bir plan kuralı, hedef veya yeni strateji önerdiğinde, inceledikten sonra tek tıkla uygulayabilirsin. Onayın olmadan hiçbir şey değişmez."
+            },
+            "5": {
+              "t": "Ekran görüntüsü ve ses",
+              "d": "Sorunla birlikte grafik ekran görüntüsü gönder ya da yazmak yerine sesle söyle."
+            }
+          },
+          "data_h2": "Verin, <span class=\"dim\">yalnızca sen sorduğunda kullanılır.</span>",
+          "data_lead": "Koç isteğe bağlıdır. Verilerin ona yalnızca mesaj gönderdiğinde gider; e-postan, adın, ödeme verilerin veya broker token’ların asla ulaşmaz. Notlara ve sohbetlere kişisel bilgi yazma. <a href=\"/privacy#ai-coach\">AI koçun verini nasıl kullandığını</a> tam olarak oku. AI yanıtları yanlış olabilir ve yatırım tavsiyesi değildir.",
+          "faq_h2": "AI koç soruları",
+          "faq": {
+            "0": {
+              "q": "AI koç hangi verileri kullanıyor?",
+              "a": "Yalnızca mesaj gönderdiğinde koç, sorunu ve işlem günlüğünün bir özetini alır: istatistikler, stratejiler, notlarıyla son ve en büyük işlemler, prop challenge’lar ve backtestler. E-postanı, adını, ödeme verilerini veya broker token’larını asla almaz. Koçu hiç kullanmazsan verilerin ona gitmez."
+            },
+            "1": {
+              "q": "AI koç ücretsiz mi?",
+              "a": "Evet. Her planda koç var: ücretsiz Starter planda günde birkaç mesaj, Pro’da her gün daha fazla mesaj hakkı bulunur."
+            },
+            "2": {
+              "q": "Koç işlem sinyali veya yatırım tavsiyesi veriyor mu?",
+              "a": "Hayır. Kendi işlem günlüğünü ve alışkanlıklarını analiz eder. Fiyat tahmini yapmaz, ne alıp satacağını söylemez; yanıtları yanlış olabilir ve söylediği hiçbir şey yatırım tavsiyesi değildir."
+            },
+            "3": {
+              "q": "Grafik ekran görüntüsü gönderebilir miyim?",
+              "a": "Evet. Sorunla birlikte bir grafik ekran görüntüsü at, koç onu işlem günlüğü verilerinle birlikte okur. İstersen yazmak yerine sorunu sesle de söyleyebilirsin."
+            },
+            "4": {
+              "q": "Hangi dilleri konuşuyor?",
+              "a": "İngilizce, Türkçe ve Almanca; uygulamayla aynı diller."
+            }
+          },
+          "rel_prop": "Prop firma takibi →",
+          "rel_bt": "Backtest replay →",
+          "rel_plans": "Planlar →",
+          "cta_h2": "Neyin işe yaradığını tahmin etmeyi bırak.",
+          "cta_p": "Ücretsiz bir Wawe Journal hesabı aç, işlemlerini içe aktar ve ilk sorunu sor.",
+          "cta_start": "Ücretsiz başla"
+        },
+        "aff": {
+          "crumb": "Ortaklık programı",
+          "h1": "Getirdiğin her trader ile kazan.",
+          "lead": "Kitlene Wawe Journal Pro için kendi indirim kodunu ver. Onlar ilk ödemelerinde tasarruf eder, sen de her yeni abone için sabit bir komisyon kazanırsın; ödeme BTC veya LTC ile yapılır.",
+          "apply": "Partner olarak başvur",
+          "how_link": "Nasıl çalışır",
+          "stat": {
+            "monthly": "yeni aylık abone başına",
+            "yearly": "yeni yıllık abone başına",
+            "payout": "minimum çekim, BTC veya LTC",
+            "review_v": "24–48 sa",
+            "review": "başvuru incelemesi"
+          },
+          "how_h": "Nasıl çalışır",
+          "steps": {
+            "0": {
+              "t": "Uygulamada başvur",
+              "d": "Ücretsiz kaydol, Kazançlarım sayfasını aç ve kısa bir başvuru gönder. Her başvuru 24–48 saat içinde elle incelenir."
+            },
+            "1": {
+              "t": "Kodunu paylaş",
+              "d": "Onaylanınca kendi referans kodunu alırsın. Kitlen bunu ödeme sırasında kullanır ve ilk Pro ödemesinde indirim kazanır."
+            },
+            "2": {
+              "t": "Kripto ile çek",
+              "d": "Her yeni abone bakiyene sabit bir komisyon ekler. $20'dan itibaren BTC veya LTC ile çekim talep edebilirsin."
+            }
+          },
+          "comm_h": "Plana göre komisyon",
+          "comm_lead": "Standart oranlar. Her yeni abone için bir kez, kodunla yaptığı ilk satın alma üzerinden kazanırsın.",
+          "th": {
+            "plan": "Plan",
+            "price": "Liste fiyatı",
+            "audience": "Kitlen",
+            "earn": "Kazancın"
+          },
+          "row": {
+            "monthly": "Pro aylık",
+            "yearly": "Pro yıllık",
+            "per_month": "/ ay",
+            "per_year": "/ yıl",
+            "discount": "İlk ödemede indirim"
+          },
+          "comm_note": "Tek bir yıllık abone $20 minimum çekim tutarına ulaştırır. Yenilemelerden komisyon kazanılmaz. Bakiyen, kodların ve çekim taleplerin uygulamadaki Kazançlarım sayfasında.",
+          "who_h": "Kimler için",
+          "who_lead": "İşlemlerini günlüğe kaydetmekten fayda görecek bir trading kitlesi olan herkes için. Başvuruda Instagram profilin ve kitle büyüklüğün sorulur; 1K takipçiden itibaren.",
+          "fits": {
+            "0": "Trading eğitmenleri",
+            "1": "Instagram, YouTube ve TikTok içerik üreticileri",
+            "2": "Telegram ve Discord toplulukları",
+            "3": "Prop firm trader'ları",
+            "4": "Trading bültenleri"
+          },
+          "rules_h": "Adil oyun kuralları",
+          "rules": {
+            "0": "Kendi kendine yönlendirme yok: kendi kodun kendi hesabında kullanılamaz.",
+            "1": "Yanıltıcı tanıtım yok. Kâr vaat etme; trading gerçek risk içerir.",
+            "2": "İade edilen ve hileli satın almalardan komisyon kazanılmaz; bunlardan kazanılan komisyon geri alınır.",
+            "3": "Programı değiştirebilir veya sonlandırabilir, bu kuralları ihlal eden partneri programdan çıkarabiliriz."
+          },
+          "terms_note": "Tüm koşullar: <a href=\"/terms\">Kullanım Şartları</a>, madde 9 (Ortaklık programı).",
+          "faq_h": "Partner soruları",
+          "faq": {
+            "0": {
+              "q": "Başvurmak için Wawe Journal hesabı gerekiyor mu?",
+              "a": "Evet. Ücretsiz bir hesap oluştur, sonra uygulamada Kazançlarım sayfasını aç ve kısa başvuruyu gönder: Instagram profilin, kitle büyüklüğün ve Wawe Journal'ı nasıl paylaşmayı planladığına dair bir not. Ödeme veya Pro plan gerekmez."
+            },
+            "1": {
+              "q": "Ne kadar kazanırım?",
+              "a": "Standart oranlar, kodunu kullanan her yeni aylık abone için $2.40, her yeni yıllık abone için $20'dır. Komisyon abonenin ilk satın alımında bir kez kazanılır. Yenilemelerden komisyon kazanılmaz."
+            },
+            "2": {
+              "q": "Kitlem ne kazanır?",
+              "a": "Kodun onlara ilk Pro ödemelerinde indirim sağlar. Ödeme sırasında hem kart hem kripto ödemelerle çalışır."
+            },
+            "3": {
+              "q": "Ödemeyi nasıl ve ne zaman alırım?",
+              "a": "Bakiyen her yeni abone ile artar. $20'a ulaşınca Kazançlarım sayfasından çekim talep et; talebi inceledikten sonra kaydettiğin cüzdan adresine BTC veya LTC olarak gönderiyoruz."
+            },
+            "4": {
+              "q": "Hangi satın almalar sayılmaz?",
+              "a": "İade edilen veya hileli satın almalar, kendi kodunla yapılan satın almalar (kendi kendine yönlendirme) ve yanıltıcı tanıtımdan gelen satışlar. İade edilen satın almanın komisyonu geri alınır."
+            },
+            "5": {
+              "q": "Başvurum onaylanmazsa ne olur?",
+              "a": "Sonucu uygulamada görürsün ve bildirim alırsın. 14 gün sonra yeni bir başvuru gönderebilirsin."
+            }
+          },
+          "other_q": "Diğer sorular: <a href=\"mailto:support@wawejournal.com\">support@wawejournal.com</a>",
+          "cta_h": "Bizimle ortak olmaya hazır mısın?",
+          "cta_p": "Ücretsiz bir hesap oluştur ve başvurunu iki dakikadan kısa sürede gönder."
+        }
+      },
       lp: {
         "nav": {
           "journal": "Günlük",
@@ -933,6 +2029,554 @@
     },
 
     de: {
+      // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
+      pg: {
+        "pricing": {
+          "crumb": "Preise",
+          "h1": "Einfache Preise. Starte kostenlos.",
+          "lead": "Backtesting, Prop-Firm-Tracking, cTrader- und MetaTrader-Sync und der KI-Coach sind in jedem Plan enthalten. Pro ist für Trader mit mehreren Konten und Strategien.",
+          "monthly": "Monatlich",
+          "yearly": "Jährlich · 31 % sparen",
+          "starter": {
+            "tag": "Starter",
+            "forever": "für immer",
+            "desc": "Alles, was du für den Start ins Trading-Journal brauchst.",
+            "cta": "Kostenlos starten",
+            "f0": "Unbegrenzte Trade-Erfassung & Kalender",
+            "f1": "CSV- & Broker-Import, cTrader- & MetaTrader-Auto-Sync",
+            "f2": "Kernanalysen",
+            "f3": "1 Backtest-Konto",
+            "f4": "1 Prop-Firm-Regel-Tracker",
+            "f5": "KI-Coach mit täglichem Nachrichtenkontingent"
+          },
+          "pro": {
+            "tag": "Pro · am beliebtesten",
+            "per_month": "/ Monat",
+            "per_year": "/ Jahr",
+            "desc_m": "Für Trader mit mehreren Konten und Strategien.",
+            "desc_y": "Etwa $8.25 im Monat, 2 Monate gratis.",
+            "cta": "Pro holen",
+            "f0": "Alles aus Starter",
+            "f1": "Täglich mehr KI-Coach-Nachrichten",
+            "f2": "Bis zu 10 Backtest-Konten",
+            "f3": "Bis zu 10 Prop-Firm-Regel-Tracker",
+            "f4": "Strategievergleich & erweiterte Analysen",
+            "f5": "Overtrading- & Tagesverlust-Warnungen"
+          },
+          "note": "Preise in USD. Kartenzahlungen verlängern sich, bis du kündigst; Krypto-Zahlungen decken einen Zeitraum ab.",
+          "compare_h2": "Alle Funktionen im Vergleich",
+          "th_feature": "Funktion",
+          "th_starter": "Starter",
+          "th_pro": "Pro",
+          "rel_backtest": "Backtesting →",
+          "rel_prop": "Prop-Firm-Tracker →",
+          "rel_coach": "KI-Coach →",
+          "faq_h2": "Fragen zu den Preisen",
+          "terms": "Alle Bedingungen: <a href=\"/terms\">Nutzungsbedingungen</a> · <a href=\"/privacy\">Datenschutzerklärung</a>",
+          "cta_h2": "Dein Journal ist nur eine Minute entfernt.",
+          "cta_p": "Starte mit dem kostenlosen Plan und upgrade erst, wenn du mehr brauchst.",
+          "cta_btn": "Kostenlos starten",
+          "rows": {
+            "0": {
+              "f": "Trade-Erfassung & G/V-Kalender",
+              "p": "Unbegrenzt",
+              "s": "Unbegrenzt"
+            },
+            "1": {
+              "f": "Import (MetaTrader 4/5, TradingView, Binance, Bybit, IBKR, XTB, OANDA, CSV, Excel)",
+              "p": "Inklusive",
+              "s": "Inklusive"
+            },
+            "2": {
+              "f": "cTrader- & MetaTrader-Auto-Sync",
+              "p": "Inklusive",
+              "s": "Inklusive"
+            },
+            "3": {
+              "f": "Kernanalysen (Gewinnquote, Profit Factor, Erwartungswert, Drawdown)",
+              "p": "Inklusive",
+              "s": "Inklusive"
+            },
+            "4": {
+              "f": "Strategievergleich & erweiterte Analysen",
+              "p": "Inklusive"
+            },
+            "5": {
+              "f": "KI-Coach",
+              "p": "Täglich mehr Nachrichten",
+              "s": "Tageskontingent"
+            },
+            "6": {
+              "f": "Backtest-Konten",
+              "p": "Bis zu 10",
+              "s": "1"
+            },
+            "7": {
+              "f": "Trades in Backtests mit Echtdaten",
+              "p": "Unbegrenzt",
+              "s": "Monatskontingent"
+            },
+            "8": {
+              "f": "Zeichnungen in Backtest-Charts",
+              "p": "In deinem Konto gespeichert",
+              "s": "Für die Sitzung gespeichert"
+            },
+            "9": {
+              "f": "Prop-Firm-Regel-Tracker",
+              "p": "Bis zu 10",
+              "s": "1"
+            },
+            "10": {
+              "f": "Overtrading- & Tagesverlust-Warnungen",
+              "p": "Inklusive"
+            },
+            "11": {
+              "f": "Anpassbare Dashboard-Charts",
+              "p": "Inklusive"
+            }
+          },
+          "faq": {
+            "0": {
+              "q": "Ist Wawe Journal wirklich kostenlos?",
+              "a": "Ja. Der Starter-Plan ist unbegrenzt kostenlos und braucht keine Karte. Er umfasst unbegrenzte Trade-Erfassung, Importe, cTrader- und MetaTrader-Auto-Sync, Kernanalysen, ein Backtest-Konto, einen Prop-Firm-Tracker und den KI-Coach mit täglichem Nachrichtenkontingent."
+            },
+            "1": {
+              "q": "Was bringt Pro zusätzlich?",
+              "a": "Täglich mehr KI-Coach-Nachrichten, bis zu 10 Backtest-Konten und 10 Prop-Firm-Tracker, unbegrenzte Trades in Backtests mit Echtdaten, gespeicherte Chart-Zeichnungen, Strategievergleich und erweiterte Analysen, Overtrading- und Tagesverlust-Warnungen sowie ein anpassbares Dashboard."
+            },
+            "2": {
+              "q": "Wie kann ich bezahlen?",
+              "a": "Per Kredit- oder Debitkarte (abgewickelt über Creem, verlängert sich automatisch, bis du kündigst) oder per Kryptowährung (abgewickelt über NOWPayments, eine einmalige Vorauszahlung für einen Zeitraum ohne Verlängerung)."
+            },
+            "3": {
+              "q": "Kann ich kündigen oder eine Rückerstattung bekommen?",
+              "a": "Ein Kartenabo kannst du jederzeit in deinen Kontoeinstellungen kündigen; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv. Wenn du mit Pro nicht zufrieden bist, kannst du innerhalb von 14 Tagen nach deiner ersten Zahlung per E-Mail an support@wawejournal.com eine volle Rückerstattung beantragen."
+            },
+            "4": {
+              "q": "Wie viel spare ich mit dem Jahresplan?",
+              "a": "Der Jahresplan kostet $99 im Jahr, etwa $8.25 im Monat, verglichen mit $144 für zwölf Monatszahlungen: rund 31 % weniger, also zwei Monate gratis."
+            }
+          }
+        },
+        "prop": {
+          "crumb": "Prop-Firm-Tracker",
+          "h1": "Bestehe die Challenge. Behalte jede Regel in Echtzeit im Blick.",
+          "lead": "Der Prop-Firm-Tracker von Wawe Journal prüft deine Trades gegen das Regelwerk deiner Firma: Tagesverlustlimit, maximaler Drawdown, Gewinnziel und Handelstage. Du siehst, wie viel Spielraum dir bleibt, bevor ein schlechter Tag die Challenge beendet.",
+          "cta_track": "Challenge kostenlos tracken",
+          "cta_plans": "Pläne ansehen",
+          "presets_title": "Fertige Presets für FTMO, FundedNext und FundingPips <span class=\"dim\">und eine eigene Vorlage für jede andere Firma.</span>",
+          "custom_chip": "Eigene Regeln für jede Firma",
+          "note": "Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt.",
+          "rules_title": "Jede Regel, die eine Challenge scheitern lassen kann, <span class=\"dim\">im Blick.</span>",
+          "rules": {
+            "0": {
+              "t": "Tagesverlustlimit",
+              "d": "So gemessen, wie deine Firma es misst: ab dem Startkontostand des Tages und mit der eigenen Reset-Zeitzone der Firma (zum Beispiel Mitternacht in Prag bei FTMO)."
+            },
+            "1": {
+              "t": "Maximaler Drawdown",
+              "d": "Statischer oder Trailing-Drawdown auf Tagesendbasis, mit dem genauen Stop-Level und dem verbleibenden Abstand dazu."
+            },
+            "2": {
+              "t": "Gewinnziel",
+              "d": "Fortschritt zum Ziel der aktuellen Phase, in Geld und Prozent."
+            },
+            "3": {
+              "t": "Handelstage und Konsistenz",
+              "d": "Mindest-Handelstage und, falls die Firma eine hat, eine Konsistenzregel, die begrenzt, wie viel des Gewinns von einem einzelnen Tag stammen darf."
+            },
+            "4": {
+              "t": "Phasen",
+              "d": "Wechsle mit einem Klick von Phase 1 zur Verifizierung und zum Funded-Konto und behalte deine angepassten Regeln oder nimm die Standardwerte der nächsten Phase."
+            },
+            "5": {
+              "t": "Bestehenswahrscheinlichkeit",
+              "d": "Eine Monte-Carlo-Simulation des Rests der Challenge, aufgebaut aus deinen eigenen Trades, zeigt deine Chancen auf das Bestehen."
+            }
+          },
+          "steps_title": "Stoppe die Abwärtsspirale <span class=\"dim\">bevor sie beginnt.</span>",
+          "steps_lead": "Die meisten Challenges scheitern an einem emotionalen Tag, nicht an einer schlechten Strategie. Der Tracker zeigt vor jedem Trade, wie viel Tagesverlust und Drawdown noch übrig sind, Pro ergänzt Overtrading- und Tagesverlust-Warnungen, und der <a href=\"/#coach\">KI-Coach</a> kennt deine aktiven Challenges, sodass du ihn fragen kannst, wie viel Risiko heute noch übrig ist.",
+          "steps": {
+            "0": {
+              "t": "Verbinden oder importieren",
+              "d": "Synchronisiere cTrader automatisch oder importiere einen MetaTrader-4/5-, CSV- oder Excel-Kontoauszug."
+            },
+            "1": {
+              "t": "Wähle deine Firma und Größe",
+              "d": "Wähle das Preset, die Phase und die Kontogröße, von $5K bis $200K oder einen eigenen Kontostand."
+            },
+            "2": {
+              "t": "Handle mit den Zahlen im Blick",
+              "d": "Die Karte im Dashboard zeigt jede Regel als Anzeige, sodass du immer weißt, was noch übrig ist."
+            }
+          },
+          "faq_title": "Fragen zum Prop-Firm-Tracker",
+          "faq": {
+            "0": {
+              "q": "Welche Prop-Firms werden unterstützt?",
+              "a": "Wawe Journal bringt fertige Regel-Presets für FTMO (1-Step und 2-Step), FundedNext (Stellar 1-Step, 2-Step und Lite) und FundingPips (2-Step Standard und Pro) mit. Für jede andere Firma, etwa The5ers, Topstep, E8 Markets, Apex Trader Funding oder Alpha Capital, startest du mit der eigenen Vorlage und gibst Tagesverlust, Drawdown, Ziel und Reset-Zeitzone selbst ein."
+            },
+            "1": {
+              "q": "Sind die Regel-Presets immer aktuell?",
+              "a": "Die Presets werden mit den öffentlichen Regeln jeder Firma abgeglichen, aber Firmen ändern ihre Bedingungen. Jeder Wert bleibt editierbar, prüfe die Zahlen also im Dashboard deiner Firma und passe sie bei Bedarf an. Wawe Journal ist mit keiner Prop-Firm verbunden."
+            },
+            "2": {
+              "q": "Woher bekommt der Tracker meine Trades?",
+              "a": "Aus deinem Journal: Verbinde cTrader für die automatische Synchronisierung, importiere einen MetaTrader-4/5- oder anderen Broker-Kontoauszug oder erfasse Trades von Hand. Der Tracker berechnet jede Regel aus diesen Trades neu."
+            },
+            "3": {
+              "q": "Ist der Prop-Firm-Tracker kostenlos?",
+              "a": "Ja. Der kostenlose Starter-Plan enthält einen Prop-Firm-Regel-Tracker. Pro erlaubt bis zu zehn, für Trader, die mehrere Challenges oder Funded-Konten gleichzeitig betreiben."
+            },
+            "4": {
+              "q": "Was ist die Bestehenswahrscheinlichkeit?",
+              "a": "Sobald eine Challenge genug Trades hat, führt der Tracker mit deinen eigenen Trade-Ergebnissen eine Monte-Carlo-Simulation des Rests der Challenge durch und zeigt, wie oft du das Gewinnziel erreichen würdest, bevor du eine Regel brichst. Es ist eine Schätzung aus deinen bisherigen Trades, kein Versprechen."
+            }
+          },
+          "related": {
+            "0": "Drawdown-Rechner →",
+            "1": "Bestehenswahrscheinlichkeits-Rechner →",
+            "2": "Mit Backtest-Replay üben →",
+            "3": "Pläne vergleichen →"
+          },
+          "cta_title": "Schütze dein Funded-Konto.",
+          "cta_text": "Erstelle ein kostenloses Wawe Journal-Konto und füge in einer Minute deine erste Challenge hinzu.",
+          "cta_start": "Kostenlos starten"
+        },
+        "btl": {
+          "crumb": "Backtesting",
+          "h1": "Teste deine Strategie, Kerze für Kerze.",
+          "lead": "Mit dem Backtest-Replay von Wawe Journal gehst du in der Zeit zurück, tradest ein Setup hundertmal mit simulierten Orders und siehst in deinem Trading-Journal, ob es wirklich einen Vorteil hat. Kostenlos zum Start, direkt in deinem Browser.",
+          "cta_primary": "Kostenlos mit Backtesting starten",
+          "cta_secondary": "Pläne ansehen",
+          "how": {
+            "0": {
+              "h": "Wähle deine Daten und das Startdatum",
+              "p": "Erstelle ein Backtest-Konto, wähle ein Symbol, einen Zeitrahmen und das Datum, ab dem das Replay startet. Starte sofort mit synthetischen Daten oder verbinde cTrader für echte Kerzen."
+            },
+            "1": {
+              "h": "Replay abspielen und traden",
+              "p": "Gehe Kerze für Kerze vor oder spiele mit 0,1 bis 10 Kerzen pro Sekunde ab. Platziere Kauf- und Verkaufsorders mit Lotgröße, Stop-Loss und Take-Profit und sieh Risiko, Ertrag und R:R, bevor du klickst."
+            },
+            "2": {
+              "h": "Ergebnisse auswerten",
+              "p": "Jeder geschlossene Trade wird mit Kontostand, Equity und Statistiken erfasst. Verknüpfe ein Echtdaten-Konto mit einem Journal und analysiere die Trades neben deinen Live-Trades oder halte sie getrennt."
+            },
+            "h2a": "So funktioniert das Backtest-Replay",
+            "h2b": "in drei Schritten."
+          },
+          "feat": {
+            "0": {
+              "h": "Sieben Zeitrahmen",
+              "p": "M1, M5, M15, M30, H1, H4 und D1. Ändere den Zeitrahmen jederzeit während des Replays über die Symbolleiste."
+            },
+            "1": {
+              "h": "Multi-Chart-Layouts",
+              "p": "Ein Chart, zwei nebeneinander oder untereinander, ein 2×2-Raster oder ein großer Chart mit drei kleinen, jeder in seinem eigenen Zeitrahmen."
+            },
+            "2": {
+              "h": "18 Zeichenwerkzeuge",
+              "p": "Trendlinien mit Verlängerungen und Infolabel, horizontale und vertikale Linien, Strahlen, Pfeile, parallele Kanäle, Pitchforks, Fibonacci-Retracements und -Extensions, Rechtecke, Ellipsen, Dreiecke, ein Pinsel, Callouts, Long- und Short-Positionswerkzeuge, Text und ein Messwerkzeug. Kopieren, Einfügen und ein Magnet, der an Kerzen einrastet."
+            },
+            "3": {
+              "h": "Sieben Indikatoren",
+              "p": "Einfache und exponentielle gleitende Durchschnitte, Bollinger-Bänder, RSI, MACD, Stochastic und ATR, mit den Formeln von TradingView. Bis zu zehn gleichzeitig, jeder mit eigenen Einstellungen und Farben, Kerze für Kerze aktualisiert, während das Replay läuft. In jedem Plan kostenlos."
+            },
+            "4": {
+              "h": "Realistische Kosten",
+              "p": "Lege den Spread und die Kommission pro Lot fest. Stops müssen den Spread berücksichtigen, und die Kommission wird beim Schließen einer Position vom Kontostand abgezogen."
+            },
+            "5": {
+              "h": "Zu jedem Datum springen",
+              "p": "Springe im Replay zu einem bestimmten Datum, um einen Nachrichtentag, einen Trend oder eine Range erneut zu studieren. Das Replay pausiert, wenn es das Ende der Daten erreicht."
+            },
+            "6": {
+              "h": "Einfache oder erweiterte Ansicht",
+              "p": "Der einfache Modus zeigt nur den Chart, die Replay-Steuerung und das Order-Panel. Der erweiterte Modus öffnet alle Panels und Werkzeuge."
+            },
+            "h2a": "Ein vollständiger Chart-Arbeitsplatz,",
+            "h2b": "gemacht zum Üben."
+          },
+          "data": {
+            "0": {
+              "h": "Synthetische Daten",
+              "p": "In deinem Browser erzeugte Kerzen für EURUSD, GBPUSD, USDJPY, Gold (XAUUSD), Bitcoin und Ethereum. Ideal, um die Werkzeuge zu lernen und die Ausführung zu trainieren. Es sind keine echten Marktdaten, daher sind Ergebnisse damit nie ein Beweis für einen Vorteil."
+            },
+            "1": {
+              "h": "Echte cTrader-Kerzen",
+              "p": "Verbinde ein cTrader-Brokerkonto (nur Lesezugriff) und spiele dessen eigene Kurshistorie bis zum Vortag im Replay ab. Trades mit echten Daten können mit einem Journal verknüpft und mit deinen Live-Statistiken analysiert werden."
+            },
+            "h2a": "Synthetische oder echte Daten.",
+            "h2b": "Du wählst pro Konto."
+          },
+          "plan": {
+            "h2a": "Free vs. Pro",
+            "h2b": "fürs Backtesting.",
+            "th_feature": "Funktion",
+            "th_starter": "Starter (kostenlos)",
+            "th_pro": "Pro",
+            "r0": {
+              "l": "Backtest-Konten",
+              "b": "Bis zu 10"
+            },
+            "r1": {
+              "l": "Replay, Zeitrahmen, Multi-Chart, Orders mit SL/TP"
+            },
+            "included": "Enthalten",
+            "r2": {
+              "l": "Trades mit echten cTrader-Daten",
+              "a": "Monatskontingent",
+              "b": "Unbegrenzt"
+            },
+            "r3": {
+              "l": "Chart-Zeichnungen",
+              "a": "Für die Sitzung gespeichert",
+              "b": "In deinem Konto gespeichert"
+            },
+            "note": "Alle Plandetails findest du auf der <a href=\"/pricing\">Preisseite</a>."
+          },
+          "faq": {
+            "0": {
+              "q": "Ist das Backtesting kostenlos?",
+              "a": "Ja. Der kostenlose Starter-Plan enthält ein Backtest-Konto mit allen Replay-Funktionen. Pro erhöht das auf zehn Konten, hebt das monatliche Trade-Kontingent bei Echtdaten-Konten auf und speichert deine Chart-Zeichnungen in deinem Konto."
+            },
+            "1": {
+              "q": "Woher kommen die Kerzendaten?",
+              "a": "Du wählst pro Konto. Synthetische Daten werden in deinem Browser erzeugt, damit du sofort üben kannst; es sind keine echten Marktdaten. Für echte Kerzen verbindest du ein cTrader-Brokerkonto und spielst dessen eigene Kurshistorie bis zum Vortag im Replay ab."
+            },
+            "2": {
+              "q": "Platziert das Backtesting Orders bei meinem Broker?",
+              "a": "Nein. Jede Order in einem Backtest-Konto wird innerhalb von Wawe Journal simuliert. Es wird nie etwas an deinen Broker gesendet, und verbundene Brokerkonten sind schreibgeschützt."
+            },
+            "3": {
+              "q": "Vermischen sich Backtest-Trades mit meinen Live-Statistiken?",
+              "a": "Nur, wenn du das willst. Ein Echtdaten-Backtest-Konto kann mit einem Journal verknüpft werden, und du entscheidest, ob seine Trades getrennt oder zusammen mit dem Live-Trading angezeigt werden. Konten mit synthetischen Daten können nicht verknüpft werden, weil ihre Trades nicht aus echten Kursen stammen."
+            },
+            "4": {
+              "q": "Welche Zeitrahmen und Symbole kann ich im Replay abspielen?",
+              "a": "M1, M5, M15, M30, H1, H4 und D1. Synthetische Daten decken EURUSD, GBPUSD, USDJPY, Gold (XAUUSD), Bitcoin und Ethereum ab; mit cTrader spielst du die Symbole ab, die dein Broker anbietet."
+            },
+            "title": "Fragen zum Backtesting"
+          },
+          "rel": {
+            "prop": "Prop-Firm-Regel-Tracker →",
+            "coach": "KI-Trading-Coach →"
+          },
+          "cta": {
+            "h": "Üben, bevor du Risiko eingehst.",
+            "p": "Erstelle ein kostenloses Wawe Journal Konto und starte deinen ersten Backtest in einer Minute.",
+            "btn": "Kostenlos starten"
+          }
+        },
+        "coach": {
+          "crumb": "KI-Trading-Coach",
+          "h1": "Ein KI-Trading-Coach, der deine Trades kennt.",
+          "lead": "Frag alles über dein Trading. Der Coach von Wawe Journal antwortet aus deinem eigenen Trading-Journal, mit deinen Trades, Strategien, Notizen, Prop-Challenges und Backtests, mit Zahlen, Tabellen und Charts statt allgemeiner Tipps.",
+          "cta_meet": "Lern deinen Coach kostenlos kennen",
+          "cta_examples": "Beispiel-Chats ansehen",
+          "q_h2": "Fragen, die er beantwortet <span class=\"dim\">aus deinen eigenen Daten.</span>",
+          "q": {
+            "0": {
+              "t": "„Wann geht mein Tag schief?“",
+              "d": "Gewinnrate und G/V nach Trade-Nummer des Tages, damit du siehst, ob die Verluste beim 4. oder 5. Trade beginnen."
+            },
+            "1": {
+              "t": "„Welche Emotionen kosten mich Geld?“",
+              "d": "Trades mit FOMO-, Revenge- oder Langeweile-Tags oder -Notizen im Vergleich zu deinen ruhigen Trades, in Geld und Gewinnrate."
+            },
+            "2": {
+              "t": "„Welche Strategie sollte ich streichen?“",
+              "d": "Gewinnrate, Profit Factor und Erwartungswert jeder Strategie nebeneinander, inklusive dessen, was deine Backtests dazu sagen."
+            },
+            "3": {
+              "t": "„Was kosten mich Trades ohne Stop?“",
+              "d": "Trades ohne Stop-Loss und Verluste über −1R hinaus sowie die Gesamtsumme, die sie dich gekostet haben."
+            },
+            "4": {
+              "t": "„Wie viel Spielraum habe ich bei meiner Challenge noch?“",
+              "d": "Genutzter Tagesverlust und maximaler Drawdown jeder aktiven Prop-Challenge und wie viele durchschnittliche Verluste du dir noch leisten kannst."
+            },
+            "5": {
+              "t": "„Gibt es News, die ich kennen sollte?“",
+              "d": "Der Coach kennt den Wirtschaftskalender dieser Woche für die Paare, die du tradest, sodass du nach anstehenden Veröffentlichungen mit hoher Wirkung fragen kannst."
+            }
+          },
+          "pick_h2": "Wähle den Coach <span class=\"dim\">für das, was dich bremst.</span>",
+          "pick_lead": "Fünf Coaches teilen dieselben Daten und unterscheiden sich in Fokus und Ton. Wechsle jederzeit.",
+          "coaches": {
+            "0": {
+              "r": "ALLROUNDER",
+              "d": "Dein Monat, deine besten Tage, deine schwächsten Setups. Der Standard-Coach für das Gesamtbild."
+            },
+            "1": {
+              "r": "PSYCHOLOGIE",
+              "d": "Emotionen in deinen Notizen und Tags, Revenge-Trades, Positionsvergrößerung nach einem Verlust."
+            },
+            "2": {
+              "r": "OVERTRADING",
+              "d": "Wie viele Trades pro Tag du machen kannst, bevor deine Ergebnisse kippen, und ein Limit, das hält."
+            },
+            "3": {
+              "r": "DISZIPLIN",
+              "d": "Dein Trading-Plan: welche Regeln du einhältst, welche du brichst und was das kostet."
+            },
+            "4": {
+              "r": "RISIKO",
+              "d": "Stops, R-Multiples und wie viel Spielraum bei deiner Prop-Challenge noch bleibt."
+            }
+          },
+          "more_h2": "Mehr als ein Chat. <span class=\"dim\">Ein Coach, der nachhakt.</span>",
+          "f": {
+            "0": {
+              "t": "Live-Warnungen",
+              "d": "Direkt nach dem Import eines Trades warnt dich der Coach vor einer Verlustserie, einer größeren Position nach einem Verlust, einer gebrochenen Planregel oder einem nahenden Prop-Limit."
+            },
+            "1": {
+              "t": "Dein Trading-Plan",
+              "d": "Schreib deine eigenen Regeln, etwa ein tägliches Trade-Limit oder einen Stop bei jedem Trade. Jeder Trade wird daran bewertet und gebrochene Regeln werden markiert."
+            },
+            "2": {
+              "t": "Tägliche Versprechen",
+              "d": "Gib dir für den Tag ein konkretes Versprechen, zum Beispiel „höchstens 3 Trades“. Der Coach prüft es anhand deiner Trades und führt Buch darüber."
+            },
+            "3": {
+              "t": "Wochenrückblick",
+              "d": "Jede Woche: was funktioniert hat, was dich gekostet hat und ein Ziel, auf das du dich nächste Woche konzentrierst."
+            },
+            "4": {
+              "t": "Aktionen mit einem Klick",
+              "d": "Wenn der Coach eine Planregel, ein Ziel oder eine neue Strategie vorschlägt, kannst du sie nach dem Prüfen mit einem Klick übernehmen. Ohne dein OK ändert sich nichts."
+            },
+            "5": {
+              "t": "Screenshots und Sprache",
+              "d": "Schick einen Chart-Screenshot mit deiner Frage oder diktiere sie, statt zu tippen."
+            }
+          },
+          "data_h2": "Deine Daten, <span class=\"dim\">nur genutzt, wenn du fragst.</span>",
+          "data_lead": "Der Coach ist optional. Deine Daten gehen nur an ihn, wenn du eine Nachricht sendest, und er erhält nie deine E-Mail, deinen Namen, Zahlungsdaten oder Broker-Tokens. Schreib keine persönlichen Angaben in Notizen oder Chats. Lies genau, <a href=\"/privacy#ai-coach\">wie der KI-Coach deine Daten verwendet</a>. KI-Antworten können falsch sein und sind keine Anlageberatung.",
+          "faq_h2": "Fragen zum KI-Coach",
+          "faq": {
+            "0": {
+              "q": "Welche Daten nutzt der KI-Coach?",
+              "a": "Nur wenn du eine Nachricht sendest, erhält der Coach deine Frage und eine Zusammenfassung deines Journals: Statistiken, Strategien, letzte und größte Trades mit ihren Notizen, Prop-Challenges und Backtests. Er erhält nie deine E-Mail, deinen Namen, Zahlungsdaten oder Broker-Tokens. Wenn du den Coach nie nutzt, gehen auch keine Daten an ihn."
+            },
+            "1": {
+              "q": "Ist der KI-Coach kostenlos?",
+              "a": "Ja. Jeder Plan enthält den Coach: Der kostenlose Starter-Plan hat ein paar Nachrichten pro Tag, Pro hat jeden Tag mehr Nachrichten."
+            },
+            "2": {
+              "q": "Gibt der Coach Trading-Signale oder Anlageberatung?",
+              "a": "Nein. Er analysiert dein eigenes Journal und deine Gewohnheiten. Er sagt keine Kurse voraus und sagt dir nicht, was du kaufen oder verkaufen sollst. Seine Antworten können falsch sein, und nichts davon ist Anlageberatung."
+            },
+            "3": {
+              "q": "Kann ich einen Chart-Screenshot senden?",
+              "a": "Ja. Lade einen Chart-Screenshot mit deiner Frage hoch und der Coach liest ihn zusammen mit deinen Journal-Daten. Du kannst deine Frage auch diktieren, statt zu tippen."
+            },
+            "4": {
+              "q": "Welche Sprachen spricht er?",
+              "a": "Englisch, Türkisch und Deutsch, dieselben Sprachen wie die App."
+            }
+          },
+          "rel_prop": "Prop-Firm-Tracker →",
+          "rel_bt": "Backtest-Replay →",
+          "rel_plans": "Pläne →",
+          "cta_h2": "Hör auf zu raten, was funktioniert.",
+          "cta_p": "Erstelle ein kostenloses Wawe Journal-Konto, importiere deine Trades und stell deine erste Frage.",
+          "cta_start": "Kostenlos starten"
+        },
+        "aff": {
+          "crumb": "Partnerprogramm",
+          "h1": "Verdiene mit jedem Trader, den du mitbringst.",
+          "lead": "Gib deiner Community deinen eigenen Rabattcode für Wawe Journal Pro. Sie spart bei der ersten Zahlung, du verdienst eine feste Provision für jeden neuen Abonnenten, ausgezahlt in BTC oder LTC.",
+          "apply": "Als Partner bewerben",
+          "how_link": "So funktioniert es",
+          "stat": {
+            "monthly": "pro neuem Monatsabonnenten",
+            "yearly": "pro neuem Jahresabonnenten",
+            "payout": "Mindestauszahlung, BTC oder LTC",
+            "review_v": "24–48 Std.",
+            "review": "Prüfung der Bewerbung"
+          },
+          "how_h": "So funktioniert es",
+          "steps": {
+            "0": {
+              "t": "In der App bewerben",
+              "d": "Registriere dich kostenlos, öffne „Meine Einnahmen“ und sende eine kurze Bewerbung. Jede Bewerbung wird innerhalb von 24–48 Stunden von Hand geprüft."
+            },
+            "1": {
+              "t": "Teile deinen Code",
+              "d": "Sobald du freigeschaltet bist, erhältst du deinen eigenen Empfehlungscode. Deine Community nutzt ihn an der Kasse und erhält einen Rabatt auf ihre erste Pro-Zahlung."
+            },
+            "2": {
+              "t": "Auszahlung in Krypto",
+              "d": "Jeder neue Abonnent erhöht dein Guthaben um eine feste Provision. Ab $20 kannst du eine Auszahlung in BTC oder LTC anfordern."
+            }
+          },
+          "comm_h": "Provision pro Tarif",
+          "comm_lead": "Standardsätze. Du verdienst einmal pro neuem Abonnenten, bei dessen erstem Kauf mit deinem Code.",
+          "th": {
+            "plan": "Tarif",
+            "price": "Listenpreis",
+            "audience": "Deine Community",
+            "earn": "Du verdienst"
+          },
+          "row": {
+            "monthly": "Pro monatlich",
+            "yearly": "Pro jährlich",
+            "per_month": "/ Monat",
+            "per_year": "/ Jahr",
+            "discount": "Rabatt auf die erste Zahlung"
+          },
+          "comm_note": "Ein Jahresabonnent reicht für die Mindestauszahlung von $20. Verlängerungen bringen keine Provision. Dein Guthaben, deine Codes und Auszahlungsanfragen findest du in der App unter „Meine Einnahmen“.",
+          "who_h": "Für wen es gedacht ist",
+          "who_lead": "Für alle mit einer Trading-Community, die vom Trade-Journaling profitiert. Die Bewerbung fragt nach deinem Instagram-Profil und deiner Reichweite, ab 1K Followern.",
+          "fits": {
+            "0": "Trading-Educators",
+            "1": "Instagram-, YouTube- & TikTok-Creator",
+            "2": "Telegram- & Discord-Communities",
+            "3": "Prop-Firm-Trader",
+            "4": "Trading-Newsletter"
+          },
+          "rules_h": "Fair-Play-Regeln",
+          "rules": {
+            "0": "Keine Eigenempfehlungen: Dein eigener Code kann nicht für dein eigenes Konto genutzt werden.",
+            "1": "Keine irreführende Werbung. Versprich keine Gewinne; Trading birgt echtes Risiko.",
+            "2": "Erstattete und betrügerische Käufe bringen keine Provision, und bereits verdiente Provision darauf wird zurückgebucht.",
+            "3": "Wir können das Programm ändern oder beenden oder Partner entfernen, die gegen diese Regeln verstoßen."
+          },
+          "terms_note": "Vollständige Bedingungen: <a href=\"/terms\">Nutzungsbedingungen</a>, Abschnitt 9 (Partnerprogramm).",
+          "faq_h": "Partner-Fragen",
+          "faq": {
+            "0": {
+              "q": "Brauche ich ein Wawe Journal-Konto, um mich zu bewerben?",
+              "a": "Ja. Erstelle ein kostenloses Konto, öffne dann in der App „Meine Einnahmen“ und sende die kurze Bewerbung: dein Instagram-Profil, deine Reichweite und eine Notiz, wie du Wawe Journal teilen möchtest. Eine Zahlung oder ein Pro-Tarif ist nicht nötig."
+            },
+            "1": {
+              "q": "Wie viel verdiene ich?",
+              "a": "Die Standardsätze betragen $2.40 für jeden neuen Monatsabonnenten und $20 für jeden neuen Jahresabonnenten, der deinen Code nutzt. Die Provision wird einmalig beim ersten Kauf des Abonnenten verdient. Verlängerungen bringen keine Provision."
+            },
+            "2": {
+              "q": "Was bekommt meine Community?",
+              "a": "Dein Code gibt ihr einen Rabatt auf die erste Pro-Zahlung. Er funktioniert an der Kasse sowohl mit Karten- als auch mit Krypto-Zahlungen."
+            },
+            "3": {
+              "q": "Wie und wann werde ich bezahlt?",
+              "a": "Dein Guthaben wächst mit jedem neuen Abonnenten. Sobald es $20 erreicht, fordere unter „Meine Einnahmen“ eine Auszahlung an. Nach Prüfung der Anfrage senden wir sie in BTC oder LTC an die gespeicherte Wallet-Adresse."
+            },
+            "4": {
+              "q": "Welche Käufe zählen nicht?",
+              "a": "Erstattete oder betrügerische Käufe, Käufe mit deinem eigenen Code (Eigenempfehlungen) und Verkäufe durch irreführende Werbung. Die Provision auf einen erstatteten Kauf wird zurückgebucht."
+            },
+            "5": {
+              "q": "Was passiert, wenn meine Bewerbung nicht angenommen wird?",
+              "a": "Du siehst das Ergebnis in der App und erhältst eine Benachrichtigung. Nach 14 Tagen kannst du eine neue Bewerbung senden."
+            }
+          },
+          "other_q": "Weitere Fragen: <a href=\"mailto:support@wawejournal.com\">support@wawejournal.com</a>",
+          "cta_h": "Bereit, mit uns zusammenzuarbeiten?",
+          "cta_p": "Erstelle ein kostenloses Konto und sende deine Bewerbung in unter zwei Minuten."
+        }
+      },
       lp: {
         "nav": {
           "journal": "Journal",

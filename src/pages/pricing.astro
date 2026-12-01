@@ -63,82 +63,82 @@ const rows: [string, string, string][] = [
 >
   <section class="page-hero" id="pricing" data-period="monthly">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Pricing</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Simple pricing. Start free.</h1>
-      <p class="page-lead anim" style="--d:.2s">Backtesting, prop firm tracking, cTrader and MetaTrader sync and the AI coach are on every plan. Pro is for traders running several accounts and strategies.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.pricing.crumb">Pricing</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.pricing.h1">Simple pricing. Start free.</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.pricing.lead">Backtesting, prop firm tracking, cTrader and MetaTrader sync and the AI coach are on every plan. Pro is for traders running several accounts and strategies.</p>
       <div class="pr-toggle anim" style="--d:.25s" role="group" aria-label="Billing period">
-        <button type="button" class="on" id="pick-monthly" aria-pressed="true">Monthly</button>
-        <button type="button" id="pick-yearly" aria-pressed="false">Yearly · save 31%</button>
+        <button type="button" class="on" id="pick-monthly" aria-pressed="true" data-i18n="pg.pricing.monthly">Monthly</button>
+        <button type="button" id="pick-yearly" aria-pressed="false" data-i18n="pg.pricing.yearly">Yearly · save 31%</button>
       </div>
 
       <div class="plans fp-plans anim" style="--d:.3s">
         <div class="plan">
-          <span class="plan-tag">Starter</span>
-          <div class="plan-price">$0<span>forever</span></div>
-          <p class="plan-desc">Everything you need to start journaling.</p>
+          <span class="plan-tag" data-i18n="pg.pricing.starter.tag">Starter</span>
+          <div class="plan-price">$0<span data-i18n="pg.pricing.starter.forever">forever</span></div>
+          <p class="plan-desc" data-i18n="pg.pricing.starter.desc">Everything you need to start journaling.</p>
           <ul class="plan-feats">
-            <li>Unlimited trade logging &amp; calendar</li>
-            <li>CSV &amp; broker import, cTrader &amp; MetaTrader auto-sync</li>
-            <li>Core analytics</li>
-            <li>1 backtest account</li>
-            <li>1 prop firm rule tracker</li>
-            <li>AI coach with a daily message allowance</li>
+            <li data-i18n="pg.pricing.starter.f0">Unlimited trade logging &amp; calendar</li>
+            <li data-i18n="pg.pricing.starter.f1">CSV &amp; broker import, cTrader &amp; MetaTrader auto-sync</li>
+            <li data-i18n="pg.pricing.starter.f2">Core analytics</li>
+            <li data-i18n="pg.pricing.starter.f3">1 backtest account</li>
+            <li data-i18n="pg.pricing.starter.f4">1 prop firm rule tracker</li>
+            <li data-i18n="pg.pricing.starter.f5">AI coach with a daily message allowance</li>
           </ul>
-          <a href="/register" class="btn btn-line">Start for free</a>
+          <a href="/register" class="btn btn-line" data-i18n="pg.pricing.starter.cta">Start for free</a>
         </div>
         <div class="plan featured">
-          <span class="plan-tag">Pro · most popular</span>
-          <div class="plan-price"><span class="pm">${MONTHLY}</span><span class="py">${YEARLY}</span><span><span class="pm">/ month</span><span class="py">/ year</span></span></div>
-          <p class="plan-desc"><span class="pm">For traders running several accounts and strategies.</span><span class="py">About $8.25 a month, 2 months free.</span></p>
+          <span class="plan-tag" data-i18n="pg.pricing.pro.tag">Pro · most popular</span>
+          <div class="plan-price"><span class="pm">${MONTHLY}</span><span class="py">${YEARLY}</span><span><span class="pm" data-i18n="pg.pricing.pro.per_month">/ month</span><span class="py" data-i18n="pg.pricing.pro.per_year">/ year</span></span></div>
+          <p class="plan-desc"><span class="pm" data-i18n="pg.pricing.pro.desc_m">For traders running several accounts and strategies.</span><span class="py" data-i18n="pg.pricing.pro.desc_y">About $8.25 a month, 2 months free.</span></p>
           <ul class="plan-feats">
-            <li>Everything in Starter</li>
-            <li>More AI coach messages every day</li>
-            <li>Up to 10 backtest accounts</li>
-            <li>Up to 10 prop firm rule trackers</li>
-            <li>Strategy comparison &amp; advanced analytics</li>
-            <li>Overtrade &amp; daily loss alerts</li>
+            <li data-i18n="pg.pricing.pro.f0">Everything in Starter</li>
+            <li data-i18n="pg.pricing.pro.f1">More AI coach messages every day</li>
+            <li data-i18n="pg.pricing.pro.f2">Up to 10 backtest accounts</li>
+            <li data-i18n="pg.pricing.pro.f3">Up to 10 prop firm rule trackers</li>
+            <li data-i18n="pg.pricing.pro.f4">Strategy comparison &amp; advanced analytics</li>
+            <li data-i18n="pg.pricing.pro.f5">Overtrade &amp; daily loss alerts</li>
           </ul>
-          <a href="/register?plan=monthly" class="btn btn-accent" id="go-pro">Go Pro</a>
+          <a href="/register?plan=monthly" class="btn btn-accent" id="go-pro" data-i18n="pg.pricing.pro.cta">Go Pro</a>
         </div>
       </div>
-      <p class="fp-note">Prices in USD. Card payments renew until you cancel; crypto payments cover one period.</p>
+      <p class="fp-note" data-i18n="pg.pricing.note">Prices in USD. Card payments renew until you cancel; crypto payments cover one period.</p>
     </div>
   </section>
 
   <div class="wrap">
     <section class="fp-sec reveal">
-      <h2>Compare every feature</h2>
+      <h2 data-i18n="pg.pricing.compare_h2">Compare every feature</h2>
       <div class="fp-table-wrap">
         <table class="fp-table">
-          <thead><tr><th>Feature</th><th>Starter</th><th>Pro</th></tr></thead>
+          <thead><tr><th data-i18n="pg.pricing.th_feature">Feature</th><th data-i18n="pg.pricing.th_starter">Starter</th><th data-i18n="pg.pricing.th_pro">Pro</th></tr></thead>
           <tbody>
-            {rows.map(([f, s, p]) => (
-              <tr><td>{f}</td><td class={s === '—' ? '' : 'yes'}>{s}</td><td class="yes">{p}</td></tr>
+            {rows.map(([f, s, p], i) => (
+              <tr><td data-i18n={`pg.pricing.rows.${i}.f`}>{f}</td><td class={s === '—' ? '' : 'yes'} data-i18n={s === '—' ? undefined : `pg.pricing.rows.${i}.s`}>{s}</td><td class="yes" data-i18n={`pg.pricing.rows.${i}.p`}>{p}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
       <div class="fp-related">
-        <a href="/backtesting" class="btn btn-line">Backtesting →</a>
-        <a href="/prop-firm-tracker" class="btn btn-line">Prop firm tracker →</a>
-        <a href="/#coach" class="btn btn-line">AI coach →</a>
+        <a href="/backtesting" class="btn btn-line" data-i18n="pg.pricing.rel_backtest">Backtesting →</a>
+        <a href="/prop-firm-tracker" class="btn btn-line" data-i18n="pg.pricing.rel_prop">Prop firm tracker →</a>
+        <a href="/#coach" class="btn btn-line" data-i18n="pg.pricing.rel_coach">AI coach →</a>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Pricing questions</h2>
+      <h2 data-i18n="pg.pricing.faq_h2">Pricing questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.pricing.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.pricing.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
-      <p class="fp-note">Full terms: <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a></p>
+      <p class="fp-note" data-i18n-html="pg.pricing.terms">Full terms: <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a></p>
     </section>
 
     <section class="cta reveal">
-      <h2>Your journal is one minute away.</h2>
-      <p>Start on the free plan and upgrade only when you need more.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.pricing.cta_h2">Your journal is one minute away.</h2>
+      <p data-i18n="pg.pricing.cta_p">Start on the free plan and upgrade only when you need more.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.pricing.cta_btn">Start for free</a>
     </section>
   </div>
 

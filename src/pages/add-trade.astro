@@ -524,12 +524,13 @@ import Layout from '../layouts/Layout.astro';
         <p class="subtitle" data-i18n="addtrade.subtitle">İşlem detaylarını gir, anlık K/Z hesaplamasını gör</p>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="btn btn-ghost" id="bulk-import-btn" style="font-size:12px;padding:0.4rem 1rem;" data-i18n="addtrade.bulk_import">
-          📋 Toplu Ekle
+        <button class="btn btn-ghost" id="bulk-import-btn" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:0.4rem 1rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+          <span data-i18n="addtrade.bulk_import">Toplu Ekle</span>
         </button>
-        <a href="/trades" class="btn btn-ghost" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;padding:0.4rem 1rem;" data-i18n="addtrade.back">
+        <a href="/trades" class="btn btn-ghost" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;padding:0.4rem 1rem;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          Geri
+          <span data-i18n="addtrade.back">Geri</span>
         </a>
       </div>
     </div>
@@ -645,11 +646,11 @@ import Layout from '../layouts/Layout.astro';
 
         <div class="grid-2" style="margin-top:12px;">
           <div class="field">
-            <label>Komisyon</label>
+            <label data-i18n="addtrade.commission">Komisyon</label>
             <input type="text" inputmode="decimal" id="commission" placeholder="0.00" />
           </div>
           <div class="field">
-            <label>Swap</label>
+            <label data-i18n="addtrade.swap">Swap</label>
             <input type="text" inputmode="decimal" id="swap" placeholder="0.00" />
           </div>
         </div>
@@ -666,13 +667,13 @@ import Layout from '../layouts/Layout.astro';
         <div class="strategy-header">
           <span class="s-label" data-i18n="addtrade.select_strategy_label">Strateji seç</span>
           <div class="strategy-actions">
-            <button type="button" id="refresh-strategies-btn" title="Stratejileri Yenile">
+            <button type="button" id="refresh-strategies-btn" data-i18n-title="addtrade.refresh_strategies_title" title="Stratejileri Yenile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span data-i18n="addtrade.refresh">Yenile</span>
             </button>
-            <button type="button" id="clear-strategy-btn" title="Seçimi Temizle">
+            <button type="button" id="clear-strategy-btn" data-i18n-title="addtrade.clear_strategy_title" title="Seçimi Temizle">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              <span>Temizle</span>
+              <span data-i18n="addtrade.clear">Temizle</span>
             </button>
           </div>
         </div>
@@ -722,21 +723,27 @@ import Layout from '../layouts/Layout.astro';
        ============================================================ -->
   <div class="bulk-import-overlay" id="bulk-import-overlay">
     <div class="bulk-box">
-      <h3>📋 Toplu İşlem Ekle</h3>
-      <p>Her satıra bir işlem gelecek şekilde aşağıdaki formatta girin:</p>
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+        <span data-i18n="addtrade.bulk_title">Toplu İşlem Ekle</span>
+      </h3>
+      <p data-i18n="addtrade.bulk_desc">Her satıra bir işlem gelecek şekilde aşağıdaki formatta girin:</p>
       <p style="font-size:11px;font-family:var(--font-mono);color:var(--muted);background:var(--surface2);padding:6px 10px;border-radius:6px;">
-        sembol,yön,lot,giriş,çıkış,tarih,not<br>
-        EURUSD,LONG,0.10,1.08500,1.09000,2026-01-15,İlk işlem
+        <span data-i18n="addtrade.bulk_format_header">sembol,yön,lot,giriş,çıkış,tarih,not</span><br>
+        <span data-i18n="addtrade.bulk_format_example">EURUSD,LONG,0.10,1.08500,1.09000,2026-01-15,İlk işlem</span>
       </p>
-      <textarea id="bulk-textarea" placeholder="EURUSD,LONG,0.10,1.08500,1.09000,2026-01-15,İlk işlem&#10;XAUUSD,SHORT,0.05,2450.00,2440.00,2026-01-15,Altın işlemi"></textarea>
+      <textarea id="bulk-textarea" data-i18n-placeholder="addtrade.bulk_placeholder" placeholder="EURUSD,LONG,0.10,1.08500,1.09000,2026-01-15,İlk işlem&#10;XAUUSD,SHORT,0.05,2450.00,2440.00,2026-01-15,Altın işlemi"></textarea>
       <div id="bulk-today" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted);"></div>
       <div class="bulk-progress" id="bulk-progress" style="display:none;">
-        <span id="bulk-status">İşleniyor...</span>
+        <span id="bulk-status" data-i18n="addtrade.import_processing">İşleniyor…</span>
         <div class="bulk-bar"><div class="bulk-fill" id="bulk-fill"></div></div>
       </div>
       <div class="bulk-actions">
-        <button class="btn btn-ghost" id="bulk-cancel-btn" style="font-size:12px;padding:0.4rem 1rem;">İptal</button>
-        <button class="btn btn-primary" id="bulk-confirm-btn" style="font-size:12px;padding:0.4rem 1.2rem;">📤 İşlemleri Ekle</button>
+        <button class="btn btn-ghost" id="bulk-cancel-btn" style="font-size:12px;padding:0.4rem 1rem;" data-i18n="common.cancel">İptal</button>
+        <button class="btn btn-primary" id="bulk-confirm-btn" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:0.4rem 1.2rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+          <span data-i18n="addtrade.bulk_submit">İşlemleri Ekle</span>
+        </button>
       </div>
     </div>
   </div>

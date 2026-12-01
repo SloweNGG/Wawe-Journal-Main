@@ -187,6 +187,7 @@ Sayfalar `/ad.html` olarak üretilir; Cloudflare `/ad` adresini de sunar. Uygula
 | `/affiliate` | `affiliate.astro` | Herkese açık partner programı tanıtımı; oranlar admin varsayılanı ($2.40 / $20, yalnızca ilk satın alma) ve `terms.astro` madde 9 ile aynı tutulmalı. "Apply" → `/register?next=partner` → giriş/kayıt sonrası `/my-earnings#apply` (başvuru formu kendiliğinden açılır) |
 | `/support` | `support.astro` | Yardım merkezi: konu menüsü, açık cevaplar, tarayıcıda arama |
 | `/ai-trading-coach`, `/backtesting`, `/ctrader-trading-journal`, `/prop-firm-tracker` | ayrı dosyalar | Özellik sayfaları (İngilizce, sunucuda hazır); iddialar uygulamadaki davranışla aynı kalmalı |
+| `/tr/` ve `/de/` + `pricing`, `prop-firm-tracker`, `backtesting`, `ai-trading-coach`, `affiliate` | `scripts/localize.mjs` (2026-12-01) | Derleme sonunda üretilen statik çeviriler: metinler `data-i18n` ile işaretli, çeviriler `public/index-i18n.js` → `pg.{pricing,prop,btl,coach,aff}`, TR/DE başlık ve açıklama `localize.mjs` META. JSON-LD (FAQ şeması) İngilizce kalır. Sayfa metni değişirse üç dili birlikte güncelle (`tests/localize-pages.test.js`) |
 | `/integrations`, `/integrations/<ad>` | `integrations/` | İçe aktarma rehberleri: metatrader, tradingview, binance, bybit, interactive-brokers, xtb, oanda, csv-excel |
 | `/tools`, `/tools/<ad>` | `tools/` | Ücretsiz hesaplayıcılar: position-size, risk-of-ruin, prop-firm-drawdown, prop-firm-pass-probability |
 | `/blog`, `/blog/<slug>` | `blog/` | Yazılar `src/content/blog/*.md`, liste ve tarih `src/data/blog.ts` |
@@ -202,6 +203,8 @@ Sayfalar `/ad.html` olarak üretilir; Cloudflare `/ad` adresini de sunar. Uygula
 | `/register` | Kayıt |
 | `/forgot-password` | Şifre sıfırlama e-postası |
 | `/update-password` | E-postadaki linkten yeni şifre belirleme |
+
+Login, register ve forgot-password ortak çekirdeği `public/auth-core.js` (`WwAuthCore`, 2026-12-01): toast, Supabase istemcisi, Turnstile, şifre göster/gizle, URL hataları, oturum kontrolü, Google OAuth. Plan / partner niyeti (`?plan=monthly|yearly`, `?next=partner`) sekmede ve 15 dk geçerli `localStorage.ww_oauth_intent`'te tutulur; Google dönüşünde `/dashboard` yerine `requireAuth` → `consumePendingAuthIntent()` (`public/src/core/supabase.js`) hedefe yönlendirir.
 
 ### Uygulama sayfaları (giriş gerekir, SPA ile gezilir)
 | Route | Ana script | Açıklama |
@@ -396,7 +399,7 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 
 ### 5.7 Backtest v2
 
-**Durum (2026-11-22):** Üretimde (master), `BACKEND = 'supabase'`. Sayfa giriş yapmış tüm kullanıcılara açık. Mumlar iki kaynaktan gelir: tarayıcıda üretilen **sentetik** veri ve kullanıcının kendi broker hesabından **cTrader** verisi (Faz 2, migration 09). Hesaplar ve işlemler kullanıcının hesabında (Supabase) saklanır. Kendi mum arşivimiz (Faz E) henüz yok.
+**Durum (2026-12-01):** Üretimde (master), `BACKEND = 'supabase'`. Sayfa giriş yapmış tüm kullanıcılara açık. Mumlar üç kaynaktan gelebilir: tarayıcıda üretilen **sentetik** veri, kullanıcının kendi broker hesabından **cTrader** verisi (Faz 2, migration 09) ve **Wawe Archive** (Faz E altyapısı hazır, açılmadı: migration `202612010001` uygulanmadı, bucket boş, lisanslı kaynak yok; hesap penceresinde seçenek "henüz açılmadı" notuyla pasif görünür). Hesaplar ve işlemler kullanıcının hesabında (Supabase) saklanır.
 
 **Sayfa ve kütüphaneler (`public/interface/backtest/`):**
 | Dosya | Görev |
@@ -405,6 +408,7 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 | `js/bt-symbols.js`, `bt-candles.js` | Sembol tablosu (pip, basamak, lot), mum birleştirme ve zaman dilimi |
 | `js/bt-engine.js` | Tamsayı tabanlı işlem motoru: spread, SL/TP, komisyon (gidiş-dönüş, kapanışta), piyasa/limit/stop emirleri; aynı mumda SL ve TP birlikte vurursa SL öncelikli (`exit_rule`) |
 | `js/bt-synthetic.js`, `bt-data.js` | Tarayıcıda deterministik sentetik mum üretimi ("Sentetik veri, gerçek piyasa verisi değildir" etiketi) ve mum kaynağı arayüzü |
+| `js/bt-archive.js` | Wawe Archive mum kaynağı (`WwBtArchive`, Faz E): `candles` bucket'ından `symbols.json` → `<SYMBOL>/index.json` → `<SYMBOL>/<YYYY-MM>.json.gz`; gzip `DecompressionStream`, bellek LRU + kullanıcıya özel IndexedDB (`ww-candles-archive`, sha256 anahtarlı, çıkışta silinir), basamak doğrulaması, 404/yetkide bir kez oturum kontrolü. `synthetic/` önekini asla okumaz |
 | `js/bt-ctrader.js` | cTrader mum kaynağı (`WwBtCTrader`): `ctrader-candles` üzerinden ay ay M1 barları, broker sembol eşleştirme, IndexedDB önbelleği (aşağıda) |
 | `js/bt-store.js` | `SupabaseStore` (üretim) ve yalnızca duman testleri için `LocalStore`; veritabanıyla aynı satır biçimi ve kurallar (kota, kilitler, bölümler, `data_source`) |
 | `js/bt-sync.js` | Kapanan işlemleri bağlı deftere `platform_source = 'backtest'` olarak yazar; bağlantı değişince kopyaları siler |
@@ -420,7 +424,9 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 
 **cTrader mum önbelleği (`bt-ctrader.js`):** Mumlar sunucuda saklanmaz (`ctrader-candles` yanıtı `Cache-Control: private`). Tarayıcı ayları IndexedDB'de kullanıcı kimliği altında tutar; başka kullanıcının kayıtları sayfa açılınca silinir. Tamamlanmış ay olduğu gibi kullanılır. **Devam eden ay da** (2026-11-22, commit `5f9764e`) getirildiği besleme günüyle (o günün 00:00 UTC'si) saklanır: aynı UTC gününde olduğu gibi kullanılır; sonraki bir günde replay imlecine yetiyorsa hemen gösterilir ve arka planda yeniden indirilir, yeni barlar replay penceresine eklenir. İmleç saklanan verinin ötesindeyse indirme beklenir.
 
-**Erişim:** giriş yapmış herkes; navbar linki herkese görünür. Sayfadaki kapı yalnızca görünürlüktür (`WwBtGate`: anon, demo, member), izinleri veritabanı belirler (RLS, kota: ücretsiz 1, Pro 10 aktif hesap). **Veri kaynağı:** hesap açarken seçilir, sonradan değişmez (`backtest_accounts.data_source`: `synthetic` / `ctrader`, `source_*` sütunları). cTrader hesabı yalnızca o broker hesabı bağlı olan kullanıcı tarafından açılabilir. Sentetik hesaplar defterlere bağlanamaz (veritabanı CHECK'i).
+**Arşiv içe aktarıcı (Faz E, `scripts/candles/`):** `import.mjs` (`--mode daily|backfill`, `--source synthetic|custom-http`, `--local-dir` ya da Storage REST + `SUPABASE_SECRET_KEY`), ay dosyası + `index.json` gün defteri (`ok/closed/missing/failed`) + `symbols.json` kataloğu + 2 saatlik `_lock.json`, kalite kontrolü (zaman sırası, OHLC, basamak), sır maskeleme. Lisans kapısı: gerçek kaynak yalnızca `bt-symbols.js`'te `enabled: true` sembolleri alır (bugün hepsi false). Sentetik veri yalnızca `synthetic/` önekine ve varsayılan olarak yalnızca yerel klasöre yazılır. Gece işi `.github/workflows/candles-archive.yml` (02:00 UTC), `vars.CANDLES_SOURCE` ve secret'lar tanımlanana kadar hiç çalışmaz. Ayrıntı: `scripts/candles/README.md`.
+
+**Erişim:** giriş yapmış herkes; navbar linki herkese görünür. Sayfadaki kapı yalnızca görünürlüktür (`WwBtGate`: anon, demo, member), izinleri veritabanı belirler (RLS, kota: ücretsiz 1, Pro 10 aktif hesap). **Veri kaynağı:** hesap açarken seçilir, sonradan değişmez (`backtest_accounts.data_source`: `synthetic` / `ctrader` / `archive` (202612010001 sonrası), `source_*` sütunları yalnızca cTrader'da dolu). cTrader hesabı yalnızca o broker hesabı bağlı olan kullanıcı tarafından açılabilir. Sentetik hesaplar defterlere bağlanamaz (veritabanı CHECK'i); cTrader ve arşiv hesapları bağlanabilir ve ücretsiz planda aylık işlem sınırına birlikte sayılır.
 
 **Veritabanı:** migration'lar `supabase/migrations/202610180NNN_*.sql` ve sonrası. Elle, SQL Editor'da veya psql ile, sırayla çalıştırılır:
 | No | Ne yapar |
@@ -442,6 +448,7 @@ Edge Function'lar `git push` ile deploy olmaz: `npx supabase functions deploy <a
 | 202610260001 | `get_backtest_plan_usage()`: "Plan ve kullanım" sekmesinin tüm sayıları tek çağrıda |
 | 202610260002 | Çizimler tüm planlara açık (Premium şartı kalktı) |
 | 202610290001 | `backtest_account_trades.exit_rule` (`pessimistic` / `bar_path`): belirsiz çıkışı hangi kuralın belirlediği |
+| 202612010001 | **(uygulanmadı)** `data_source = 'archive'`: CHECK'ler (arşivde `source_*` NULL, deftere bağlanabilir), `check_backtest_trade_quota` arşiv işlemlerini de sayar. Canlı fonksiyon 202610240002 sürümünden farklıysa durur. Rollback: `supabase/rollbacks/202612010001_backtest_archive_source.down.sql` (arşiv hesabı varsa durur) |
 
 Rollback dosyaları 202610220001'den itibaren `supabase/rollbacks/` içinde, doğrulama betikleri `supabase/tests/` içindedir.
 
@@ -577,6 +584,8 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | `WwDatePicker`, `WwRangePicker` | `public/interface/shared/ww-date-picker.js`, `ww-range-picker.js` | Tarayıcının takvimi yerine temaya uyan tarih ve aralık seçiciler |
 | `WwCtSync` | `public/interface/shared/ctrader-sync.js` | cTrader senkron istemcisi (navbar butonu, callback sayfası, otomatik senkron) |
 | `WwLazy`, `WwRealtime` | `public/interface/shared/lazy-load.js`, `realtime-guard.js` | Gecikmeli script yükleme; güvenli Realtime kanalları |
+| **`WwFx`** | `public/interface/shared/fx-rates.js` | Çapraz parite K/Z'sini hesap para birimine çevirir (EURJPY, GBPJPY, AUDCAD, EURGBP...): 24 saat önbellekli kur (`ww_fx_rates_v1`, frankfurter.dev; açılışta istek yok) + çevrimdışı tablo. Quick Add ve `/add-trade` kullanır |
+| **`WwShareCard`** | `public/components/share-card/` (ilk tıklamada yüklenir) | `/trades` satırlarında "Paylaş" ve takvim gün penceresinde "Günü paylaş": Canvas PNG (1200×630 / 1080×1080, 2x), Tutar / R / Pip–kazanma oranı modları (son ikisinde para tutarı yok), yalnızca broker senkronlu işlemlerde "cTrader / MT5 / MT4 Verified" rozeti; PNG indir / görseli kopyala |
 | `WwDemoData` | `public/interface/shared/demo-data.js` | Yalnızca admin: `/dashboard?demo=seed` ile tanıtım için "Wawe Demo" defteri |
 | `WwJournalMark` | `public/interface/shared/journal-mark.js` | Defter renk noktası ve prop/cTrader rozeti |
 | `wwCache` | `public/cache.js` | 2 dakikalık veri önbelleği |
@@ -606,7 +615,7 @@ Böylece font, eksen yazısı, ızgara ve tooltip görünümü diğer sayfalarla
 - **Önbellek kırma:** Kaynak dosyalara elle `?v=` yazılmaz; derleme her yerel JS/CSS referansına `?v=<BUILD_ID>` yazar (`scripts/asset-version.mjs`). Kodla kurulan adreslerde (fetch, `script.src`, dinamik import) kaynakta `?v=__WW_BUILD_ID__` yazılır. Damgasız referans derlemeyi durdurur. Service worker önbellek adı da her derlemede değişir.
 - **Birebir kopyalar:** `public/src/utils/prop-calculator.js` ve `prop-montecarlo.js` ↔ `supabase/functions/_shared/` (bkz. 5.4).
 - **Bilinen sorunlar ve tutarsızlıklar:**
-  - `report-bug.astro`'nun `bug_reports` başarısız olunca `system_settings`'e yedek yazması admin-only RLS yüzünden başarısız olur.
+  - Hata bildir sayfası destek durumunu (`system_settings.support_status`) okur; tablo admin-only olduğu için üyelerde her zaman varsayılan "çevrimiçi" görünür. (Gönderim yedekleri 2026-12-01'de kaldırıldı: `bug_reports` hatasında form korunur, "Raporu kopyala" / e-posta kutusu çıkar.)
   - Bazı istemci ayarları (Supabase genel anahtarı vb.) ortam değişkeni yoksa kodda yedek değer olarak duruyor. Bunlar herkese açık türden anahtarlar olsa da tek bir yerden (`config.js`) yönetilmeleri daha doğru olur.
   - `--no-verify-jwt` gereken fonksiyonların listesi `README.md` ile eski 2026-11-15 notu arasında farklıydı (bkz. 5.6).
 
@@ -620,12 +629,13 @@ Böylece font, eksen yazısı, ızgara ve tooltip görünümü diğer sayfalarla
 - **AI koç:** gerçek bir üye hesabıyla henüz kullanılmadı (günlük sözler, aksiyon kartları, OpenRouter yedeği, ekran görüntülü/vision yedek modeli canlıda hiç devreye girmedi). Günlük limitler geçici (ücretsiz 5 / premium 50). Sert koçların nötr sorularda da söz önermesi davranış kararı bekliyor. MFE/MAE ertelendi: işlemlerde gerçek açılış saati yok (önce cTrader'da açılış saati, MT5 EA'dan MFE/MAE ya da formda saat alanı gerekir).
 - **AI ile Ekle:** telefondan gerçek ekran görüntüsüyle (iPhone galerisi, broker mobil uygulaması) ve okunamayan gerçek bir broker dosyasıyla sütun eşleme denemesi. Ana sayfada ve entegrasyonlar sayfasında tanıtılması önerildi, karar bekliyor.
 - **Tradovate:** CrossTrade partner cevabı bekleniyor (deneme/ücret indirimi, saklama süresi, ülke; gelince ayrı ücretli ek paket kararı). NinjaTrader Connect başvurusunun cevabı bekleniyor. Bir kullanıcının gerçek Performance CSV dosyasıyla doğrulama kaldı.
-- **K/Z:** çapraz paritelerde (EURJPY, GBPJPY) kur verisi yok.
+- **K/Z:** çapraz pariteler 2026-12-01'de `WwFx` ile çözüldü (Quick Add, `/add-trade`). Broker senkronları (cTrader/MT) K/Z'yi zaten hesap para biriminde getirir.
 - **MT5:** EA'yı MQL5 Market'te yayınlamak (mql5.com hesabı gerekir). İsteğe bağlı kısa `api.wawejournal.com` adresi.
 - **SEO:** HSTS Cloudflare panelinden açılacak. Marka profilleri (Product Hunt, AlternativeTo vb.) açılınca URL'leri Organization `sameAs` ve footer'a ekle. Sıradaki sayfa adayları: MT5, cTrader, AI koç özellik sayfaları. Prop preset'leri yalnızca FTMO, FundedNext ve FundingPips için var; başka firma için preset iddia etme.
 - **Ekonomik takvim (2026-11-29):** "akıllı takvim" planının 1–3. maddeleri ve pazartesi brifingi yapıldı (dal `feat/smart-econ-calendar`; canlıya çıkış durumu için commit geçmişine bak). Açık kalanlar: (a) etiket "Koça sor" / koçun adı ("Kai'ye sor"); kullanıcı "AI'ye sor" demişti, istenirse tek satır. (b) Haber sonrası ortalama oynaklık: kendi 1 dakikalık mum arşivimiz (Backtest Faz E) olmadan yapılamaz; alternatif, cTrader bağlı üyeler için `ctrader-candles` ile tarayıcıda hesaplamak. (c) Gerçekleşen değer (actual) için ücretli kaynak: kullanıcı kararı. (d) Haber performansında elle girilen saatli işlemlerin saatlerinin gerçek olup olmadığı canlı veride kontrol edilmedi (yalnızca tarihli olanlar zaten sayılmıyor). (e) iPhone'da push yalnızca ana ekrana eklenmiş uygulamada çalışır; gerçek telefonda deneme kaldı.
 - **Admin Web Push:** sunucu tarafı canlı, yalnızca telefonda test kaldı.
-- **Hız:** geç LCP: backtest (~4,6 sn) ve strategies mobil (~3,8 sn).
+- **Hız (2026-12-01 ölçümü, sahte oturum, Lighthouse mobil):** strategies 6,95 → 3,76 sn (ApexCharts ilk boyamadan sonra; strateji sorgusu defter kapsamını beklemiyor). Backtest 8,2 → 7,7 sn (liste Lightweight Charts'ı beklemiyor, liste isteği denetleyicilerden önce). Backtest'te kalan iş: liste ekranında da yüklenip kurulan replay modüllerini (bt-draw, bt-ind, bt-look, bt-stats, bt-layout, bt-desk, bt-fsedit ~5 bin satır) replay açılınca yüklemek; smoke sürücüleriyle birlikte yapılmalı.
+- **Ölçüm aracı:** `scripts/perf/lighthouse.mjs --mock` ekonomik takvimin `econ-calendar` POST'unu ölçüm sonunda canlıya kaçak sayıyor (değişikliklerden önceki dist'te de vardı); sahte arka uç bu isteği yakalamadan önce oluyor, incelenmeli.
 - **İsteğe bağlı:** Cloudflare Email Address Obfuscation'ı kapatmak. Giriş/kayıt sayfasındaki `%c%d` konsol satırları Cloudflare Turnstile'dan geliyor, site kodundan değil.
 
 **Verilen kararlar**

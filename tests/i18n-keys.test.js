@@ -65,7 +65,7 @@ const CALL = new RegExp("\\b(?:t|_t|calT|tt|qt|helperT|i18n\\.t|quickI18n\\.t|Au
 const ATTR = { main: /data-i18n(?:-html|-placeholder|-title)?=(["'])([a-z][\w-]*(?:\.[\w-]+)+)\1/g,
   auth: /data-at(?:-html|-ph|-aria|-title)?=(["'])([a-z][\w-]*(?:\.[\w-]+)+)\1/g,
   quick: /data-quick-i18n(?:-[a-z]+)?=(["'])([a-z][\w-]*(?:\.[\w-]+)+)\1/g };
-const AUTH_PAGE = /^src\/pages\/(login|register|forgot-password|update-password)\.astro$|^public\/auth-i18n\.js$/;
+const AUTH_PAGE = /^src\/pages\/(login|register|forgot-password|update-password)\.astro$|^public\/auth-(?:i18n|core)\.js$/;
 const LANDING_PAGE = /^src\/pages\/(index|about|contact|privacy|terms)\.astro$|^src\/layouts\/PageLayout\.astro$|^public\/index-i18n\.js$/;
 
 function usedKeys() {

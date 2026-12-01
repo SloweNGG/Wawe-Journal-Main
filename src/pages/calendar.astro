@@ -182,7 +182,8 @@ import Layout from '../layouts/Layout.astro';
         <button id="close-day-modal" class="modal-close" aria-label="Kapat">✕</button>
       </div>
       <div class="modal-body" id="day-modal-body"></div>
-      <div class="modal-footer" style="justify-content: flex-end;">
+      <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+        <button id="share-day-btn" type="button" class="btn-modal-cancel ww-share-trigger" style="display:none;align-items:center;gap:6px;"><i data-lucide="share-2"></i><span data-i18n="calendar.share_day">Günü paylaş</span></button>
         <button id="close-day-modal-btn" class="btn-modal-cancel" data-i18n="common.close">Kapat</button>
       </div>
     </div>

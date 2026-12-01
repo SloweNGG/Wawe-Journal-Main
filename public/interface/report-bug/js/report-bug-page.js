@@ -521,17 +521,6 @@
             banFound = banData;
           }
         } catch (e) {}
-
-        if (!banFound) {
-          try {
-            var { data: fbData } = await sb.from('system_settings').select('value').eq('key', 'support_bans').maybeSingle();
-            if (fbData && fbData.value && Array.isArray(fbData.value)) {
-              banFound = fbData.value.find(function(b) {
-                return (userId && b.user_id === userId) || (userEmail && b.user_email === userEmail);
-              });
-            }
-          } catch (e) {}
-        }
       }
 
       if (banFound) {
@@ -582,17 +571,6 @@
             userTickets = data;
           }
         } catch (e) {}
-
-        if (userTickets.length === 0) {
-          try {
-            var { data: fbData } = await sb.from('system_settings').select('value').eq('key', 'bug_reports_stream').maybeSingle();
-            if (fbData && fbData.value && Array.isArray(fbData.value)) {
-              userTickets = fbData.value.filter(function(r) {
-                return (userId && r.user_id === userId) || (userEmail && r.user_email === userEmail);
-              });
-            }
-          } catch(e) {}
-        }
       }
 
       // 2. Lokal tarayıcı kayıtlarıyla birleştir
@@ -781,6 +759,87 @@
       });
     });
 
+    // 8b. Gönderim başarısız olursa yedek kutu (kopyala / e-posta)
+    var SUPPORT_EMAIL = 'support@wawejournal.com';
+    var fallbackText = '';
+
+    function buildReportText(p) {
+      var lines = [];
+      lines.push(T('bug_report.fallback_field_subject', 'Konu') + ': ' + (p.subject || ''));
+      lines.push(T('bug_report.fallback_field_type', 'Tür') + ': ' + (p.category || '') + ' · ' + T('bug_report.fallback_field_priority', 'Öncelik') + ': ' + (p.priority || ''));
+      if (p.user_email) lines.push(T('bug_report.fallback_field_account', 'Hesap') + ': ' + p.user_email);
+      lines.push('');
+      lines.push(p.description || '');
+      var si = p.system_info;
+      if (si && typeof si === 'object' && Object.keys(si).length) {
+        lines.push('');
+        lines.push('— ' + T('bug_report.fallback_field_system', 'Sistem bilgisi') + ' —');
+        Object.keys(si).forEach(function (k) {
+          var v = si[k];
+          if (v != null && typeof v !== 'object') lines.push(k + ': ' + v);
+        });
+      }
+      if (p.screenshot_url) {
+        lines.push('');
+        lines.push(T('bug_report.fallback_screenshot_note', 'Not: Ekran görüntüsünü e-postaya ayrıca ekleyin.'));
+      }
+      return lines.join('\n');
+    }
+
+    function showSendFallback(text) {
+      fallbackText = text || '';
+      var box = document.getElementById('send-fallback');
+      if (!box) return;
+      var mail = document.getElementById('fallback-mail-link');
+      if (mail) {
+        var subj = '[Wawe Journal] ' + (document.getElementById('bug-subject')?.value || '').trim();
+        // mailto gövdesi e-posta istemcisi sınırlarına takılmasın diye ~1800 karakterle kırpılır
+        var body = fallbackText.length > 1800 ? fallbackText.slice(0, 1800) + '\n…' : fallbackText;
+        mail.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+      }
+      box.hidden = false;
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    function hideSendFallback() {
+      var box = document.getElementById('send-fallback');
+      if (box) box.hidden = true;
+      fallbackText = '';
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) resolve(); else reject(new Error('copy failed'));
+        } catch (e) { reject(e); }
+      });
+    }
+
+    var fallbackCopyBtn = document.getElementById('fallback-copy-btn');
+    if (fallbackCopyBtn) {
+      fallbackCopyBtn.addEventListener('click', function () {
+        if (!fallbackText) return;
+        copyText(fallbackText).then(function () {
+          if (typeof showToast === 'function') showToast(T('bug_report.fallback_copied', 'Rapor panoya kopyalandı'), 'success');
+        }).catch(function () {
+          if (typeof showToast === 'function') showToast(T('bug_report.fallback_copy_failed', 'Kopyalanamadı; metni elle seçip kopyalayın.'), 'error');
+        });
+      });
+    }
+
     // 9. Form Gönderimi
     var form = document.getElementById('bug-report-form');
     var submitBtn = document.getElementById('submit-bug-btn');
@@ -884,34 +943,40 @@
         };
 
         var savedReport = null;
+        var sendError = null;
 
+        // Yalnızca bug_reports tablosuna yazılır. Eskiden başarısızlıkta system_settings'e
+        // yazmaya çalışılıyordu; o tablo admin-only RLS ile korunduğu için her zaman
+        // başarısız olup kullanıcıya sahte "iletildi" gösteriyordu.
         if (sb) {
           try {
             var { data, error } = await sb.from('bug_reports').insert([payload]).select();
             if (!error && data && data[0]) {
               savedReport = data[0];
             } else {
-              var { data: fbData } = await sb.from('system_settings').select('value').eq('key', 'bug_reports_stream').maybeSingle();
-              var streamArr = (fbData && fbData.value && Array.isArray(fbData.value)) ? fbData.value : [];
-              payload.id = 'report-' + Date.now();
-              streamArr.unshift(payload);
-              if (streamArr.length > 50) streamArr = streamArr.slice(0, 50);
-              await sb.from('system_settings').upsert({
-                key: 'bug_reports_stream',
-                value: streamArr,
-                updated_at: new Date().toISOString()
-              });
-              savedReport = payload;
+              sendError = error || new Error('empty insert result');
             }
-          } catch(err) {
-            console.warn('bug report submission exception:', err);
-            payload.id = 'report-' + Date.now();
-            savedReport = payload;
+          } catch (err) {
+            sendError = err;
           }
         } else {
-          payload.id = 'report-' + Date.now();
-          savedReport = payload;
+          sendError = new Error('supabase client unavailable');
         }
+
+        if (!savedReport) {
+          // Form ve taslak SİLİNMEZ; kullanıcı metnini kopyalayıp e-postayla iletebilir.
+          console.warn('bug report submission failed:', sendError);
+          if (submitBtn) submitBtn.classList.remove('loading');
+          if (btnText) btnText.textContent = T('bug_report.btn_submit', 'Hata Raporunu Gönder');
+          updateSubmitState();
+          showSendFallback(buildReportText(payload));
+          if (typeof showToast === 'function') {
+            showToast(T('bug_report.send_failed', 'Rapor gönderilemedi. Metniniz korunuyor; kopyalayıp e-postayla iletebilirsiniz.'), 'error');
+          }
+          return;
+        }
+
+        hideSendFallback();
 
         if (savedReport) {
           try {

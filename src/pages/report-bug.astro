@@ -1449,6 +1449,33 @@ import Layout from '../layouts/Layout.astro';
     body.light-theme .tickets-empty .empty-desc {
       color: #475569 !important;
     }
+    /* Gönderim başarısız → kopyala / e-posta yedeği */
+    .send-fallback {
+      margin-top: 0.9rem;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.05);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .send-fallback[hidden] { display: none; }
+    .send-fallback-head { display: flex; align-items: center; gap: 0.5rem; color: #fda4af; font-weight: 700; font-size: 0.92rem; }
+    .send-fallback-head svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .send-fallback p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--muted, #a0a0b8); }
+    .send-fallback-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .fallback-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.5rem 0.85rem; border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1); background: #000; color: var(--text, #fff);
+      font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .fallback-btn:hover { border-color: rgba(255, 255, 255, 0.22); }
+    .fallback-btn svg { width: 15px; height: 15px; }
+    body.light-theme .send-fallback { background: rgba(244, 63, 94, 0.04); }
+    body.light-theme .send-fallback-head { color: #e11d48; }
+    body.light-theme .fallback-btn { background: #fff; color: #1a1033; border-color: var(--border, #e2e8f0); }
   </style>
 </Fragment>
 
@@ -1645,6 +1672,24 @@ import Layout from '../layouts/Layout.astro';
             </button>
           </div>
         </form>
+
+        <div class="send-fallback" id="send-fallback" role="alert" hidden>
+          <div class="send-fallback-head">
+            <i data-lucide="alert-triangle"></i>
+            <span data-i18n="bug_report.fallback_title">Rapor sunucuya ulaşmadı</span>
+          </div>
+          <p data-i18n="bug_report.fallback_desc">Yazdıkların silinmedi. Biraz sonra tekrar gönderebilir ya da raporu kopyalayıp bize e-postayla iletebilirsin.</p>
+          <div class="send-fallback-actions">
+            <button type="button" class="fallback-btn" id="fallback-copy-btn">
+              <i data-lucide="copy"></i>
+              <span data-i18n="bug_report.fallback_copy">Raporu kopyala</span>
+            </button>
+            <a class="fallback-btn" id="fallback-mail-link" href="mailto:support@wawejournal.com">
+              <i data-lucide="mail"></i>
+              <span data-i18n="bug_report.fallback_mail">E-postayla gönder</span>
+            </a>
+          </div>
+        </div>
       </div>
     </div>
 

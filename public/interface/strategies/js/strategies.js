@@ -476,6 +476,17 @@ function _loadApexNow() {
   });
 }
 
+// Kartlar ekrandayken tetiklenen yükleme ilk boyamadan SONRA başlar: ApexCharts'ın ~3 sn'lik (yavaş mobil) değerlendirmesi
+// strateji kartlarının boyanmasını (LCP) geciktirmesin. Sparkline'lar bir an sonra çizilir.
+function _loadApexAfterPaint() {
+  if (_apexLoading || typeof window.ApexCharts !== 'undefined') return _loadApexNow();
+  var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  raf(function () { raf(function () {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(_loadApexNow, { timeout: 1500 });
+    else setTimeout(_loadApexNow, 200);
+  }); });
+}
+
 function whenApexReady(callback, el) {
   if (typeof window.ApexCharts !== 'undefined') {
     callback();
@@ -483,7 +494,7 @@ function whenApexReady(callback, el) {
   }
   _apexReadyCallbacks.push(callback);
   var els = (Array.isArray(el) ? el : [el]).filter(Boolean);
-  if (els.length) _apexWatchCancels.push(window.WwLazy.whenVisible(els, _loadApexNow, { rootMargin: '300px' }));
+  if (els.length) _apexWatchCancels.push(window.WwLazy.whenVisible(els, _loadApexAfterPaint, { rootMargin: '300px' }));
   else _loadApexNow();
 }
 
@@ -1583,6 +1594,15 @@ async function loadAllData() {
       return;
     }
 
+    // ⚡ Strateji listesi defter kapsamına bağlı değil: kapsam çözülürken (önbellekte yoksa bir ağ turu) beklemeden
+    // hemen istenir; eskiden kapsam → stratejiler+işlemler sıralıydı ve ilk boyamaya bir tur ekliyordu (mobil LCP).
+    var fetchStrategiesPromise = sb
+      .from('strategies')
+      .select('id, name, description, color, user_id, is_active, created_at')
+      .eq('user_id', currentUser.id)
+      .eq('journal_id', jid)
+      .order('name');
+
     // ⚡ SWR Önbellek Kontrolü: Stratejiler ve işlemler önbellekte varsa 0ms'de render et!
     var cachedStrategies = (window.wwCache && window.wwCache.get) ? window.wwCache.get('strategies', currentUser.id, jid) : null;
     // Kapsam: defterin trade_scope ayarı (varsayılan 'live': backtest işlemleri strateji istatistiklerine girmez; WwTrades)
@@ -1608,14 +1628,7 @@ async function loadAllData() {
       renderedFromCache = true;
     }
 
-    // ⚡ Paralel Veri Çekimi: Strategies ve Trades eşzamanlı çekilir
-    var fetchStrategiesPromise = sb
-      .from('strategies')
-      .select('id, name, description, color, user_id, is_active, created_at')
-      .eq('user_id', currentUser.id)
-      .eq('journal_id', jid)
-      .order('name');
-
+    // ⚡ Paralel Veri Çekimi: Strategies (yukarıda başladı) ve Trades eşzamanlı
     var fetchTradesPromise = (renderedFromCache && cachedTrades && cachedTrades.length > 0)
       ? Promise.resolve({ data: cachedTrades })
       : (async function() {
@@ -1914,10 +1927,6 @@ function startStrategies() {
     return;
   }
 
-  if (typeof lucide !== 'undefined') {
-    try { lucide.createIcons(); } catch(e) {}
-  }
-
   if (typeof loadNavbar === 'function') {
     var container = document.getElementById('navbar-container');
     if (container && container.innerHTML.trim() === '') {
@@ -1926,6 +1935,11 @@ function startStrategies() {
   }
 
   initStrategies();
+
+  // İkonlar ilk veri isteği yola çıktıktan sonra: tüm DOM taraması mobilde ilk isteği geciktiriyordu
+  if (typeof lucide !== 'undefined') {
+    (window.requestAnimationFrame || setTimeout)(function () { try { lucide.createIcons(); } catch(e) {} });
+  }
 }
 
 // Sayfadan çıkarken zamanlayıcı ve grafikleri temizle

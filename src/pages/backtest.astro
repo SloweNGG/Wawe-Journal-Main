@@ -29,7 +29,8 @@ const skelCandles = (() => {
 <Fragment slot="head">
   <link rel="stylesheet" href="/interface/backtest/css/backtest.css" />
 
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js" as="script" />
+  <!-- Lightweight Charts: no static preload (the account list does not need it; a high-priority preload delayed the list's CSS and
+       data on slow networks). The preflight script below preloads it only when an account is about to be reopened. -->
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" as="script" />
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js" is:inline defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
@@ -44,6 +45,7 @@ const skelCandles = (() => {
   <script src="/interface/backtest/js/bt-synthetic.js" is:inline defer></script>
   <script src="/interface/backtest/js/bt-data.js" is:inline defer></script>
   <script src="/interface/backtest/js/bt-ctrader.js" is:inline defer></script>
+  <script src="/interface/backtest/js/bt-archive.js" is:inline defer></script>
   <script src="/interface/backtest/js/bt-store.js" is:inline defer></script>
   <script src="/interface/backtest/js/bt-sync.js" is:inline defer></script>
   <script src="/interface/backtest/js/bt-layout.js" is:inline defer></script>
@@ -64,7 +66,12 @@ const skelCandles = (() => {
     <script is:inline data-bt-preflight>
       (function () {
         try {
-          if (new URLSearchParams(location.search).get('account') || localStorage.getItem('ww_bt_resume')) document.getElementById('bt-root').setAttribute('data-state', 'resume');
+          if (new URLSearchParams(location.search).get('account') || localStorage.getItem('ww_bt_resume')) {
+            document.getElementById('bt-root').setAttribute('data-state', 'resume');
+            var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'script';
+            pl.href = 'https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';
+            document.head.appendChild(pl);
+          }
         } catch (e) { /* storage blocked: the list */ }
       })();
     </script>
@@ -767,14 +774,20 @@ const skelCandles = (() => {
                   <label class="bt-radio" for="bt-f-source-synthetic">
                     <input type="radio" name="bt-f-source" id="bt-f-source-synthetic" value="synthetic" checked />
                     <span class="bt-radio-title"><span data-i18n="backtest.source.option_synthetic">Sentetik veri (pratik)</span>
-                      <button type="button" class="bt-info" data-tip-key="" data-tip="" aria-label="">i</button></span>
+                      <button type="button" class="bt-info" data-tip-key="backtest.source.option_synthetic_hint" data-tip="Mumlar tarayıcıda üretilir; gerçek piyasa verisi değildir." aria-label="Mumlar tarayıcıda üretilir; gerçek piyasa verisi değildir.">i</button></span>
                   </label>
                   <label class="bt-radio" for="bt-f-source-ctrader">
                     <input type="radio" name="bt-f-source" id="bt-f-source-ctrader" value="ctrader" disabled />
                     <span class="bt-radio-title"><span data-i18n="backtest.source.option_ctrader">cTrader verisi</span>
-                      <button type="button" class="bt-info" data-tip-key="" data-tip="" aria-label="">i</button></span>
+                      <button type="button" class="bt-info" data-tip-key="backtest.source.option_ctrader_hint" data-tip="Mumlar bağlı cTrader hesabından, kendi broker verinle gelir." aria-label="Mumlar bağlı cTrader hesabından, kendi broker verinle gelir.">i</button></span>
+                  </label>
+                  <label class="bt-radio" for="bt-f-source-archive">
+                    <input type="radio" name="bt-f-source" id="bt-f-source-archive" value="archive" disabled />
+                    <span class="bt-radio-title"><span data-i18n="backtest.source.option_archive">Hazır piyasa arşivi (Wawe Archive)</span>
+                      <button type="button" class="bt-info" data-tip-key="backtest.source.option_archive_hint" data-tip="Gerçek 1 dakikalık piyasa mumları Wawe arşivinden gelir; her gece güncellenir." aria-label="Gerçek 1 dakikalık piyasa mumları Wawe arşivinden gelir; her gece güncellenir.">i</button></span>
                   </label>
                 </div>
+                <small id="bt-f-source-archive-note" class="bt-hint" data-i18n="backtest.archive.not_open" hidden>Hazır piyasa arşivi henüz açılmadı. Şimdilik sentetik veya cTrader verisiyle çalışabilirsin.</small>
                 <small id="bt-f-source-connect" class="bt-hint" hidden><a id="bt-f-source-connect-link" class="bt-link" href="/journals">cTrader hesabını bağla</a></small>
               </fieldset>
               <div id="bt-f-ct-wrap" class="bt-ct-wrap" hidden>
@@ -786,6 +799,7 @@ const skelCandles = (() => {
                 </div>
                 <p id="bt-f-ct-depth" class="bt-hint bt-block-hint" role="status" aria-live="polite"></p>
               </div>
+              <p id="bt-f-arch-status" class="bt-hint bt-block-hint" role="status" aria-live="polite" hidden></p>
               <div class="bt-field" id="bt-f-start-wrap"><label for="bt-f-start" data-i18n="backtest.field.start">Başlangıç tarihi ve saati</label>
                 <input id="bt-f-start" class="bt-input bt-num" type="datetime-local" step="60" />
                 <small id="bt-f-start-hint" class="bt-hint"></small></div>

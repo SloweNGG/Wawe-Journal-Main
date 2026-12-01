@@ -421,7 +421,13 @@ async function fileToCsvText(file) {
     const s = String(symbol || '').toUpperCase().replace(/[^A-Z]/g, '');
     if (!(exit > 0) || s.length < 6 || guessInstrument(s) !== 'forex') return raw;
     const acc = accountCurrencyCode();
-    return (s.slice(0, 3) === acc && s.slice(3, 6) !== acc) ? raw / exit : raw;
+    const base = s.slice(0, 3), quote = s.slice(3, 6);
+    if (quote === acc) return raw;
+    if (base === acc) return raw / exit;
+    if (typeof window !== 'undefined' && window.WwFx && typeof window.WwFx.toAccountPnL === 'function') {
+      return window.WwFx.toAccountPnL(raw, symbol, exit, acc);
+    }
+    return raw;
   }
 
   function guessInstrument(symbol) {

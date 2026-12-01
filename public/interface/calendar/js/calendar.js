@@ -466,6 +466,31 @@ function getDayPerformance(dateStr) {
   };
 }
 
+// ---- Paylaşım kartı (components/share-card): ilk tıklamada CSS + JS yüklenir
+function loadShareCard() {
+  if (!document.getElementById('ww-share-css')) {
+    var l = document.createElement('link'); l.id = 'ww-share-css'; l.rel = 'stylesheet';
+    l.href = '/components/share-card/share-card.css?v=__WW_BUILD_ID__'; document.head.appendChild(l);
+  }
+  if (window.WwShareCard) return Promise.resolve(window.WwShareCard);
+  var url = '/components/share-card/share-card.js?v=__WW_BUILD_ID__';
+  var p = (window.WwLazy && window.WwLazy.loadScriptOnce)
+    ? window.WwLazy.loadScriptOnce(url, { test: function () { return !!window.WwShareCard; } })
+    : new Promise(function (resolve, reject) { var s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s); });
+  return p.then(function () { return window.WwShareCard; });
+}
+
+function shareDay(dateStr) {
+  var trades = (tradesByDate[dateStr] || []).filter(function (t) { return t && t.platform_source !== 'backtest'; });
+  var title = document.getElementById('day-detail-title');
+  loadShareCard().then(function (SC) {
+    if (!SC) return;
+    SC.open({ kind: 'day', trades: trades, dayKey: dateStr, dateLabel: title ? title.textContent : '', formatMoney: formatCurrency });
+  }).catch(function () {
+    if (typeof window.showToast === 'function') window.showToast(calT('share.failed', 'Görsel oluşturulamadı.'), 'error');
+  });
+}
+
 function openDayModal(dateStr) {
   try {
     currentModalDateStr = dateStr;
@@ -627,6 +652,14 @@ function openDayModal(dateStr) {
         body.innerHTML = metricsHtml + instrumentHtml + tradesHtml;
       }
       appendDayNews(dateStr);
+    }
+
+    // Günün özetini paylaş: en az bir kapanmış canlı işlem varsa
+    var shareBtn = document.getElementById('share-day-btn');
+    if (shareBtn) {
+      var shareable = (tradesByDate[dateStr] || []).some(function (t) { return t && t.platform_source !== 'backtest' && t.exit_price != null && t.exit_price !== ''; });
+      shareBtn.style.display = shareable ? 'inline-flex' : 'none';
+      shareBtn.onclick = function () { shareDay(dateStr); };
     }
 
     if (modal) {

@@ -129,6 +129,20 @@ export async function requireAuth() {
       window.location.href = '/';
       return null;
     }
+
+    // Google OAuth her zaman /dashboard.html'e döner; giriş öncesi kaydedilen plan (?plan=monthly|yearly)
+    // veya partner başvurusu (?next=partner) niyeti varsa ilk açılışta hedef sayfaya yönlendir.
+    if (typeof window !== 'undefined') {
+      const oauthTarget = consumePendingAuthIntent();
+      if (oauthTarget) {
+        const curPath = (window.location.pathname || '').replace(/\.html$/, '');
+        const targetPath = oauthTarget.split(/[?#]/)[0].replace(/\.html$/, '');
+        if (curPath !== targetPath) {
+          window.location.replace(oauthTarget);
+          return null;
+        }
+      }
+    }
     
     throttledUpdateLastActive(session.user).catch(() => {});
     return session.user;
@@ -136,6 +150,33 @@ export async function requireAuth() {
     console.error('requireAuth hatası:', error);
     return null;
   }
+}
+
+const AUTH_INTENT_TTL_MS = 15 * 60 * 1000;
+
+export function consumePendingAuthIntent() {
+  let plan = null;
+  let next = null;
+  try {
+    plan = sessionStorage.getItem('ww_plan_intent');
+    next = sessionStorage.getItem('ww_next_intent');
+    sessionStorage.removeItem('ww_plan_intent');
+    sessionStorage.removeItem('ww_next_intent');
+  } catch (e) {}
+  try {
+    const raw = safeLocalStorageGet('ww_oauth_intent', '');
+    if (raw) {
+      safeLocalStorageRemove('ww_oauth_intent');
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && (!parsed.ts || (Date.now() - Number(parsed.ts)) < AUTH_INTENT_TTL_MS)) {
+        if (!plan && (parsed.plan === 'monthly' || parsed.plan === 'yearly')) plan = parsed.plan;
+        if (!next && parsed.next === 'partner') next = parsed.next;
+      }
+    }
+  } catch (e) {}
+  if (plan === 'monthly' || plan === 'yearly') return '/settings?plan=' + plan + '#panel-plan';
+  if (next === 'partner') return '/my-earnings#apply';
+  return null;
 }
 
 export function isAdmin(user) {

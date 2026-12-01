@@ -75,80 +75,80 @@ const fits = ['Trading educators', 'Instagram, YouTube & TikTok creators', 'Tele
 
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Affiliate program</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Earn with every trader you bring.</h1>
-      <p class="page-lead anim" style="--d:.2s">Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.aff.crumb">Affiliate program</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.aff.h1">Earn with every trader you bring.</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.aff.lead">Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.</p>
       <div class="hero-actions anim" style="--d:.25s">
-        <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply>Apply as a partner</a>
-        <a href="#how" class="btn btn-line btn-lg">How it works</a>
+        <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply data-i18n="pg.aff.apply">Apply as a partner</a>
+        <a href="#how" class="btn btn-line btn-lg" data-i18n="pg.aff.how_link">How it works</a>
       </div>
       <div class="af-stats anim" style="--d:.3s">
-        <div class="af-stat"><b>${COMMISSION_MONTHLY}</b><span>per new monthly subscriber</span></div>
-        <div class="af-stat"><b>${COMMISSION_YEARLY}</b><span>per new yearly subscriber</span></div>
-        <div class="af-stat"><b>${MIN_PAYOUT}</b><span>minimum payout, BTC or LTC</span></div>
-        <div class="af-stat"><b>24–48 h</b><span>application review</span></div>
+        <div class="af-stat"><b>${COMMISSION_MONTHLY}</b><span data-i18n="pg.aff.stat.monthly">per new monthly subscriber</span></div>
+        <div class="af-stat"><b>${COMMISSION_YEARLY}</b><span data-i18n="pg.aff.stat.yearly">per new yearly subscriber</span></div>
+        <div class="af-stat"><b>${MIN_PAYOUT}</b><span data-i18n="pg.aff.stat.payout">minimum payout, BTC or LTC</span></div>
+        <div class="af-stat"><b data-i18n="pg.aff.stat.review_v">24–48 h</b><span data-i18n="pg.aff.stat.review">application review</span></div>
       </div>
     </div>
   </section>
 
   <div class="wrap">
     <section class="fp-sec reveal" id="how">
-      <h2>How it works</h2>
+      <h2 data-i18n="pg.aff.how_h">How it works</h2>
       <div class="fp-grid">
         {steps.map((s, i) => (
-          <div class="fp-item"><span class="num">0{i + 1}</span><h3>{s.t}</h3><p>{s.d}</p></div>
+          <div class="fp-item"><span class="num">0{i + 1}</span><h3 data-i18n={`pg.aff.steps.${i}.t`}>{s.t}</h3><p data-i18n={`pg.aff.steps.${i}.d`}>{s.d}</p></div>
         ))}
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Commission per plan</h2>
-      <p class="lead">Standard rates. You earn once per new subscriber, on their first purchase with your code.</p>
+      <h2 data-i18n="pg.aff.comm_h">Commission per plan</h2>
+      <p class="lead" data-i18n="pg.aff.comm_lead">Standard rates. You earn once per new subscriber, on their first purchase with your code.</p>
       <div class="fp-table-wrap">
         <table class="fp-table">
-          <thead><tr><th>Plan</th><th>List price</th><th>Your audience</th><th>You earn</th></tr></thead>
+          <thead><tr><th data-i18n="pg.aff.th.plan">Plan</th><th data-i18n="pg.aff.th.price">List price</th><th data-i18n="pg.aff.th.audience">Your audience</th><th data-i18n="pg.aff.th.earn">You earn</th></tr></thead>
           <tbody>
-            <tr><td>Pro monthly</td><td>${MONTHLY} / month</td><td>Discount on the first payment</td><td class="yes">${COMMISSION_MONTHLY}</td></tr>
-            <tr><td>Pro yearly</td><td>${YEARLY} / year</td><td>Discount on the first payment</td><td class="yes">${COMMISSION_YEARLY}</td></tr>
+            <tr><td data-i18n="pg.aff.row.monthly">Pro monthly</td><td>${MONTHLY} <span data-i18n="pg.aff.row.per_month">/ month</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes">${COMMISSION_MONTHLY}</td></tr>
+            <tr><td data-i18n="pg.aff.row.yearly">Pro yearly</td><td>${YEARLY} <span data-i18n="pg.aff.row.per_year">/ year</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes">${COMMISSION_YEARLY}</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fp-note">One yearly subscriber reaches the ${MIN_PAYOUT} payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.</p>
+      <p class="fp-note" data-i18n="pg.aff.comm_note">One yearly subscriber reaches the ${MIN_PAYOUT} payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Who it is for</h2>
-      <p class="lead">Anyone with a trading audience that would benefit from journaling their trades. The application asks for your Instagram profile and your audience size, from 1K followers.</p>
+      <h2 data-i18n="pg.aff.who_h">Who it is for</h2>
+      <p class="lead" data-i18n="pg.aff.who_lead">Anyone with a trading audience that would benefit from journaling their trades. The application asks for your Instagram profile and your audience size, from 1K followers.</p>
       <div class="fp-chips">
-        {fits.map((f) => <span>{f}</span>)}
+        {fits.map((f, i) => <span data-i18n={`pg.aff.fits.${i}`}>{f}</span>)}
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Fair-play rules</h2>
+      <h2 data-i18n="pg.aff.rules_h">Fair-play rules</h2>
       <ul class="af-rules">
-        <li>No self-referrals: your own code cannot be used on your account.</li>
-        <li>No misleading promotion. Do not promise profits; trading involves real risk.</li>
-        <li>Refunded and fraudulent purchases do not earn commission, and earned commission on them is reversed.</li>
-        <li>We may change or end the program, or remove a partner who breaks these rules.</li>
+        <li data-i18n="pg.aff.rules.0">No self-referrals: your own code cannot be used on your account.</li>
+        <li data-i18n="pg.aff.rules.1">No misleading promotion. Do not promise profits; trading involves real risk.</li>
+        <li data-i18n="pg.aff.rules.2">Refunded and fraudulent purchases do not earn commission, and earned commission on them is reversed.</li>
+        <li data-i18n="pg.aff.rules.3">We may change or end the program, or remove a partner who breaks these rules.</li>
       </ul>
-      <p class="fp-note">Full terms: <a href="/terms">Terms of Service</a>, section 9 (Partner program).</p>
+      <p class="fp-note" data-i18n-html="pg.aff.terms_note">Full terms: <a href="/terms">Terms of Service</a>, section 9 (Partner program).</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Partner questions</h2>
+      <h2 data-i18n="pg.aff.faq_h">Partner questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.aff.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.aff.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
-      <p class="fp-note">Other questions: <a href="mailto:support@wawejournal.com">support@wawejournal.com</a></p>
+      <p class="fp-note" data-i18n-html="pg.aff.other_q">Other questions: <a href="mailto:support@wawejournal.com">support@wawejournal.com</a></p>
     </section>
 
     <section class="cta reveal">
-      <h2>Ready to partner with us?</h2>
-      <p>Create a free account and send your application in under two minutes.</p>
-      <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply>Apply as a partner</a>
+      <h2 data-i18n="pg.aff.cta_h">Ready to partner with us?</h2>
+      <p data-i18n="pg.aff.cta_p">Create a free account and send your application in under two minutes.</p>
+      <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply data-i18n="pg.aff.apply">Apply as a partner</a>
     </section>
   </div>
 

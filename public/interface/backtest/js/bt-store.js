@@ -86,11 +86,11 @@
       if (!(charLen(a.name) >= 1 && charLen(a.name) <= 60)) throw fail('chk_backtest_accounts_name', '23514');
       if (!/^[A-Z0-9]{3,12}$/.test(a.symbol)) throw fail('chk_backtest_accounts_symbol', '23514');
       var ds = a.data_source || 'synthetic';
-      if (ds !== 'synthetic' && ds !== 'ctrader') throw fail('chk_backtest_accounts_data_source', '23514');
+      if (ds !== 'synthetic' && ds !== 'ctrader' && ds !== 'archive') throw fail('chk_backtest_accounts_data_source', '23514');
       var srcCols = [a.source_ctid_account, a.source_broker_name, a.source_is_live, a.source_symbol_id, a.source_symbol_name, a.source_digits];
-      if (ds === 'synthetic' && srcCols.some(function (v) { return v != null; })) throw fail('chk_backtest_accounts_source_fields', '23514');
+      if ((ds === 'synthetic' || ds === 'archive') && srcCols.some(function (v) { return v != null; })) throw fail('chk_backtest_accounts_source_fields', '23514');
       if (ds === 'ctrader' && !(num(a.source_ctid_account) > 0 && num(a.source_symbol_id) > 0 && a.source_symbol_name && String(a.source_symbol_name).trim())) throw fail('chk_backtest_accounts_source_fields', '23514');
-      if (a.journal_id && ds !== 'ctrader') throw fail('chk_backtest_accounts_journal_needs_ctrader', '23514');   // synthetic accounts never link to a journal
+      if (a.journal_id && ds !== 'ctrader' && ds !== 'archive') throw fail('chk_backtest_accounts_journal_needs_ctrader', '23514');   // synthetic accounts never link to a journal (migration 202612010001)
       if (TFS.indexOf(a.timeframe) < 0) throw fail('chk_backtest_accounts_timeframe', '23514');
       var sb = num(a.starting_balance), sp = num(a.spread_pips), cm = num(a.commission_per_lot);
       if (!(sb > 0 && sb <= 100000000)) throw fail('chk_backtest_accounts_starting_balance', '23514');

@@ -45,64 +45,64 @@ const schema = [
 >
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Prop firm tracker</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Pass the challenge. Watch every rule in real time.</h1>
-      <p class="page-lead anim" style="--d:.2s">Wawe Journal’s prop firm tracker checks your trades against your firm’s rule set: daily loss, max drawdown, profit target and trading days. You see how much room is left before a bad day ends the challenge.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.prop.crumb">Prop firm tracker</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.prop.h1">Pass the challenge. Watch every rule in real time.</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.prop.lead">Wawe Journal’s prop firm tracker checks your trades against your firm’s rule set: daily loss, max drawdown, profit target and trading days. You see how much room is left before a bad day ends the challenge.</p>
       <div class="hero-actions anim" style="--d:.3s">
-        <a href="/register" class="btn btn-accent btn-lg">Track a challenge free</a>
-        <a href="/pricing" class="btn btn-line btn-lg">See plans</a>
+        <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.prop.cta_track">Track a challenge free</a>
+        <a href="/pricing" class="btn btn-line btn-lg" data-i18n="pg.prop.cta_plans">See plans</a>
       </div>
     </div>
   </section>
 
   <div class="wrap">
     <section class="fp-sec reveal">
-      <h2>Ready presets for FTMO, FundedNext and FundingPips <span class="dim">and a custom template for any other firm.</span></h2>
-      <div class="fp-chips">{firms.map((f) => <span>{f}</span>)}<span>Custom rules for any firm</span></div>
-      <p class="fp-note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
+      <h2 data-i18n-html="pg.prop.presets_title">Ready presets for FTMO, FundedNext and FundingPips <span class="dim">and a custom template for any other firm.</span></h2>
+      <div class="fp-chips">{firms.map((f) => <span>{f}</span>)}<span data-i18n="pg.prop.custom_chip">Custom rules for any firm</span></div>
+      <p class="fp-note" data-i18n="pg.prop.note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Every rule that can fail a challenge, <span class="dim">tracked.</span></h2>
+      <h2 data-i18n-html="pg.prop.rules_title">Every rule that can fail a challenge, <span class="dim">tracked.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><h3>Daily loss limit</h3><p>Measured the way your firm measures it, from the day’s starting balance, with the firm’s own reset time zone (for example midnight in Prague for FTMO).</p></div>
-        <div class="fp-item"><h3>Max drawdown</h3><p>Static or end-of-day trailing drawdown, with the exact stop level and the distance left to it.</p></div>
-        <div class="fp-item"><h3>Profit target</h3><p>Progress toward the target of the current phase, in money and percent.</p></div>
-        <div class="fp-item"><h3>Trading days and consistency</h3><p>Minimum trading days and, where the firm has one, a consistency rule that caps how much of the profit can come from a single day.</p></div>
-        <div class="fp-item"><h3>Phases</h3><p>Move from Phase 1 to verification and funded with one click, keeping your customized rules or switching to the next phase’s defaults.</p></div>
-        <div class="fp-item"><h3>Pass probability</h3><p>A Monte Carlo simulation of the rest of the challenge, built from your own trades, shows your odds of passing.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.0.t">Daily loss limit</h3><p data-i18n="pg.prop.rules.0.d">Measured the way your firm measures it, from the day’s starting balance, with the firm’s own reset time zone (for example midnight in Prague for FTMO).</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.1.t">Max drawdown</h3><p data-i18n="pg.prop.rules.1.d">Static or end-of-day trailing drawdown, with the exact stop level and the distance left to it.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.2.t">Profit target</h3><p data-i18n="pg.prop.rules.2.d">Progress toward the target of the current phase, in money and percent.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.3.t">Trading days and consistency</h3><p data-i18n="pg.prop.rules.3.d">Minimum trading days and, where the firm has one, a consistency rule that caps how much of the profit can come from a single day.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.4.t">Phases</h3><p data-i18n="pg.prop.rules.4.d">Move from Phase 1 to verification and funded with one click, keeping your customized rules or switching to the next phase’s defaults.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.prop.rules.5.t">Pass probability</h3><p data-i18n="pg.prop.rules.5.d">A Monte Carlo simulation of the rest of the challenge, built from your own trades, shows your odds of passing.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Stop the spiral <span class="dim">before it starts.</span></h2>
-      <p class="lead">Most challenges are lost on one emotional day, not on a bad strategy. The tracker shows how much daily loss and drawdown is left before every trade, Pro adds overtrade and daily loss alerts, and the <a href="/#coach">AI coach</a> knows your active challenges, so you can ask it how much risk is left today.</p>
+      <h2 data-i18n-html="pg.prop.steps_title">Stop the spiral <span class="dim">before it starts.</span></h2>
+      <p class="lead" data-i18n-html="pg.prop.steps_lead">Most challenges are lost on one emotional day, not on a bad strategy. The tracker shows how much daily loss and drawdown is left before every trade, Pro adds overtrade and daily loss alerts, and the <a href="/#coach">AI coach</a> knows your active challenges, so you can ask it how much risk is left today.</p>
       <div class="fp-grid">
-        <div class="fp-item"><span class="num">01</span><h3>Connect or import</h3><p>Sync cTrader automatically or import a MetaTrader 4/5, CSV or Excel statement.</p></div>
-        <div class="fp-item"><span class="num">02</span><h3>Pick your firm and size</h3><p>Choose the preset, the phase and the account size, from $5K to $200K or a custom balance.</p></div>
-        <div class="fp-item"><span class="num">03</span><h3>Trade with the numbers in view</h3><p>The dashboard card shows each rule as a meter, so you always know what is left.</p></div>
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.prop.steps.0.t">Connect or import</h3><p data-i18n="pg.prop.steps.0.d">Sync cTrader automatically or import a MetaTrader 4/5, CSV or Excel statement.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.prop.steps.1.t">Pick your firm and size</h3><p data-i18n="pg.prop.steps.1.d">Choose the preset, the phase and the account size, from $5K to $200K or a custom balance.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.prop.steps.2.t">Trade with the numbers in view</h3><p data-i18n="pg.prop.steps.2.d">The dashboard card shows each rule as a meter, so you always know what is left.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Prop firm tracker questions</h2>
+      <h2 data-i18n="pg.prop.faq_title">Prop firm tracker questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.prop.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.prop.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
       <div class="fp-related">
-        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line">Drawdown calculator →</a>
-        <a href="/tools/prop-firm-pass-probability" class="btn btn-line">Pass probability calculator →</a>
-        <a href="/backtesting" class="btn btn-line">Practice with backtest replay →</a>
-        <a href="/pricing" class="btn btn-line">Compare plans →</a>
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.prop.related.0">Drawdown calculator →</a>
+        <a href="/tools/prop-firm-pass-probability" class="btn btn-line" data-i18n="pg.prop.related.1">Pass probability calculator →</a>
+        <a href="/backtesting" class="btn btn-line" data-i18n="pg.prop.related.2">Practice with backtest replay →</a>
+        <a href="/pricing" class="btn btn-line" data-i18n="pg.prop.related.3">Compare plans →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Protect your funded account.</h2>
-      <p>Create a free Wawe Journal account and add your first challenge in a minute.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.prop.cta_title">Protect your funded account.</h2>
+      <p data-i18n="pg.prop.cta_text">Create a free Wawe Journal account and add your first challenge in a minute.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.prop.cta_start">Start for free</a>
     </section>
   </div>
 </PageLayout>

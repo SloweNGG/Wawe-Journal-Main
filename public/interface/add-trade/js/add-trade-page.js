@@ -25,6 +25,36 @@
     var importLogs = [];
     var strategiesList = [];
 
+    function _t(key, params, fallback) {
+      try {
+        if (typeof window !== 'undefined' && window.i18n && typeof window.i18n.t === 'function') {
+          var v = window.i18n.t(key, params);
+          if (v && v !== key) return v;
+        }
+      } catch (e) {}
+      if (fallback !== undefined) {
+        var out = String(fallback);
+        if (params && typeof params === 'object') {
+          for (var pk in params) {
+            if (Object.prototype.hasOwnProperty.call(params, pk)) {
+              out = out.replace(new RegExp('\\{' + pk + '\\}', 'g'), String(params[pk]));
+            }
+          }
+        }
+        return out;
+      }
+      return key;
+    }
+
+    function convertGrossToAccount(raw, symbol, exit) {
+      var curr = (typeof window.getCurrencySymbol === 'function' ? window.getCurrencySymbol() : '') || localStorage.getItem('ww_currency') || '$';
+      if (typeof window !== 'undefined' && window.WwFx && typeof window.WwFx.toAccountPnL === 'function') {
+        return window.WwFx.toAccountPnL(raw, symbol, exit, curr);
+      }
+      var isEurUsdPair = /^EURUSD/.test(String(symbol || '').toUpperCase().replace(/[^A-Z]/g, ''));
+      return ((curr === '€' || curr === 'EUR') && isEurUsdPair && exit > 0) ? raw / exit : raw;
+    }
+
     // ============================================================
     // TOPLU / CSV İÇE AKTARMA YARDIMCILARI
     // ============================================================
@@ -47,9 +77,7 @@
         ? BrokerDictionary.guessInstrument(symbol) : 'forex';
       var multiplier = ({ forex: 100000, gold: 100, index: 10, crypto: 1, other: 1 })[instrument] || 1;
       var raw = (finalDir === 'LONG' ? 1 : -1) * (exit - entry) * lot * multiplier;
-      var curr = (typeof window.getCurrencySymbol === 'function' ? window.getCurrencySymbol() : '') || localStorage.getItem('ww_currency') || '$';
-      var isEurUsdPair = /^EURUSD/.test(String(symbol).toUpperCase().replace(/[^A-Z]/g, ''));
-      var gross = ((curr === '€' || curr === 'EUR') && isEurUsdPair && exit > 0) ? raw / exit : raw;
+      var gross = convertGrossToAccount(raw, symbol, exit);
       gross = parseFloat(gross.toFixed(2));
       return { instrument: instrument, multiplier: multiplier, gross_pnl: gross, commission: 0, swap: 0, pnl: gross };
     }
@@ -92,7 +120,8 @@
         i18n.apply();
 
       } catch (e) {
-        grid.innerHTML = '\n          <div class="strategy-chip-empty">\n            <span style="color:var(--red);">⚠️ Stratejiler yüklenemedi</span>\n          </div>\n        ';
+        grid.innerHTML = '\n          <div class="strategy-chip-empty">\n            <span style="color:var(--red);" data-i18n="addtrade.strategies_load_error">Stratejiler yüklenemedi</span>\n          </div>\n        ';
+        if (typeof i18n !== 'undefined' && i18n.apply) i18n.apply();
       }
     }
 
@@ -205,14 +234,9 @@
           try {
             var direction = (dir && (dir.toUpperCase() === 'LONG' || dir.toUpperCase() === 'BUY')) ? 1 : -1;
             var raw = direction * (parseFloat(exit) - parseFloat(entry)) * parseFloat(lot) * mult;
-            var curr = (typeof window.getCurrencySymbol === 'function' ? window.getCurrencySymbol() : '') || localStorage.getItem('ww_currency') || '$';
             var symEl = document.getElementById('symbol');
             var sym = (symEl ? symEl.value : '').trim().toUpperCase();
-            if ((curr === '€' || curr === 'EUR') && /^EURUSD/.test(String(sym).toUpperCase().replace(/[^A-Z]/g, '')) && parseFloat(exit) > 0) {
-              gross = raw / parseFloat(exit);
-            } else {
-              gross = raw;
-            }
+            gross = convertGrossToAccount(raw, sym, parseFloat(exit));
           } catch(e) {}
           var net = gross - comm + swp;
           if (pnlEl) {
@@ -616,13 +640,13 @@
         if (!bulkTextarea) return;
         var text = bulkTextarea.value.trim();
         if (!text) {
-          showToast('Lütfen en az bir işlem girin!', 'error');
+          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem girin!'), 'error');
           return;
         }
 
         var lines = text.split('\n').filter(function(l) { return l.trim(); });
         if (lines.length === 0) {
-          showToast('Lütfen en az bir işlem girin!', 'error');
+          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem girin!'), 'error');
           return;
         }
 
@@ -674,16 +698,18 @@
           }
         } catch (fetchErr) {
           console.error('Mevcut işlemler sorgulanamadı:', fetchErr);
-          showToast('Mevcut işlemler yüklenirken hata oluştu: ' + fetchErr.message + '. Yarım veriyle işleme devam edilmedi.', 'error');
+          showToast(_t('addtrade.fetch_existing_error', { error: fetchErr.message }, 'Mevcut işlemler yüklenirken hata oluştu: ' + fetchErr.message + '. Yarım veriyle işleme devam edilmedi.'), 'error');
           return;
         }
 
         var sigOccurrences = new Map();
+        var langCode = (window.i18n && window.i18n.getCurrentLanguage) ? window.i18n.getCurrentLanguage() : 'tr';
+        var localeTag = langCode === 'de' ? 'de-DE' : (langCode === 'en' ? 'en-US' : 'tr-TR');
 
         for (var lineIdx = 0; lineIdx < lines.length; lineIdx++) {
           var parts = lines[lineIdx].split(',').map(function(p) { return p.trim(); });
           if (parts.length < 5) {
-            errors.push('Satır ' + (lineIdx+1) + ': Yetersiz alan (' + parts.length + ' alan, en az 5 gerekli)');
+            errors.push(_t('addtrade.bulk_err_cols', { line: lineIdx + 1, count: parts.length }, 'Satır ' + (lineIdx + 1) + ': Yetersiz alan (' + parts.length + ' alan, en az 5 gerekli)'));
             continue;
           }
 
@@ -694,20 +720,20 @@
           var exit = parseFloat(parts[4]);
           // Elle yazılan toplu satırda tarih isteğe bağlıdır (boşsa bugün); yazılmış ama okunamayan tarih hatadır
           var date = parts[5] ? validateAndFormatDate(parts[5]) : defaultDate;
-          var notes = parts[6] || 'Toplu ekleme - ' + new Date().toLocaleString('tr-TR');
+          var notes = parts[6] || _t('addtrade.bulk_default_note', { date: new Date().toLocaleString(localeTag) }, 'Toplu ekleme - ' + new Date().toLocaleString(localeTag));
           if (!date) {
-            errors.push('Satır ' + (lineIdx+1) + ': Geçersiz tarih "' + parts[5] + '"');
+            errors.push(_t('addtrade.bulk_err_date', { line: lineIdx + 1, date: parts[5] }, 'Satır ' + (lineIdx + 1) + ': Geçersiz tarih "' + parts[5] + '"'));
             continue;
           }
 
           if (!symbol || !direction || isNaN(lot) || lot <= 0 || isNaN(entry) || isNaN(exit)) {
-            errors.push('Satır ' + (lineIdx+1) + ': Zorunlu alanlar eksik (sembol, yön, lot, giriş, çıkış). Yalnızca kapanmış işlemler eklenir.');
+            errors.push(_t('addtrade.bulk_err_required', { line: lineIdx + 1 }, 'Satır ' + (lineIdx + 1) + ': Zorunlu alanlar eksik (sembol, yön, lot, giriş, çıkış). Yalnızca kapanmış işlemler eklenir.'));
             continue;
           }
 
           var finalDir = importDirection(direction);
           if (!finalDir) {
-            errors.push('Satır ' + (lineIdx+1) + ': Yön anlaşılamadı ("' + direction + '")');
+            errors.push(_t('addtrade.bulk_err_dir', { line: lineIdx + 1, dir: direction }, 'Satır ' + (lineIdx + 1) + ': Yön anlaşılamadı ("' + direction + '")'));
             continue;
           }
 
@@ -755,13 +781,13 @@
         }
 
         if (errors.length > 0) {
-          showToast(errors.length + ' hata var!', 'error');
+          showToast(_t('addtrade.bulk_err_count', { count: errors.length }, errors.length + ' hata var!'), 'error');
           if (bulkProgress) bulkProgress.style.display = 'block';
           if (bulkFill) {
             bulkFill.style.width = '100%';
             bulkFill.style.background = 'var(--red)';
           }
-          if (bulkStatus) bulkStatus.textContent = '❌ ' + errors.length + ' hata: ' + errors.join('; ');
+          if (bulkStatus) bulkStatus.textContent = _t('addtrade.bulk_err_summary', { count: errors.length, details: errors.join('; ') }, errors.length + ' hata: ' + errors.join('; '));
           setTimeout(function() { 
             if (bulkProgress) bulkProgress.style.display = 'none'; 
             if (bulkFill) bulkFill.style.width = '0%'; 
@@ -771,9 +797,9 @@
 
         if (trades.length === 0) {
           if (skippedDuplicates > 0) {
-            showToast('Tüm işlemler (' + skippedDuplicates + ') zaten kayıtlı! Mükerrer kayıt eklenmedi.', 'info');
+            showToast(_t('addtrade.bulk_all_duplicates', { count: skippedDuplicates }, 'Tüm işlemler (' + skippedDuplicates + ') zaten kayıtlı! Mükerrer kayıt eklenmedi.'), 'info');
           } else {
-            showToast('Geçerli işlem bulunamadı!', 'error');
+            showToast(_t('addtrade.bulk_no_valid', null, 'Geçerli işlem bulunamadı!'), 'error');
           }
           return;
         }
@@ -783,7 +809,7 @@
           bulkFill.style.width = '0%';
           bulkFill.style.background = 'linear-gradient(90deg, var(--accent), var(--accent2))';
         }
-        if (bulkStatus) bulkStatus.textContent = '0 / ' + trades.length + ' işlem ekleniyor...';
+        if (bulkStatus) bulkStatus.textContent = _t('addtrade.bulk_adding_progress', { total: trades.length }, '0 / ' + trades.length + ' işlem ekleniyor...');
 
         var success = 0;
         var failed = 0;
@@ -818,25 +844,27 @@
           }
           var progress = (Math.min(tIdx + CHUNK_SIZE, trades.length) / trades.length) * 100;
           if (bulkFill) bulkFill.style.width = progress + '%';
-          if (bulkStatus) bulkStatus.textContent = success + ' / ' + trades.length + ' işlem eklendi (' + failed + ' başarısız)';
+          if (bulkStatus) bulkStatus.textContent = _t('addtrade.bulk_added_progress', { success: success, total: trades.length, failed: failed }, success + ' / ' + trades.length + ' işlem eklendi (' + failed + ' başarısız)');
         }
 
         if (errors.length > 0) {
           if (bulkFill) {
             bulkFill.style.background = 'var(--red)';
           }
-          if (bulkStatus) bulkStatus.textContent = '⚠️ ' + success + ' işlem eklendi, ' + failed + ' hata!';
+          var partialMsg = _t('addtrade.bulk_partial_error', { success: success, failed: failed }, success + ' işlem eklendi, ' + failed + ' hata!');
+          if (bulkStatus) bulkStatus.textContent = partialMsg;
           setTimeout(function() { 
             if (bulkProgress) bulkProgress.style.display = 'none'; 
             if (bulkFill) bulkFill.style.width = '0%'; 
           }, 3000);
-          showToast(success + ' işlem eklendi, ' + failed + ' hata!', 'error');
+          showToast(partialMsg, 'error');
         } else {
           if (bulkFill) {
             bulkFill.style.width = '100%';
             bulkFill.style.background = 'var(--green)';
           }
-          if (bulkStatus) bulkStatus.textContent = '✅ ' + success + ' işlem başarıyla eklendi!';
+          var okMsg = _t('addtrade.bulk_success', { count: success }, success + ' işlem başarıyla eklendi!');
+          if (bulkStatus) bulkStatus.textContent = okMsg;
           try {
             if (window.wwCache) window.wwCache.invalidate('trades');
             window.dispatchEvent(new CustomEvent('trade-saved'));
@@ -847,7 +875,7 @@
             if (bulkFill) bulkFill.style.width = '0%';
             window.location.href = '/trades';
           }, 1500);
-          showToast(success + ' işlem başarıyla eklendi!', 'success');
+          showToast(okMsg, 'success');
         }
       });
     }
@@ -929,11 +957,8 @@
         var comm = parseFloat(document.getElementById('commission')?.value) || 0;
         var swp = parseFloat(document.getElementById('swap')?.value) || 0;
         var gross = pnl;
-        var curr = (typeof window.getCurrencySymbol === 'function' ? window.getCurrencySymbol() : '') || localStorage.getItem('ww_currency') || '$';
-        if (gross !== null && (curr === '€' || curr === 'EUR') && /^EURUSD/.test(String(symbol).toUpperCase().replace(/[^A-Z]/g, '')) && exit > 0) {
-          gross = parseFloat((gross / exit).toFixed(2));
-        } else if (gross !== null) {
-          gross = parseFloat(gross.toFixed(2));
+        if (gross !== null) {
+          gross = parseFloat(convertGrossToAccount(gross, symbol, exit).toFixed(2));
         }
         var net = gross !== null ? parseFloat((gross - comm + swp).toFixed(2)) : null;
 
@@ -1018,6 +1043,8 @@
     // applyDecimalFix bundle.js'ten (defer modül) gelir; bu inline script ondan önce
     // çalıştığı için DOMContentLoaded'ı bekle (önceden "applyDecimalFix is not defined")
     document.addEventListener('DOMContentLoaded', function() {
-      applyDecimalFix(['lot','entry','exit','sl','tp','custom-multiplier']);
+      applyDecimalFix(['lot','entry','exit','sl','tp','custom-multiplier','commission','swap']);
+      var pg = window.wwPage && window.wwPage.current();
+      if (pg && typeof pg.on === 'function') pg.on(window, 'ww-fx-updated', updatePreview);
     });
 

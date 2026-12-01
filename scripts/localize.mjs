@@ -30,6 +30,11 @@ export const PAGES = [
   { file: 'index.html', path: '/' },
   { file: 'about.html', path: '/about' },
   { file: 'contact.html', path: '/contact' },
+  { file: 'pricing.html', path: '/pricing' },
+  { file: 'prop-firm-tracker.html', path: '/prop-firm-tracker' },
+  { file: 'backtesting.html', path: '/backtesting' },
+  { file: 'ai-trading-coach.html', path: '/ai-trading-coach' },
+  { file: 'affiliate.html', path: '/affiliate' },
 ];
 
 const META = {
@@ -61,6 +66,56 @@ const META = {
     de: {
       title: 'Kontakt – Wawe Journal Support und Feedback',
       description: 'Hilfe zu Konto, Import, cTrader-Sync oder Abrechnung: schreib an support@wawejournal.com. Wir antworten werktags innerhalb von 24 Stunden.',
+    },
+  },
+  '/pricing': {
+    tr: {
+      title: "Fiyatlar: Ücretsiz Plan ve Pro, ayda $8.25'ten | Wawe Journal",
+      description: "Wawe Journal fiyatları: işlem günlüğü, analiz, backtest ve prop firma takibi için ücretsiz Starter; Pro aylık $12 veya yıllık $99. Özellikleri karşılaştır.",
+    },
+    de: {
+      title: "Preise: Gratis-Plan & Pro ab $8.25/Monat | Wawe Journal",
+      description: "Wawe Journal Preise: kostenloser Starter für Trading-Journal, Analysen, Backtesting und Prop-Firm-Tracking, Pro für $12/Monat oder $99/Jahr. Funktionen im Vergleich.",
+    },
+  },
+  '/prop-firm-tracker': {
+    tr: {
+      title: "Prop Firma Takibi: Günlük Kayıp ve Düşüş | Wawe Journal",
+      description: "FTMO, FundedNext, FundingPips veya özel bir challenge’ı Wawe Journal’da takip et: günlük kayıp, maksimum düşüş, kâr hedefi ve geçme olasılığı, kendi işlemlerinden.",
+    },
+    de: {
+      title: "Prop-Firm-Tracker: Tagesverlust & Drawdown | Wawe Journal",
+      description: "Verfolge FTMO, FundedNext, FundingPips oder jede eigene Challenge in Wawe Journal: Tagesverlust, maximaler Drawdown, Gewinnziel und Bestehenswahrscheinlichkeit aus deinen Trades.",
+    },
+  },
+  '/backtesting': {
+    tr: {
+      title: "Ücretsiz Backtest Yazılımı ve Mum Replay | Wawe Journal",
+      description: "Forex, altın ve kripto için ücretsiz backtest: piyasayı sentetik veya gerçek cTrader verisiyle mum mum replay et, SL/TP ile işlem yap, sonuçları incele.",
+    },
+    de: {
+      title: "Kostenlose Backtesting-Software mit Replay | Wawe Journal",
+      description: "Backteste Forex, Gold und Krypto kostenlos: Replay Kerze für Kerze mit synthetischen oder echten cTrader-Daten, Trades mit SL/TP, Auswertung im Journal.",
+    },
+  },
+  '/ai-trading-coach': {
+    tr: {
+      title: "AI Trading Koçu: İşlemlerini Bilen Koç | Wawe Journal",
+      description: "Wawe Journal’ın AI işlem koçu kendi günlüğünden yanıtlar: saate göre kazanma oranı, stop’suz işlem maliyeti, aşırı işlem, prop limitleri. Her planda ücretsiz.",
+    },
+    de: {
+      title: "KI-Trading-Coach, der deine Trades kennt | Wawe Journal",
+      description: "Der KI-Trading-Coach von Wawe Journal antwortet aus deinem Journal: Gewinnrate nach Uhrzeit, Kosten ohne Stop, Overtrading, Prop-Limits. In jedem Plan gratis.",
+    },
+  },
+  '/affiliate': {
+    tr: {
+      title: "Ortaklık Programı: Her Yeni Abonede Kazan | Wawe Journal",
+      description: "Wawe Journal partner programına katıl: kitlene Pro için indirim sun, aylık abone başına $2.40, yıllık abone başına $20 kazan. Ödeme BTC veya LTC ile.",
+    },
+    de: {
+      title: "Partnerprogramm: Verdiene an jedem neuen Abo | Wawe Journal",
+      description: "Werde Wawe Journal Partner: Gib deiner Community Rabatt auf Pro und verdiene $2.40 pro Monats- oder $20 pro Jahresabonnent, ausgezahlt in BTC oder LTC.",
     },
   },
 };

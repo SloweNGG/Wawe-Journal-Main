@@ -1,5 +1,5 @@
 // Backtest v2: page controller. Open to every signed-in user (practice mode), synthetic candles generated in the browser,
-// accounts and trades in the user's account (WwBtStore, Supabase backend). data_source is 'synthetic' or 'ctrader' (Phase 2: the
+// accounts and trades in the user's account (WwBtStore, Supabase backend). data_source is 'synthetic', 'ctrader' or 'archive' (Phase E: Wawe Archive, bt-archive.js; Phase 2: the
 // candles of a cTrader account come from the user's own broker through the ctrader-candles Edge Function, bt-ctrader.js).
 // Re-runs on every SPA visit (data-page-script): top-level state lives in this IIFE and is torn down in PAGE.onLeave.
 (function () {
@@ -36,7 +36,7 @@
   var RESUME_KEY = 'ww_bt_resume';
   var syncToastShown = false;
   var L = { user: null, plan: 'free', feat: {}, look: null, ind: null, usage: null, pu: null, puErr: false, puLoading: false, accounts: [], summaries: {}, src: null, store: null, cov: {}, journals: [], journalsLoaded: false,
-    srcs: {}, ct: null, ctApi: null, ctCache: null, brokerSyms: {}, ctForm: null, ctFormAccts: {} };
+    srcs: {}, ct: null, ctApi: null, ctCache: null, brokerSyms: {}, ctForm: null, ctFormAccts: {}, arch: null, archForm: null, archCat: null, authSub: null };
   var R = null;
   var LAY = null;                               // window.WwBtLayout controller (mode, full screen, shortcut sheet)
   var DESK = null, statsFs = false;             // window.WwBtDesk controller (windows, layouts, full-screen multi-chart grid, stats widgets)
@@ -143,7 +143,9 @@
   // ---------------------------------------------------------------- boot
   function start() {
     if (!PAGE.alive) return;
-    var ok = window.LightweightCharts && window.sb && typeof window.requireAuth === 'function' && window.journal &&
+    // Lightweight Charts is NOT waited for here: the account list does not draw a chart, so the list (the first screen, LCP)
+    // no longer waits for the ~160 KB library. openAccount awaits chartsReady() before the replay chart is built.
+    var ok = window.sb && typeof window.requireAuth === 'function' && window.journal &&
       window.WwBtSymbols && window.WwBtCandles && window.WwBtEngine && window.WwBtSynthetic && window.WwBtData && window.WwBtCTrader &&
       window.WwBtStore && window.WwBtGate && window.WwTime && window.WwChart && window.WwBtLayout && window.WwBtDesk && window.WwBtLook && window.WwBtInd && window.WwBtDraw && window.WwBtStats && window.WwBtPlan && window.WwBtRange && window.WwBtFsEdit &&
       (BACKEND !== 'supabase' || (window.WwBtSync && window.WwTrades));
@@ -155,6 +157,22 @@
     S = window.WwBtSymbols; C = window.WwBtCandles; E = window.WwBtEngine;
     SYNC = BACKEND === 'supabase' ? window.WwBtSync : null;
     init().catch(bootFailed);
+  }
+  // Lightweight Charts (defer script in backtest.astro) for the replay: resolves at once when it is there, otherwise when it arrives
+  var chartsWait = null;
+  function chartsReady() {
+    if (window.LightweightCharts) return Promise.resolve();
+    if (!chartsWait) {
+      chartsWait = new Promise(function (resolve, reject) {
+        var n = 0;
+        (function poll() {
+          if (window.LightweightCharts) return resolve();
+          if (++n > 600 || !PAGE.alive) { chartsWait = null; return reject(Object.assign(new Error('charts library not loaded'), { code: 'NETWORK' })); }
+          setTimeout(poll, 50);
+        })();
+      });
+    }
+    return chartsWait;
   }
   // anything that throws while the page boots: the error banner with the reload button, never an endless skeleton
   function bootFailed(e) {
@@ -194,9 +212,21 @@
     });
     L.ctCache = window.WwBtCTrader.createCache({ userId: user.id });
     L.ctCache.purgeOthers().catch(function () { /* best effort */ });
+    // Wawe Archive (Phase E): candles from the private Storage bucket "candles"; per-user IndexedDB cache, emptied on sign-out
+    if (window.WwBtArchive) {
+      L.arch = window.WwBtArchive.createArchiveSource({ sb: window.sb, userId: user.id });
+      L.arch.purgeOthers();
+      try {
+        var authRes = window.sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' && L.arch) L.arch.clear(); });
+        L.authSub = authRes && authRes.data && authRes.data.subscription;
+      } catch (e) { /* no listener: the next user's purgeOthers() still removes it */ }
+    }
     L.store = BACKEND === 'supabase'
       ? window.WwBtStore.createSupabaseStore({ sb: window.sb, userId: user.id })
       : window.WwBtStore.createLocalStore({ userId: user.id, limit: function () { return L.plan === 'premium' ? PRO_LIMIT : FREE_LIMIT; } });
+    // The account list (the first screen's content, LCP) is requested now, before the replay controllers below are mounted:
+    // the network round trips overlap that work instead of following it. Its answer is handled after this synchronous part.
+    var listP = loadList();
     // Journals are only needed to link cTrader-data accounts (synthetic accounts cannot be linked: database CHECK); loaded on demand (ensureJournals).
     L.look = window.WwBtLook.load(safeStorage());
     L.ind = window.WwBtInd.load(safeStorage());
@@ -219,7 +249,7 @@
       fsShown: function (id) { return !!FSEDIT && FSEDIT.shownWin(id); } });
     bindStaticUi(); setupThemeObserver(); setupI18n(); setupKeyboard(); setupFocusOrigin(); setupVisibility();
     var ok = false;
-    try { ok = (await withTimeout(Promise.all([loadList(), planReady]), LIST_TIMEOUT_MS))[0]; }
+    try { ok = (await withTimeout(Promise.all([listP, planReady]), LIST_TIMEOUT_MS))[0]; }
     catch (e) { wwLogWarn(e); listFailed(); }                       // hung requests: the same banner as a failed load
     if (!PAGE.alive) return;
     if (!ok) { setPageState('list'); return; }                 // the list's error banner and retry button
@@ -281,7 +311,7 @@
     DESK.apply(); placeCells(); placeStatsHost(); renderPlan();
     if (R) {
       applyLook(); applyChartLayout(); renderStats(); renderLimit(); updateControls();
-      if (R.acc.dataSource === 'ctrader') loadUsage().then(function () { if (R) { renderLimit(); updateControls(); } });
+      if (marketData(R.acc)) loadUsage().then(function () { if (R) { renderLimit(); updateControls(); } });
     } else renderList();
     renderLayoutPicker();
     if (DRAWER && !$('bt-look-drawer').hidden) DRAWER.render();
@@ -305,7 +335,9 @@
       return L.usage;
     }, function () { L.usage = null; return null; });
   }
-  function limitApplies() { return !!(R && R.acc.dataSource === 'ctrader' && L.usage && !L.usage.premium && !can('backtestUnlimitedTrades')); }
+  // market data (cTrader or Wawe Archive) counts towards the free plan's monthly trades; synthetic data never does
+  function marketData(a) { return !!a && (a.dataSource === 'ctrader' || a.dataSource === 'archive'); }
+  function limitApplies() { return !!(R && marketData(R.acc) && L.usage && !L.usage.premium && !can('backtestUnlimitedTrades')); }
   function atLimit() { return limitApplies() && L.usage.used >= L.usage.limit; }
   function renderLimit() {
     var box = $('bt-limit'); if (!box) return;
@@ -393,9 +425,9 @@
           tr.forEach(function (t) { if (t.exit_time) { s.closed++; s.realizedCents += E.toCents(t.pnl) || 0; } else s.open++; });
           summaries[a.id] = s;
         });
-      }).concat(accounts.some(function (a) { return a.dataSource === 'ctrader'; })
-        // cTrader accounts: the journals, and the connection status (access_revoked per broker account, 4 s limit, never fails)
-        ? [ensureJournals(), loadCtStatus().catch(function () { return null; })] : []));
+      }).concat(accounts.some(marketData) ? [ensureJournals()] : [])
+        // cTrader accounts: the connection status (access_revoked per broker account, 4 s limit, never fails)
+        .concat(accounts.some(function (a) { return a.dataSource === 'ctrader'; }) ? [loadCtStatus().catch(function () { return null; })] : []));
       L.accounts = accounts; L.summaries = summaries;
       if (!PAGE.alive) return false;
       syncOnList();
@@ -441,6 +473,7 @@
   }
   // The candle source of an account: the shared synthetic generator, or the account's own cTrader source (its broker account and symbol)
   function srcFor(acc) {
+    if (acc.dataSource === 'archive') { if (!L.arch) throw Object.assign(new Error('archive unavailable'), { code: 'NOT_FOUND' }); return L.arch; }
     if (acc.dataSource !== 'ctrader' || !acc.source) return L.src;
     if (!L.srcs[acc.id]) {
       L.srcs[acc.id] = window.WwBtCTrader.createCTraderSource({
@@ -452,6 +485,7 @@
     return L.srcs[acc.id];
   }
   function sourceText(a) {
+    if (a.dataSource === 'archive') return _t('backtest.source.archive', 'Wawe Archive · gerçek piyasa verisi');
     if (a.dataSource !== 'ctrader') return _t('backtest.source.synthetic', 'Sentetik veri, gerçek piyasa verisi değildir');
     return 'cTrader · ' + ((a.source && a.source.brokerName) || 'broker') + (a.source && a.source.symbolName ? ' · ' + a.source.symbolName : '');
   }
@@ -460,7 +494,7 @@
     var e = $('bt-source-label'); if (!e) return;
     e.setAttribute('data-source', a.dataSource || 'synthetic');
     if (a.dataSource === 'ctrader') { e.removeAttribute('data-i18n'); e.textContent = sourceText(a); }
-    else { e.setAttribute('data-i18n', 'backtest.source.synthetic'); e.textContent = sourceText(a); }
+    else { e.setAttribute('data-i18n', a.dataSource === 'archive' ? 'backtest.source.archive' : 'backtest.source.synthetic'); e.textContent = sourceText(a); }
   }
   // list banner "cTrader connection required" (the account's candles cannot be loaded; nothing else is lost).
   // kind 'access': the token no longer covers the broker account (ACCESS_LOST / access_revoked): reconnecting alone does not help,
@@ -517,7 +551,7 @@
       row(_t('backtest.card.trades', 'İşlemler'), sm.closed + ' / ' + sm.open);
       row(_t('backtest.card.replay_time', 'Replay zamanı'), a.replaySec ? fmtDateTime(a.replaySec) : '—');
       if (a.sectionNo > 1) row(_t('backtest.section.current', 'Bölüm'), String(a.sectionNo));
-      if (SYNC && a.dataSource === 'ctrader') row(_t('backtest.card.journal', 'Bağlı hesap'), a.journalId ? (journalName(a.journalId) || '…') : '—');
+      if (SYNC && marketData(a)) row(_t('backtest.card.journal', 'Bağlı hesap'), a.journalId ? (journalName(a.journalId) || '…') : '—');
       card.appendChild(dl);
       card.appendChild(sourceBadge(a));
       var act = el('div', 'bt-card-actions');
@@ -587,12 +621,12 @@
   }
   // Journal link: only for accounts whose data comes from the user's broker (cTrader). Synthetic accounts never show it.
   function fillJournalSelect(selected, source) {
-    var linkable = !!SYNC && source === 'ctrader';
+    var linkable = !!SYNC && (source === 'ctrader' || source === 'archive');
     show($('bt-f-journal-wrap'), linkable);
     var off = $('bt-f-journal-off'); show(off, !linkable);
     if (!linkable) {
-      off.textContent = source !== 'ctrader' ? (editing ? _t('backtest.acc.journal_synthetic', 'Sentetik veriyle çalışan hesap deftere bağlanamaz: işlemleri gerçek piyasa verisinden gelmez.')
-        : _t('backtest.acc.journal_create', 'Deftere yalnızca cTrader verili hesaplar bağlanır. Veri sekmesinde cTrader verisini seçebilirsin.'))
+      off.textContent = source === 'synthetic' ? (editing ? _t('backtest.acc.journal_synthetic', 'Sentetik veriyle çalışan hesap deftere bağlanamaz: işlemleri gerçek piyasa verisinden gelmez.')
+        : _t('backtest.acc.journal_create_market', 'Deftere yalnızca gerçek piyasa verili (cTrader veya Wawe Archive) hesaplar bağlanır. Veri sekmesinde kaynağı seçebilirsin.'))
         : _t('backtest.acc.journal_unavailable', 'Defter bağlantısı şu an kullanılamıyor.');
       return;
     }
@@ -643,6 +677,7 @@
   async function startHint() {
     var s = S.get($('bt-f-symbol').value); if (!s) return;
     if (selectedSource() === 'ctrader') return refreshCtPanel(true);      // cTrader: coverage of the chosen broker account and symbol
+    if (selectedSource() === 'archive') return refreshArchivePanel();     // Wawe Archive: coverage from the symbol's index.json
     try {
       var cov = await L.src.coverage(s.id); if (!PAGE.alive) return;
       L.cov[s.id] = cov;
@@ -656,7 +691,9 @@
   }
   // coverage the account form is working with: the synthetic feed of the symbol, or the measured cTrader depth
   function formCov() {
-    return selectedSource() === 'ctrader' ? (L.ctForm && L.ctForm.cov) : L.cov[$('bt-f-symbol').value];
+    var src = selectedSource();
+    if (src === 'archive') return L.archForm && L.archForm.cov;
+    return src === 'ctrader' ? (L.ctForm && L.ctForm.cov) : L.cov[$('bt-f-symbol').value];
   }
 
   // ---------------------------------------------------------------- account window: tabs (Genel, Veri, İşlem koşulları, Defter, Tehlikeli bölge)
@@ -701,6 +738,7 @@
     row(_t('backtest.field.symbol', 'Sembol'), sym ? sym.name : acc.symbol, locked);
     row(_t('backtest.field.source', 'Veri kaynağı'), acc.dataSource === 'ctrader' && acc.source
       ? _t('backtest.acc.source_ct', 'cTrader · {broker} · {symbol} · hesap {account}', { broker: acc.source.brokerName || 'broker', symbol: acc.source.symbolName, account: acc.source.ctid })
+      : acc.dataSource === 'archive' ? _t('backtest.source.option_archive', 'Hazır piyasa arşivi (Wawe Archive)')
       : _t('backtest.source.option_synthetic', 'Sentetik veri (pratik)'), locked);
     var first = acc.sections && acc.sections.length ? acc.sections[0].start : acc.replaySec;
     row(_t('backtest.acc.start', 'Başlangıç tarihi'), first ? fmtDateTime(first) : '—', _t('backtest.acc.start_tip', 'Hesap açılırken seçilir. Replay zamanı için araç çubuğundaki «Tarihe git».'));
@@ -742,13 +780,14 @@
       var s0 = S.get($('bt-f-symbol').value); $('bt-f-spread').value = E.hundredthsToStr(Math.round(s0.defaultSpreadPips * 100));
     }
     var source = edit ? acc.dataSource : 'synthetic';
-    var ctState = edit ? 'ready' : (await loadCtStatus()).state;
+    var states = edit ? ['ready', null] : await Promise.all([loadCtStatus().then(function (st) { return st.state; }), loadArchiveCatalog()]);
+    var ctState = states[0];
     if (!PAGE.alive) return;
-    L.ctForm = null;
-    if (!edit) fillSourceField(source, ctState);
-    if (source === 'ctrader') await ensureJournals();
+    L.ctForm = null; L.archForm = null;
+    if (!edit) fillSourceField(source, ctState, states[1]);
+    if (source === 'ctrader' || source === 'archive') await ensureJournals();
     fillJournalSelect(edit ? acc.journalId : '', source);
-    show($('bt-f-ct-wrap'), false);
+    show($('bt-f-ct-wrap'), false); archStatus('');
     $('bt-f-symbol').disabled = edit; $('bt-f-tf').disabled = edit;
     $('bt-f-balance').disabled = edit && hasTrades;
     $('bt-f-spread').disabled = edit && hasOpen; $('bt-f-commission').disabled = edit && hasOpen;
@@ -875,8 +914,10 @@
   function onSourceChange() {
     var src = selectedSource();
     (async function () {
-      if (src === 'ctrader') { await ensureJournals(); fillCtAccounts(); }
+      if (src === 'ctrader' || src === 'archive') await ensureJournals();
+      if (src === 'ctrader') fillCtAccounts();
       fillJournalSelect('', src);
+      if (src !== 'archive') { L.archForm = null; archSeq++; archStatus(''); }
       if (src === 'ctrader') { await refreshCtPanel(true); }
       else { show($('bt-f-ct-wrap'), false); L.ctForm = null; ctSeq++; await startHint(); var cov = formCov(); if (cov && PAGE.alive) $('bt-f-start').value = toLocalInput(defaultStart(cov)); }
     })();
@@ -884,23 +925,70 @@
 
   // Data source choice. Synthetic is always possible; cTrader needs a connected cTrader account (ctState 'ready'), otherwise it is
   // disabled with a link that leads to the connection. Fixed once the account exists.
-  function fillSourceField(source, ctState) {
-    $('bt-f-source-synthetic').checked = source !== 'ctrader';
+  function fillSourceField(source, ctState, archCat) {
+    $('bt-f-source-synthetic').checked = source !== 'ctrader' && source !== 'archive';
     $('bt-f-source-ctrader').checked = source === 'ctrader';
     $('bt-f-source-synthetic').disabled = false;
     $('bt-f-source-ctrader').disabled = ctState !== 'ready';
+    // Wawe Archive: selectable once the archive holds at least one symbol and this account may read it
+    var archReady = !!(archCat && archCat.state === 'ready');
+    $('bt-f-source-archive').checked = source === 'archive' && archReady;
+    $('bt-f-source-archive').disabled = !archReady;
+    var note = $('bt-f-source-archive-note');
+    if (note) {
+      note.hidden = archReady;
+      note.setAttribute('data-i18n', 'backtest.archive.not_open');
+      note.textContent = _t('backtest.archive.not_open', 'Hazır piyasa arşivi henüz açılmadı. Şimdilik sentetik veya cTrader verisiyle çalışabilirsin.');
+    }
     var needLink = ctState !== 'ready';
     show($('bt-f-source-connect'), needLink);
     if (needLink) $('bt-f-source-connect-link').textContent = ctState === 'reconnect'
       ? _t('backtest.ctrader.reconnect', 'cTrader bağlantısını yenile') : _t('backtest.ctrader.connect', 'cTrader hesabını bağla');
   }
-  function selectedSource() { return $('bt-f-source-ctrader').checked ? 'ctrader' : 'synthetic'; }
+  function selectedSource() {
+    if ($('bt-f-source-ctrader').checked) return 'ctrader';
+    return $('bt-f-source-archive') && $('bt-f-source-archive').checked ? 'archive' : 'synthetic';
+  }
+
+  // ---------------------------------------------------------------- Wawe Archive data source (Phase E)
+  var archSeq = 0;
+  function loadArchiveCatalog() {
+    if (!L.arch) return Promise.resolve({ state: 'closed' });
+    var t = new Promise(function (r) { setTimeout(function () { r({ state: 'error', code: 'TIMEOUT' }); }, 4000); });
+    return Promise.race([L.arch.catalog(), t]).then(function (c) { L.archCat = c; return c; }, function () { return { state: 'error' }; });
+  }
+  function archStatus(text, isError) {
+    var d = $('bt-f-arch-status'); if (!d) return;
+    d.textContent = text || ''; d.hidden = !text; d.classList.toggle('bt-error', !!isError);
+  }
+  // Coverage of the chosen symbol in the archive; sets the start-date limits like the other sources
+  async function refreshArchivePanel() {
+    var seq = ++archSeq, sym = S.get($('bt-f-symbol').value);
+    L.archForm = { cov: null };
+    $('bt-f-start').min = ''; $('bt-f-start').max = ''; $('bt-f-start-hint').textContent = '';
+    if (!L.arch || !sym) { archStatus(_t('backtest.archive.not_open', 'Hazır piyasa arşivi henüz açılmadı. Şimdilik sentetik veya cTrader verisiyle çalışabilirsin.'), true); return; }
+    archStatus(_t('backtest.archive.checking', 'Arşiv kapsamı kontrol ediliyor…'));
+    var r = await L.arch.probe(sym.id);
+    if (seq !== archSeq || !PAGE.alive) return;
+    if (r.state !== 'ready') {
+      archStatus(r.state === 'missing'
+        ? _t('backtest.archive.no_symbol', '{symbol} henüz arşivde yok. Başka bir sembol seç ya da sentetik veriyle çalış.', { symbol: sym.name })
+        : r.state === 'closed' ? _t('backtest.archive.not_open', 'Hazır piyasa arşivi henüz açılmadı. Şimdilik sentetik veya cTrader verisiyle çalışabilirsin.')
+        : _t('backtest.data.unavailable', 'Mum verisi şu an kullanılamıyor.'), true);
+      return;
+    }
+    var cov = r.cov; L.archForm.cov = cov;
+    $('bt-f-start').min = toLocalInput(cov.firstT); $('bt-f-start').max = toLocalInput(cov.lastT);
+    archStatus(_t('backtest.archive.depth', 'Wawe Archive · {symbol}: {from} – {to}', { symbol: sym.name, from: fmtDay(cov.firstT), to: fmtDay(cov.lastT) }));
+    $('bt-f-start-hint').textContent = _t('backtest.field.start_hint', 'Saat dilimin: {tz}. Veri: {from} – {to}', { tz: tz(), from: fmtDay(cov.firstT), to: fmtDay(cov.lastT) });
+  }
   // a form error is shown under the panes and the tab with the field opens
   function formError(msg, tab) { var e = $('bt-account-error'); e.textContent = msg; e.hidden = false; if (tab) selectAccTab(tab); }
   function mapStoreError(e) {
     var m = String((e && e.message) || '');
     if (m.indexOf('BACKTEST_LIMIT_EXCEEDED') >= 0) return L.plan === 'premium'
       ? _t('backtest.quota.pro_reached', 'En fazla {n} aktif backtest hesabı açabilirsin.', { n: PRO_LIMIT }) : _t('backtest.quota.free_reached', 'Ücretsiz planda 1 backtest hesabı açabilirsin.');
+    if (m.indexOf('chk_backtest_accounts_data_source') >= 0) return _t('backtest.archive.not_enabled', 'Wawe Archive veri kaynağı henüz etkin değil. Sentetik veya cTrader verisini seç.');
     if (m.indexOf('CTRADER_ACCOUNT_NOT_LINKED') >= 0) return _t('backtest.err.ctrader_not_linked', 'Bu cTrader hesabı bağlı değil. Önce hesabını bağla.');
     if (m.indexOf('INVALID_JOURNAL') >= 0) return _t('backtest.err.invalid_journal', 'Seçilen hesap geçersiz.');
     if (m.indexOf('BACKTEST_OPEN_POSITIONS:replay_time') >= 0) return _t('backtest.err.goto_open_positions', 'Açık pozisyon varken başka bir tarihe gidilemez. Önce açık pozisyonlarını kapat.');
@@ -925,7 +1013,7 @@
     btn.disabled = true;
     try {
       if (edit) {
-        if (SYNC && editing.dataSource === 'ctrader') {
+        if (SYNC && marketData(editing)) {
           var newJ = $('bt-f-journal').value || null;
           if (newJ !== (editing.journalId || null)) {
             var cj = await changeJournal(editing, newJ);
@@ -952,13 +1040,16 @@
         var info;
         try { info = await L.ctApi.symbolInfo(ctSel.ctid, ctSel.symbolId); } catch (e0) { return formError(ctErrorText(e0), 'data'); }
         ctSource = { ctid: ctSel.ctid, brokerName: ctSel.acc.broker_name || '', isLive: !!ctSel.acc.is_live, symbolId: ctSel.symbolId, symbolName: ctSel.symbolName, digits: isFinite(info.digits) ? info.digits : null };
+      } else if (source === 'archive') {
+        cov = L.archForm && L.archForm.cov;
+        if (!cov) return formError(_t('backtest.archive.pick_symbol', 'Seçilen sembol için arşiv kapsamı yüklenemedi. Sembolü değiştir ya da sentetik veriyle çalış.'), 'data');
       } else cov = L.cov[sym.id] || await L.src.coverage(sym.id);
       var startSec = fromLocalInput($('bt-f-start').value);
       if (startSec === null) return formError(_t('backtest.err.start_required', 'Başlangıç tarihi seç.'), 'data');
       if (startSec < cov.firstT || startSec > cov.lastT) return formError(_t('backtest.err.start_range', 'Başlangıç {from} ile {to} arasında olmalı.', { from: fmtDay(cov.firstT), to: fmtDay(cov.lastT) }));
       var no = S.nextOpen(startSec * 1000, sym.id);
       if (no === null || no / 1000 > cov.lastT) return formError(_t('backtest.err.no_data_after', 'Bu tarihten sonra veri yok.'), 'data');
-      var row = E.accountInsertRow({ id: newId(), userId: L.user.id, journalId: SYNC && source === 'ctrader' ? ($('bt-f-journal').value || null) : null, dataSource: source, source: ctSource,
+      var row = E.accountInsertRow({ id: newId(), userId: L.user.id, journalId: SYNC && (source === 'ctrader' || source === 'archive') ? ($('bt-f-journal').value || null) : null, dataSource: source, source: ctSource,
         name: name, symbol: sym.id, tf: $('bt-f-tf').value,
         startCents: bal.value, spreadH: sp.value, cplCents: cm.value, replaySec: no / 1000 + 60 });
       var created = await L.store.createAccount(row);
@@ -1060,6 +1151,8 @@
       try { var u = new URL(location.href); u.searchParams.set('account', id); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
       overlay(_t('backtest.chart.loading', 'Mum verisi yükleniyor…'));
       DRAW.setAccount(acc.id);
+      await chartsReady();
+      if (!PAGE.alive || !R || R.acc.id !== acc.id) return;
       buildChart(R);
       R.cov = await R.src.coverage(sym.id);
       if (!PAGE.alive || !R) return;
@@ -1070,7 +1163,7 @@
       eng.orders.forEach(function (o) { if (o.section === acc.sectionNo) replaySec = Math.max(replaySec, o.placedT); });
       renderSectionChip();
       L.usage = null; renderLimit();
-      if (acc.dataSource === 'ctrader') loadUsage().then(function () { if (R && R.acc.id === acc.id) { renderLimit(); updateControls(); } });
+      if (marketData(acc)) loadUsage().then(function () { if (R && R.acc.id === acc.id) { renderLimit(); updateControls(); } });
       var g0 = opts.startAt ? 'goto' : 'resume';
       await placeCursor(opts.startAt || replaySec, g0);
       if (SYNC && acc.journalId && R) {
@@ -1713,7 +1806,7 @@
     R.inserting[pos.id] = new Promise(function (r) { done = r; });
     persist('open', function () {
       return L.store.insertTrade(row).then(function (r) {
-        if (acc.dataSource === 'ctrader' && L.usage) { L.usage.used++; renderLimit(); updateControls(); }
+        if (marketData(acc) && L.usage) { L.usage.used++; renderLimit(); updateControls(); }
         refreshPlanSoon();
         done(); return r;
       });
@@ -2698,6 +2791,7 @@
     $('bt-f-spread').addEventListener('input', spreadHint);
     $('bt-f-source-synthetic').addEventListener('change', onSourceChange);
     $('bt-f-source-ctrader').addEventListener('change', onSourceChange);
+    if ($('bt-f-source-archive')) $('bt-f-source-archive').addEventListener('change', onSourceChange);
     $('bt-f-ct-account').addEventListener('change', function () { refreshCtPanel(true); });
     $('bt-f-ct-symbol').addEventListener('change', function () { refreshCtPanel(false); });
     // delete / reset / position modals
@@ -3116,7 +3210,9 @@
     if (STATS) { try { STATS.destroy(); } catch (e) { /* ignore */ } }
     if (RANGE) { try { RANGE.destroy(); } catch (e) { /* ignore */ } RANGE = null; }
     if (FSEDIT) { try { FSEDIT.destroy(); } catch (e) { /* ignore */ } FSEDIT = null; }
+    if (L.authSub) { try { L.authSub.unsubscribe(); } catch (e) { /* ignore */ } L.authSub = null; }
     R = null; L.accounts = []; L.summaries = {}; L.cov = {}; L.srcs = {}; L.ct = null; L.brokerSyms = {}; L.ctForm = null; L.ctFormAccts = {}; ctSeq++;
+    L.arch = null; L.archForm = null; L.archCat = null; archSeq++;
   }
   PAGE.onLeave(cleanup);
   // browser smoke tests only (tests/smoke/make.py sets __BT_TEST__): read access to the chart and the drawings
