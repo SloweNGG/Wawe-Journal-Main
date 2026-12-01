@@ -3,7 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PAGES, LANGS, loadTranslator, translateMarkup, urlFor } from '../scripts/localize.mjs';
+import { PAGES, LANGS, loadTranslator, translateMarkup, urlFor, localizeJsonLd } from '../scripts/localize.mjs';
 
 const NEW = ['/pricing', '/prop-firm-tracker', '/backtesting', '/ai-trading-coach', '/affiliate'];
 const SRC = fs.readFileSync('public/index-i18n.js', 'utf8');
@@ -58,6 +58,48 @@ describe('localize: marketing pages', () => {
         assert.ok(title(h) && title(h) !== title(fs.readFileSync(`dist${p}.html`, 'utf8')), f + ' title is localized');
       }
       assert.ok(fs.readFileSync(`dist${p}.html`, 'utf8').includes(`hreflang="tr" href="${urlFor('tr', p)}"`), p + ' EN hreflang');
+    }
+  });
+});
+
+describe('localize: structured data (JSON-LD)', () => {
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': 'https://wawejournal.com/#website', url: 'https://wawejournal.com/' },
+      { '@type': 'WebPage', '@id': 'https://wawejournal.com/pricing#webpage', url: 'https://wawejournal.com/pricing', name: 'EN', description: 'EN', inLanguage: 'en',
+        isPartOf: { '@id': 'https://wawejournal.com/#website' }, breadcrumb: { '@id': 'https://wawejournal.com/pricing#breadcrumb' } },
+      { '@type': 'BreadcrumbList', '@id': 'https://wawejournal.com/pricing#breadcrumb', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Wawe Journal', item: 'https://wawejournal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Pricing', item: 'https://wawejournal.com/pricing' }] },
+      { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'q', acceptedAnswer: { '@type': 'Answer', text: 'a' } }] }
+    ]
+  };
+  const html = `<head><script type="application/ld+json">${JSON.stringify(graph)}</script></head>`;
+  it('translates WebPage, breadcrumb and FAQ; keeps the site-wide nodes', () => {
+    const out = localizeJsonLd(html, { lang: 'tr', path: '/pricing', ns: 'pricing', t: T.tr, title: 'TR başlık', description: 'TR açıklama' });
+    const g = JSON.parse(out.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const page = g.find((n) => n['@type'] === 'WebPage'), bc = g.find((n) => n['@type'] === 'BreadcrumbList'), faq = g.find((n) => n['@type'] === 'FAQPage');
+    assert.equal(page.url, 'https://wawejournal.com/tr/pricing');
+    assert.equal(page['@id'], 'https://wawejournal.com/tr/pricing#webpage');
+    assert.equal(page.breadcrumb['@id'], 'https://wawejournal.com/tr/pricing#breadcrumb');
+    assert.equal(page.name, 'TR başlık'); assert.equal(page.inLanguage, 'tr');
+    assert.equal(page.isPartOf['@id'], 'https://wawejournal.com/#website');
+    assert.equal(g[0].url, 'https://wawejournal.com/');
+    assert.deepEqual(bc.itemListElement.map((x) => x.item), ['https://wawejournal.com/tr/', 'https://wawejournal.com/tr/pricing']);
+    assert.equal(bc.itemListElement[1].name, T.tr('pg.pricing.crumb'));
+    assert.equal(faq.mainEntity[0].name, T.tr('pg.pricing.faq.0.q'));
+    assert.ok(!/<[a-z]/i.test(faq.mainEntity[0].acceptedAnswer.text));
+  });
+  it('built TR / DE copies carry translated FAQ schema', (t) => {
+    if (!fs.existsSync('dist/tr/pricing.html')) return t.skip('no dist build');
+    const NS = { '/pricing': 'pricing', '/prop-firm-tracker': 'prop', '/backtesting': 'btl', '/ai-trading-coach': 'coach', '/affiliate': 'aff' };
+    for (const [p, ns] of Object.entries(NS)) for (const l of LANGS) {
+      const h = fs.readFileSync(`dist/${l}${p}.html`, 'utf8');
+      const g = JSON.parse(h.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+      const faq = g.find((n) => n['@type'] === 'FAQPage'), page = g.find((n) => n['@type'] === 'WebPage');
+      assert.equal(faq.mainEntity[0].name, T[l](`pg.${ns}.faq.0.q`).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), `${l}${p}`);
+      assert.equal(page.inLanguage, l); assert.equal(page.url, urlFor(l, p));
     }
   });
 });

@@ -30,11 +30,11 @@ export const PAGES = [
   { file: 'index.html', path: '/' },
   { file: 'about.html', path: '/about' },
   { file: 'contact.html', path: '/contact' },
-  { file: 'pricing.html', path: '/pricing' },
-  { file: 'prop-firm-tracker.html', path: '/prop-firm-tracker' },
-  { file: 'backtesting.html', path: '/backtesting' },
-  { file: 'ai-trading-coach.html', path: '/ai-trading-coach' },
-  { file: 'affiliate.html', path: '/affiliate' },
+  { file: 'pricing.html', path: '/pricing', ns: 'pricing' },
+  { file: 'prop-firm-tracker.html', path: '/prop-firm-tracker', ns: 'prop' },
+  { file: 'backtesting.html', path: '/backtesting', ns: 'btl' },
+  { file: 'ai-trading-coach.html', path: '/ai-trading-coach', ns: 'coach' },
+  { file: 'affiliate.html', path: '/affiliate', ns: 'aff' },
 ];
 
 const META = {
@@ -184,6 +184,47 @@ export function translateMarkup(html, t, enT) {
   return { html: out, replaced, missing };
 }
 
+/**
+ * Yapılandırılmış veri (JSON-LD, PageLayout @graph) o dile: WebPage adı / açıklaması / inLanguage / adresi, breadcrumb adı ve
+ * adresleri, FAQPage soru ve cevapları (`pg.<ns>.faq.<i>.q|a`; sayfa SSS'si ile aynı sıra, tests/localize-pages.test.js).
+ * Çevirisi olmayan alan İngilizce kalır; site geneli düğümler (#website, #organization) değişmez.
+ */
+export function localizeJsonLd(html, { lang, path: pagePath, ns, t, title, description }) {
+  const enUrl = urlFor('en', pagePath), url = urlFor(lang, pagePath), enHome = urlFor('en', '/'), home = urlFor(lang, '/');
+  const str = (k) => { const v = t(k); return typeof v === 'string' && v !== k ? v : null; };
+  const plain = (v) => v.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const mapUrl = (v) => (v === enUrl ? url : v.startsWith(enUrl + '#') ? url + v.slice(enUrl.length) : v === enHome ? home : v);
+  return html.replace(/(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g, (all, open, body, close) => {
+    let j;
+    try { j = JSON.parse(body); } catch (e) { return all; }
+    const nodes = Array.isArray(j['@graph']) ? j['@graph'] : [j];
+    for (const n of nodes) {
+      if (n['@type'] === 'WebPage' && (n.url === enUrl || String(n['@id'] || '').startsWith(enUrl))) {
+        if (n.url) n.url = mapUrl(n.url);
+        if (n['@id']) n['@id'] = mapUrl(n['@id']);
+        if (n.breadcrumb && n.breadcrumb['@id']) n.breadcrumb['@id'] = mapUrl(n.breadcrumb['@id']);
+        if (title) n.name = title;
+        if (description) n.description = description;
+        n.inLanguage = lang;
+      } else if (n['@type'] === 'BreadcrumbList' && Array.isArray(n.itemListElement)) {
+        if (n['@id']) n['@id'] = mapUrl(n['@id']);
+        const last = n.itemListElement[n.itemListElement.length - 1];
+        for (const it of n.itemListElement) if (typeof it.item === 'string') it.item = mapUrl(it.item);
+        const crumb = ns && str(`pg.${ns}.crumb`);
+        if (last && crumb) last.name = plain(crumb);
+      } else if (n['@type'] === 'FAQPage' && ns && Array.isArray(n.mainEntity)) {
+        if (n['@id']) n['@id'] = mapUrl(n['@id']);
+        n.mainEntity.forEach((q, i) => {
+          const qt = str(`pg.${ns}.faq.${i}.q`), at = str(`pg.${ns}.faq.${i}.a`);
+          if (qt) q.name = plain(qt);
+          if (at && q.acceptedAnswer) q.acceptedAnswer.text = plain(at);
+        });
+      }
+    }
+    return open + JSON.stringify(j).replace(/</g, '\\u003c') + close;
+  });
+}
+
 function setMeta(html, { lang, title, description, url }) {
   let h = html;
   h = h.replace(/<html\b([^>]*)\slang="[^"]*"/, `<html$1 lang="${lang}" data-locale-page="${lang}"`);
@@ -274,7 +315,7 @@ export function localizeDist(distDir, i18nSource, log = console.log) {
       const en = fs.readFileSync(src, 'utf8');
       const { html: body, replaced, missing } = translateMarkup(en, t, enT);
       const meta = (META[pg.path] || {})[lang] || {};
-      let h = setMeta(body, { lang, ...meta, url: urlFor(lang, pg.path) });
+      let h = setMeta(localizeJsonLd(body, { lang, path: pg.path, ns: pg.ns, t, ...meta }), { lang, ...meta, url: urlFor(lang, pg.path) });
       h = localizeLinks(h, lang, targets);
       h = insertHead(h, hreflangLinks(pg.path));
       const outRel = pg.path === '/' ? `${lang}/index.html` : `${lang}${pg.path}.html`;

@@ -264,7 +264,7 @@
   }
 
   // ---------------------------------------------------------------- state
-  var S = { events: [], mine: [], catalog: [], coversUntil: null, fetchedAt: 0, loading: false, error: false, open: false,
+  var S = { events: [], mine: [], catalog: [], coversUntil: null, fetchedAt: 0, loading: false, error: false, open: false, fails: 0, retryAt: 0,
     prefs: cleanPrefs(store(PREF_KEY)), timer: null, tickSig: '', listScroll: null, openId: null,
     hours: null, propMin: 0, perf: null, perfAt: 0, perfTried: 0, perfP: null, expanded: {}, showMuted: false };
   function savePrefs() { S.prefs = cleanPrefs(S.prefs); S.prefs.ts = Date.now(); store(PREF_KEY, S.prefs); changed(); syncRemote(); }
@@ -424,6 +424,14 @@
     return _t('econ.h_bucket', '{n} işlem · {w}K/{l}Z · {pnl}', { n: b.n, w: b.wins, l: b.losses, pnl: money(b.pnl) });
   }
 
+  // After a failed load the automatic refreshes (tick, tab back in view) wait: 30 s, 1, 2, 4... up to 15 minutes. Without it a
+  // failing econ-calendar function was called again on every 1 s tick by every open tab (2026-12-02).
+  function failed() {
+    S.loading = false; S.error = !S.events.length;
+    S.fails++; S.retryAt = Date.now() + Math.min(REFRESH_MS, 30e3 * Math.pow(2, S.fails - 1));
+    render();
+  }
+  function autoLoadDue(maxAge) { return Date.now() - S.fetchedAt > maxAge && Date.now() >= S.retryAt; }
   function load(force) {
     if (S.loading) return Promise.resolve();
     var cached = store(CACHE_KEY);
@@ -436,13 +444,13 @@
       return fetch(endpoint() + '/functions/v1/econ-calendar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: anonKey() }, body: '{}' })
         .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
-          S.loading = false;
-          if (!j || !j.ok || !Array.isArray(j.events)) { S.error = !S.events.length; render(); return; }
+          if (!j || !j.ok || !Array.isArray(j.events)) { failed(); return; }
+          S.loading = false; S.fails = 0; S.retryAt = 0;
           apply(j); S.fetchedAt = Date.now();
           store(CACHE_KEY, { at: S.fetchedAt, events: j.events, covers_until: S.coversUntil, pairs: j.pairs || [], catalog: j.catalog || [], active_hours: j.active_hours || null, prop_news_minutes: j.prop_news_minutes || 0 });
           S.tickSig = ''; render(); changed(); syncDerived();
         });
-    }).catch(function () { S.loading = false; S.error = !S.events.length; render(); });
+    }).catch(failed);
   }
 
   // ---------------------------------------------------------------- badge
@@ -758,7 +766,7 @@
     if (S.open && typeof global.closeAllNavDropdowns === 'function') { try { global.closeAllNavDropdowns('econ'); } catch (e) { /* ignore */ } }
     p.classList.toggle('open', S.open);
     b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
-    if (S.open) { checkPush(); renderPanel(); if (Date.now() - S.fetchedAt > CACHE_MS) load(true).then(renderPanel); }
+    if (S.open) { checkPush(); renderPanel(); if (autoLoadDue(CACHE_MS)) load(true).then(renderPanel); }
   }
   // hands the question to the coach; the panel closes only when the coach took it (false: no coach panel on this page)
   function askCoach(text) {
@@ -898,7 +906,7 @@
       if (cd) { var g = nextGroup(S.events, S.prefs, pairs(), Date.now()); cd.textContent = g ? (countdown(g.at - Date.now()) || _t('econ.now', 'ŞİMDİ')) : ''; }
     }
     checkAlerts();
-    if (Date.now() - S.fetchedAt > REFRESH_MS && !document.hidden) load(true);
+    if (autoLoadDue(REFRESH_MS) && !document.hidden) load(true);
   }
   function start() {
     if (S.timer) return;
@@ -911,7 +919,7 @@
     // capture: the bell and other navbar buttons stop their clicks from bubbling
     document.addEventListener('click', function (ev) { if (S.open && host() && !host().contains(ev.target)) toggle(false); }, true);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.open) toggle(false); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - S.fetchedAt > CACHE_MS) load(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && autoLoadDue(CACHE_MS)) load(true); });
     document.addEventListener('astro:after-swap', function () { toggle(false); S.tickSig = ''; render(); });
     window.addEventListener('storage', function (e) {
       if (e.key === PREF_KEY) { S.prefs = cleanPrefs(store(PREF_KEY)); S.tickSig = ''; render(); changed(); }

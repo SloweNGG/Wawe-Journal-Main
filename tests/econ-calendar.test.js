@@ -537,3 +537,19 @@ describe('econ-calendar: news detail (click on an event)', () => {
     assert.match(cal, /\(open \? api\.detail\(e\) : ''\)/);
   });
 });
+
+describe('econ-calendar.js: retry backoff after a failed load (2026-12-02)', () => {
+  const src = fs.readFileSync('public/components/econ-calendar/econ-calendar.js', 'utf8');
+  it('a failed load sets an exponential retry time capped at REFRESH_MS', () => {
+    assert.match(src, /function failed\(\)\s*\{[\s\S]*?S\.fails\+\+;\s*S\.retryAt = Date\.now\(\) \+ Math\.min\(REFRESH_MS, 30e3 \* Math\.pow\(2, S\.fails - 1\)\)/);
+    assert.match(src, /\}\)\.catch\(failed\);/);
+    assert.match(src, /if \(!j \|\| !j\.ok \|\| !Array\.isArray\(j\.events\)\) \{ failed\(\); return; \}/);
+    assert.match(src, /S\.fails = 0; S\.retryAt = 0;/);
+  });
+  it('automatic refreshes (1 s tick, tab back in view, panel open) wait for the retry time', () => {
+    assert.match(src, /function autoLoadDue\(maxAge\) \{ return Date\.now\(\) - S\.fetchedAt > maxAge && Date\.now\(\) >= S\.retryAt; \}/);
+    assert.match(src, /if \(autoLoadDue\(REFRESH_MS\) && !document\.hidden\) load\(true\);/);
+    assert.match(src, /visibilitychange', function \(\) \{ if \(!document\.hidden && autoLoadDue\(CACHE_MS\)\) load\(true\); \}/);
+    assert.doesNotMatch(src, /Date\.now\(\) - S\.fetchedAt > (REFRESH_MS|CACHE_MS)\) load\(true\)/);
+  });
+});
