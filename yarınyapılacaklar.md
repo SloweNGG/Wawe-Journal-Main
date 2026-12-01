@@ -26,6 +26,22 @@ Ayrıntılı geçmiş: `PROJECT_OVERVIEW.md` (§4, §5.7, §7.3, §8, §9).
   - Şimdiki değerler: backtest ~7,7–8,0 sn, strategies ~6,9 sn
 
 ## 2. Backtest arşivi (Wawe Archive) — karar senin
+
+**Gece işi nedir?** `.github/workflows/candles-archive.yml`: GitHub her gece 02:00'de (UTC) kendi sunucusunda bu işi
+çalıştırır, işin görevi arşive bir önceki günün 1 dakikalık mumlarını eklemek. Şu an ayarlar girilmediği için her gece
+"atlandı" olarak kapanır: hiçbir şey yazmaz, GitHub dakikası harcamaz, hata e-postası göndermez. Push etmek zararsız.
+
+**Çalışması için girilecek ayarlar** (arşivi açmaya karar verince): GitHub → depo → **Settings** → **Secrets and variables** → **Actions**
+- Variables (değişken):
+  - `CANDLES_SOURCE` → veri sağlayıcının adapter adı (ör. `custom-http`)
+  - `CANDLES_HTTP_PROVIDER` → sağlayıcının kısa adı (dosyalara ve gün defterine yazılır)
+- Secrets (gizli):
+  - `SUPABASE_URL` → `https://odasapyhtdopbnlfhwde.supabase.co`
+  - `SUPABASE_SECRET_KEY` → Supabase service role / secret key (Supabase panelinden; asla depoya yazma)
+  - `CANDLES_HTTP_URL` → sağlayıcının veri adresi şablonu (ayrıntı: `scripts/candles/README.md`)
+  - `CANDLES_HTTP_TOKEN` → sağlayıcının API anahtarı
+- Girdikten sonra ilk çalıştırma elle: Actions → "Candle archive import" → Run workflow → `backfill` + başlangıç ayı.
+  İstersen önce `dry_run` işaretli dene (veriyi çeker ve kontrol eder, hiçbir şey yazmaz).
 - [ ] Lisanslı veri kaynağını seç (forex/altın için; Binance verisi ticari kullanıma kapalı, Dukascopy yok)
 - [ ] Kaynak seçilince: adaptörü yaz (`scripts/candles/lib/sources/`), `bt-symbols.js`'te sembolleri `enabled: true` yap
 - [ ] Canlıya alma sırası (her adım onayla):
