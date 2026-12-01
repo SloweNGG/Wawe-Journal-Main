@@ -1,10 +1,36 @@
 # Yarın yapılacaklar
 
-Son durum (2026-12-02): iki yerel commit hazır, push edilmedi: `25c71f9b` ve `74574436`. Testler 1304/1304, derleme temiz.
+Son durum (2026-12-02): her şey push edildi. Testler 1304/1304, derleme temiz.
 Ayrıntılı geçmiş: `PROJECT_OVERVIEW.md` (§4, §5.7, §7.3, §8, §9).
 
+## 1 Aralık gecesi yapılanlar (1→2 Aralık 2026)
+
+Commit'ler: `25c71f9b`, `74574436`, `6ebebc1e`, `d7b817b4`, bu dosyanın güncellemesi (hepsi push edildi).
+
+- **Çapraz parite K/Z** (`public/interface/shared/fx-rates.js`, `WwFx`): EURJPY, GBPJPY, AUDCAD, EURGBP gibi paritelerde
+  K/Z hesap para birimine çevrilir (24 saat önbellekli kur + çevrimdışı tablo). Hızlı Ekle ve `/add-trade` kullanır.
+- **`/add-trade`**: tüm metinler TR/EN/DE, emojiler yerine SVG ikon.
+- **Giriş sayfaları** (`public/auth-core.js`, `WwAuthCore`): login, register ve forgot-password tek çekirdekte
+  (~450 satır tekrar silindi). `?plan=` ve `?next=partner` Google dönüşünde de korunur (`ww_oauth_intent`, 15 dk).
+- **Hata bildir**: her zaman başarısız olan `system_settings` yedekleri kaldırıldı; gönderim başarısız olursa form
+  korunur, "Raporu kopyala" ve e-postayla gönder kutusu çıkar.
+- **Backtest Faz E (altyapı, açılmadı)**: `scripts/candles/` içe aktarıcı (ay dosyası, gün defteri, kilit, kalite
+  kontrolü, lisans kapısı), gece işi `.github/workflows/candles-archive.yml` (ayar girilene kadar boşta),
+  `bt-archive.js` mum kaynağı, hesap penceresinde pasif "Hazır piyasa arşivi" seçeneği,
+  migration `202612010001` + rollback (uygulanmadı). Sentetik veri asla piyasa verisi gibi görünmez.
+- **Paylaşım kartı** (`public/components/share-card/`): `/trades` ve takvim gün penceresinde "Paylaş"; PNG kart,
+  Tutar / R / Pip modları (son ikisinde para yok), "Verified" rozeti yalnızca broker senkronlu işlemlerde.
+- **Çeviri sayfaları**: pricing, prop-firm-tracker, backtesting, ai-trading-coach, affiliate → `/tr/` ve `/de/`
+  (317 metin × 3 dil), Google için yapılandırılmış veri (SSS şeması) de çevrildi.
+- **Ekonomik takvim hatası**: sunucu hata dönünce rozet her saniye yeniden istek atıyordu (10 sn'de 22 istek);
+  artık 30 sn'den 15 dk'ya katlanan bekleme var. Ölçüm aracındaki "canlıya kaçak" uyarısı da bu yüzdendi.
+- **Hız**: backtest listesi grafik kütüphanesini beklemiyor (8,2 → ~7,7–8,0 sn). Strategies için bildirilen
+  3,76 sn tekrarlanmadı (~6,9 sn); asıl hız işi aşağıda açık.
+- **Testler**: `fx-rates`, `auth-core`, `candles-archive`, `share-card`, `localize-pages` + takvim ve şema testleri.
+  Toplam 1304/1304. `PROJECT_OVERVIEW.md` güncellendi.
+
 ## 0. Önce
-- [ ] `git push` (master → Cloudflare Pages, birkaç dakikada canlı)
+- [x] `git push` (2026-12-02 gecesi yapıldı) → Cloudflare Pages panelinde deploy'un bittiğini kontrol et
 - [ ] Canlıda kontrol:
   - [ ] Google ile giriş: `/login?plan=yearly` → Google → `/settings?plan=yearly#panel-plan` açılıyor mu
   - [ ] `/register?next=partner` → Google → `/my-earnings#apply`
