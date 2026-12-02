@@ -70,7 +70,7 @@ const META = {
   },
   '/pricing': {
     tr: {
-      title: "Fiyatlar: Ücretsiz Plan ve Pro, ayda $8.25'ten | Wawe Journal",
+      title: "Fiyatlar: Ücretsiz Plan, Pro ayda $8.25'ten | Wawe Journal",
       description: "Wawe Journal fiyatları: işlem günlüğü, analiz, backtest ve prop firma takibi için ücretsiz Starter; Pro aylık $12 veya yıllık $99. Özellikleri karşılaştır.",
     },
     de: {
