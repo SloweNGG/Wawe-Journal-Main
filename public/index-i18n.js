@@ -10,6 +10,544 @@
     en: {
       // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
       pg: {
+        "tools": {
+          "crumb": "Tools",
+          "h1": "Free trading calculators",
+          "lead": "Size your trades, see what your risk does to your account and check your prop firm rules. Every calculator runs in your browser, with no sign-up and nothing stored.",
+          "items": {
+            "0": {
+              "name": "Position size calculator",
+              "desc": "Get your lot size for forex pairs and gold from account balance, risk per trade and stop loss. Rounded down so the real risk stays under your limit, with the profit and risk-reward at your take profit.",
+              "cta": "Open the position size calculator →"
+            },
+            "1": {
+              "name": "Risk of ruin calculator",
+              "desc": "See how likely a losing streak is to take your account to a drawdown limit, from your win rate, risk-reward and risk per trade. 10,000 simulated accounts, plus the deepest drawdown and longest losing streak to expect.",
+              "cta": "Open the risk of ruin calculator →"
+            },
+            "2": {
+              "name": "Prop firm drawdown calculator",
+              "desc": "See your daily loss limit, your static or trailing max drawdown level and how much you can still lose today. Presets for FTMO, FundedNext and FundingPips, or enter custom rules.",
+              "cta": "Open the drawdown calculator →"
+            },
+            "3": {
+              "name": "Challenge pass probability calculator",
+              "desc": "Enter your win rate, average win and loss, risk and trades per day. A Monte Carlo simulation estimates how often you pass and whether the daily loss or max drawdown ends the challenge.",
+              "cta": "Open the pass probability calculator →"
+            },
+            "4": {
+              "name": "Trading journal template",
+              "desc": "A free Excel and Google Sheets journal: log one row per trade and get win rate, profit factor, expectancy, max drawdown, R multiples and results per setup by formula. Imports into Wawe Journal as it is.",
+              "cta": "Download the template →"
+            }
+          },
+          "note": "Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
+          "rel": {
+            "tracker": "Prop firm rule tracker →",
+            "pricing": "Plans and pricing →"
+          },
+          "cta_h": "Track the real thing.",
+          "cta_p": "Log or sync your trades and Wawe Journal checks every prop firm rule for you, with the pass probability from your own results.",
+          "cta_btn": "Start for free"
+        },
+        "ps": {
+          "crumb": "Position size calculator",
+          "h1": "Position size calculator",
+          "lead": "Enter your balance, how much you want to risk and where your stop is. Get the lot size that loses exactly that much at the stop, for forex pairs and gold.",
+          "app_name": "Position Size Calculator",
+          "app_desc": "Free forex and gold position size calculator: lot size from account balance, risk per trade and stop loss, rounded down so the real risk stays under your limit.",
+          "form": {
+            "h": "Your trade",
+            "acct": "Account (USD)",
+            "balance": "Account balance",
+            "risk_mode": "Risk per trade",
+            "opt_pct": "% of balance",
+            "opt_usd": "Fixed $ amount",
+            "risk": "Risk (%)",
+            "instr_legend": "Instrument and stop",
+            "instr": "Instrument",
+            "rate": "Exchange rate",
+            "rate_hint": "Example rate. Enter the current one for an exact pip value.",
+            "custom": "Value of a 1-point move for 1 lot ($)",
+            "custom_hint": "Find it in your platform’s contract specification (tick value ÷ tick size).",
+            "stop": "Stop loss (pips)",
+            "tp": "Take profit (pips, optional)",
+            "unit_hint": "1 pip = 0.0001 on most pairs and 0.01 on JPY pairs."
+          },
+          "sym": {
+            "gold": "XAU/USD (gold, 100 oz)",
+            "silver": "XAG/USD (silver, 5,000 oz)",
+            "custom": "Other (enter the value per point)"
+          },
+          "out": {
+            "kpi": "Position size",
+            "sub": "Fill in your numbers to see the lot size.",
+            "risk_h": "Risk at the stop",
+            "target": "Risk you entered",
+            "pipval": "Value of 1 lot per pip",
+            "pos_pipval": "Value of this position per pip",
+            "units": "Units",
+            "tp_h": "At take profit",
+            "rr": "Risk : reward",
+            "be": "Win rate needed to break even",
+            "levels_h": "Same stop, other risk levels",
+            "th_risk": "Risk",
+            "th_usd": "$ at risk",
+            "th_lots": "Lots",
+            "disc": "A planning number, not investment advice. Spread, commission and slippage add to the real loss. Contract sizes and lot steps differ between brokers; check your order ticket."
+          },
+          "how_h": "One formula sizes every trade. <span class=\"dim\">Risk first, lots second.</span>",
+          "steps": {
+            "0": {
+              "t": "Decide the loss",
+              "d": "Pick how much of the account one trade may cost, for example 1%. On $10,000 that is $100. This number stays the same no matter how wide the stop is."
+            },
+            "1": {
+              "t": "Measure the stop",
+              "d": "Put the stop where the trade idea is wrong, then count the distance: 25 pips on EUR/USD, or $5.00 on gold. The stop comes from the chart, not from the lot size you would like to trade."
+            },
+            "2": {
+              "t": "Divide",
+              "d": "Lots = risk ÷ (stop distance × value of one lot per pip). $100 ÷ (25 × $10) = 0.40 lots. A wider stop gives a smaller position and the same $100 loss."
+            }
+          },
+          "pip": {
+            "h": "Pip value per standard lot, <span class=\"dim\">with a USD account.</span>",
+            "th_type": "Pair type",
+            "th_ex": "Example",
+            "th_pip": "1 pip",
+            "th_val": "Value per lot",
+            "r0_type": "Quote currency is USD",
+            "r0_pip": "0.0001",
+            "r0_val": "$10.00, always",
+            "r1_type": "Base currency is USD",
+            "r1_ex": "USD/JPY at 150",
+            "r1_pip": "0.01",
+            "r1_val": "1,000 JPY ÷ 150 = $6.67",
+            "r2_type": "Cross pair",
+            "r2_ex": "EUR/GBP, GBP/USD at 1.27",
+            "r2_pip": "0.0001",
+            "r2_val": "£10 × 1.27 = $12.70",
+            "r3_type": "Gold",
+            "r3_ex": "XAU/USD, 100 oz",
+            "r3_pip": "$0.01 move",
+            "r3_val": "$1 per $0.01, $100 per $1.00",
+            "note": "The exchange rates above are examples. Pip values on non-USD quotes move with the market, which is why the calculator asks for the current rate."
+          },
+          "faq_h": "Position size calculator questions",
+          "faq": {
+            "0": {
+              "q": "How do you calculate position size in forex?",
+              "a": "Position size = money you are willing to lose ÷ (stop loss in pips × pip value of one lot). With a $10,000 account, 1% risk and a 25-pip stop on EUR/USD: $100 ÷ (25 × $10) = 0.40 lots. The calculator does the same math for every pair and rounds down to the 0.01 lot step, so the real risk never goes above your limit."
+            },
+            "1": {
+              "q": "What is the pip value of one lot?",
+              "a": "One standard lot is 100,000 units of the base currency. When the quote currency is USD (EUR/USD, GBP/USD, AUD/USD) one pip of 0.0001 is worth exactly $10 per lot. When the quote currency is something else, the pip value changes with the exchange rate: on USD/JPY one pip (0.01) is 1,000 yen, which is about $6.67 when USD/JPY trades at 150. That is why the calculator asks for the current rate on those pairs."
+            },
+            "2": {
+              "q": "How much should I risk per trade?",
+              "a": "Many traders risk between 0.5% and 2% of the account on one trade. The smaller the risk, the longer a losing streak you can survive: at 1% risk, ten losses in a row cost about 10%; at 5% risk they cost about 40%. In a prop firm challenge the daily loss limit (often 5%) and max drawdown (often 10%) make small risk even more important. The risk of ruin calculator shows how the risk per trade changes your chance of hitting a drawdown limit."
+            },
+            "3": {
+              "q": "How is gold position size calculated?",
+              "a": "One lot of XAU/USD is usually 100 ounces, so a $1.00 move in the gold price is worth $100 per lot. Enter your stop as a price distance: a stop $5.00 away with $200 at risk gives $200 ÷ ($5 × $100) = 0.40 lots. Some brokers use a different contract size; check the contract specification in your platform and use “Other” if it differs."
+            },
+            "4": {
+              "q": "Why is my broker’s lot size slightly different?",
+              "a": "Brokers can use different contract sizes, minimum lot steps and exchange rates, and your account currency may not be USD. Commissions and spread also add to the real loss at the stop. Use the result as a planning number and check it against your platform’s order ticket."
+            }
+          },
+          "rel": {
+            "ror": "Risk of ruin calculator →",
+            "dd": "Prop firm drawdown calculator →",
+            "rr": "Risk-reward ratio explained →"
+          },
+          "cta_h": "Size it right, then see if it worked.",
+          "cta_p": "Wawe Journal shows your average win, average loss and max drawdown from every trade you log or sync, so you can see whether your sizing keeps your losses even. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "ror": {
+          "crumb": "Risk of ruin calculator",
+          "h1": "Risk of ruin calculator",
+          "lead": "How likely is a losing streak to take your account down to a level you can’t come back from? Enter your win rate, risk-reward and risk per trade. 10,000 simulated accounts answer.",
+          "app_name": "Risk of Ruin Calculator",
+          "app_desc": "Free Monte Carlo risk of ruin calculator for traders: the chance of hitting a drawdown limit from win rate, risk-reward and risk per trade.",
+          "form": {
+            "h": "Your strategy",
+            "edge": "Edge",
+            "wr": "Win rate (%)",
+            "rr": "Reward : risk (avg win ÷ avg loss)",
+            "risk_leg": "Risk",
+            "risk": "Risk per trade (%)",
+            "sizing": "Position sizing",
+            "sizing_compound": "% of current balance",
+            "sizing_fixed": "% of starting balance",
+            "ruin_leg": "Ruin",
+            "ruin": "Ruin at a drawdown of (%)",
+            "from": "Measured from",
+            "from_start": "Starting balance",
+            "from_peak": "Highest balance",
+            "n": "Number of trades",
+            "hint": "Use 10% from the starting balance to model a static prop firm max drawdown, or from the highest balance for a trailing one."
+          },
+          "out": {
+            "kpi": "Risk of ruin",
+            "kpi_sub": "Fill in your numbers to run the simulation.",
+            "edge_h": "Edge per trade",
+            "be": "Break-even win rate at this reward",
+            "exp": "Expected result per trade",
+            "after_h": "After all trades",
+            "median": "Median balance (start = 100%)",
+            "profit": "Accounts in profit",
+            "dd": "Median deepest drawdown",
+            "dd95": "Deepest drawdown, worst 5%",
+            "streak": "Median longest losing streak",
+            "streak95": "Longest losing streak, worst 5%",
+            "levels_h": "Same edge, other risk levels",
+            "th_risk": "Risk / trade",
+            "th_ror": "Risk of ruin",
+            "th_median": "Median balance",
+            "disc": "A simulation from the numbers you enter, not a forecast and not investment advice. Real trades vary in size and losses cluster, so real risk is usually higher."
+          },
+          "three": {
+            "h": "Three numbers decide your risk of ruin. <span class=\"dim\">Only one is fully in your control.</span>",
+            "items": {
+              "0": {
+                "t": "Win rate",
+                "d": "How often a trade ends in profit. It comes from your strategy and the market, and it drifts: a 50% strategy runs at 35% for weeks at a time."
+              },
+              "1": {
+                "t": "Reward : risk",
+                "d": "Your average win divided by your average loss. Together with the win rate it sets the edge: at 1.5 you break even at a 40% win rate, at 2.0 at 33%."
+              },
+              "2": {
+                "t": "Risk per trade",
+                "d": "The one number you choose before every trade. Halving it often cuts the risk of ruin by far more than half, because a ruin then needs a much longer losing streak."
+              }
+            }
+          },
+          "streak": {
+            "h": "Losing streaks are normal. <span class=\"dim\">Size for them.</span>",
+            "th": {
+              "0": "Losses in a row",
+              "1": "1% risk",
+              "2": "2% risk",
+              "3": "5% risk",
+              "4": "10% risk"
+            },
+            "rows": {
+              "0": {
+                "0": "−4.9%",
+                "1": "−9.6%",
+                "2": "−22.6%",
+                "3": "−41.0%"
+              },
+              "1": {
+                "0": "−9.6%",
+                "1": "−18.3%",
+                "2": "−40.1%",
+                "3": "−65.1%"
+              },
+              "2": {
+                "0": "−14.0%",
+                "1": "−26.1%",
+                "2": "−53.7%",
+                "3": "−79.4%"
+              }
+            },
+            "note": "Drawdown when each loss risks a percentage of the current balance. With a 45% win rate, a streak of 10 losses or more shows up in about four out of ten runs of 500 trades."
+          },
+          "faq_h": "Risk of ruin questions",
+          "faq": {
+            "0": {
+              "q": "What is risk of ruin in trading?",
+              "a": "Risk of ruin is the chance that a run of losses takes your account down to a level you can’t or won’t trade from: zero, half the account, or a prop firm’s max drawdown. It depends on three numbers: your win rate, how big your wins are compared with your losses (risk-reward), and how much of the account you risk on each trade."
+            },
+            "1": {
+              "q": "How does the calculator work?",
+              "a": "It runs a Monte Carlo simulation: 10,000 accounts each take your number of trades, and every trade is a win or a loss drawn at random with your win rate. A win adds your risk times the reward ratio, a loss takes away your risk. The risk of ruin is the share of accounts that touched the ruin level at any point. The random numbers come from a fixed seed, so the same inputs always give the same result."
+            },
+            "2": {
+              "q": "Can a strategy with a positive expectancy still be ruined?",
+              "a": "Yes. Expectancy tells you what happens on average over many trades, but you trade one sequence of trades, not the average. With a 50% win rate and 1.5R winners the expectancy is +0.25R per trade, yet risking 10% per trade about one account in five still loses half its balance within 500 trades before the edge shows. Lowering the risk per trade is the most direct way to lower the risk of ruin."
+            },
+            "3": {
+              "q": "What ruin level should I use for a prop firm challenge?",
+              "a": "Use the firm’s max drawdown: 10% for most two-step challenges. Pick “starting balance” for a static limit and “highest balance” for a trailing one. The daily loss limit is a separate rule; the prop firm pass probability calculator simulates both at once."
+            },
+            "4": {
+              "q": "Why are real results riskier than the calculator shows?",
+              "a": "The simulation gives every win the same size and every loss the same size, and treats trades as independent. Real trades vary in size, losses can be bigger than planned through slippage, and losing trades often come in clusters when the market changes. Treat the result as a lower bound for the real risk."
+            }
+          },
+          "rel": {
+            "0": "Position size calculator →",
+            "1": "Prop firm pass probability →",
+            "2": "Expectancy explained →"
+          },
+          "cta": {
+            "h": "Run it on your real numbers.",
+            "p": "Wawe Journal calculates your win rate, average win and loss and max drawdown from every trade you log or sync, so the inputs here come from facts, not hopes. Free to start.",
+            "btn": "Start for free"
+          }
+        },
+        "dd": {
+          "crumb": "Drawdown calculator",
+          "app_name": "Prop Firm Drawdown Calculator",
+          "app_desc": "Free calculator for prop firm daily loss limits and static or trailing max drawdown, with presets for FTMO, FundedNext and FundingPips challenges.",
+          "h1": "Prop firm drawdown calculator",
+          "lead": "Pick your firm, phase and account size, enter today’s numbers and see exactly where your daily loss limit and max drawdown sit, and how much you can still lose today before a rule breaks.",
+          "form_h": "Your challenge",
+          "today": "Today",
+          "equity": "Current equity (balance + open P&L)",
+          "daystart": "Balance at the start of today",
+          "peak": "Highest end-of-day balance so far",
+          "peak_hint": "Trailing drawdown follows your best daily close, not intraday highs.",
+          "kpi": "You can lose today",
+          "room_empty": "Fill in your numbers to see the room left before a rule breaks.",
+          "daily_h": "Daily loss limit",
+          "max_h": "Max drawdown",
+          "target_h": "Profit target",
+          "row": {
+            "limit": "Limit today",
+            "floor": "Equity must stay above",
+            "used": "Lost so far today",
+            "type": "Type",
+            "stop": "Stop level (account fails below)",
+            "dist": "Distance in % of start",
+            "next": "Stop tomorrow if today closes here",
+            "target_bal": "Target balance",
+            "target_left": "Still needed"
+          },
+          "disc": "An estimate for planning, not investment advice. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
+          "rules_h": "Two loss rules decide every challenge. <span class=\"dim\">Here is how each one is measured.</span>",
+          "rules": {
+            "0": {
+              "t": "Daily loss limit",
+              "d": "The most you may lose in one trading day, counted from the balance the day started with and usually checked on equity, so open trades count. The amount is either fixed from the starting balance (5% of $100,000 is $5,000 every day) or a share of the day’s starting balance, which grows after winning days. It resets at the firm’s daily reset."
+            },
+            "1": {
+              "t": "Max drawdown",
+              "d": "The lowest level your account may ever reach. With a 10% static limit on $100,000 the stop sits at $90,000 for the whole challenge. With a trailing limit the stop follows your best result, so profits you give back count against you."
+            }
+          },
+          "sv_h": "Static vs trailing drawdown, <span class=\"dim\">on a $100,000 account with a 10% limit.</span>",
+          "sv": {
+            "0": {
+              "t": "Static",
+              "d": "The stop is $90,000 from day one to the end. Making $4,000 and giving it back does not move it. You always know the worst-case number in advance."
+            },
+            "1": {
+              "t": "Trailing end of day",
+              "d": "The stop is your highest daily closing balance minus $10,000. Close a day at $104,000 and the stop rises to $94,000; it never moves down again. Intraday highs do not count, only the balance at the daily reset."
+            },
+            "2": {
+              "t": "Trailing with a lock",
+              "d": "Some firms stop trailing once the stop reaches the starting balance. After that your floor is $100,000 for good, which works like a static limit above break-even. Pick “The starting balance” under the rules to model it."
+            }
+          },
+          "sv_note": "The calculator moves a trailing stop only at the end of the day, the same way the Wawe Journal prop tracker does. If your firm trails intraday on equity, your real stop can be higher.",
+          "presets_h": "Preset rules <span class=\"dim\">used by the calculator.</span>",
+          "presets_lead": "These are the presets of the Wawe Journal prop tracker",
+          "last_checked": "last checked",
+          "presets_lead2": "Rules change; confirm the numbers with your firm. For any other firm, choose “Custom rules” and enter its limits.",
+          "th": {
+            "preset": "Preset",
+            "phase": "Phase",
+            "target": "Target",
+            "daily": "Daily loss",
+            "max": "Max loss",
+            "reset": "Daily reset"
+          },
+          "tbl": {
+            "of_start": "of starting balance",
+            "of_day_start": "of day-start balance",
+            "static": "static",
+            "trail": "trailing EOD",
+            "trail_lock": "trailing EOD, locks at start",
+            "server_time": "platform server time"
+          },
+          "pct": {
+            "1": "1%",
+            "2": "2%",
+            "3": "3%",
+            "4": "4%",
+            "5": "5%",
+            "6": "6%",
+            "7": "7%",
+            "8": "8%",
+            "9": "9%",
+            "10": "10%",
+            "12": "12%",
+            "15": "15%",
+            "20": "20%"
+          },
+          "tm_note": "Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.",
+          "faq_h": "Drawdown calculator questions",
+          "faq": {
+            "0": {
+              "q": "What is the difference between static and trailing drawdown?",
+              "a": "A static max drawdown is a fixed floor: on a $100,000 account with a 10% limit you fail if equity drops below $90,000, no matter how much you made before. A trailing end-of-day drawdown follows your highest closing balance: if your best day closed at $104,000 the floor moves up to $94,000 and never moves back down. Some firms stop the trailing floor once it reaches the starting balance."
+            },
+            "1": {
+              "q": "Is the daily loss limit measured on balance or equity?",
+              "a": "Most firms check the daily loss on equity, which includes open trades, against the balance the day started with. That is why this calculator asks for your current equity. The limit amount itself is either a fixed share of the starting balance (the FTMO preset uses 5% of $100,000 = $5,000 every day) or a share of the day’s starting balance (the FundingPips presets)."
+            },
+            "2": {
+              "q": "When does the daily loss limit reset?",
+              "a": "At the firm’s daily reset, usually midnight in the firm’s or the trading server’s time zone. The presets use midnight Prague time for FTMO, UTC+3 for FundingPips and your platform’s server time for FundedNext. The calculator shows the reset for the preset you pick."
+            },
+            "3": {
+              "q": "Do I need an account to use the calculator?",
+              "a": "No. The calculator runs in your browser and nothing you type is sent or stored. If you want the same numbers updated automatically from your trades, the Wawe Journal prop firm tracker calculates them from your journal with the same rule engine."
+            },
+            "4": {
+              "q": "Why could my firm’s dashboard show a different number?",
+              "a": "Firms differ in details such as commissions and swaps, intraday versus end-of-day trailing and the exact reset time, and they update their rules. Use the result as a planning number and confirm the limits with your firm. Rules change; confirm the numbers with your firm."
+            }
+          },
+          "rel": {
+            "pp": "Pass probability calculator →",
+            "tracker": "Prop firm rule tracker →",
+            "pricing": "Plans and pricing →"
+          },
+          "cta_h": "Let the journal do this math.",
+          "cta_p": "Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "pp": {
+          "crumb": "Pass probability",
+          "app_name": "Prop Firm Challenge Pass Probability Calculator",
+          "app_desc": "Free Monte Carlo calculator that estimates the chance to pass a prop firm challenge from win rate, average win and loss, risk per trade and trades per day.",
+          "h1": "Prop firm challenge pass probability calculator",
+          "lead": "Enter your win rate, average win and loss, risk and trades per day. A Monte Carlo simulation plays your challenge thousands of times and shows how often you pass, and which rule ends it when you don’t.",
+          "form_h": "Your challenge",
+          "trading": "Your trading",
+          "unit": "Enter wins and losses in",
+          "wr": "Win rate (%)",
+          "tpd": "Trades per day",
+          "win": "Average win (R)",
+          "loss": "Average loss (R)",
+          "risk": "Risk per trade (% of account)",
+          "risk_hint": "1R = $1,000 on this account.",
+          "kpi": "Pass probability",
+          "running": "Running the simulation…",
+          "stat": {
+            "daily": "<i class=\"tl-dot tl-c-daily\"></i>Fail by daily loss",
+            "max": "<i class=\"tl-dot tl-c-max\"></i>Fail by max drawdown",
+            "open": "Target not reached in time",
+            "days": "Median trading days to reach the target"
+          },
+          "risk_h": "Same trades, different risk",
+          "th": {
+            "risk": "Risk",
+            "pass": "Pass",
+            "daily": "Daily",
+            "max": "Max DD"
+          },
+          "row": {
+            "exp": "Expected result per trade",
+            "streak": "Losing trades in one day that break the daily limit",
+            "runs": "Simulated challenges"
+          },
+          "disc": "An estimate from a synthetic sample built from your inputs (240 trades with exactly your win rate and average win and loss), not a promise and not investment advice. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
+          "how_h": "How the simulation works <span class=\"dim\">in three steps.</span>",
+          "how": {
+            "0": {
+              "t": "A trade sample from your numbers",
+              "d": "Your win rate, average win and average loss become a sample of 240 trades. In R mode, 1R is your risk per trade as a share of the account; in $ mode you enter the amounts directly."
+            },
+            "1": {
+              "t": "Thousands of challenges",
+              "d": "The challenge is played 2,000 times per risk level. Each day places your trades per day, each trade drawn at random, and every rule is checked after every trade and at every daily close."
+            },
+            "2": {
+              "t": "How it ends",
+              "d": "Each run ends in a pass, a daily loss breach, a max drawdown breach, or no result inside the time window (the firm’s maximum trading days, or 60 trading days when there is no limit)."
+            }
+          },
+          "how_note": "The engine is the same one the Wawe Journal prop firm tracker and AI coach use on real trades. Once the target is reached a run counts as passed; any remaining minimum trading days are assumed to be completed with minimal trades.",
+          "odds_h": "What moves your odds <span class=\"dim\">the most.</span>",
+          "odds": {
+            "0": {
+              "t": "Risk per trade against the daily limit",
+              "d": "With 1% risk and a 5% daily limit you need six full losses in one day to fail. At 2.5% risk, three are enough. Most failed challenges are one bad day, not a bad month."
+            },
+            "1": {
+              "t": "Edge, not win rate alone",
+              "d": "A 40% win rate with 2R winners has a better expectancy than 60% with 0.5R winners. A negative expectancy rarely passes however small the risk; a positive one passes more often when the risk leaves room for losing streaks."
+            }
+          },
+          "faq_h": "Pass probability questions",
+          "faq": {
+            "0": {
+              "q": "How is the pass probability calculated?",
+              "a": "With a Monte Carlo simulation. The calculator plays the rest of the challenge 2,000 times for each risk level. Every simulated day places your number of trades, each one drawn at random from a trade sample, and checks the rules the way the Wawe Journal prop tracker does: daily loss on the running intraday result, static or end-of-day trailing max drawdown, profit target, maximum trading days and the consistency rule. The pass probability is the share of runs that reach the target without breaking a rule."
+            },
+            "1": {
+              "q": "Why does it use a synthetic trade sample?",
+              "a": "The simulator needs a list of trades. Here it builds 240 trades from your inputs: exactly your win rate, every win the size of your average win and every loss the size of your average loss, spread over your trades per day. Real trades vary in size and come in streaks, so real outcomes spread wider than this estimate. Inside Wawe Journal the same simulation runs on your own closed trades instead."
+            },
+            "2": {
+              "q": "Is the result a guarantee that I will pass?",
+              "a": "No. It is an estimate from the numbers you enter, not a promise and not investment advice. It assumes your win rate and trade sizes stay the same for the whole challenge, which rarely happens. Use it to compare risk settings and to see which rule is most likely to end the challenge."
+            },
+            "3": {
+              "q": "Why does a smaller risk per trade often pass more often?",
+              "a": "Because the daily loss limit and the max drawdown punish losing streaks, not average results. With a smaller risk it takes more losses in a row to break a limit, so more runs survive long enough to reach the target. The table under the result shows the same trades at 50%, 75%, 100% and 125% of your risk."
+            },
+            "4": {
+              "q": "Can I run it on my real trades?",
+              "a": "Yes. The Wawe Journal prop firm tracker runs the same simulation on the closed trades in your journal once a challenge has at least 20 trades, and shows the pass probability on your dashboard. Starting is free."
+            }
+          },
+          "rel": {
+            "dd": "Drawdown calculator →",
+            "tracker": "Prop firm rule tracker →",
+            "pricing": "Plans and pricing →"
+          },
+          "cta_h": "Run it on your real trades.",
+          "cta_p": "Wawe Journal’s prop firm tracker runs this simulation on your own closed trades and shows the result on your dashboard. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "propf": {
+          "legend": "Firm and account",
+          "firm": "Prop firm preset",
+          "custom": "Custom rules",
+          "phase": "Phase",
+          "size": "Account size",
+          "other": "Other amount",
+          "size_other": "Other account size ($)",
+          "rules": "Rules used",
+          "target": "Profit target (%)",
+          "daily": "Daily loss limit (%)",
+          "daily_base": "Daily limit is a % of",
+          "base_initial": "Starting balance (fixed amount)",
+          "base_day": "Today’s starting balance",
+          "max": "Max loss (%)",
+          "max_type": "Max loss type",
+          "static": "Static",
+          "trailing": "Trailing (end of day)",
+          "lock": "Trailing stop stops rising at",
+          "lock_none": "Never (keeps trailing)",
+          "lock_start": "The starting balance",
+          "min_days": "Min trading days",
+          "max_days": "Max trading days",
+          "consistency": "Consistency: best day max % of total profit",
+          "note": "Preset values come from Wawe Journal’s prop tracker. Rules change; confirm the numbers with your firm.",
+          "ph": {
+            "phase_1_challenge": "Phase 1 (Challenge)",
+            "phase_2_verification": "Phase 2 (Verification)",
+            "funded_ftmo_trader": "Funded (FTMO Trader)",
+            "phase_1_single_phase": "Phase 1 (Single Phase)",
+            "phase_1": "Phase 1",
+            "phase_2": "Phase 2",
+            "funded": "Funded",
+            "phase_1_student": "Phase 1 (Student)",
+            "phase_2_practitioner": "Phase 2 (Practitioner)",
+            "funded_master": "Funded (Master)"
+          }
+        },
         "pricing": {
           "crumb": "Pricing",
           "h1": "Simple pricing. Start free.",
@@ -1027,6 +1565,544 @@
     tr: {
       // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
       pg: {
+        "tools": {
+          "crumb": "Araçlar",
+          "h1": "Ücretsiz trading hesaplayıcıları",
+          "lead": "İşlem büyüklüğünü ayarla, riskinin hesabına ne yaptığını gör ve prop firma kurallarını kontrol et. Tüm hesaplayıcılar tarayıcında çalışır; kayıt gerekmez, hiçbir şey saklanmaz.",
+          "items": {
+            "0": {
+              "name": "Pozisyon büyüklüğü hesaplayıcı",
+              "desc": "Hesap bakiyen, işlem başına risk ve stop loss'tan forex pariteleri ve altın için lot büyüklüğünü hesapla. Sonuç aşağı yuvarlanır, böylece gerçek risk limitinin altında kalır; take profit'teki kâr ve risk/ödül oranı da gösterilir.",
+              "cta": "Pozisyon büyüklüğü hesaplayıcıyı aç →"
+            },
+            "1": {
+              "name": "Risk of ruin hesaplayıcı",
+              "desc": "Kazanma oranın, risk/ödül oranın ve işlem başına riskine göre bir kayıp serisinin hesabını drawdown limitine götürme olasılığını gör. 10.000 simüle hesap, üstüne beklemen gereken en derin drawdown ve en uzun kayıp serisi.",
+              "cta": "Risk of ruin hesaplayıcıyı aç →"
+            },
+            "2": {
+              "name": "Prop firma drawdown hesaplayıcı",
+              "desc": "Günlük kayıp limitini, statik ya da trailing max drawdown seviyeni ve bugün daha ne kadar kaybedebileceğini gör. FTMO, FundedNext ve FundingPips için hazır ayarlar var; istersen kendi kurallarını gir.",
+              "cta": "Drawdown hesaplayıcıyı aç →"
+            },
+            "3": {
+              "name": "Challenge geçme olasılığı hesaplayıcı",
+              "desc": "Kazanma oranını, ortalama kazanç ve kaybını, riskini ve günlük işlem sayını gir. Monte Carlo simülasyonu ne sıklıkla geçtiğini ve challenge'ı günlük kayıp limitinin mi yoksa max drawdown'un mu bitirdiğini tahmin eder.",
+              "cta": "Geçme olasılığı hesaplayıcıyı aç →"
+            },
+            "4": {
+              "name": "İşlem günlüğü şablonu",
+              "desc": "Ücretsiz Excel ve Google Sheets günlüğü: her işlem için bir satır gir; kazanma oranı, profit factor, beklenti (expectancy), max drawdown, R katları ve setup bazında sonuçlar formüllerle hesaplansın. Olduğu gibi Wawe Journal'a aktarılır.",
+              "cta": "Şablonu indir →"
+            }
+          },
+          "note": "Planlama için tahminlerdir, yatırım tavsiyesi değildir. Prop firma hesaplayıcıları, Wawe Journal prop takipçisiyle aynı kural motorunu kullanır. Firma adları sahiplerinin ticari markalarıdır; Wawe Journal bu firmalarla bağlantılı değildir ve onlar tarafından desteklenmez. Kurallar değişebilir; rakamları firmanla teyit et.",
+          "rel": {
+            "tracker": "Prop firma kural takipçisi →",
+            "pricing": "Planlar ve fiyatlar →"
+          },
+          "cta_h": "Şimdi gerçeğini takip et.",
+          "cta_p": "İşlemlerini kaydet ya da senkronla; Wawe Journal her prop firma kuralını senin için kontrol etsin ve geçme olasılığını kendi sonuçlarından hesaplasın.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "ps": {
+          "crumb": "Pozisyon büyüklüğü hesaplayıcı",
+          "h1": "Pozisyon büyüklüğü hesaplayıcı",
+          "lead": "Bakiyeni, ne kadar riske girmek istediğini ve stopunun nerede olduğunu gir. Forex pariteleri ve altın için, stopta tam olarak o kadar kaybettiren lot büyüklüğünü al.",
+          "app_name": "Pozisyon Büyüklüğü Hesaplayıcı",
+          "app_desc": "Ücretsiz forex ve altın pozisyon büyüklüğü hesaplama aracı: hesap bakiyesi, işlem başına risk ve stop loss'tan lot hesaplama; gerçek risk limitin altında kalsın diye aşağı yuvarlanır.",
+          "form": {
+            "h": "İşlemin",
+            "acct": "Hesap (USD)",
+            "balance": "Hesap bakiyesi",
+            "risk_mode": "İşlem başına risk",
+            "opt_pct": "Bakiyenin %'si",
+            "opt_usd": "Sabit $ tutar",
+            "risk": "Risk (%)",
+            "instr_legend": "Enstrüman ve stop",
+            "instr": "Enstrüman",
+            "rate": "Döviz kuru",
+            "rate_hint": "Örnek kur. Tam pip değeri için güncel kuru gir.",
+            "custom": "1 lot için 1 puanlık hareketin değeri ($)",
+            "custom_hint": "Platformundaki kontrat özelliklerinde bulabilirsin (tick değeri ÷ tick büyüklüğü).",
+            "stop": "Stop loss (pip)",
+            "tp": "Take profit (pip, isteğe bağlı)",
+            "unit_hint": "1 pip çoğu paritede 0,0001, JPY paritelerinde 0,01'dir."
+          },
+          "sym": {
+            "gold": "XAU/USD (altın, 100 ons)",
+            "silver": "XAG/USD (gümüş, 5.000 ons)",
+            "custom": "Diğer (puan başına değeri gir)"
+          },
+          "out": {
+            "kpi": "Pozisyon büyüklüğü",
+            "sub": "Lot büyüklüğünü görmek için rakamlarını gir.",
+            "risk_h": "Stoptaki risk",
+            "target": "Girdiğin risk",
+            "pipval": "1 lotun pip değeri",
+            "pos_pipval": "Bu pozisyonun pip değeri",
+            "units": "Birim",
+            "tp_h": "Take profit'te",
+            "rr": "Risk : ödül",
+            "be": "Başa baş için gereken kazanma oranı",
+            "levels_h": "Aynı stop, farklı risk seviyeleri",
+            "th_risk": "Risk oranı",
+            "th_usd": "Riskteki $",
+            "th_lots": "Lot",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. Spread, komisyon ve kayma (slippage) gerçek kaybı artırır. Kontrat büyüklükleri ve lot adımları brokerdan brokera değişir; emir penceresinden kontrol et."
+          },
+          "how_h": "Tek formül her işlemin büyüklüğünü belirler. <span class=\"dim\">Önce risk, sonra lot.</span>",
+          "steps": {
+            "0": {
+              "t": "Kaybı belirle",
+              "d": "Tek bir işlemin hesabına ne kadara mal olabileceğini seç, örneğin %1. $10.000'da bu $100 eder. Stop ne kadar geniş olursa olsun bu rakam değişmez."
+            },
+            "1": {
+              "t": "Stopu ölç",
+              "d": "Stopu işlem fikrinin yanlış çıktığı yere koy, sonra mesafeyi say: EUR/USD'de 25 pip ya da altında $5,00. Stop, açmak istediğin lot büyüklüğünden değil, grafikten gelir."
+            },
+            "2": {
+              "t": "Böl",
+              "d": "Lot = risk ÷ (stop mesafesi × 1 lotun pip değeri). $100 ÷ (25 × $10) = 0,40 lot. Daha geniş stop daha küçük pozisyon demektir; kayıp yine aynı $100 olur."
+            }
+          },
+          "pip": {
+            "h": "Standart lot başına pip değeri, <span class=\"dim\">USD hesapta.</span>",
+            "th_type": "Parite türü",
+            "th_ex": "Örnek",
+            "th_pip": "1 pip",
+            "th_val": "Lot başına değer",
+            "r0_type": "Kotasyon para birimi USD",
+            "r0_pip": "0,0001",
+            "r0_val": "$10,00, her zaman",
+            "r1_type": "Baz para birimi USD",
+            "r1_ex": "USD/JPY 150'de",
+            "r1_pip": "0,01",
+            "r1_val": "1.000 JPY ÷ 150 = $6,67",
+            "r2_type": "Çapraz parite",
+            "r2_ex": "EUR/GBP, GBP/USD 1,27'de",
+            "r2_pip": "0,0001",
+            "r2_val": "£10 × 1,27 = $12,70",
+            "r3_type": "Altın",
+            "r3_ex": "XAU/USD, 100 ons",
+            "r3_pip": "$0,01 hareket",
+            "r3_val": "$0,01 başına $1, $1,00 başına $100",
+            "note": "Yukarıdaki kurlar örnektir. Kotasyonu USD olmayan paritelerde pip değeri piyasayla birlikte değişir; hesaplayıcının güncel kuru sormasının nedeni bu."
+          },
+          "faq_h": "Pozisyon büyüklüğü hesaplama soruları",
+          "faq": {
+            "0": {
+              "q": "Forex'te pozisyon büyüklüğü nasıl hesaplanır?",
+              "a": "Pozisyon büyüklüğü = kaybetmeyi göze aldığın para ÷ (pip cinsinden stop loss × 1 lotun pip değeri). $10.000 hesap, %1 risk ve EUR/USD'de 25 pip stop ile: $100 ÷ (25 × $10) = 0,40 lot. Hesaplayıcı aynı hesabı her parite için yapar ve 0,01 lot adımına aşağı yuvarlar; böylece gerçek risk asla limitini aşmaz."
+            },
+            "1": {
+              "q": "1 lotun pip değeri nedir?",
+              "a": "Bir standart lot, baz para biriminden 100.000 birimdir. Kotasyon para birimi USD olduğunda (EUR/USD, GBP/USD, AUD/USD) 0,0001'lik bir pip lot başına tam $10 eder. Kotasyon para birimi başka bir şeyse pip değeri kurla birlikte değişir: USD/JPY'de bir pip (0,01) 1.000 yendir; USD/JPY 150'deyken bu yaklaşık $6,67 eder. Hesaplayıcının bu paritelerde güncel kuru sormasının nedeni bu."
+            },
+            "2": {
+              "q": "İşlem başına ne kadar risk almalıyım?",
+              "a": "Birçok trader tek bir işlemde hesabın %0,5 ile %2'si arasında risk alır. Risk ne kadar küçükse o kadar uzun bir kayıp serisine dayanabilirsin: %1 riskte üst üste on kayıp yaklaşık %10'a, %5 riskte ise yaklaşık %40'a mal olur. Prop firma challenge'ında günlük kayıp limiti (genelde %5) ve max drawdown (genelde %10) küçük riski daha da önemli kılar. Risk of ruin hesaplayıcı, işlem başına riskin bir drawdown limitine takılma ihtimalini nasıl değiştirdiğini gösterir."
+            },
+            "3": {
+              "q": "Altında pozisyon büyüklüğü nasıl hesaplanır?",
+              "a": "XAU/USD'de bir lot genellikle 100 onstur, yani altın fiyatındaki $1,00'lık bir hareket lot başına $100 eder. Stopunu fiyat farkı olarak gir: $5,00 uzaktaki bir stop ve $200 risk ile $200 ÷ ($5 × $100) = 0,40 lot. Bazı brokerlar farklı kontrat büyüklüğü kullanır; platformundaki kontrat özelliklerini kontrol et, farklıysa “Diğer” seçeneğini kullan."
+            },
+            "4": {
+              "q": "Brokerımdaki lot büyüklüğü neden biraz farklı?",
+              "a": "Brokerlar farklı kontrat büyüklükleri, minimum lot adımları ve döviz kurları kullanabilir; hesap para birimin de USD olmayabilir. Komisyon ve spread de stoptaki gerçek kaybı artırır. Sonucu planlama rakamı olarak kullan ve platformundaki emir penceresiyle karşılaştır."
+            }
+          },
+          "rel": {
+            "ror": "Risk of ruin hesaplayıcı →",
+            "dd": "Prop firma drawdown hesaplayıcı →",
+            "rr": "Risk/ödül oranı nedir? →"
+          },
+          "cta_h": "Doğru boyutlandır, sonra işe yarayıp yaramadığını gör.",
+          "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kazancını, ortalama kaybını ve max drawdown'unu gösterir; böylece lot büyüklüğünün kayıplarını dengede tutup tutmadığını görürsün. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "ror": {
+          "crumb": "İflas riski hesaplayıcı",
+          "h1": "İflas riski hesaplama (risk of ruin)",
+          "lead": "Bir kayıp serisinin hesabını geri dönemeyeceğin bir seviyeye indirme ihtimali ne kadar? Kazanma oranını, risk-ödül oranını ve işlem başına riskini gir; cevabı 10.000 simüle hesap versin.",
+          "app_name": "İflas Riski Hesaplayıcı (Risk of Ruin)",
+          "app_desc": "Trader’lar için ücretsiz Monte Carlo iflas riski hesaplayıcı: kazanma oranı, risk-ödül ve işlem başına riskten bir drawdown limitine ulaşma olasılığı.",
+          "form": {
+            "h": "Stratejin",
+            "edge": "Edge",
+            "wr": "Kazanma oranı (%)",
+            "rr": "Ödül : risk (ort. kazanç ÷ ort. kayıp)",
+            "risk_leg": "Risk",
+            "risk": "İşlem başına risk (%)",
+            "sizing": "Pozisyon büyüklüğü",
+            "sizing_compound": "Güncel bakiyenin %’si",
+            "sizing_fixed": "Başlangıç bakiyesinin %’si",
+            "ruin_leg": "İflas",
+            "ruin": "İflas sayılan drawdown (%)",
+            "from": "Referans bakiye",
+            "from_start": "Başlangıç bakiyesi",
+            "from_peak": "En yüksek bakiye",
+            "n": "İşlem sayısı",
+            "hint": "Statik bir prop firma maksimum drawdown’ını modellemek için başlangıç bakiyesinden %10 kullan; trailing drawdown için en yüksek bakiyeden."
+          },
+          "out": {
+            "kpi": "İflas riski",
+            "kpi_sub": "Simülasyonu çalıştırmak için rakamlarını gir.",
+            "edge_h": "İşlem başına edge",
+            "be": "Bu ödül oranında başa baş kazanma oranı",
+            "exp": "İşlem başına beklenen sonuç",
+            "after_h": "Tüm işlemlerden sonra",
+            "median": "Medyan bakiye (başlangıç = %100)",
+            "profit": "Kârda kalan hesaplar",
+            "dd": "Medyan en derin drawdown",
+            "dd95": "En derin drawdown, en kötü %5",
+            "streak": "Medyan en uzun kayıp serisi",
+            "streak95": "En uzun kayıp serisi, en kötü %5",
+            "levels_h": "Aynı edge, farklı risk seviyeleri",
+            "th_risk": "Risk / işlem",
+            "th_ror": "İflas riski",
+            "th_median": "Medyan bakiye",
+            "disc": "Girdiğin rakamlardan yapılan bir simülasyondur; tahmin ya da yatırım tavsiyesi değildir. Gerçek işlemlerin büyüklüğü değişir ve kayıplar art arda gelir, bu yüzden gerçek risk genelde daha yüksektir."
+          },
+          "three": {
+            "h": "İflas riskini üç sayı belirler. <span class=\"dim\">Yalnızca biri tamamen senin kontrolünde.</span>",
+            "items": {
+              "0": {
+                "t": "Kazanma oranı",
+                "d": "İşlemlerinin ne sıklıkla kârla kapandığı. Stratejinden ve piyasadan gelir ve sabit kalmaz: %50’lik bir strateji haftalarca %35’te gidebilir."
+              },
+              "1": {
+                "t": "Ödül : risk",
+                "d": "Ortalama kazancının ortalama kaybına bölümü. Kazanma oranıyla birlikte edge’i belirler: 1,5’te %40 kazanma oranında, 2,0’da %33’te başa baş olursun."
+              },
+              "2": {
+                "t": "İşlem başına risk",
+                "d": "Her işlemden önce kendin seçtiğin tek sayı. Onu yarıya indirmek iflas riskini çoğu zaman yarıdan çok daha fazla düşürür, çünkü iflas için artık çok daha uzun bir kayıp serisi gerekir."
+              }
+            }
+          },
+          "streak": {
+            "h": "Kayıp serileri normaldir. <span class=\"dim\">Pozisyonunu onlara göre ayarla.</span>",
+            "th": {
+              "0": "Art arda kayıp",
+              "1": "%1 risk",
+              "2": "%2 risk",
+              "3": "%5 risk",
+              "4": "%10 risk"
+            },
+            "rows": {
+              "0": {
+                "0": "−%4,9",
+                "1": "−%9,6",
+                "2": "−%22,6",
+                "3": "−%41,0"
+              },
+              "1": {
+                "0": "−%9,6",
+                "1": "−%18,3",
+                "2": "−%40,1",
+                "3": "−%65,1"
+              },
+              "2": {
+                "0": "−%14,0",
+                "1": "−%26,1",
+                "2": "−%53,7",
+                "3": "−%79,4"
+              }
+            },
+            "note": "Her kayıpta güncel bakiyenin belirli bir yüzdesi riske edildiğinde oluşan drawdown. %45 kazanma oranıyla, 500 işlemlik her on denemenin yaklaşık dördünde 10 veya daha uzun bir kayıp serisi görülür."
+          },
+          "faq_h": "İflas riski hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Trading’de iflas riski (risk of ruin) nedir?",
+              "a": "İflas riski, bir kayıp serisinin hesabını artık işlem yapamayacağın ya da yapmak istemeyeceğin bir seviyeye indirme olasılığıdır: sıfır, hesabın yarısı ya da bir prop firmanın maksimum drawdown’ı. Üç sayıya bağlıdır: kazanma oranın, kazançlarının kayıplarına göre ne kadar büyük olduğu (risk-ödül) ve her işlemde hesabının ne kadarını riske ettiğin."
+            },
+            "1": {
+              "q": "Hesaplayıcı nasıl çalışıyor?",
+              "a": "Bir Monte Carlo simülasyonu çalıştırır: 10.000 hesabın her biri senin girdiğin sayıda işlem yapar ve her işlem, kazanma oranına göre rastgele bir kazanç ya da kayıp olur. Kazanç, riskinin ödül oranıyla çarpımı kadar ekler; kayıp, riskin kadar götürür. İflas riski, herhangi bir anda iflas seviyesine değen hesapların payıdır. Rastgele sayılar sabit bir tohumdan (seed) gelir, bu yüzden aynı girdiler her zaman aynı sonucu verir."
+            },
+            "2": {
+              "q": "Pozitif beklentili bir strateji yine de iflas edebilir mi?",
+              "a": "Evet. Beklenti (expectancy), çok sayıda işlemde ortalamada ne olacağını söyler; ama sen ortalamayı değil, tek bir işlem dizisini yaşarsın. %50 kazanma oranı ve 1,5R kazançlarla beklenti işlem başına +0,25R’dir; yine de işlem başına %10 riskle, edge kendini göstermeden önce yaklaşık her beş hesaptan biri 500 işlem içinde bakiyesinin yarısını kaybeder. İşlem başına riski düşürmek, iflas riskini azaltmanın en doğrudan yoludur."
+            },
+            "3": {
+              "q": "Prop firma challenge’ı için hangi iflas seviyesini kullanmalıyım?",
+              "a": "Firmanın maksimum drawdown’ını kullan: çoğu iki aşamalı challenge’da %10. Statik limit için “başlangıç bakiyesi”, trailing limit için “en yüksek bakiye” seç. Günlük kayıp limiti ayrı bir kuraldır; prop firma geçme olasılığı hesaplayıcısı ikisini aynı anda simüle eder."
+            },
+            "4": {
+              "q": "Gerçek sonuçlar neden hesaplayıcının gösterdiğinden daha riskli?",
+              "a": "Simülasyon her kazancı aynı büyüklükte, her kaybı da aynı büyüklükte kabul eder ve işlemleri birbirinden bağımsız sayar. Gerçek işlemlerin büyüklüğü değişir, kayıplar slippage yüzünden planlanandan büyük olabilir ve piyasa değiştiğinde kaybeden işlemler çoğu zaman art arda gelir. Sonucu gerçek riskin alt sınırı olarak gör."
+            }
+          },
+          "rel": {
+            "0": "Pozisyon büyüklüğü hesaplayıcı →",
+            "1": "Prop firma geçme olasılığı →",
+            "2": "Expectancy (beklenti) nedir →"
+          },
+          "cta": {
+            "h": "Gerçek rakamlarınla dene.",
+            "p": "Wawe Journal, kaydettiğin ya da senkronize ettiğin her işlemden kazanma oranını, ortalama kazanç ve kaybını ve maksimum drawdown’ını hesaplar; böylece buradaki girdiler umutlardan değil, gerçeklerden gelir. Başlamak ücretsiz.",
+            "btn": "Ücretsiz başla"
+          }
+        },
+        "dd": {
+          "crumb": "Drawdown hesaplayıcı",
+          "app_name": "Prop Firma Drawdown Hesaplayıcı",
+          "app_desc": "Prop firma günlük kayıp limitleri ile statik ya da trailing max drawdown için ücretsiz hesaplayıcı; FTMO, FundedNext ve FundingPips challenge’ları için hazır ön ayarlarla.",
+          "h1": "Prop firma drawdown hesaplama",
+          "lead": "Firmanı, fazını ve hesap büyüklüğünü seç, bugünün rakamlarını gir; günlük kayıp limitinin ve max drawdown’ının tam olarak nerede olduğunu ve bir kural bozulmadan önce bugün daha ne kadar kaybedebileceğini gör.",
+          "form_h": "Challenge’ın",
+          "today": "Bugün",
+          "equity": "Güncel equity (bakiye + açık K/Z)",
+          "daystart": "Bugünün açılış bakiyesi",
+          "peak": "Şimdiye kadarki en yüksek gün sonu bakiyesi",
+          "peak_hint": "Trailing drawdown gün içi zirveleri değil, en iyi gün kapanışını takip eder.",
+          "kpi": "Bugün kaybedebileceğin",
+          "room_empty": "Bir kural bozulmadan önce ne kadar alanın kaldığını görmek için rakamlarını gir.",
+          "daily_h": "Günlük kayıp limiti",
+          "max_h": "Maksimum drawdown",
+          "target_h": "Kâr hedefi",
+          "row": {
+            "limit": "Bugünkü limit",
+            "floor": "Equity bu seviyenin üstünde kalmalı",
+            "used": "Bugün şu ana kadarki kayıp",
+            "type": "Tür",
+            "stop": "Stop seviyesi (altında hesap kaybedilir)",
+            "dist": "Mesafe (başlangıç bakiyesinin yüzdesi)",
+            "next": "Gün burada kapanırsa yarınki stop",
+            "target_bal": "Hedef bakiye",
+            "target_left": "Kalan"
+          },
+          "disc": "Planlama için bir tahmindir, yatırım tavsiyesi değildir. Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Kurallar değişebilir; rakamları firmanla teyit et.",
+          "rules_h": "Her challenge’ı iki kayıp kuralı belirler. <span class=\"dim\">İşte her birinin nasıl ölçüldüğü.</span>",
+          "rules": {
+            "0": {
+              "t": "Günlük kayıp limiti",
+              "d": "Bir işlem gününde kaybedebileceğin en yüksek tutar. Günün açılış bakiyesinden sayılır ve genellikle equity üzerinden kontrol edilir, yani açık işlemler de dahildir. Tutar ya başlangıç bakiyesine göre sabittir ($100.000 hesapta %5, her gün $5.000 eder) ya da günün açılış bakiyesinin bir payıdır ve kazançlı günlerden sonra büyür. Firmanın günlük sıfırlamasıyla yenilenir."
+            },
+            "1": {
+              "t": "Maksimum drawdown",
+              "d": "Hesabının inebileceği en düşük seviye. $100.000 hesapta %10 statik limitle stop, challenge boyunca $90.000’de durur. Trailing limitte stop en iyi sonucunu takip eder, yani geri verdiğin kâr da aleyhine sayılır."
+            }
+          },
+          "sv_h": "Statik ve trailing drawdown, <span class=\"dim\">%10 limitli $100.000 hesapta.</span>",
+          "sv": {
+            "0": {
+              "t": "Statik",
+              "d": "Stop ilk günden sona kadar $90.000’dir. $4.000 kazanıp geri vermek onu oynatmaz. En kötü senaryo rakamını her zaman önceden bilirsin."
+            },
+            "1": {
+              "t": "Gün sonu trailing",
+              "d": "Stop, en yüksek gün kapanış bakiyenin $10.000 altındadır. Bir günü $104.000’den kapatırsan stop $94.000’e çıkar ve bir daha aşağı inmez. Gün içi zirveler sayılmaz, yalnızca günlük sıfırlamadaki bakiye sayılır."
+            },
+            "2": {
+              "t": "Kilitli trailing",
+              "d": "Bazı firmalar, stop başlangıç bakiyesine ulaşınca trailing’i durdurur. Bundan sonra tabanın kalıcı olarak $100.000 olur; bu, başa baş noktasının üstünde statik bir limit gibi çalışır. Bunu modellemek için kurallarda “Başlangıç bakiyesi” seçeneğini seç."
+            }
+          },
+          "sv_note": "Hesaplayıcı trailing stop’u, Wawe Journal prop firma takibinde olduğu gibi yalnızca gün sonunda taşır. Firman gün içinde equity üzerinden trailing yapıyorsa gerçek stop’un daha yüksek olabilir.",
+          "presets_h": "Hesaplayıcının kullandığı <span class=\"dim\">hazır kurallar.</span>",
+          "presets_lead": "Bunlar Wawe Journal prop firma takibinin ön ayarları",
+          "last_checked": "son kontrol:",
+          "presets_lead2": "Kurallar değişebilir; rakamları firmanla teyit et. Başka bir firma için “Özel kurallar”ı seç ve limitlerini gir.",
+          "th": {
+            "preset": "Ön ayar",
+            "phase": "Faz",
+            "target": "Hedef",
+            "daily": "Günlük kayıp",
+            "max": "Maks. kayıp",
+            "reset": "Günlük sıfırlama"
+          },
+          "tbl": {
+            "of_start": "başlangıç bakiyesinden",
+            "of_day_start": "gün başı bakiyesinden",
+            "static": "statik",
+            "trail": "gün sonu trailing",
+            "trail_lock": "gün sonu trailing, başlangıçta kilitlenir",
+            "server_time": "platform sunucu saati"
+          },
+          "pct": {
+            "1": "%1",
+            "2": "%2",
+            "3": "%3",
+            "4": "%4",
+            "5": "%5",
+            "6": "%6",
+            "7": "%7",
+            "8": "%8",
+            "9": "%9",
+            "10": "%10",
+            "12": "%12",
+            "15": "%15",
+            "20": "%20"
+          },
+          "tm_note": "Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.",
+          "faq_h": "Drawdown hesaplayıcı hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Statik ve trailing drawdown arasındaki fark nedir?",
+              "a": "Statik max drawdown sabit bir tabandır: %10 limitli $100.000 hesapta, daha önce ne kadar kazanmış olursan ol, equity $90.000’in altına düşerse challenge’ı kaybedersin. Gün sonu trailing drawdown ise en yüksek kapanış bakiyeni takip eder: en iyi günün $104.000’de kapandıysa taban $94.000’e çıkar ve bir daha aşağı inmez. Bazı firmalar trailing tabanı başlangıç bakiyesine ulaşınca durdurur."
+            },
+            "1": {
+              "q": "Günlük kayıp limiti bakiyeye mi, equity’ye mi göre ölçülür?",
+              "a": "Çoğu firma günlük kaybı, açık işlemleri de içeren equity üzerinden ve günün açılış bakiyesine göre kontrol eder. Bu yüzden hesaplayıcı güncel equity’ni sorar. Limit tutarının kendisi ya başlangıç bakiyesinin sabit bir payıdır (FTMO ön ayarı her gün $100.000’in %5’ini, yani $5.000 kullanır) ya da günün açılış bakiyesinin bir payıdır (FundingPips ön ayarları)."
+            },
+            "2": {
+              "q": "Günlük kayıp limiti ne zaman sıfırlanır?",
+              "a": "Firmanın günlük sıfırlamasında; bu genellikle firmanın ya da işlem sunucusunun saat dilimine göre gece yarısıdır. Ön ayarlar FTMO için Prag saatiyle gece yarısını, FundingPips için UTC+3’ü, FundedNext için de platformunun sunucu saatini kullanır. Hesaplayıcı, seçtiğin ön ayarın sıfırlama saatini gösterir."
+            },
+            "3": {
+              "q": "Hesaplayıcıyı kullanmak için hesap gerekiyor mu?",
+              "a": "Hayır. Hesaplayıcı tarayıcında çalışır; yazdığın hiçbir şey gönderilmez ya da saklanmaz. Aynı rakamların işlemlerinden otomatik güncellenmesini istiyorsan Wawe Journal prop firma takibi bunları aynı kural motoruyla günlüğünden hesaplar."
+            },
+            "4": {
+              "q": "Firmamın panelinde neden farklı bir rakam görünebilir?",
+              "a": "Firmalar komisyon ve swap, gün içi ya da gün sonu trailing ve tam sıfırlama saati gibi ayrıntılarda farklılaşır ve kurallarını günceller. Sonucu bir planlama rakamı olarak kullan ve limitleri firmanla teyit et. Kurallar değişebilir; rakamları firmanla teyit et."
+            }
+          },
+          "rel": {
+            "pp": "Challenge geçme olasılığı hesaplayıcı →",
+            "tracker": "Prop firma kural takipçisi →",
+            "pricing": "Planlar ve fiyatlar →"
+          },
+          "cta_h": "Bu hesabı günlüğüne bırak.",
+          "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemden günlük kaybını ve drawdown’ını yeniden hesaplar. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "pp": {
+          "crumb": "Geçme olasılığı",
+          "app_name": "Prop Firma Challenge Geçme Olasılığı Hesaplayıcı",
+          "app_desc": "Kazanma oranı, ortalama kazanç ve kayıp, işlem başına risk ve günlük işlem sayısından prop firma challenge’ını geçme şansını tahmin eden ücretsiz Monte Carlo hesaplayıcı.",
+          "h1": "Prop firma challenge geçme olasılığı hesaplayıcı",
+          "lead": "Kazanma oranını, ortalama kazanç ve kaybını, riskini ve günlük işlem sayını gir. Monte Carlo simülasyonu challenge’ını binlerce kez oynatır; ne sıklıkla geçtiğini ve geçemediğinde challenge’ı hangi kuralın bitirdiğini gösterir.",
+          "form_h": "Challenge’ın",
+          "trading": "İşlemlerin",
+          "unit": "Kazanç ve kayıpları şu birimde gir",
+          "wr": "Kazanma oranı (%)",
+          "tpd": "Günlük işlem sayısı",
+          "win": "Ortalama kazanç (R)",
+          "loss": "Ortalama kayıp (R)",
+          "risk": "İşlem başına risk (hesabın yüzdesi)",
+          "risk_hint": "Bu hesapta 1R = $1.000.",
+          "kpi": "Geçme olasılığı",
+          "running": "Simülasyon çalışıyor…",
+          "stat": {
+            "daily": "<i class=\"tl-dot tl-c-daily\"></i>Günlük kayıptan elenme",
+            "max": "<i class=\"tl-dot tl-c-max\"></i>Max drawdown’dan elenme",
+            "open": "Hedefe zamanında ulaşılamadı",
+            "days": "Hedefe ulaşmak için medyan işlem günü"
+          },
+          "risk_h": "Aynı işlemler, farklı risk",
+          "th": {
+            "risk": "Risk",
+            "pass": "Geçme",
+            "daily": "Günlük",
+            "max": "Maks. DD"
+          },
+          "row": {
+            "exp": "İşlem başına beklenen sonuç",
+            "streak": "Günlük limiti bozan, aynı gündeki kayıplı işlem sayısı",
+            "runs": "Simüle edilen challenge’lar"
+          },
+          "disc": "Girdilerinden oluşturulan sentetik bir örneğe dayalı bir tahmindir (tam olarak senin kazanma oranın, ortalama kazancın ve kaybınla 240 işlem); söz değildir, yatırım tavsiyesi de değildir. Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Kurallar değişebilir; rakamları firmanla teyit et.",
+          "how_h": "Simülasyon nasıl çalışır? <span class=\"dim\">Üç adımda.</span>",
+          "how": {
+            "0": {
+              "t": "Rakamlarından bir işlem örneği",
+              "d": "Kazanma oranın, ortalama kazancın ve ortalama kaybın 240 işlemlik bir örneğe dönüşür. R modunda 1R, hesabının yüzdesi olarak işlem başına riskindir; $ modunda tutarları doğrudan girersin."
+            },
+            "1": {
+              "t": "Binlerce challenge",
+              "d": "Challenge her risk seviyesi için 2.000 kez oynanır. Her gün, günlük işlem sayın kadar işlem açılır, her işlem rastgele seçilir ve her kural her işlemden sonra ve her gün kapanışında kontrol edilir."
+            },
+            "2": {
+              "t": "Nasıl biter?",
+              "d": "Her deneme ya geçmeyle, ya günlük kayıp ihlaliyle, ya max drawdown ihlaliyle ya da süre içinde sonuçsuz biter (süre, firmanın maksimum işlem günüdür; limit yoksa 60 işlem günü)."
+            }
+          },
+          "how_note": "Motor, Wawe Journal prop firma takibinin ve AI koçun gerçek işlemlerde kullandığı motorun aynısıdır. Hedefe ulaşıldığında deneme geçmiş sayılır; kalan minimum işlem günlerinin minimal işlemlerle tamamlandığı varsayılır.",
+          "odds_h": "Şansını en çok <span class=\"dim\">ne etkiler?</span>",
+          "odds": {
+            "0": {
+              "t": "Günlük limite karşı işlem başına risk",
+              "d": "%1 risk ve %5 günlük limitle elenmen için bir günde altı tam kayıp gerekir. %2,5 riskte üçü yeter. Kaybedilen challenge’ların çoğu kötü bir ay değil, tek bir kötü gündür."
+            },
+            "1": {
+              "t": "Yalnızca kazanma oranı değil, edge",
+              "d": "2R kazançlarla %40 kazanma oranı, 0,5R kazançlarla %60’tan daha iyi bir beklentiye sahiptir. Negatif beklenti, risk ne kadar küçük olursa olsun nadiren geçer; pozitif beklenti ise risk kayıp serilerine yer bıraktığında daha sık geçer."
+            }
+          },
+          "faq_h": "Geçme olasılığı hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Challenge geçme olasılığı nasıl hesaplanır?",
+              "a": "Monte Carlo simülasyonuyla. Hesaplayıcı, challenge’ın kalanını her risk seviyesi için 2.000 kez oynatır. Simüle edilen her günde, her biri bir işlem örneğinden rastgele seçilen günlük işlem sayın kadar işlem açılır ve kurallar Wawe Journal prop firma takibindeki gibi kontrol edilir: gün içi anlık sonuca göre günlük kayıp, statik ya da gün sonu trailing max drawdown, kâr hedefi, maksimum işlem günü ve tutarlılık kuralı. Geçme olasılığı, hiçbir kuralı bozmadan hedefe ulaşan denemelerin oranıdır."
+            },
+            "1": {
+              "q": "Neden sentetik bir işlem örneği kullanılıyor?",
+              "a": "Simülatörün bir işlem listesine ihtiyacı var. Burada girdilerinden 240 işlem oluşturur: tam olarak senin kazanma oranınla, her kazanç ortalama kazancın, her kayıp ortalama kaybın büyüklüğünde ve günlük işlem sayına dağıtılmış olarak. Gerçek işlemlerin büyüklüğü değişir ve seriler halinde gelir, bu yüzden gerçek sonuçlar bu tahminden daha geniş dağılır. Wawe Journal’ın içinde aynı simülasyon bunun yerine kendi kapanmış işlemlerinle çalışır."
+            },
+            "2": {
+              "q": "Sonuç, geçeceğimin garantisi mi?",
+              "a": "Hayır. Girdiğin rakamlara dayalı bir tahmindir; söz değildir, yatırım tavsiyesi de değildir. Kazanma oranının ve işlem büyüklüklerinin challenge boyunca aynı kaldığını varsayar, ki bu nadiren olur. Risk ayarlarını karşılaştırmak ve challenge’ı büyük ihtimalle hangi kuralın bitireceğini görmek için kullan."
+            },
+            "3": {
+              "q": "İşlem başına daha küçük risk neden çoğu zaman daha sık geçer?",
+              "a": "Çünkü günlük kayıp limiti ve max drawdown ortalama sonuçları değil, kayıp serilerini cezalandırır. Daha küçük riskle bir limiti bozmak için arka arkaya daha fazla kayıp gerekir; böylece daha fazla deneme hedefe ulaşacak kadar hayatta kalır. Sonucun altındaki tablo aynı işlemleri riskinin %50, %75, %100 ve %125’iyle gösterir."
+            },
+            "4": {
+              "q": "Bunu gerçek işlemlerimle çalıştırabilir miyim?",
+              "a": "Evet. Bir challenge’da en az 20 işlem olduğunda Wawe Journal prop firma takibi aynı simülasyonu günlüğündeki kapanmış işlemlerle çalıştırır ve geçme olasılığını panelinde gösterir. Başlamak ücretsiz."
+            }
+          },
+          "rel": {
+            "dd": "Drawdown hesaplayıcı →",
+            "tracker": "Prop firma kural takipçisi →",
+            "pricing": "Planlar ve fiyatlar →"
+          },
+          "cta_h": "Gerçek işlemlerinle çalıştır.",
+          "cta_p": "Wawe Journal’ın prop firma takibi bu simülasyonu kendi kapanmış işlemlerinle çalıştırır ve sonucu panelinde gösterir. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "propf": {
+          "legend": "Firma ve hesap",
+          "firm": "Prop firma ön ayarı",
+          "custom": "Özel kurallar",
+          "phase": "Faz",
+          "size": "Hesap büyüklüğü",
+          "other": "Başka tutar",
+          "size_other": "Başka hesap büyüklüğü ($)",
+          "rules": "Kullanılan kurallar",
+          "target": "Kâr hedefi (%)",
+          "daily": "Günlük kayıp limiti (%)",
+          "daily_base": "Günlük limitin baz aldığı bakiye",
+          "base_initial": "Başlangıç bakiyesi (sabit tutar)",
+          "base_day": "Bugünün açılış bakiyesi",
+          "max": "Maksimum kayıp (%)",
+          "max_type": "Maksimum kayıp türü",
+          "static": "Statik",
+          "trailing": "Trailing (gün sonu)",
+          "lock": "Trailing stop’un yükselmeyi bıraktığı seviye",
+          "lock_none": "Hiçbir zaman (takip etmeye devam eder)",
+          "lock_start": "Başlangıç bakiyesi",
+          "min_days": "Min. işlem günü",
+          "max_days": "Maks. işlem günü",
+          "consistency": "Tutarlılık: en iyi günün toplam kârdaki maks. payı (%)",
+          "note": "Ön ayar değerleri Wawe Journal’ın prop firma takibinden gelir. Kurallar değişebilir; rakamları firmanla teyit et.",
+          "ph": {
+            "phase_1_challenge": "Faz 1 (Challenge)",
+            "phase_2_verification": "Faz 2 (Verification)",
+            "funded_ftmo_trader": "Fonlu hesap (FTMO Trader)",
+            "phase_1_single_phase": "Faz 1 (Tek Faz)",
+            "phase_1": "Faz 1",
+            "phase_2": "Faz 2",
+            "funded": "Fonlu hesap",
+            "phase_1_student": "Faz 1 (Student)",
+            "phase_2_practitioner": "Faz 2 (Practitioner)",
+            "funded_master": "Fonlu hesap (Master)"
+          }
+        },
         "pricing": {
           "crumb": "Fiyatlandırma",
           "h1": "Basit fiyatlandırma. Ücretsiz başla.",
@@ -2039,6 +3115,544 @@
     de: {
       // Pazarlama sayfaları (/pricing, /prop-firm-tracker, /backtesting, /ai-trading-coach, /affiliate): scripts/localize.mjs
       pg: {
+        "tools": {
+          "crumb": "Trading-Tools",
+          "h1": "Kostenlose Trading-Rechner",
+          "lead": "Berechne deine Positionsgröße, sieh, was dein Risiko mit deinem Konto macht, und prüfe die Regeln deiner Prop-Firm. Jeder Rechner läuft in deinem Browser – ohne Anmeldung, es wird nichts gespeichert.",
+          "items": {
+            "0": {
+              "name": "Positionsgrößenrechner",
+              "desc": "Berechne deine Lotgröße für Forex-Paare und Gold aus Kontostand, Risiko pro Trade und Stop Loss. Abgerundet, damit dein echtes Risiko unter deinem Limit bleibt – plus Gewinn und CRV am Take Profit.",
+              "cta": "Positionsgrößenrechner öffnen →"
+            },
+            "1": {
+              "name": "Risk-of-Ruin-Rechner",
+              "desc": "Sieh, wie wahrscheinlich eine Verlustserie dein Konto bis an ein Drawdown-Limit bringt – anhand von Trefferquote, CRV und Risiko pro Trade. 10.000 simulierte Konten, dazu der tiefste Drawdown und die längste Verlustserie, mit denen du rechnen musst.",
+              "cta": "Risk-of-Ruin-Rechner öffnen →"
+            },
+            "2": {
+              "name": "Prop-Firm-Drawdown-Rechner",
+              "desc": "Sieh dein tägliches Verlustlimit, dein statisches oder trailing Max-Drawdown-Level und wie viel du heute noch verlieren darfst. Voreinstellungen für FTMO, FundedNext und FundingPips oder eigene Regeln.",
+              "cta": "Drawdown-Rechner öffnen →"
+            },
+            "3": {
+              "name": "Rechner für die Bestehensquote der Challenge",
+              "desc": "Gib Trefferquote, durchschnittlichen Gewinn und Verlust, Risiko und Trades pro Tag ein. Eine Monte-Carlo-Simulation schätzt, wie oft du bestehst und ob das Tagesverlustlimit oder der Max Drawdown die Challenge beendet.",
+              "cta": "Bestehensquote berechnen →"
+            },
+            "4": {
+              "name": "Trading-Journal-Vorlage",
+              "desc": "Ein kostenloses Journal für Excel und Google Sheets: eine Zeile pro Trade, und Formeln liefern Trefferquote, Profit Factor, Erwartungswert, Max Drawdown, R-Multiples und Ergebnisse pro Setup. Lässt sich unverändert in Wawe Journal importieren.",
+              "cta": "Vorlage herunterladen →"
+            }
+          },
+          "note": "Schätzungen zur Planung, keine Anlageberatung. Die Prop-Firm-Rechner nutzen dieselbe Regel-Engine wie der Prop-Tracker von Wawe Journal. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln ändern sich; prüf die Zahlen bei deiner Firm nach.",
+          "rel": {
+            "tracker": "Prop-Firm-Regel-Tracker →",
+            "pricing": "Pläne und Preise →"
+          },
+          "cta_h": "Jetzt den Ernstfall tracken.",
+          "cta_p": "Erfasse oder synchronisiere deine Trades, und Wawe Journal prüft jede Prop-Firm-Regel für dich – mit der Bestehenswahrscheinlichkeit aus deinen eigenen Ergebnissen.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "ps": {
+          "crumb": "Positionsgrößenrechner",
+          "h1": "Positionsgrößenrechner",
+          "lead": "Gib deinen Kontostand ein, wie viel du riskieren willst und wo dein Stop liegt. Du bekommst die Lotgröße, mit der du am Stop genau diesen Betrag verlierst – für Forex-Paare und Gold.",
+          "app_name": "Positionsgrößenrechner",
+          "app_desc": "Kostenloser Positionsgrößenrechner für Forex und Gold: Lotgröße aus Kontostand, Risiko pro Trade und Stop Loss berechnen, abgerundet, damit dein echtes Risiko unter dem Limit bleibt.",
+          "form": {
+            "h": "Dein Trade",
+            "acct": "Konto (USD)",
+            "balance": "Kontostand",
+            "risk_mode": "Risiko pro Trade",
+            "opt_pct": "% vom Kontostand",
+            "opt_usd": "Fester $-Betrag",
+            "risk": "Risiko (%)",
+            "instr_legend": "Instrument und Stop",
+            "instr": "Handelsinstrument",
+            "rate": "Wechselkurs",
+            "rate_hint": "Beispielkurs. Gib den aktuellen Kurs ein, um den exakten Pip-Wert zu erhalten.",
+            "custom": "Wert einer Bewegung um 1 Punkt für 1 Lot ($)",
+            "custom_hint": "Du findest ihn in der Kontraktspezifikation deiner Plattform (Tick-Wert ÷ Tick-Größe).",
+            "stop": "Stop Loss (Pips)",
+            "tp": "Take Profit (Pips, optional)",
+            "unit_hint": "1 Pip = 0,0001 bei den meisten Paaren und 0,01 bei JPY-Paaren."
+          },
+          "sym": {
+            "gold": "XAU/USD (Gold, 100 oz)",
+            "silver": "XAG/USD (Silber, 5.000 oz)",
+            "custom": "Sonstiges (Wert pro Punkt eingeben)"
+          },
+          "out": {
+            "kpi": "Positionsgröße",
+            "sub": "Gib deine Zahlen ein, um die Lotgröße zu sehen.",
+            "risk_h": "Risiko am Stop",
+            "target": "Dein eingegebenes Risiko",
+            "pipval": "Wert von 1 Lot pro Pip",
+            "pos_pipval": "Wert dieser Position pro Pip",
+            "units": "Einheiten",
+            "tp_h": "Am Take Profit",
+            "rr": "Risiko : Rendite",
+            "be": "Nötige Trefferquote für Break-even",
+            "levels_h": "Gleicher Stop, andere Risikostufen",
+            "th_risk": "Risiko",
+            "th_usd": "$ im Risiko",
+            "th_lots": "Lotgröße",
+            "disc": "Ein Planungswert, keine Anlageberatung. Spread, Kommission und Slippage erhöhen den echten Verlust. Kontraktgrößen und Lot-Schritte unterscheiden sich je nach Broker; prüf dein Orderticket."
+          },
+          "how_h": "Eine Formel für jeden Trade. <span class=\"dim\">Erst das Risiko, dann die Lots.</span>",
+          "steps": {
+            "0": {
+              "t": "Verlust festlegen",
+              "d": "Leg fest, wie viel vom Konto ein Trade kosten darf, zum Beispiel 1 %. Bei 10.000 $ sind das 100 $. Diese Zahl bleibt gleich, egal wie weit der Stop entfernt ist."
+            },
+            "1": {
+              "t": "Stop messen",
+              "d": "Setz den Stop dorthin, wo deine Trade-Idee falsch ist, und miss dann den Abstand: 25 Pips bei EUR/USD oder 5,00 $ bei Gold. Der Stop kommt aus dem Chart, nicht aus der Lotgröße, die du gern handeln würdest."
+            },
+            "2": {
+              "t": "Teilen",
+              "d": "Lots = Risiko ÷ (Stop-Abstand × Wert von einem Lot pro Pip). 100 $ ÷ (25 × 10 $) = 0,40 Lots. Ein weiterer Stop ergibt eine kleinere Position und denselben Verlust von 100 $."
+            }
+          },
+          "pip": {
+            "h": "Pip-Wert pro Standard-Lot, <span class=\"dim\">bei einem USD-Konto.</span>",
+            "th_type": "Paar-Typ",
+            "th_ex": "Beispiel",
+            "th_pip": "1 Pip",
+            "th_val": "Wert pro Lot",
+            "r0_type": "Quotewährung ist USD",
+            "r0_pip": "0,0001",
+            "r0_val": "10,00 $, immer",
+            "r1_type": "Basiswährung ist USD",
+            "r1_ex": "USD/JPY bei 150",
+            "r1_pip": "0,01",
+            "r1_val": "1.000 JPY ÷ 150 = 6,67 $",
+            "r2_type": "Cross-Paar",
+            "r2_ex": "EUR/GBP, GBP/USD bei 1,27",
+            "r2_pip": "0,0001",
+            "r2_val": "10 £ × 1,27 = 12,70 $",
+            "r3_type": "Gold (XAU)",
+            "r3_ex": "XAU/USD, 100 Unzen",
+            "r3_pip": "Bewegung um 0,01 $",
+            "r3_val": "1 $ pro 0,01 $, 100 $ pro 1,00 $",
+            "note": "Die Wechselkurse oben sind Beispiele. Bei Paaren, die nicht in USD notieren, bewegt sich der Pip-Wert mit dem Markt – deshalb fragt der Rechner nach dem aktuellen Kurs."
+          },
+          "faq_h": "Fragen zum Positionsgrößenrechner",
+          "faq": {
+            "0": {
+              "q": "Wie berechnet man die Positionsgröße im Forex-Handel?",
+              "a": "Positionsgröße = Betrag, den du bereit bist zu verlieren ÷ (Stop Loss in Pips × Pip-Wert von einem Lot). Bei einem Konto mit 10.000 $, 1 % Risiko und 25 Pips Stop auf EUR/USD: 100 $ ÷ (25 × 10 $) = 0,40 Lots. Der Rechner macht dieselbe Rechnung für jedes Paar und rundet auf den 0,01-Lot-Schritt ab, damit das echte Risiko nie über deinem Limit liegt."
+            },
+            "1": {
+              "q": "Wie hoch ist der Pip-Wert von einem Lot?",
+              "a": "Ein Standard-Lot sind 100.000 Einheiten der Basiswährung. Ist die Quotewährung USD (EUR/USD, GBP/USD, AUD/USD), ist ein Pip von 0,0001 genau 10 $ pro Lot wert. Bei einer anderen Quotewährung ändert sich der Pip-Wert mit dem Wechselkurs: Bei USD/JPY ist ein Pip (0,01) 1.000 Yen wert, also etwa 6,67 $, wenn USD/JPY bei 150 steht. Deshalb fragt der Rechner bei diesen Paaren nach dem aktuellen Kurs."
+            },
+            "2": {
+              "q": "Wie viel sollte ich pro Trade riskieren?",
+              "a": "Viele Trader riskieren zwischen 0,5 % und 2 % des Kontos pro Trade. Je kleiner das Risiko, desto längere Verlustserien hältst du aus: Bei 1 % Risiko kosten zehn Verluste in Folge etwa 10 %, bei 5 % Risiko etwa 40 %. In einer Prop-Firm-Challenge machen das Tagesverlustlimit (oft 5 %) und der Max Drawdown (oft 10 %) ein kleines Risiko noch wichtiger. Der Risk-of-Ruin-Rechner zeigt, wie das Risiko pro Trade deine Chance verändert, ein Drawdown-Limit zu erreichen."
+            },
+            "3": {
+              "q": "Wie berechnet man die Positionsgröße bei Gold?",
+              "a": "Ein Lot XAU/USD sind meist 100 Unzen, eine Bewegung des Goldpreises um 1,00 $ ist also 100 $ pro Lot wert. Gib deinen Stop als Preisabstand ein: Ein Stop 5,00 $ entfernt mit 200 $ Risiko ergibt 200 $ ÷ (5 $ × 100 $) = 0,40 Lots. Manche Broker nutzen eine andere Kontraktgröße; prüf die Kontraktspezifikation in deiner Plattform und wähle „Sonstiges“, wenn sie abweicht."
+            },
+            "4": {
+              "q": "Warum ist die Lotgröße bei meinem Broker etwas anders?",
+              "a": "Broker können unterschiedliche Kontraktgrößen, minimale Lot-Schritte und Wechselkurse verwenden, und deine Kontowährung ist vielleicht nicht USD. Kommissionen und Spread erhöhen außerdem den echten Verlust am Stop. Nutze das Ergebnis als Planungswert und gleich es mit dem Orderticket deiner Plattform ab."
+            }
+          },
+          "rel": {
+            "ror": "Risk-of-Ruin-Rechner →",
+            "dd": "Prop-Firm-Drawdown-Rechner →",
+            "rr": "Chance-Risiko-Verhältnis (CRV) erklärt →"
+          },
+          "cta_h": "Richtig dimensionieren, dann prüfen, ob es funktioniert hat.",
+          "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsgewinn, Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, ob deine Positionsgrößen deine Verluste gleichmäßig halten. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "ror": {
+          "crumb": "Risk-of-Ruin-Rechner",
+          "h1": "Risk-of-Ruin-Rechner",
+          "lead": "Wie wahrscheinlich ist es, dass eine Verlustserie dein Konto auf ein Niveau drückt, von dem du nicht mehr zurückkommst? Gib deine Trefferquote, dein CRV und dein Risiko pro Trade ein. 10.000 simulierte Konten liefern die Antwort.",
+          "app_name": "Risk-of-Ruin-Rechner",
+          "app_desc": "Kostenloser Monte-Carlo-Risk-of-Ruin-Rechner für Trader: die Wahrscheinlichkeit, ein Drawdown-Limit zu erreichen, aus Trefferquote, CRV und Risiko pro Trade.",
+          "form": {
+            "h": "Deine Strategie",
+            "edge": "Edge",
+            "wr": "Trefferquote (%)",
+            "rr": "CRV (Ø Gewinn ÷ Ø Verlust)",
+            "risk_leg": "Risiko",
+            "risk": "Risiko pro Trade (%)",
+            "sizing": "Positionsgröße",
+            "sizing_compound": "% des aktuellen Kontostands",
+            "sizing_fixed": "% des Startkapitals",
+            "ruin_leg": "Ruin",
+            "ruin": "Ruin ab einem Drawdown von (%)",
+            "from": "Gemessen ab",
+            "from_start": "Startkapital",
+            "from_peak": "Höchststand",
+            "n": "Anzahl der Trades",
+            "hint": "Mit 10 % ab Startkapital bildest du den statischen Max-Drawdown einer Prop-Firm ab, mit 10 % ab Höchststand einen trailing Drawdown."
+          },
+          "out": {
+            "kpi": "Ruinwahrscheinlichkeit",
+            "kpi_sub": "Gib deine Zahlen ein, um die Simulation zu starten.",
+            "edge_h": "Edge pro Trade",
+            "be": "Break-even-Trefferquote bei diesem CRV",
+            "exp": "Erwartetes Ergebnis pro Trade",
+            "after_h": "Nach allen Trades",
+            "median": "Median-Kontostand (Start = 100 %)",
+            "profit": "Konten im Gewinn",
+            "dd": "Median des tiefsten Drawdowns",
+            "dd95": "Tiefster Drawdown, schlechteste 5 %",
+            "streak": "Median der längsten Verlustserie",
+            "streak95": "Längste Verlustserie, schlechteste 5 %",
+            "levels_h": "Gleicher Edge, andere Risikostufen",
+            "th_risk": "Risiko / Trade",
+            "th_ror": "Ruinwahrscheinlichkeit",
+            "th_median": "Median-Kontostand",
+            "disc": "Eine Simulation aus deinen Eingaben, keine Prognose und keine Anlageberatung. Echte Trades schwanken in der Größe und Verluste kommen gehäuft, daher ist das echte Risiko meist höher."
+          },
+          "three": {
+            "h": "Drei Zahlen bestimmen deine Ruinwahrscheinlichkeit. <span class=\"dim\">Nur eine hast du voll im Griff.</span>",
+            "items": {
+              "0": {
+                "t": "Trefferquote",
+                "d": "Wie oft ein Trade im Gewinn endet. Sie hängt von deiner Strategie und vom Markt ab und schwankt: Eine 50-%-Strategie läuft auch mal wochenlang bei 35 %."
+              },
+              "1": {
+                "t": "CRV (Chance : Risiko)",
+                "d": "Dein durchschnittlicher Gewinn geteilt durch deinen durchschnittlichen Verlust. Zusammen mit der Trefferquote bestimmt es deinen Edge: Bei 1,5 liegst du mit 40 % Trefferquote bei Break-even, bei 2,0 mit 33 %."
+              },
+              "2": {
+                "t": "Risiko pro Trade",
+                "d": "Die eine Zahl, die du vor jedem Trade selbst festlegst. Halbierst du sie, sinkt die Ruinwahrscheinlichkeit oft um weit mehr als die Hälfte, weil es für den Ruin dann eine viel längere Verlustserie braucht."
+              }
+            }
+          },
+          "streak": {
+            "h": "Verlustserien sind normal. <span class=\"dim\">Plane deine Positionsgröße dafür.</span>",
+            "th": {
+              "0": "Verluste in Folge",
+              "1": "1 % Risiko",
+              "2": "2 % Risiko",
+              "3": "5 % Risiko",
+              "4": "10 % Risiko"
+            },
+            "rows": {
+              "0": {
+                "0": "−4,9 %",
+                "1": "−9,6 %",
+                "2": "−22,6 %",
+                "3": "−41,0 %"
+              },
+              "1": {
+                "0": "−9,6 %",
+                "1": "−18,3 %",
+                "2": "−40,1 %",
+                "3": "−65,1 %"
+              },
+              "2": {
+                "0": "−14,0 %",
+                "1": "−26,1 %",
+                "2": "−53,7 %",
+                "3": "−79,4 %"
+              }
+            },
+            "note": "Drawdown, wenn jeder Verlust einen Prozentsatz des aktuellen Kontostands riskiert. Bei 45 % Trefferquote tritt in etwa vier von zehn Durchläufen mit 500 Trades eine Serie von 10 oder mehr Verlusten auf."
+          },
+          "faq_h": "Fragen zum Risk of Ruin",
+          "faq": {
+            "0": {
+              "q": "Was ist Risk of Ruin im Trading?",
+              "a": "Risk of Ruin (Ruinwahrscheinlichkeit) ist die Wahrscheinlichkeit, dass eine Verlustserie dein Konto auf ein Niveau drückt, von dem aus du nicht mehr traden kannst oder willst: null, die Hälfte des Kontos oder der Max-Drawdown einer Prop-Firm. Sie hängt von drei Zahlen ab: deiner Trefferquote, wie groß deine Gewinne im Vergleich zu deinen Verlusten sind (CRV) und wie viel deines Kontos du pro Trade riskierst."
+            },
+            "1": {
+              "q": "Wie funktioniert der Rechner?",
+              "a": "Er führt eine Monte-Carlo-Simulation durch: 10.000 Konten machen jeweils deine Anzahl an Trades, und jeder Trade wird mit deiner Trefferquote zufällig als Gewinn oder Verlust gezogen. Ein Gewinn bringt dein Risiko mal das CRV, ein Verlust kostet dein Risiko. Die Ruinwahrscheinlichkeit ist der Anteil der Konten, die irgendwann die Ruin-Schwelle berührt haben. Die Zufallszahlen stammen aus einem festen Seed, daher liefern gleiche Eingaben immer dasselbe Ergebnis."
+            },
+            "2": {
+              "q": "Kann eine Strategie mit positiver Expectancy trotzdem ruiniert werden?",
+              "a": "Ja. Die Expectancy sagt dir, was im Schnitt über viele Trades passiert, aber du tradest eine einzige Abfolge von Trades, nicht den Durchschnitt. Mit 50 % Trefferquote und 1,5R-Gewinnern liegt die Expectancy bei +0,25R pro Trade – und trotzdem verliert bei 10 % Risiko pro Trade etwa jedes fünfte Konto innerhalb von 500 Trades die Hälfte seines Kontostands, bevor sich der Edge zeigt. Das Risiko pro Trade zu senken ist der direkteste Weg, die Ruinwahrscheinlichkeit zu senken."
+            },
+            "3": {
+              "q": "Welche Ruin-Schwelle sollte ich für eine Prop-Firm-Challenge nehmen?",
+              "a": "Nimm den Max-Drawdown der Firma: 10 % bei den meisten zweistufigen Challenges. Wähle „Startkapital“ für ein statisches Limit und „Höchststand“ für ein trailing Limit. Das tägliche Verlustlimit ist eine eigene Regel; der Rechner für die Prop-Firm-Bestehenswahrscheinlichkeit simuliert beides gleichzeitig."
+            },
+            "4": {
+              "q": "Warum sind echte Ergebnisse riskanter, als der Rechner zeigt?",
+              "a": "Die Simulation gibt jedem Gewinn dieselbe Größe und jedem Verlust dieselbe Größe und behandelt Trades als unabhängig voneinander. Echte Trades schwanken in der Größe, Verluste können durch Slippage größer ausfallen als geplant, und Verlusttrades kommen oft gehäuft, wenn sich der Markt ändert. Sieh das Ergebnis als Untergrenze für das echte Risiko."
+            }
+          },
+          "rel": {
+            "0": "Positionsgrößenrechner →",
+            "1": "Prop-Firm-Bestehenswahrscheinlichkeit →",
+            "2": "Expectancy erklärt →"
+          },
+          "cta": {
+            "h": "Teste es mit deinen echten Zahlen.",
+            "p": "Wawe Journal berechnet deine Trefferquote, deinen durchschnittlichen Gewinn und Verlust und deinen Max-Drawdown aus jedem Trade, den du erfasst oder synchronisierst. So stammen die Eingaben hier aus Fakten statt aus Hoffnungen. Kostenlos starten.",
+            "btn": "Kostenlos starten"
+          }
+        },
+        "dd": {
+          "crumb": "Drawdown-Rechner",
+          "app_name": "Prop-Firm Drawdown-Rechner",
+          "app_desc": "Kostenloser Rechner für Tagesverlustlimits und statischen oder Trailing-Max-Drawdown bei Prop-Firms, mit Presets für FTMO-, FundedNext- und FundingPips-Challenges.",
+          "h1": "Prop-Firm Drawdown-Rechner",
+          "lead": "Wähle Firma, Phase und Kontogröße, gib die Zahlen von heute ein und sieh genau, wo dein Tagesverlustlimit und dein max. Drawdown liegen – und wie viel du heute noch verlieren kannst, bevor eine Regel bricht.",
+          "form_h": "Deine Challenge",
+          "today": "Heute",
+          "equity": "Aktuelles Equity (Kontostand + offener G/V)",
+          "daystart": "Kontostand zu Tagesbeginn",
+          "peak": "Bisher höchster Kontostand zum Tagesende",
+          "peak_hint": "Der Trailing-Drawdown folgt deinem besten Tagesschluss, nicht Intraday-Hochs.",
+          "kpi": "Heute noch verlierbar",
+          "room_empty": "Gib deine Zahlen ein, um zu sehen, wie viel Spielraum dir bleibt, bevor eine Regel bricht.",
+          "daily_h": "Tagesverlustlimit",
+          "max_h": "Max. Drawdown",
+          "target_h": "Gewinnziel",
+          "row": {
+            "limit": "Limit heute",
+            "floor": "Equity muss darüber bleiben",
+            "used": "Heute bisher verloren",
+            "type": "Art",
+            "stop": "Stop-Level (darunter scheitert das Konto)",
+            "dist": "Abstand in % des Startkontostands",
+            "next": "Stop morgen, wenn der Tag hier schließt",
+            "target_bal": "Zielkontostand",
+            "target_left": "Noch nötig"
+          },
+          "disc": "Eine Schätzung zur Planung, keine Anlageberatung. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.",
+          "rules_h": "Zwei Verlustregeln entscheiden jede Challenge. <span class=\"dim\">So wird jede davon gemessen.</span>",
+          "rules": {
+            "0": {
+              "t": "Tagesverlustlimit",
+              "d": "Der Höchstbetrag, den du an einem Handelstag verlieren darfst. Er wird ab dem Kontostand zu Tagesbeginn gezählt und meist auf Equity-Basis geprüft, offene Trades zählen also mit. Der Betrag ist entweder fest vom Startkontostand abgeleitet (5 % von $100.000 sind jeden Tag $5.000) oder ein Anteil des Kontostands zu Tagesbeginn, der nach Gewinntagen wächst. Er wird beim täglichen Reset der Firma zurückgesetzt."
+            },
+            "1": {
+              "t": "Max. Drawdown",
+              "d": "Der tiefste Stand, den dein Konto je erreichen darf. Bei einem statischen Limit von 10 % auf $100.000 liegt der Stop die ganze Challenge über bei $90.000. Bei einem Trailing-Limit folgt der Stop deinem besten Ergebnis, zurückgegebene Gewinne zählen also gegen dich."
+            }
+          },
+          "sv_h": "Statischer vs. Trailing-Drawdown <span class=\"dim\">auf einem $100.000-Konto mit 10 % Limit.</span>",
+          "sv": {
+            "0": {
+              "t": "Statisch",
+              "d": "Der Stop liegt vom ersten bis zum letzten Tag bei $90.000. $4.000 Gewinn zu machen und wieder abzugeben, verschiebt ihn nicht. Du kennst den Worst Case immer im Voraus."
+            },
+            "1": {
+              "t": "Trailing zum Tagesende",
+              "d": "Der Stop ist dein höchster Kontostand zum Tagesschluss minus $10.000. Schließt ein Tag bei $104.000, steigt der Stop auf $94.000 und sinkt nie wieder. Intraday-Hochs zählen nicht, nur der Kontostand beim täglichen Reset."
+            },
+            "2": {
+              "t": "Trailing mit Lock",
+              "d": "Manche Firmen beenden das Trailing, sobald der Stop den Startkontostand erreicht. Danach liegt deine Untergrenze dauerhaft bei $100.000 – wie ein statisches Limit oberhalb von Break-even. Wähle in den Regeln „Startkontostand“, um das abzubilden."
+            }
+          },
+          "sv_note": "Der Rechner zieht einen Trailing-Stop nur zum Tagesende nach, genau wie der Prop-Firm-Tracker von Wawe Journal. Trailt deine Firma intraday auf Equity-Basis, kann dein echter Stop höher liegen.",
+          "presets_h": "Preset-Regeln, <span class=\"dim\">die der Rechner verwendet.</span>",
+          "presets_lead": "Das sind die Presets des Prop-Firm-Trackers von Wawe Journal",
+          "last_checked": "zuletzt geprüft am",
+          "presets_lead2": "Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab. Für jede andere Firma wählst du „Eigene Regeln“ und gibst ihre Limits ein.",
+          "th": {
+            "preset": "Vorlage",
+            "phase": "Phase",
+            "target": "Ziel",
+            "daily": "Tagesverlust",
+            "max": "Max. Verlust",
+            "reset": "Täglicher Reset"
+          },
+          "tbl": {
+            "of_start": "vom Startkontostand",
+            "of_day_start": "vom Kontostand zu Tagesbeginn",
+            "static": "statisch",
+            "trail": "Trailing (Tagesende)",
+            "trail_lock": "Trailing (Tagesende), Lock beim Start",
+            "server_time": "Serverzeit der Plattform"
+          },
+          "pct": {
+            "1": "1 %",
+            "2": "2 %",
+            "3": "3 %",
+            "4": "4 %",
+            "5": "5 %",
+            "6": "6 %",
+            "7": "7 %",
+            "8": "8 %",
+            "9": "9 %",
+            "10": "10 %",
+            "12": "12 %",
+            "15": "15 %",
+            "20": "20 %"
+          },
+          "tm_note": "Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt.",
+          "faq_h": "Fragen zum Drawdown-Rechner",
+          "faq": {
+            "0": {
+              "q": "Was ist der Unterschied zwischen statischem und Trailing-Drawdown?",
+              "a": "Ein statischer max. Drawdown ist eine feste Untergrenze: Auf einem $100.000-Konto mit 10 % Limit scheiterst du, wenn das Equity unter $90.000 fällt – egal, wie viel du vorher verdient hast. Ein Trailing-Drawdown zum Tagesende folgt deinem höchsten Schlusskontostand: Hat dein bester Tag bei $104.000 geschlossen, steigt die Untergrenze auf $94.000 und sinkt nie wieder. Manche Firmen stoppen das Trailing, sobald die Untergrenze den Startkontostand erreicht."
+            },
+            "1": {
+              "q": "Wird das Tagesverlustlimit auf Kontostand oder Equity gemessen?",
+              "a": "Die meisten Firmen prüfen den Tagesverlust auf Equity-Basis, also inklusive offener Trades, gegen den Kontostand zu Tagesbeginn. Deshalb fragt dieser Rechner nach deinem aktuellen Equity. Der Limitbetrag selbst ist entweder ein fester Anteil des Startkontostands (das FTMO-Preset nutzt jeden Tag 5 % von $100.000 = $5.000) oder ein Anteil des Kontostands zu Tagesbeginn (die FundingPips-Presets)."
+            },
+            "2": {
+              "q": "Wann wird das Tagesverlustlimit zurückgesetzt?",
+              "a": "Beim täglichen Reset der Firma, meist um Mitternacht in der Zeitzone der Firma oder des Handelsservers. Die Presets nutzen Mitternacht Prager Zeit für FTMO, UTC+3 für FundingPips und die Serverzeit deiner Plattform für FundedNext. Der Rechner zeigt den Reset für das gewählte Preset."
+            },
+            "3": {
+              "q": "Brauche ich ein Konto, um den Rechner zu nutzen?",
+              "a": "Nein. Der Rechner läuft in deinem Browser, und nichts, was du eingibst, wird gesendet oder gespeichert. Wenn du dieselben Zahlen automatisch aus deinen Trades aktualisiert haben willst, berechnet sie der Prop-Firm-Tracker von Wawe Journal mit derselben Regel-Engine aus deinem Journal."
+            },
+            "4": {
+              "q": "Warum zeigt das Dashboard meiner Firma vielleicht eine andere Zahl?",
+              "a": "Firmen unterscheiden sich bei Details wie Kommissionen und Swaps, Intraday- oder Tagesend-Trailing und der genauen Reset-Zeit, und sie passen ihre Regeln an. Nutze das Ergebnis als Planungswert und prüfe die Limits bei deiner Firma. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab."
+            }
+          },
+          "rel": {
+            "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
+            "tracker": "Prop-Firm-Tracker →",
+            "pricing": "Pläne und Preise →"
+          },
+          "cta_h": "Lass das Journal rechnen.",
+          "cta_p": "Der Prop-Firm-Tracker von Wawe Journal berechnet Tagesverlust und Drawdown aus jedem Trade neu, den du erfasst oder synchronisierst. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "pp": {
+          "crumb": "Bestehenswahrscheinlichkeit",
+          "app_name": "Rechner für die Bestehenswahrscheinlichkeit von Prop-Firm-Challenges",
+          "app_desc": "Kostenloser Monte-Carlo-Rechner, der die Chance schätzt, eine Prop-Firm-Challenge zu bestehen – aus Trefferquote, durchschnittlichem Gewinn und Verlust, Risiko pro Trade und Trades pro Tag.",
+          "h1": "Prop-Firm-Challenge bestehen: Wahrscheinlichkeitsrechner",
+          "lead": "Gib Trefferquote, durchschnittlichen Gewinn und Verlust, Risiko und Trades pro Tag ein. Eine Monte-Carlo-Simulation spielt deine Challenge tausendfach durch und zeigt, wie oft du bestehst – und welche Regel sie beendet, wenn nicht.",
+          "form_h": "Deine Challenge",
+          "trading": "Dein Trading",
+          "unit": "Gewinne und Verluste eingeben in",
+          "wr": "Trefferquote (%)",
+          "tpd": "Trades pro Tag",
+          "win": "Durchschnittlicher Gewinn (R)",
+          "loss": "Durchschnittlicher Verlust (R)",
+          "risk": "Risiko pro Trade (% des Kontos)",
+          "risk_hint": "1R = $1.000 auf diesem Konto.",
+          "kpi": "Bestehenswahrscheinlichkeit",
+          "running": "Simulation läuft…",
+          "stat": {
+            "daily": "<i class=\"tl-dot tl-c-daily\"></i>Gescheitert am Tagesverlust",
+            "max": "<i class=\"tl-dot tl-c-max\"></i>Gescheitert am max. Drawdown",
+            "open": "Ziel nicht rechtzeitig erreicht",
+            "days": "Median der Handelstage bis zum Ziel"
+          },
+          "risk_h": "Gleiche Trades, anderes Risiko",
+          "th": {
+            "risk": "Risiko",
+            "pass": "Bestanden",
+            "daily": "Tagesverlust",
+            "max": "Max. DD"
+          },
+          "row": {
+            "exp": "Erwartetes Ergebnis pro Trade",
+            "streak": "Verlusttrades an einem Tag, die das Tageslimit brechen",
+            "runs": "Simulierte Challenges"
+          },
+          "disc": "Eine Schätzung auf Basis einer synthetischen Stichprobe aus deinen Eingaben (240 Trades mit exakt deiner Trefferquote und deinem durchschnittlichen Gewinn und Verlust), kein Versprechen und keine Anlageberatung. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.",
+          "how_h": "So funktioniert die Simulation <span class=\"dim\">in drei Schritten.</span>",
+          "how": {
+            "0": {
+              "t": "Eine Trade-Stichprobe aus deinen Zahlen",
+              "d": "Deine Trefferquote, dein durchschnittlicher Gewinn und dein durchschnittlicher Verlust werden zu einer Stichprobe von 240 Trades. Im R-Modus ist 1R dein Risiko pro Trade als Anteil des Kontos; im $-Modus gibst du die Beträge direkt ein."
+            },
+            "1": {
+              "t": "Tausende Challenges",
+              "d": "Die Challenge wird pro Risikostufe 2.000-mal durchgespielt. Jeder Tag platziert deine Trades pro Tag, jeder Trade wird zufällig gezogen, und jede Regel wird nach jedem Trade und bei jedem Tagesschluss geprüft."
+            },
+            "2": {
+              "t": "Wie sie endet",
+              "d": "Jeder Durchlauf endet mit Bestehen, einem Verstoß gegen das Tagesverlustlimit, einem Verstoß gegen den max. Drawdown oder ohne Ergebnis im Zeitfenster (die maximalen Handelstage der Firma oder 60 Handelstage, wenn es kein Limit gibt)."
+            }
+          },
+          "how_note": "Die Engine ist dieselbe, die der Prop-Firm-Tracker und der KI-Coach von Wawe Journal mit echten Trades nutzen. Sobald das Ziel erreicht ist, gilt ein Durchlauf als bestanden; verbleibende Mindest-Handelstage gelten als mit minimalen Trades erfüllt.",
+          "odds_h": "Was deine Chancen <span class=\"dim\">am stärksten bewegt.</span>",
+          "odds": {
+            "0": {
+              "t": "Risiko pro Trade im Verhältnis zum Tageslimit",
+              "d": "Mit 1 % Risiko und 5 % Tageslimit brauchst du sechs volle Verluste an einem Tag, um zu scheitern. Bei 2,5 % Risiko reichen drei. Die meisten gescheiterten Challenges sind ein schlechter Tag, kein schlechter Monat."
+            },
+            "1": {
+              "t": "Edge, nicht nur die Trefferquote",
+              "d": "Eine Trefferquote von 40 % mit 2R-Gewinnern hat einen besseren Erwartungswert als 60 % mit 0,5R-Gewinnern. Ein negativer Erwartungswert besteht selten, egal wie klein das Risiko ist; ein positiver besteht öfter, wenn das Risiko Platz für Verlustserien lässt."
+            }
+          },
+          "faq_h": "Fragen zur Bestehenswahrscheinlichkeit",
+          "faq": {
+            "0": {
+              "q": "Wie wird die Wahrscheinlichkeit berechnet, die Challenge zu bestehen?",
+              "a": "Mit einer Monte-Carlo-Simulation. Der Rechner spielt den Rest der Challenge pro Risikostufe 2.000-mal durch. Jeder simulierte Tag platziert deine Anzahl an Trades, jeder zufällig aus einer Trade-Stichprobe gezogen, und prüft die Regeln wie der Prop-Firm-Tracker von Wawe Journal: Tagesverlust auf das laufende Intraday-Ergebnis, statischer oder Trailing-Max-Drawdown zum Tagesende, Gewinnziel, maximale Handelstage und Konsistenzregel. Die Bestehenswahrscheinlichkeit ist der Anteil der Durchläufe, die das Ziel ohne Regelverstoß erreichen."
+            },
+            "1": {
+              "q": "Warum wird eine synthetische Trade-Stichprobe verwendet?",
+              "a": "Der Simulator braucht eine Liste von Trades. Hier baut er aus deinen Eingaben 240 Trades: exakt deine Trefferquote, jeder Gewinn so groß wie dein durchschnittlicher Gewinn und jeder Verlust so groß wie dein durchschnittlicher Verlust, verteilt auf deine Trades pro Tag. Echte Trades schwanken in der Größe und kommen in Serien, daher streuen echte Ergebnisse stärker als diese Schätzung. In Wawe Journal läuft dieselbe Simulation stattdessen mit deinen eigenen geschlossenen Trades."
+            },
+            "2": {
+              "q": "Ist das Ergebnis eine Garantie, dass ich bestehe?",
+              "a": "Nein. Es ist eine Schätzung aus den Zahlen, die du eingibst, kein Versprechen und keine Anlageberatung. Sie nimmt an, dass deine Trefferquote und deine Trade-Größen über die ganze Challenge gleich bleiben, was selten passiert. Nutze sie, um Risikoeinstellungen zu vergleichen und zu sehen, welche Regel die Challenge am wahrscheinlichsten beendet."
+            },
+            "3": {
+              "q": "Warum besteht man mit kleinerem Risiko pro Trade oft häufiger?",
+              "a": "Weil Tagesverlustlimit und max. Drawdown Verlustserien bestrafen, nicht Durchschnittsergebnisse. Mit kleinerem Risiko braucht es mehr Verluste in Folge, um ein Limit zu brechen, also überleben mehr Durchläufe lange genug, um das Ziel zu erreichen. Die Tabelle unter dem Ergebnis zeigt dieselben Trades bei 50 %, 75 %, 100 % und 125 % deines Risikos."
+            },
+            "4": {
+              "q": "Kann ich das mit meinen echten Trades laufen lassen?",
+              "a": "Ja. Sobald eine Challenge mindestens 20 Trades hat, führt der Prop-Firm-Tracker von Wawe Journal dieselbe Simulation mit den geschlossenen Trades in deinem Journal aus und zeigt die Bestehenswahrscheinlichkeit auf deinem Dashboard. Der Einstieg ist kostenlos."
+            }
+          },
+          "rel": {
+            "dd": "Drawdown-Rechner →",
+            "tracker": "Prop-Firm-Tracker →",
+            "pricing": "Pläne und Preise →"
+          },
+          "cta_h": "Lass es mit deinen echten Trades laufen.",
+          "cta_p": "Der Prop-Firm-Tracker von Wawe Journal führt diese Simulation mit deinen eigenen geschlossenen Trades aus und zeigt das Ergebnis auf deinem Dashboard. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "propf": {
+          "legend": "Firma und Konto",
+          "firm": "Prop-Firm-Preset",
+          "custom": "Eigene Regeln",
+          "phase": "Phase",
+          "size": "Kontogröße",
+          "other": "Anderer Betrag",
+          "size_other": "Andere Kontogröße ($)",
+          "rules": "Verwendete Regeln",
+          "target": "Gewinnziel (%)",
+          "daily": "Tagesverlustlimit (%)",
+          "daily_base": "Tageslimit in % von",
+          "base_initial": "Startkontostand (fester Betrag)",
+          "base_day": "Kontostand zu Tagesbeginn",
+          "max": "Maximaler Verlust (%)",
+          "max_type": "Art des Maximalverlusts",
+          "static": "Statisch",
+          "trailing": "Trailing (Tagesende)",
+          "lock": "Trailing-Stop steigt nicht mehr ab",
+          "lock_none": "Nie (trailt weiter)",
+          "lock_start": "Startkontostand",
+          "min_days": "Min. Handelstage",
+          "max_days": "Max. Handelstage",
+          "consistency": "Konsistenz: bester Tag max. % des Gesamtgewinns",
+          "note": "Die Preset-Werte stammen aus dem Prop-Firm-Tracker von Wawe Journal. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.",
+          "ph": {
+            "phase_1_challenge": "Phase 1 (Challenge)",
+            "phase_2_verification": "Phase 2 (Verification)",
+            "funded_ftmo_trader": "Funded-Konto (FTMO Trader)",
+            "phase_1_single_phase": "Phase 1 (einphasig)",
+            "phase_1": "Phase 1",
+            "phase_2": "Phase 2",
+            "funded": "Funded-Konto",
+            "phase_1_student": "Phase 1 (Student)",
+            "phase_2_practitioner": "Phase 2 (Practitioner)",
+            "funded_master": "Funded-Konto (Master)"
+          }
+        },
         "pricing": {
           "crumb": "Preise",
           "h1": "Einfache Preise. Starte kostenlos.",

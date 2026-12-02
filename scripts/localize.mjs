@@ -35,9 +35,64 @@ export const PAGES = [
   { file: 'backtesting.html', path: '/backtesting', ns: 'btl' },
   { file: 'ai-trading-coach.html', path: '/ai-trading-coach', ns: 'coach' },
   { file: 'affiliate.html', path: '/affiliate', ns: 'aff' },
+  { file: 'tools.html', path: '/tools', ns: 'tools' },
+  { file: 'tools/position-size-calculator.html', path: '/tools/position-size-calculator', ns: 'ps' },
+  { file: 'tools/risk-of-ruin-calculator.html', path: '/tools/risk-of-ruin-calculator', ns: 'ror' },
+  { file: 'tools/prop-firm-drawdown-calculator.html', path: '/tools/prop-firm-drawdown-calculator', ns: 'dd' },
+  { file: 'tools/prop-firm-pass-probability.html', path: '/tools/prop-firm-pass-probability', ns: 'pp' },
 ];
 
 const META = {
+  "/tools": {
+    "tr": {
+      "title": "Ücretsiz Trading ve Prop Firma Araçları | Wawe Journal",
+      "description": "Ücretsiz trading hesaplayıcıları: pozisyon büyüklüğü ve lot hesaplama, risk of ruin, prop firma drawdown ve challenge geçme olasılığı. Kayıt gerekmez."
+    },
+    "de": {
+      "title": "Kostenlose Trading- & Prop-Firm-Rechner | Wawe Journal",
+      "description": "Kostenlose Trading-Rechner: Positionsgröße, Risk of Ruin, Prop-Firm-Drawdown und Bestehensquote der Challenge. Läuft im Browser, ganz ohne Anmeldung."
+    }
+  },
+  "/tools/position-size-calculator": {
+    "tr": {
+      "title": "Pozisyon Büyüklüğü ve Lot Hesaplama | Wawe Journal",
+      "description": "Ücretsiz pozisyon büyüklüğü hesaplama: bakiye, işlem başına risk ve stop loss'tan forex ve altın için lot hesapla. Aşağı yuvarlanır, gerçek risk limitini aşmaz."
+    },
+    "de": {
+      "title": "Positionsgrößenrechner (Forex & Gold) | Wawe Journal",
+      "description": "Kostenloser Positionsgrößenrechner: Lotgröße berechnen für Forex und Gold aus Kontostand, Risiko pro Trade und Stop Loss. Abgerundet, damit dein Risiko passt."
+    }
+  },
+  "/tools/risk-of-ruin-calculator": {
+    "tr": {
+      "title": "İflas Riski Hesaplama (Risk of Ruin) | Wawe Journal",
+      "description": "Ücretsiz iflas riski hesaplama: kazanma oranın, risk-ödül ve işlem başına riskinle bir kayıp serisinin hesabını drawdown limitine indirme olasılığını gör."
+    },
+    "de": {
+      "title": "Risk-of-Ruin-Rechner für Trader | Wawe Journal",
+      "description": "Kostenloser Risk-of-Ruin-Rechner: Wie wahrscheinlich bringt eine Verlustserie dein Konto ans Drawdown-Limit? Aus Trefferquote, CRV und Risiko pro Trade."
+    }
+  },
+  "/tools/prop-firm-drawdown-calculator": {
+    "tr": {
+      "title": "Prop Firma Drawdown ve Günlük Kayıp Hesaplama | Wawe Journal",
+      "description": "Ücretsiz prop firma drawdown hesaplama: günlük kayıp limitin, statik ya da trailing max drawdown seviyen ve bugün kalan payın. FTMO, FundedNext, FundingPips."
+    },
+    "de": {
+      "title": "Prop-Firm Drawdown-Rechner & Tagesverlust | Wawe Journal",
+      "description": "Kostenloser Prop-Firm Drawdown-Rechner: dein Tagesverlustlimit, statischer oder Trailing-Max-Drawdown und Spielraum für heute. Presets für FTMO und FundingPips."
+    }
+  },
+  "/tools/prop-firm-pass-probability": {
+    "tr": {
+      "title": "Prop Challenge Geçme Olasılığı Hesaplama | Wawe Journal",
+      "description": "Challenge geçme olasılığını hesapla: kazanma oranı, ortalama kazanç ve kayıp, risk ve günlük işlem sayını gir; Monte Carlo geçme ve elenme oranlarını gösterir."
+    },
+    "de": {
+      "title": "Prop-Challenge bestehen: Wahrscheinlichkeit | Wawe Journal",
+      "description": "Challenge bestehen – mit welcher Wahrscheinlichkeit? Trefferquote, Ø-Gewinn und -Verlust, Risiko und Trades pro Tag eingeben; Monte Carlo zeigt deine Chancen."
+    }
+  },
   '/': {
     tr: {
       title: 'Wawe Journal – Ücretsiz İşlem Günlüğü ve Backtest Uygulaması',
@@ -209,9 +264,26 @@ export function localizeJsonLd(html, { lang, path: pagePath, ns, t, title, descr
       } else if (n['@type'] === 'BreadcrumbList' && Array.isArray(n.itemListElement)) {
         if (n['@id']) n['@id'] = mapUrl(n['@id']);
         const last = n.itemListElement[n.itemListElement.length - 1];
-        for (const it of n.itemListElement) if (typeof it.item === 'string') it.item = mapUrl(it.item);
+        for (const it of n.itemListElement) {
+          if (typeof it.item !== 'string') continue;
+          // Ara seviye yerelleştirilmiş bir sayfaysa (ör. /tools): o dildeki adresi ve o sayfanın crumb adı
+          const mid = it !== last && PAGES.find((pg) => pg.ns && pg.path !== pagePath && urlFor('en', pg.path) === it.item);
+          if (mid) {
+            it.item = urlFor(lang, mid.path);
+            const name = str(`pg.${mid.ns}.crumb`);
+            if (name) it.name = plain(name);
+          } else it.item = mapUrl(it.item);
+        }
         const crumb = ns && str(`pg.${ns}.crumb`);
         if (last && crumb) last.name = plain(crumb);
+      } else if (n['@type'] === 'WebApplication' && ns) {
+        // Hesaplayıcılar (/tools/*): ad ve açıklama pg.<ns>.app_name / app_desc, adres ve dil o sürüme
+        if (n.url) n.url = mapUrl(n.url);
+        if (n['@id']) n['@id'] = mapUrl(n['@id']);
+        const an = str(`pg.${ns}.app_name`), ad = str(`pg.${ns}.app_desc`);
+        if (an) n.name = plain(an);
+        if (ad) n.description = plain(ad);
+        n.inLanguage = lang;
       } else if (n['@type'] === 'FAQPage' && ns && Array.isArray(n.mainEntity)) {
         if (n['@id']) n['@id'] = mapUrl(n['@id']);
         n.mainEntity.forEach((q, i) => {

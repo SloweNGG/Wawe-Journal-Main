@@ -15,6 +15,8 @@ const instruments = [
   { g: 'Metals', items: [['XAUUSD', 'XAU/USD (gold, 100 oz)'], ['XAGUSD', 'XAG/USD (silver, 5,000 oz)']] },
   { g: 'Other', items: [['CUSTOM', 'Other (enter the value per point)']] },
 ];
+// Çevrilecek seçenek metinleri (diğerleri parite adı, aynen kalır). Optgroup etiketleri tarayıcıda dile göre ayarlanır.
+const SYM_KEY = { XAUUSD: 'gold', XAGUSD: 'silver', CUSTOM: 'custom' };
 
 const faq = [
   {
@@ -71,143 +73,143 @@ const schema = [
   <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools">Tools</a><span aria-hidden="true">/</span><span>Position size calculator</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Position size calculator</h1>
-      <p class="page-lead anim" style="--d:.2s">Enter your balance, how much you want to risk and where your stop is. Get the lot size that loses exactly that much at the stop, for forex pairs and gold.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.ps.crumb">Position size calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.ps.h1">Position size calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.ps.lead">Enter your balance, how much you want to risk and where your stop is. Get the lot size that loses exactly that much at the stop, for forex pairs and gold.</p>
     </div>
   </section>
 
   <div class="wrap">
     <div class="tl-calc anim" style="--d:.3s">
       <form class="tl-panel" id="ps-form" novalidate onsubmit="return false">
-        <h2>Your trade</h2>
+        <h2 data-i18n="pg.ps.form.h">Your trade</h2>
         <fieldset class="tl-fs">
-          <legend>Account (USD)</legend>
+          <legend data-i18n="pg.ps.form.acct">Account (USD)</legend>
           <div class="tl-grid">
-            <label class="tl-f tl-span2"><span>Account balance</span>
+            <label class="tl-f tl-span2"><span data-i18n="pg.ps.form.balance">Account balance</span>
               <input id="ps-balance" type="number" inputmode="decimal" step="any" min="0" value="10000" />
             </label>
-            <label class="tl-f"><span>Risk per trade</span>
+            <label class="tl-f"><span data-i18n="pg.ps.form.risk_mode">Risk per trade</span>
               <select id="ps-risk-mode">
-                <option value="pct" selected>% of balance</option>
-                <option value="usd">Fixed $ amount</option>
+                <option value="pct" selected data-i18n="pg.ps.form.opt_pct">% of balance</option>
+                <option value="usd" data-i18n="pg.ps.form.opt_usd">Fixed $ amount</option>
               </select>
             </label>
-            <label class="tl-f"><span id="ps-risk-label">Risk (%)</span>
+            <label class="tl-f"><span id="ps-risk-label" data-i18n="pg.ps.form.risk">Risk (%)</span>
               <input id="ps-risk" type="number" inputmode="decimal" step="any" min="0" value="1" />
             </label>
           </div>
         </fieldset>
         <fieldset class="tl-fs">
-          <legend>Instrument and stop</legend>
+          <legend data-i18n="pg.ps.form.instr_legend">Instrument and stop</legend>
           <div class="tl-grid">
-            <label class="tl-f tl-span2"><span>Instrument</span>
+            <label class="tl-f tl-span2"><span data-i18n="pg.ps.form.instr">Instrument</span>
               <select id="ps-sym">
                 {instruments.map((grp) => (
                   <optgroup label={grp.g}>
-                    {grp.items.map(([v, l]) => <option value={v} selected={v === 'EURUSD'}>{l}</option>)}
+                    {grp.items.map(([v, l]) => <option value={v} selected={v === 'EURUSD'} data-i18n={SYM_KEY[v] && `pg.ps.sym.${SYM_KEY[v]}`}>{l}</option>)}
                   </optgroup>
                 ))}
               </select>
             </label>
-            <label class="tl-f tl-span2" id="ps-rate-wrap" hidden><span id="ps-rate-label">Exchange rate</span>
+            <label class="tl-f tl-span2" id="ps-rate-wrap" hidden><span id="ps-rate-label" data-i18n="pg.ps.form.rate">Exchange rate</span>
               <input id="ps-rate" type="number" inputmode="decimal" step="any" min="0" />
-              <small id="ps-rate-hint">Example rate. Enter the current one for an exact pip value.</small>
+              <small id="ps-rate-hint" data-i18n="pg.ps.form.rate_hint">Example rate. Enter the current one for an exact pip value.</small>
             </label>
-            <label class="tl-f tl-span2" id="ps-custom-wrap" hidden><span>Value of a 1-point move for 1 lot ($)</span>
+            <label class="tl-f tl-span2" id="ps-custom-wrap" hidden><span data-i18n="pg.ps.form.custom">Value of a 1-point move for 1 lot ($)</span>
               <input id="ps-custom" type="number" inputmode="decimal" step="any" min="0" value="1" />
-              <small>Find it in your platform’s contract specification (tick value ÷ tick size).</small>
+              <small data-i18n="pg.ps.form.custom_hint">Find it in your platform’s contract specification (tick value ÷ tick size).</small>
             </label>
-            <label class="tl-f"><span id="ps-stop-label">Stop loss (pips)</span>
+            <label class="tl-f"><span id="ps-stop-label" data-i18n="pg.ps.form.stop">Stop loss (pips)</span>
               <input id="ps-stop" type="number" inputmode="decimal" step="any" min="0" value="25" />
             </label>
-            <label class="tl-f"><span id="ps-tp-label">Take profit (pips, optional)</span>
+            <label class="tl-f"><span id="ps-tp-label" data-i18n="pg.ps.form.tp">Take profit (pips, optional)</span>
               <input id="ps-tp" type="number" inputmode="decimal" step="any" min="0" value="50" />
             </label>
           </div>
-          <p class="tl-hint" id="ps-unit-hint">1 pip = 0.0001 on most pairs and 0.01 on JPY pairs.</p>
+          <p class="tl-hint" id="ps-unit-hint" data-i18n="pg.ps.form.unit_hint">1 pip = 0.0001 on most pairs and 0.01 on JPY pairs.</p>
         </fieldset>
       </form>
 
       <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
         <div class="tl-kpi">
-          <div class="tl-kpi-label">Position size</div>
+          <div class="tl-kpi-label" data-i18n="pg.ps.out.kpi">Position size</div>
           <div class="tl-kpi-val" id="ps-lots">—</div>
-          <div class="tl-kpi-sub" id="ps-lots-sub">Fill in your numbers to see the lot size.</div>
+          <div class="tl-kpi-sub" id="ps-lots-sub" data-i18n="pg.ps.out.sub">Fill in your numbers to see the lot size.</div>
         </div>
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Risk at the stop</h3><span class="tl-badge" id="ps-risk-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ps.out.risk_h">Risk at the stop</h3><span class="tl-badge" id="ps-risk-badge">—</span></div>
           <div class="tl-big" id="ps-real-risk">—</div>
           <div class="tl-rows">
-            <span>Risk you entered</span><b id="ps-target-risk">—</b>
-            <span>Value of 1 lot per pip</span><b id="ps-pipval">—</b>
-            <span>Value of this position per pip</span><b id="ps-pos-pipval">—</b>
-            <span>Units</span><b id="ps-units">—</b>
+            <span data-i18n="pg.ps.out.target">Risk you entered</span><b id="ps-target-risk">—</b>
+            <span data-i18n="pg.ps.out.pipval">Value of 1 lot per pip</span><b id="ps-pipval">—</b>
+            <span data-i18n="pg.ps.out.pos_pipval">Value of this position per pip</span><b id="ps-pos-pipval">—</b>
+            <span data-i18n="pg.ps.out.units">Units</span><b id="ps-units">—</b>
           </div>
         </div>
         <div class="tl-card" id="ps-tp-card">
-          <div class="tl-card-top"><h3>At take profit</h3><span class="tl-badge" id="ps-rr-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ps.out.tp_h">At take profit</h3><span class="tl-badge" id="ps-rr-badge">—</span></div>
           <div class="tl-big" id="ps-profit">—</div>
           <div class="tl-rows">
-            <span>Risk : reward</span><b id="ps-rr">—</b>
-            <span>Win rate needed to break even</span><b id="ps-be">—</b>
+            <span data-i18n="pg.ps.out.rr">Risk : reward</span><b id="ps-rr">—</b>
+            <span data-i18n="pg.ps.out.be">Win rate needed to break even</span><b id="ps-be">—</b>
           </div>
         </div>
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Same stop, other risk levels</h3></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ps.out.levels_h">Same stop, other risk levels</h3></div>
           <table class="tl-risk" aria-label="Lot size at other risk levels">
-            <thead><tr><th>Risk</th><th>$ at risk</th><th>Lots</th></tr></thead>
+            <thead><tr><th data-i18n="pg.ps.out.th_risk">Risk</th><th data-i18n="pg.ps.out.th_usd">$ at risk</th><th data-i18n="pg.ps.out.th_lots">Lots</th></tr></thead>
             <tbody id="ps-table"></tbody>
           </table>
         </div>
         <div class="tl-msg" id="ps-msg" hidden></div>
-        <p class="tl-disc">A planning number, not investment advice. Spread, commission and slippage add to the real loss. Contract sizes and lot steps differ between brokers; check your order ticket.</p>
+        <p class="tl-disc" data-i18n="pg.ps.out.disc">A planning number, not investment advice. Spread, commission and slippage add to the real loss. Contract sizes and lot steps differ between brokers; check your order ticket.</p>
       </section>
     </div>
 
     <section class="fp-sec reveal">
-      <h2>One formula sizes every trade. <span class="dim">Risk first, lots second.</span></h2>
+      <h2 data-i18n-html="pg.ps.how_h">One formula sizes every trade. <span class="dim">Risk first, lots second.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><span class="num">01</span><h3>Decide the loss</h3><p>Pick how much of the account one trade may cost, for example 1%. On $10,000 that is $100. This number stays the same no matter how wide the stop is.</p></div>
-        <div class="fp-item"><span class="num">02</span><h3>Measure the stop</h3><p>Put the stop where the trade idea is wrong, then count the distance: 25 pips on EUR/USD, or $5.00 on gold. The stop comes from the chart, not from the lot size you would like to trade.</p></div>
-        <div class="fp-item"><span class="num">03</span><h3>Divide</h3><p>Lots = risk ÷ (stop distance × value of one lot per pip). $100 ÷ (25 × $10) = 0.40 lots. A wider stop gives a smaller position and the same $100 loss.</p></div>
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.ps.steps.0.t">Decide the loss</h3><p data-i18n="pg.ps.steps.0.d">Pick how much of the account one trade may cost, for example 1%. On $10,000 that is $100. This number stays the same no matter how wide the stop is.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.ps.steps.1.t">Measure the stop</h3><p data-i18n="pg.ps.steps.1.d">Put the stop where the trade idea is wrong, then count the distance: 25 pips on EUR/USD, or $5.00 on gold. The stop comes from the chart, not from the lot size you would like to trade.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.ps.steps.2.t">Divide</h3><p data-i18n="pg.ps.steps.2.d">Lots = risk ÷ (stop distance × value of one lot per pip). $100 ÷ (25 × $10) = 0.40 lots. A wider stop gives a smaller position and the same $100 loss.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Pip value per standard lot, <span class="dim">with a USD account.</span></h2>
+      <h2 data-i18n-html="pg.ps.pip.h">Pip value per standard lot, <span class="dim">with a USD account.</span></h2>
       <div class="fp-table-wrap">
         <table class="fp-table">
-          <thead><tr><th>Pair type</th><th>Example</th><th>1 pip</th><th>Value per lot</th></tr></thead>
+          <thead><tr><th data-i18n="pg.ps.pip.th_type">Pair type</th><th data-i18n="pg.ps.pip.th_ex">Example</th><th data-i18n="pg.ps.pip.th_pip">1 pip</th><th data-i18n="pg.ps.pip.th_val">Value per lot</th></tr></thead>
           <tbody>
-            <tr><td>Quote currency is USD</td><td>EUR/USD, GBP/USD</td><td>0.0001</td><td>$10.00, always</td></tr>
-            <tr><td>Base currency is USD</td><td>USD/JPY at 150</td><td>0.01</td><td>1,000 JPY ÷ 150 = $6.67</td></tr>
-            <tr><td>Cross pair</td><td>EUR/GBP, GBP/USD at 1.27</td><td>0.0001</td><td>£10 × 1.27 = $12.70</td></tr>
-            <tr><td>Gold</td><td>XAU/USD, 100 oz</td><td>$0.01 move</td><td>$1 per $0.01, $100 per $1.00</td></tr>
+            <tr><td data-i18n="pg.ps.pip.r0_type">Quote currency is USD</td><td>EUR/USD, GBP/USD</td><td data-i18n="pg.ps.pip.r0_pip">0.0001</td><td data-i18n="pg.ps.pip.r0_val">$10.00, always</td></tr>
+            <tr><td data-i18n="pg.ps.pip.r1_type">Base currency is USD</td><td data-i18n="pg.ps.pip.r1_ex">USD/JPY at 150</td><td data-i18n="pg.ps.pip.r1_pip">0.01</td><td data-i18n="pg.ps.pip.r1_val">1,000 JPY ÷ 150 = $6.67</td></tr>
+            <tr><td data-i18n="pg.ps.pip.r2_type">Cross pair</td><td data-i18n="pg.ps.pip.r2_ex">EUR/GBP, GBP/USD at 1.27</td><td data-i18n="pg.ps.pip.r2_pip">0.0001</td><td data-i18n="pg.ps.pip.r2_val">£10 × 1.27 = $12.70</td></tr>
+            <tr><td data-i18n="pg.ps.pip.r3_type">Gold</td><td data-i18n="pg.ps.pip.r3_ex">XAU/USD, 100 oz</td><td data-i18n="pg.ps.pip.r3_pip">$0.01 move</td><td data-i18n="pg.ps.pip.r3_val">$1 per $0.01, $100 per $1.00</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fp-note">The exchange rates above are examples. Pip values on non-USD quotes move with the market, which is why the calculator asks for the current rate.</p>
+      <p class="fp-note" data-i18n="pg.ps.pip.note">The exchange rates above are examples. Pip values on non-USD quotes move with the market, which is why the calculator asks for the current rate.</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Position size calculator questions</h2>
+      <h2 data-i18n="pg.ps.faq_h">Position size calculator questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.ps.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.ps.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
       <div class="fp-related">
-        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line">Risk of ruin calculator →</a>
-        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line">Prop firm drawdown calculator →</a>
-        <a href="/glossary/risk-reward-ratio" class="btn btn-line">Risk-reward ratio explained →</a>
+        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.ps.rel.ror">Risk of ruin calculator →</a>
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.ps.rel.dd">Prop firm drawdown calculator →</a>
+        <a href="/glossary/risk-reward-ratio" class="btn btn-line" data-i18n="pg.ps.rel.rr">Risk-reward ratio explained →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Size it right, then see if it worked.</h2>
-      <p>Wawe Journal shows your average win, average loss and max drawdown from every trade you log or sync, so you can see whether your sizing keeps your losses even. Free to start.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.ps.cta_h">Size it right, then see if it worked.</h2>
+      <p data-i18n="pg.ps.cta_p">Wawe Journal shows your average win, average loss and max drawdown from every trade you log or sync, so you can see whether your sizing keeps your losses even. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.ps.cta_btn">Start for free</a>
     </section>
   </div>
 
@@ -215,6 +217,79 @@ const schema = [
   // Pozisyon büyüklüğü hesabı. Hesap birimi USD. Lot 0.01 adımına aşağı yuvarlanır (gerçek risk ≤ girilen risk).
   (function () {
     'use strict';
+    // Dil: /tr/ ve /de/ kopyalarında <html lang> o dildir (scripts/localize.mjs). Script'in yazdığı her metin S'den gelir.
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      groups: ['Major pairs', 'Crosses', 'Metals', 'Other'],
+      ariaResults: 'Results', ariaTable: 'Lot size at other risk levels',
+      rate: '{pair} rate', rateSelf: ' (the pair’s current price)',
+      uMetal: 'price distance, $', uCustom: 'points', uPip: 'pips',
+      stop: 'Stop loss ({u})', tp: 'Take profit ({u}, optional)',
+      hintMetal: 'Enter the stop as a price distance: a stop at 2,395.00 for an entry at 2,400.00 is 5.00.',
+      hintCustom: 'Use the same point size as the value you entered above.',
+      hintPip: '1 pip = 0.0001 on most pairs and 0.01 on JPY pairs.',
+      riskPct: 'Risk (%)', riskUsd: 'Risk ($)',
+      fill: 'Fill in your numbers to see the lot size.',
+      errBal: 'Enter an account balance above zero.', errRisk: 'Enter how much you want to risk.',
+      errRisk100: 'Risk can’t be more than 100% of the balance.', errStop: 'Enter a stop loss distance above zero.',
+      errCustom: 'Enter the value of a 1-point move for 1 lot.', errRate: 'Enter the current exchange rate.',
+      nMetal: '$1.00 move', nCustom: 'point', nPip: 'pip', per: '{v} per {u}',
+      ltMin: '< 0.01', lotsMin: '< 0.01 lots',
+      tooSmall: 'Even the smallest lot (0.01) would risk {v}. Widen your risk or tighten the stop.',
+      atMin: '{v} at 0.01 lots', bSmall: 'Too small', lots: '{v} lots',
+      exact: 'Exact size {v}, rounded down to the 0.01 lot step. ', mini: 'That is {m} mini or {u} micro lots.',
+      ofBal: '{p} of balance', oz: ' oz', bGood: 'Good', bOk: 'OK', bLow: 'Below 1:1'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        groups: ['Majör pariteler', 'Çapraz pariteler', 'Metaller', 'Diğer'],
+        ariaResults: 'Sonuçlar', ariaTable: 'Diğer risk seviyelerinde lot büyüklüğü',
+        rate: '{pair} kuru', rateSelf: ' (paritenin güncel fiyatı)',
+        uMetal: 'fiyat farkı, $', uCustom: 'puan', uPip: 'pip',
+        stop: 'Stop loss ({u})', tp: 'Take profit ({u}, isteğe bağlı)',
+        hintMetal: 'Stopu fiyat farkı olarak gir: 2.400,00 girişte 2.395,00 stop, 5,00 eder.',
+        hintCustom: 'Yukarıda girdiğin değerle aynı puan büyüklüğünü kullan.',
+        hintPip: '1 pip çoğu paritede 0,0001, JPY paritelerinde 0,01\'dir.',
+        riskPct: 'Risk (%)', riskUsd: 'Risk ($)',
+        fill: 'Lot büyüklüğünü görmek için rakamlarını gir.',
+        errBal: 'Sıfırdan büyük bir hesap bakiyesi gir.', errRisk: 'Ne kadar riske girmek istediğini gir.',
+        errRisk100: 'Risk, bakiyenin %100\'ünden fazla olamaz.', errStop: 'Sıfırdan büyük bir stop loss mesafesi gir.',
+        errCustom: '1 lot için 1 puanlık hareketin değerini gir.', errRate: 'Güncel döviz kurunu gir.',
+        nMetal: '$1,00 hareket', nCustom: 'puan', nPip: 'pip', per: '{u} başına {v}',
+        ltMin: '< 0,01', lotsMin: '< 0,01 lot',
+        tooSmall: 'En küçük lot (0,01) bile {v} riske eder. Riskini artır ya da stopu daralt.',
+        atMin: '0,01 lotta {v}', bSmall: 'Çok küçük', lots: '{v} lot',
+        exact: 'Tam değer {v}, 0,01 lot adımına aşağı yuvarlandı. ', mini: 'Bu, {m} mini ya da {u} mikro lot demek.',
+        ofBal: 'Bakiyenin {p}', oz: ' ons', bGood: 'İyi', bOk: 'Makul', bLow: '1:1\'in altında'
+      },
+      de: {
+        groups: ['Majors', 'Crosses', 'Metalle', 'Sonstiges'],
+        ariaResults: 'Ergebnisse', ariaTable: 'Lotgröße bei anderen Risikostufen',
+        rate: '{pair}-Kurs', rateSelf: ' (aktueller Kurs des Paares)',
+        uMetal: 'Preisabstand, $', uCustom: 'Punkte', uPip: 'Pips',
+        stop: 'Stop Loss ({u})', tp: 'Take Profit ({u}, optional)',
+        hintMetal: 'Gib den Stop als Preisabstand ein: Einstieg bei 2.400,00 und Stop bei 2.395,00 ergibt 5,00.',
+        hintCustom: 'Nutze dieselbe Punktgröße wie bei dem Wert, den du oben eingegeben hast.',
+        hintPip: '1 Pip = 0,0001 bei den meisten Paaren und 0,01 bei JPY-Paaren.',
+        riskPct: 'Risiko (%)', riskUsd: 'Risiko ($)',
+        fill: 'Gib deine Zahlen ein, um die Lotgröße zu sehen.',
+        errBal: 'Gib einen Kontostand über null ein.', errRisk: 'Gib ein, wie viel du riskieren willst.',
+        errRisk100: 'Das Risiko kann nicht mehr als 100 % des Kontostands betragen.', errStop: 'Gib einen Stop-Loss-Abstand über null ein.',
+        errCustom: 'Gib den Wert einer Bewegung um 1 Punkt für 1 Lot ein.', errRate: 'Gib den aktuellen Wechselkurs ein.',
+        nMetal: '1,00-$-Bewegung', nCustom: 'Punkt', nPip: 'Pip', per: '{v} pro {u}',
+        ltMin: '< 0,01', lotsMin: '< 0,01 Lots',
+        tooSmall: 'Selbst die kleinste Lotgröße (0,01) würde {v} riskieren. Erhöhe dein Risiko oder setz den Stop enger.',
+        atMin: '{v} bei 0,01 Lots', bSmall: 'Zu klein', lots: '{v} Lots',
+        exact: 'Exakt {v}, abgerundet auf den 0,01-Lot-Schritt. ', mini: 'Das sind {m} Mini- oder {u} Micro-Lots.',
+        ofBal: '{p} des Kontos', oz: ' oz', bGood: 'Gut', bOk: 'OK', bLow: 'Unter 1:1'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    // İngilizcede çıktı birebir eski hâliyle kalır; TR/DE'de ondalık virgül ve yerel yüzde yazımı
+    function dec(v) { var s = String(v); return LANG === 'tr' || LANG === 'de' ? s.replace('.', ',') : s; }
+    function pct(v) { var s = dec(v); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
     // quote: kotasyon para birimi; jpy: pip 0.01; contract: 1 lotun birimi; metal: stop fiyat farkıyla girilir
     var SPEC = {
       EURUSD: { q: 'USD' }, GBPUSD: { q: 'USD' }, AUDUSD: { q: 'USD' }, NZDUSD: { q: 'USD' },
@@ -226,20 +301,22 @@ const schema = [
     };
     // Kur yönü: JPY/CHF/CAD için USD/XXX, GBP/AUD/EUR için XXX/USD. Varsayılanlar yalnızca örnek.
     var RATE = {
-      JPY: { label: 'USD/JPY rate', def: 150, usdPer: function (r) { return 1 / r; } },
-      CHF: { label: 'USD/CHF rate', def: 0.88, usdPer: function (r) { return 1 / r; } },
-      CAD: { label: 'USD/CAD rate', def: 1.38, usdPer: function (r) { return 1 / r; } },
-      GBP: { label: 'GBP/USD rate', def: 1.27, usdPer: function (r) { return r; } },
-      AUD: { label: 'AUD/USD rate', def: 0.65, usdPer: function (r) { return r; } }
+      JPY: { label: tpl(S.rate, { pair: 'USD/JPY' }), def: 150, usdPer: function (r) { return 1 / r; } },
+      CHF: { label: tpl(S.rate, { pair: 'USD/CHF' }), def: 0.88, usdPer: function (r) { return 1 / r; } },
+      CAD: { label: tpl(S.rate, { pair: 'USD/CAD' }), def: 1.38, usdPer: function (r) { return 1 / r; } },
+      GBP: { label: tpl(S.rate, { pair: 'GBP/USD' }), def: 1.27, usdPer: function (r) { return r; } },
+      AUD: { label: tpl(S.rate, { pair: 'AUD/USD' }), def: 0.65, usdPer: function (r) { return r; } }
     };
     function $(id) { return document.getElementById(id); }
     function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
     function money(n, dec) {
       if (!isFinite(n)) return '—';
       var d = dec === undefined ? 2 : dec;
-      return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      var body = Math.abs(n).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
     }
-    function lotsTxt(l) { return l.toFixed(2); }
+    function lotsTxt(l) { return dec(l.toFixed(2)); }
     function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
     function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
     function msg(text) { var el = $('ps-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
@@ -252,18 +329,16 @@ const schema = [
       $('ps-custom-wrap').hidden = !sp.custom;
       if (needRate) {
         var R = RATE[sp.q];
-        setText('ps-rate-label', R.label + (sp.self ? ' (the pair’s current price)' : ''));
+        setText('ps-rate-label', R.label + (sp.self ? S.rateSelf : ''));
         if (lastRateQuote !== sp.q) { $('ps-rate').value = R.def; lastRateQuote = sp.q; }
       }
-      var unit = sp.metal ? 'price distance, $' : sp.custom ? 'points' : 'pips';
-      setText('ps-stop-label', 'Stop loss (' + unit + ')');
-      setText('ps-tp-label', 'Take profit (' + unit + ', optional)');
-      setText('ps-unit-hint', sp.metal ? 'Enter the stop as a price distance: a stop at 2,395.00 for an entry at 2,400.00 is 5.00.'
-        : sp.custom ? 'Use the same point size as the value you entered above.'
-        : '1 pip = 0.0001 on most pairs and 0.01 on JPY pairs.');
+      var unit = sp.metal ? S.uMetal : sp.custom ? S.uCustom : S.uPip;
+      setText('ps-stop-label', tpl(S.stop, { u: unit }));
+      setText('ps-tp-label', tpl(S.tp, { u: unit }));
+      setText('ps-unit-hint', sp.metal ? S.hintMetal : sp.custom ? S.hintCustom : S.hintPip);
       if (sp.metal && num($('ps-stop').value) === 25 && num($('ps-tp').value) === 50) { $('ps-stop').value = 5; $('ps-tp').value = 10; }
       if (!sp.metal && !sp.custom && num($('ps-stop').value) === 5 && num($('ps-tp').value) === 10) { $('ps-stop').value = 25; $('ps-tp').value = 50; }
-      setText('ps-risk-label', $('ps-risk-mode').value === 'pct' ? 'Risk (%)' : 'Risk ($)');
+      setText('ps-risk-label', $('ps-risk-mode').value === 'pct' ? S.riskPct : S.riskUsd);
     }
 
     // 1 lotun stop birimi başına USD değeri
@@ -280,7 +355,7 @@ const schema = [
 
     function blank(text) {
       ['ps-lots', 'ps-real-risk', 'ps-target-risk', 'ps-pipval', 'ps-pos-pipval', 'ps-units', 'ps-profit', 'ps-rr', 'ps-be'].forEach(function (id) { setText(id, '—'); });
-      setText('ps-lots-sub', 'Fill in your numbers to see the lot size.');
+      setText('ps-lots-sub', S.fill);
       badge('ps-risk-badge', '—', ''); badge('ps-rr-badge', '—', '');
       $('ps-table').innerHTML = '';
       msg(text);
@@ -296,34 +371,34 @@ const schema = [
       var rIn = num($('ps-risk').value);
       var stop = num($('ps-stop').value);
       var tp = num($('ps-tp').value);
-      if (!(bal > 0)) return blank('Enter an account balance above zero.');
-      if (!(rIn > 0)) return blank('Enter how much you want to risk.');
+      if (!(bal > 0)) return blank(S.errBal);
+      if (!(rIn > 0)) return blank(S.errRisk);
       var riskUsd = mode === 'pct' ? bal * rIn / 100 : rIn;
-      if (mode === 'pct' && rIn > 100) return blank('Risk can’t be more than 100% of the balance.');
-      if (!(stop > 0)) return blank('Enter a stop loss distance above zero.');
+      if (mode === 'pct' && rIn > 100) return blank(S.errRisk100);
+      if (!(stop > 0)) return blank(S.errStop);
       var uv = unitValue(sp);
-      if (!(uv > 0)) return blank(sp.custom ? 'Enter the value of a 1-point move for 1 lot.' : 'Enter the current exchange rate.');
+      if (!(uv > 0)) return blank(sp.custom ? S.errCustom : S.errRate);
 
       var exact = riskUsd / (stop * uv);
       var lots = lotsFor(riskUsd, stop, uv);
-      var unitName = sp.metal ? '$1.00 move' : sp.custom ? 'point' : 'pip';
-      setText('ps-target-risk', money(riskUsd) + (mode === 'pct' ? ' (' + rIn + '%)' : ' (' + (Math.round(riskUsd / bal * 10000) / 100) + '%)'));
-      setText('ps-pipval', money(uv) + ' per ' + unitName);
+      var unitName = sp.metal ? S.nMetal : sp.custom ? S.nCustom : S.nPip;
+      setText('ps-target-risk', money(riskUsd) + (mode === 'pct' ? ' (' + pct(rIn) + ')' : ' (' + pct(Math.round(riskUsd / bal * 10000) / 100) + ')'));
+      setText('ps-pipval', tpl(S.per, { v: money(uv), u: unitName }));
       if (lots < 0.01) {
-        setText('ps-lots', '< 0.01 lots');
-        setText('ps-lots-sub', 'Even the smallest lot (0.01) would risk ' + money(stop * uv * 0.01) + '. Widen your risk or tighten the stop.');
-        setText('ps-real-risk', money(stop * uv * 0.01) + ' at 0.01 lots');
-        badge('ps-risk-badge', 'Too small', 'warn');
+        setText('ps-lots', S.lotsMin);
+        setText('ps-lots-sub', tpl(S.tooSmall, { v: money(stop * uv * 0.01) }));
+        setText('ps-real-risk', tpl(S.atMin, { v: money(stop * uv * 0.01) }));
+        badge('ps-risk-badge', S.bSmall, 'warn');
         setText('ps-pos-pipval', '—'); setText('ps-units', '—');
       } else {
         var real = lots * stop * uv;
-        setText('ps-lots', lotsTxt(lots) + ' lots');
-        setText('ps-lots-sub', (exact - lots > 0.0001 ? 'Exact size ' + exact.toFixed(3) + ', rounded down to the 0.01 lot step. ' : '') +
-          'That is ' + (lots * 10).toFixed(1).replace(/\.0$/, '') + ' mini or ' + Math.round(lots * 100) + ' micro lots.');
+        setText('ps-lots', tpl(S.lots, { v: lotsTxt(lots) }));
+        setText('ps-lots-sub', (exact - lots > 0.0001 ? tpl(S.exact, { v: dec(exact.toFixed(3)) }) : '') +
+          tpl(S.mini, { m: dec((lots * 10).toFixed(1).replace(/\.0$/, '')), u: Math.round(lots * 100) }));
         setText('ps-real-risk', money(real));
-        badge('ps-risk-badge', (Math.round(real / bal * 10000) / 100) + '% of balance', real / bal > 0.02 ? 'warn' : 'ok');
-        setText('ps-pos-pipval', money(lots * uv) + ' per ' + unitName);
-        var units = sp.custom ? '—' : sp.metal ? (lots * sp.contract).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' oz' : Math.round(lots * 100000).toLocaleString('en-US');
+        badge('ps-risk-badge', tpl(S.ofBal, { p: pct(Math.round(real / bal * 10000) / 100) }), real / bal > 0.02 ? 'warn' : 'ok');
+        setText('ps-pos-pipval', tpl(S.per, { v: money(lots * uv), u: unitName }));
+        var units = sp.custom ? '—' : sp.metal ? (lots * sp.contract).toLocaleString(LOC, { maximumFractionDigits: 2 }) + S.oz : Math.round(lots * 100000).toLocaleString(LOC);
         setText('ps-units', units);
       }
 
@@ -334,9 +409,9 @@ const schema = [
         var useLots = Math.max(lots, 0.01);
         var rr = tp / stop;
         setText('ps-profit', money(useLots * tp * uv));
-        setText('ps-rr', '1 : ' + (Math.round(rr * 100) / 100));
-        setText('ps-be', (Math.round(1 / (1 + rr) * 1000) / 10) + '%');
-        badge('ps-rr-badge', rr >= 2 ? 'Good' : rr >= 1 ? 'OK' : 'Below 1:1', rr >= 1 ? 'ok' : 'warn');
+        setText('ps-rr', '1 : ' + dec(Math.round(rr * 100) / 100));
+        setText('ps-be', pct(Math.round(1 / (1 + rr) * 1000) / 10));
+        badge('ps-rr-badge', rr >= 2 ? S.bGood : rr >= 1 ? S.bOk : S.bLow, rr >= 1 ? 'ok' : 'warn');
       } else {
         tpCard.hidden = true;
       }
@@ -345,13 +420,18 @@ const schema = [
       var rows = [0.5, 1, 1.5, 2, 3].map(function (p) {
         var ru = bal * p / 100, l = lotsFor(ru, stop, uv);
         var cur = mode === 'pct' && Math.abs(p - rIn) < 1e-9;
-        return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + p + '%</td><td>' + money(ru, 0) + '</td><td>' + (l < 0.01 ? '< 0.01' : lotsTxt(l)) + '</td></tr>';
+        return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + pct(p) + '</td><td>' + money(ru, 0) + '</td><td>' + (l < 0.01 ? S.ltMin : lotsTxt(l)) + '</td></tr>';
       });
       $('ps-table').innerHTML = rows.join('');
       msg('');
     }
 
     function boot() {
+      // HTML özniteliklerini localize.mjs çeviremez: optgroup etiketleri ve aria-label'lar burada dile göre
+      var groups = document.querySelectorAll('#ps-sym optgroup');
+      for (var gi = 0; gi < groups.length; gi++) if (S.groups[gi]) groups[gi].label = S.groups[gi];
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      var tblEl = document.querySelector('.tl-risk'); if (tblEl) tblEl.setAttribute('aria-label', S.ariaTable);
       ['ps-balance', 'ps-risk', 'ps-stop', 'ps-tp', 'ps-rate', 'ps-custom'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
       ['ps-risk-mode', 'ps-sym'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', run); });
       run();

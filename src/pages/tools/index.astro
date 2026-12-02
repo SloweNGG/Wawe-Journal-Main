@@ -53,9 +53,9 @@ const schema = [
   <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Tools</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Free trading calculators</h1>
-      <p class="page-lead anim" style="--d:.2s">Size your trades, see what your risk does to your account and check your prop firm rules. Every calculator runs in your browser, with no sign-up and nothing stored.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.tools.crumb">Tools</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.tools.h1">Free trading calculators</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.tools.lead">Size your trades, see what your risk does to your account and check your prop firm rules. Every calculator runs in your browser, with no sign-up and nothing stored.</p>
     </div>
   </section>
 
@@ -65,23 +65,23 @@ const schema = [
         {tools.map((t, i) => (
           <div class="fp-item">
             <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <h2 class="fp-tool-h"><a href={t.href}>{t.name}</a></h2>
-            <p>{t.desc}</p>
-            <a href={t.href} class="btn btn-line">{t.cta} →</a>
+            <h2 class="fp-tool-h"><a href={t.href} data-i18n={`pg.tools.items.${i}.name`}>{t.name}</a></h2>
+            <p data-i18n={`pg.tools.items.${i}.desc`}>{t.desc}</p>
+            <a href={t.href} class="btn btn-line" data-i18n={`pg.tools.items.${i}.cta`}>{t.cta} →</a>
           </div>
         ))}
       </div>
-      <p class="fp-note">Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.</p>
+      <p class="fp-note" data-i18n="pg.tools.note">Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.</p>
       <div class="fp-related">
-        <a href="/prop-firm-tracker" class="btn btn-line">Prop firm rule tracker →</a>
-        <a href="/pricing" class="btn btn-line">Plans and pricing →</a>
+        <a href="/prop-firm-tracker" class="btn btn-line" data-i18n="pg.tools.rel.tracker">Prop firm rule tracker →</a>
+        <a href="/pricing" class="btn btn-line" data-i18n="pg.tools.rel.pricing">Plans and pricing →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Track the real thing.</h2>
-      <p>Log or sync your trades and Wawe Journal checks every prop firm rule for you, with the pass probability from your own results.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.tools.cta_h">Track the real thing.</h2>
+      <p data-i18n="pg.tools.cta_p">Log or sync your trades and Wawe Journal checks every prop firm rule for you, with the pass probability from your own results.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.tools.cta_btn">Start for free</a>
     </section>
   </div>
 </PageLayout>

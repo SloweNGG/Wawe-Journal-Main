@@ -62,56 +62,56 @@ const schema = [
   <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools">Tools</a><span aria-hidden="true">/</span><span>Risk of ruin calculator</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Risk of ruin calculator</h1>
-      <p class="page-lead anim" style="--d:.2s">How likely is a losing streak to take your account down to a level you can’t come back from? Enter your win rate, risk-reward and risk per trade. 10,000 simulated accounts answer.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.ror.crumb">Risk of ruin calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.ror.h1">Risk of ruin calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.ror.lead">How likely is a losing streak to take your account down to a level you can’t come back from? Enter your win rate, risk-reward and risk per trade. 10,000 simulated accounts answer.</p>
     </div>
   </section>
 
   <div class="wrap">
     <div class="tl-calc anim" style="--d:.3s">
       <form class="tl-panel" id="rr-form" novalidate onsubmit="return false">
-        <h2>Your strategy</h2>
+        <h2 data-i18n="pg.ror.form.h">Your strategy</h2>
         <fieldset class="tl-fs">
-          <legend>Edge</legend>
+          <legend data-i18n="pg.ror.form.edge">Edge</legend>
           <div class="tl-grid">
-            <label class="tl-f"><span>Win rate (%)</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.wr">Win rate (%)</span>
               <input id="ru-wr" type="number" inputmode="decimal" step="any" min="0" max="100" value="45" />
             </label>
-            <label class="tl-f"><span>Reward : risk (avg win ÷ avg loss)</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.rr">Reward : risk (avg win ÷ avg loss)</span>
               <input id="ru-rr" type="number" inputmode="decimal" step="any" min="0" value="1.5" />
             </label>
           </div>
         </fieldset>
         <fieldset class="tl-fs">
-          <legend>Risk</legend>
+          <legend data-i18n="pg.ror.form.risk_leg">Risk</legend>
           <div class="tl-grid">
-            <label class="tl-f"><span>Risk per trade (%)</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.risk">Risk per trade (%)</span>
               <input id="ru-risk" type="number" inputmode="decimal" step="any" min="0" max="100" value="2" />
             </label>
-            <label class="tl-f"><span>Position sizing</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.sizing">Position sizing</span>
               <select id="ru-sizing">
-                <option value="compound" selected>% of current balance</option>
-                <option value="fixed">% of starting balance</option>
+                <option value="compound" selected data-i18n="pg.ror.form.sizing_compound">% of current balance</option>
+                <option value="fixed" data-i18n="pg.ror.form.sizing_fixed">% of starting balance</option>
               </select>
             </label>
           </div>
         </fieldset>
         <fieldset class="tl-fs">
-          <legend>Ruin</legend>
+          <legend data-i18n="pg.ror.form.ruin_leg">Ruin</legend>
           <div class="tl-grid">
-            <label class="tl-f"><span>Ruin at a drawdown of (%)</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.ruin">Ruin at a drawdown of (%)</span>
               <input id="ru-ruin" type="number" inputmode="decimal" step="any" min="0" max="100" value="50" />
             </label>
-            <label class="tl-f"><span>Measured from</span>
+            <label class="tl-f"><span data-i18n="pg.ror.form.from">Measured from</span>
               <select id="ru-from">
-                <option value="start" selected>Starting balance</option>
-                <option value="peak">Highest balance</option>
+                <option value="start" selected data-i18n="pg.ror.form.from_start">Starting balance</option>
+                <option value="peak" data-i18n="pg.ror.form.from_peak">Highest balance</option>
               </select>
             </label>
-            <label class="tl-f tl-span2"><span>Number of trades</span>
+            <label class="tl-f tl-span2"><span data-i18n="pg.ror.form.n">Number of trades</span>
               <input id="ru-n" type="number" inputmode="numeric" step="1" min="1" max="2000" value="500" />
-              <small>Use 10% from the starting balance to model a static prop firm max drawdown, or from the highest balance for a trailing one.</small>
+              <small data-i18n="pg.ror.form.hint">Use 10% from the starting balance to model a static prop firm max drawdown, or from the highest balance for a trailing one.</small>
             </label>
           </div>
         </fieldset>
@@ -119,83 +119,83 @@ const schema = [
 
       <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
         <div class="tl-kpi">
-          <div class="tl-kpi-label">Risk of ruin</div>
+          <div class="tl-kpi-label" data-i18n="pg.ror.out.kpi">Risk of ruin</div>
           <div class="tl-kpi-val" id="ru-ror">—</div>
-          <div class="tl-kpi-sub" id="ru-ror-sub">Fill in your numbers to run the simulation.</div>
+          <div class="tl-kpi-sub" id="ru-ror-sub" data-i18n="pg.ror.out.kpi_sub">Fill in your numbers to run the simulation.</div>
         </div>
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Edge per trade</h3><span class="tl-badge" id="ru-edge-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ror.out.edge_h">Edge per trade</h3><span class="tl-badge" id="ru-edge-badge">—</span></div>
           <div class="tl-big" id="ru-exp">—</div>
           <div class="tl-rows">
-            <span>Break-even win rate at this reward</span><b id="ru-be">—</b>
-            <span>Expected result per trade</span><b id="ru-exp-pct">—</b>
+            <span data-i18n="pg.ror.out.be">Break-even win rate at this reward</span><b id="ru-be">—</b>
+            <span data-i18n="pg.ror.out.exp">Expected result per trade</span><b id="ru-exp-pct">—</b>
           </div>
         </div>
         <div class="tl-card">
-          <div class="tl-card-top"><h3>After all trades</h3></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ror.out.after_h">After all trades</h3></div>
           <div class="tl-stats">
-            <div class="tl-stat"><b id="ru-median">—</b><span>Median balance (start = 100%)</span></div>
-            <div class="tl-stat"><b id="ru-profit">—</b><span>Accounts in profit</span></div>
-            <div class="tl-stat"><b id="ru-dd">—</b><span>Median deepest drawdown</span></div>
-            <div class="tl-stat"><b id="ru-dd95">—</b><span>Deepest drawdown, worst 5%</span></div>
-            <div class="tl-stat"><b id="ru-streak">—</b><span>Median longest losing streak</span></div>
-            <div class="tl-stat"><b id="ru-streak95">—</b><span>Longest losing streak, worst 5%</span></div>
+            <div class="tl-stat"><b id="ru-median">—</b><span data-i18n="pg.ror.out.median">Median balance (start = 100%)</span></div>
+            <div class="tl-stat"><b id="ru-profit">—</b><span data-i18n="pg.ror.out.profit">Accounts in profit</span></div>
+            <div class="tl-stat"><b id="ru-dd">—</b><span data-i18n="pg.ror.out.dd">Median deepest drawdown</span></div>
+            <div class="tl-stat"><b id="ru-dd95">—</b><span data-i18n="pg.ror.out.dd95">Deepest drawdown, worst 5%</span></div>
+            <div class="tl-stat"><b id="ru-streak">—</b><span data-i18n="pg.ror.out.streak">Median longest losing streak</span></div>
+            <div class="tl-stat"><b id="ru-streak95">—</b><span data-i18n="pg.ror.out.streak95">Longest losing streak, worst 5%</span></div>
           </div>
         </div>
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Same edge, other risk levels</h3></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.ror.out.levels_h">Same edge, other risk levels</h3></div>
           <table class="tl-risk" aria-label="Risk of ruin at other risk levels">
-            <thead><tr><th>Risk / trade</th><th>Risk of ruin</th><th>Median balance</th></tr></thead>
+            <thead><tr><th data-i18n="pg.ror.out.th_risk">Risk / trade</th><th data-i18n="pg.ror.out.th_ror">Risk of ruin</th><th data-i18n="pg.ror.out.th_median">Median balance</th></tr></thead>
             <tbody id="ru-table"></tbody>
           </table>
         </div>
         <div class="tl-msg" id="ru-msg" hidden></div>
-        <p class="tl-disc">A simulation from the numbers you enter, not a forecast and not investment advice. Real trades vary in size and losses cluster, so real risk is usually higher.</p>
+        <p class="tl-disc" data-i18n="pg.ror.out.disc">A simulation from the numbers you enter, not a forecast and not investment advice. Real trades vary in size and losses cluster, so real risk is usually higher.</p>
       </section>
     </div>
 
     <section class="fp-sec reveal">
-      <h2>Three numbers decide your risk of ruin. <span class="dim">Only one is fully in your control.</span></h2>
+      <h2 data-i18n-html="pg.ror.three.h">Three numbers decide your risk of ruin. <span class="dim">Only one is fully in your control.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><span class="num">01</span><h3>Win rate</h3><p>How often a trade ends in profit. It comes from your strategy and the market, and it drifts: a 50% strategy runs at 35% for weeks at a time.</p></div>
-        <div class="fp-item"><span class="num">02</span><h3>Reward : risk</h3><p>Your average win divided by your average loss. Together with the win rate it sets the edge: at 1.5 you break even at a 40% win rate, at 2.0 at 33%.</p></div>
-        <div class="fp-item"><span class="num">03</span><h3>Risk per trade</h3><p>The one number you choose before every trade. Halving it often cuts the risk of ruin by far more than half, because a ruin then needs a much longer losing streak.</p></div>
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.ror.three.items.0.t">Win rate</h3><p data-i18n="pg.ror.three.items.0.d">How often a trade ends in profit. It comes from your strategy and the market, and it drifts: a 50% strategy runs at 35% for weeks at a time.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.ror.three.items.1.t">Reward : risk</h3><p data-i18n="pg.ror.three.items.1.d">Your average win divided by your average loss. Together with the win rate it sets the edge: at 1.5 you break even at a 40% win rate, at 2.0 at 33%.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.ror.three.items.2.t">Risk per trade</h3><p data-i18n="pg.ror.three.items.2.d">The one number you choose before every trade. Halving it often cuts the risk of ruin by far more than half, because a ruin then needs a much longer losing streak.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Losing streaks are normal. <span class="dim">Size for them.</span></h2>
+      <h2 data-i18n-html="pg.ror.streak.h">Losing streaks are normal. <span class="dim">Size for them.</span></h2>
       <div class="fp-table-wrap">
         <table class="fp-table">
-          <thead><tr><th>Losses in a row</th><th>1% risk</th><th>2% risk</th><th>5% risk</th><th>10% risk</th></tr></thead>
+          <thead><tr><th data-i18n="pg.ror.streak.th.0">Losses in a row</th><th data-i18n="pg.ror.streak.th.1">1% risk</th><th data-i18n="pg.ror.streak.th.2">2% risk</th><th data-i18n="pg.ror.streak.th.3">5% risk</th><th data-i18n="pg.ror.streak.th.4">10% risk</th></tr></thead>
           <tbody>
-            <tr><td>5</td><td>−4.9%</td><td>−9.6%</td><td>−22.6%</td><td>−41.0%</td></tr>
-            <tr><td>10</td><td>−9.6%</td><td>−18.3%</td><td>−40.1%</td><td>−65.1%</td></tr>
-            <tr><td>15</td><td>−14.0%</td><td>−26.1%</td><td>−53.7%</td><td>−79.4%</td></tr>
+            <tr><td>5</td><td data-i18n="pg.ror.streak.rows.0.0">−4.9%</td><td data-i18n="pg.ror.streak.rows.0.1">−9.6%</td><td data-i18n="pg.ror.streak.rows.0.2">−22.6%</td><td data-i18n="pg.ror.streak.rows.0.3">−41.0%</td></tr>
+            <tr><td>10</td><td data-i18n="pg.ror.streak.rows.1.0">−9.6%</td><td data-i18n="pg.ror.streak.rows.1.1">−18.3%</td><td data-i18n="pg.ror.streak.rows.1.2">−40.1%</td><td data-i18n="pg.ror.streak.rows.1.3">−65.1%</td></tr>
+            <tr><td>15</td><td data-i18n="pg.ror.streak.rows.2.0">−14.0%</td><td data-i18n="pg.ror.streak.rows.2.1">−26.1%</td><td data-i18n="pg.ror.streak.rows.2.2">−53.7%</td><td data-i18n="pg.ror.streak.rows.2.3">−79.4%</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fp-note">Drawdown when each loss risks a percentage of the current balance. With a 45% win rate, a streak of 10 losses or more shows up in about four out of ten runs of 500 trades.</p>
+      <p class="fp-note" data-i18n="pg.ror.streak.note">Drawdown when each loss risks a percentage of the current balance. With a 45% win rate, a streak of 10 losses or more shows up in about four out of ten runs of 500 trades.</p>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Risk of ruin questions</h2>
+      <h2 data-i18n="pg.ror.faq_h">Risk of ruin questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.ror.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.ror.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
       <div class="fp-related">
-        <a href="/tools/position-size-calculator" class="btn btn-line">Position size calculator →</a>
-        <a href="/tools/prop-firm-pass-probability" class="btn btn-line">Prop firm pass probability →</a>
-        <a href="/glossary/expectancy" class="btn btn-line">Expectancy explained →</a>
+        <a href="/tools/position-size-calculator" class="btn btn-line" data-i18n="pg.ror.rel.0">Position size calculator →</a>
+        <a href="/tools/prop-firm-pass-probability" class="btn btn-line" data-i18n="pg.ror.rel.1">Prop firm pass probability →</a>
+        <a href="/glossary/expectancy" class="btn btn-line" data-i18n="pg.ror.rel.2">Expectancy explained →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Run it on your real numbers.</h2>
-      <p>Wawe Journal calculates your win rate, average win and loss and max drawdown from every trade you log or sync, so the inputs here come from facts, not hopes. Free to start.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.ror.cta.h">Run it on your real numbers.</h2>
+      <p data-i18n="pg.ror.cta.p">Wawe Journal calculates your win rate, average win and loss and max drawdown from every trade you log or sync, so the inputs here come from facts, not hopes. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.ror.cta.btn">Start for free</a>
     </section>
   </div>
 
@@ -203,14 +203,67 @@ const schema = [
   // Risk of ruin Monte Carlo. Bakiye başlangıç = 1. Sabit tohum: aynı girdi → aynı sonuç.
   (function () {
     'use strict';
+    // Dil: /tr/ ve /de/ kopyalarında <html lang> değişir (scripts/localize.mjs); çalışma anı metinleri buradan gelir.
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      loc: 'en-US',
+      pct: function (s) { return s + '%'; },
+      fill: 'Fill in your numbers to run the simulation.',
+      errWr: 'Enter a win rate between 0 and 100.',
+      errRr: 'Enter a reward : risk above zero, for example 1.5.',
+      errRisk: 'Enter a risk per trade between 0 and 100%.',
+      errRuin: 'Enter a ruin drawdown between 0 and 100%.',
+      errN: 'Enter between 1 and 2,000 trades.',
+      expPct: function (v, fixed) { return v + '% of ' + (fixed ? 'start' : 'balance'); },
+      pos: 'Positive', neg: 'Negative', be: 'Break-even',
+      sub: function (ruin, peak, n) { return 'of 10,000 simulated accounts fell ' + ruin + '% below their ' + (peak ? 'highest' : 'starting') + ' balance within ' + n + ' trades.'; },
+      negMsg: 'The edge is negative: with these numbers the account shrinks on average, so ruin is only a question of time.',
+      ariaOut: 'Results', ariaTable: 'Risk of ruin at other risk levels'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        loc: 'tr-TR',
+        pct: function (s) { return '%' + s; },
+        fill: 'Simülasyonu çalıştırmak için rakamlarını gir.',
+        errWr: '0 ile 100 arasında bir kazanma oranı gir.',
+        errRr: 'Sıfırdan büyük bir ödül : risk oranı gir, örneğin 1,5.',
+        errRisk: '0 ile %100 arasında bir işlem başına risk gir.',
+        errRuin: '0 ile %100 arasında bir iflas drawdown’ı gir.',
+        errN: '1 ile 2.000 arasında bir işlem sayısı gir.',
+        expPct: function (v, fixed) { return v.replace(/^([+−])/, '$1%') + (fixed ? ' (başlangıca göre)' : ' (bakiyeye göre)'); },
+        pos: 'Pozitif', neg: 'Negatif', be: 'Başa baş',
+        sub: function (ruin, peak, n) { return '10.000 simüle hesaptan ' + n + ' işlem içinde ' + (peak ? 'en yüksek' : 'başlangıç') + ' bakiyesinin %' + ruin + ' altına düşenlerin oranı.'; },
+        negMsg: 'Edge negatif: bu rakamlarla hesap ortalamada eriyor, yani iflas sadece bir zaman meselesi.',
+        ariaOut: 'Sonuçlar', ariaTable: 'Farklı risk seviyelerinde iflas riski'
+      },
+      de: {
+        loc: 'de-DE',
+        pct: function (s) { return s + ' %'; },
+        fill: 'Gib deine Zahlen ein, um die Simulation zu starten.',
+        errWr: 'Gib eine Trefferquote zwischen 0 und 100 ein.',
+        errRr: 'Gib ein CRV über null ein, zum Beispiel 1,5.',
+        errRisk: 'Gib ein Risiko pro Trade zwischen 0 und 100 % ein.',
+        errRuin: 'Gib einen Ruin-Drawdown zwischen 0 und 100 % ein.',
+        errN: 'Gib zwischen 1 und 2.000 Trades ein.',
+        expPct: function (v, fixed) { return v + ' % ' + (fixed ? 'vom Startkapital' : 'vom Kontostand'); },
+        pos: 'Positiv', neg: 'Negativ', be: 'Break-even',
+        sub: function (ruin, peak, n) { return 'der 10.000 simulierten Konten fielen innerhalb von ' + n + ' Trades ' + ruin + ' % unter ihren ' + (peak ? 'Höchststand' : 'Startkontostand') + '.'; },
+        negMsg: 'Der Edge ist negativ: Mit diesen Zahlen schrumpft das Konto im Schnitt, der Ruin ist also nur eine Frage der Zeit.',
+        ariaOut: 'Ergebnisse', ariaTable: 'Ruinwahrscheinlichkeit bei anderen Risikostufen'
+      }
+    })[LANG] || EN;
+    // EN: sayı metni aynen kalır; TR/DE: ondalık virgül
+    function dec(s) { return S === EN ? s : s.replace('.', ','); }
+    function numTxt(v) { return S === EN ? String(v) : v.toLocaleString(S.loc, { maximumFractionDigits: 6 }); }
     function $(id) { return document.getElementById(id); }
     function num(v) { var s = String(v == null ? '' : v).replace(/[\s,%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
     function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
     function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
     function msg(text) { var el = $('ru-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
-    function pct(v, d) { return (Math.round(v * Math.pow(10, d || 0) * 100) / Math.pow(10, d || 0)).toFixed(d || 0) + '%'; }
+    function pct(v, d) { return S.pct(dec((Math.round(v * Math.pow(10, d || 0) * 100) / Math.pow(10, d || 0)).toFixed(d || 0))); }
     // no ruined run → show the resolution of the run count, not a made-up precision
-    function rorTxt(f, runs) { return f <= 0 ? (runs >= 10000 ? '< 0.01%' : '< 0.1%') : f < 0.001 ? '< 0.1%' : f < 0.1 ? pct(f, 1) : pct(f, 0); }
+    function rorTxt(f, runs) { return f <= 0 ? '< ' + S.pct(dec(runs >= 10000 ? '0.01' : '0.1')) : f < 0.001 ? '< ' + S.pct(dec('0.1')) : f < 0.1 ? pct(f, 1) : pct(f, 0); }
     function quant(arr, q) { var a = arr.slice().sort(function (x, y) { return x - y; }); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
 
     function mulberry32(a) {
@@ -249,7 +302,7 @@ const schema = [
 
     function blank(text) {
       ['ru-ror', 'ru-exp', 'ru-be', 'ru-exp-pct', 'ru-median', 'ru-profit', 'ru-dd', 'ru-dd95', 'ru-streak', 'ru-streak95'].forEach(function (id) { setText(id, '—'); });
-      setText('ru-ror-sub', 'Fill in your numbers to run the simulation.');
+      setText('ru-ror-sub', S.fill);
       badge('ru-edge-badge', '—', '');
       $('ru-table').innerHTML = '';
       msg(text);
@@ -259,41 +312,45 @@ const schema = [
       var wr = num($('ru-wr').value), rr = num($('ru-rr').value), risk = num($('ru-risk').value);
       var ruin = num($('ru-ruin').value), n = Math.round(num($('ru-n').value));
       var sizing = $('ru-sizing').value, from = $('ru-from').value;
-      if (!(wr >= 0 && wr <= 100)) return blank('Enter a win rate between 0 and 100.');
-      if (!(rr > 0)) return blank('Enter a reward : risk above zero, for example 1.5.');
-      if (!(risk > 0 && risk <= 100)) return blank('Enter a risk per trade between 0 and 100%.');
-      if (!(ruin > 0 && ruin <= 100)) return blank('Enter a ruin drawdown between 0 and 100%.');
-      if (!(n >= 1 && n <= 2000)) return blank('Enter between 1 and 2,000 trades.');
+      if (!(wr >= 0 && wr <= 100)) return blank(S.errWr);
+      if (!(rr > 0)) return blank(S.errRr);
+      if (!(risk > 0 && risk <= 100)) return blank(S.errRisk);
+      if (!(ruin > 0 && ruin <= 100)) return blank(S.errRuin);
+      if (!(n >= 1 && n <= 2000)) return blank(S.errN);
       var o = { p: wr / 100, rr: rr, r: risk / 100, ruin: ruin / 100, n: n, sizing: sizing, from: from };
 
       var exp = o.p * rr - (1 - o.p);
-      setText('ru-exp', (exp >= 0 ? '+' : '−') + Math.abs(exp).toFixed(2) + 'R');
+      setText('ru-exp', (exp >= 0 ? '+' : '−') + dec(Math.abs(exp).toFixed(2)) + 'R');
       setText('ru-be', pct(1 / (1 + rr), 1));
-      setText('ru-exp-pct', (exp >= 0 ? '+' : '−') + Math.abs(exp * risk).toFixed(2) + '% of ' + (sizing === 'fixed' ? 'start' : 'balance'));
-      badge('ru-edge-badge', exp > 0.0001 ? 'Positive' : exp < -0.0001 ? 'Negative' : 'Break-even', exp > 0.0001 ? 'ok' : 'bad');
+      setText('ru-exp-pct', S.expPct((exp >= 0 ? '+' : '−') + dec(Math.abs(exp * risk).toFixed(2)), sizing === 'fixed'));
+      badge('ru-edge-badge', exp > 0.0001 ? S.pos : exp < -0.0001 ? S.neg : S.be, exp > 0.0001 ? 'ok' : 'bad');
 
       var s = simulate(o, 10000);
       setText('ru-ror', rorTxt(s.ror, 10000));
-      setText('ru-ror-sub', 'of 10,000 simulated accounts fell ' + ruin + '% below their ' + (from === 'peak' ? 'highest' : 'starting') + ' balance within ' + n.toLocaleString('en-US') + ' trades.');
+      setText('ru-ror-sub', S.sub(numTxt(ruin), from === 'peak', n.toLocaleString(S.loc)));
       setText('ru-median', pct(s.median, 0));
       setText('ru-profit', pct(s.profit, 0));
       setText('ru-dd', pct(s.dd, 1));
       setText('ru-dd95', pct(s.dd95, 1));
       setText('ru-streak', String(s.streak));
       setText('ru-streak95', String(s.streak95));
-      msg(exp < 0 ? 'The edge is negative: with these numbers the account shrinks on average, so ruin is only a question of time.' : '');
+      msg(exp < 0 ? S.negMsg : '');
 
       var levels = [0.5, 1, 2, 3, 5, 10];
       $('ru-table').innerHTML = levels.map(function (lv) {
         var r = simulate({ p: o.p, rr: rr, r: lv / 100, ruin: o.ruin, n: n, sizing: sizing, from: from }, 3000);
         var cur = Math.abs(lv - risk) < 1e-9;
-        return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + lv + '%</td><td>' + rorTxt(r.ror, 3000) + '</td><td>' + pct(r.median, 0) + '</td></tr>';
+        return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + S.pct(numTxt(lv)) + '</td><td>' + rorTxt(r.ror, 3000) + '</td><td>' + pct(r.median, 0) + '</td></tr>';
       }).join('');
     }
 
     var timer = 0;
     function schedule() { clearTimeout(timer); timer = setTimeout(run, 120); }
     function boot() {
+      if (S !== EN) {
+        var out = document.querySelector('.tl-out'); if (out) out.setAttribute('aria-label', S.ariaOut);
+        var tbl = document.querySelector('.tl-risk'); if (tbl) tbl.setAttribute('aria-label', S.ariaTable);
+      }
       ['ru-wr', 'ru-rr', 'ru-risk', 'ru-ruin', 'ru-n'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', schedule); });
       ['ru-sizing', 'ru-from'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', schedule); });
       run();

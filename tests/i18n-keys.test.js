@@ -66,7 +66,7 @@ const ATTR = { main: /data-i18n(?:-html|-placeholder|-title)?=(["'])([a-z][\w-]*
   auth: /data-at(?:-html|-ph|-aria|-title)?=(["'])([a-z][\w-]*(?:\.[\w-]+)+)\1/g,
   quick: /data-quick-i18n(?:-[a-z]+)?=(["'])([a-z][\w-]*(?:\.[\w-]+)+)\1/g };
 const AUTH_PAGE = /^src\/pages\/(login|register|forgot-password|update-password)\.astro$|^public\/auth-(?:i18n|core)\.js$/;
-const LANDING_PAGE = /^src\/pages\/(index|about|contact|privacy|terms)\.astro$|^src\/layouts\/PageLayout\.astro$|^public\/index-i18n\.js$/;
+const LANDING_PAGE = /^src\/pages\/(index|about|contact|privacy|terms)\.astro$|^src\/layouts\/PageLayout\.astro$|^public\/index-i18n\.js$|^src\/components\/tools\/[^/]+\.astro$/;  // tools/ bileşenleri yalnızca PageLayout sayfalarında (hesaplayıcılar)
 
 function usedKeys() {
   const used = { main: new Map(), landing: new Map(), auth: new Map(), quick: new Map() };

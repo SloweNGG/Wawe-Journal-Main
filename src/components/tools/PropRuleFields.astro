@@ -18,79 +18,81 @@ const phases = first ? first.phases.filter((p) => !simulation || p.profit_target
 const sizes = (first && first.starting_balances) || [5000, 10000, 25000, 50000, 100000, 200000];
 const p0 = phases[0];
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+// Faz adı → çeviri anahtarı (pg.propf.ph.<slug>); TR/DE metni index-i18n.js'te, tarayıcıdaki karşılığı aşağıdaki betikte
+const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 ---
 <fieldset class="tl-fs" data-simulation={simulation ? '1' : '0'}>
-  <legend>Firm and account</legend>
+  <legend data-i18n="pg.propf.legend">Firm and account</legend>
   <div class="tl-grid">
-    <label class="tl-f tl-span2"><span>Prop firm preset</span>
+    <label class="tl-f tl-span2"><span data-i18n="pg.propf.firm">Prop firm preset</span>
       <select id="pr-firm">
-        {templates.map((t) => <option value={t.key} selected={t.key === (first && first.key)}>{presetLabel(t)}</option>)}
-        {!templates.length && <option value="custom">Custom rules</option>}
+        {templates.map((t) => <option value={t.key} selected={t.key === (first && first.key)} data-i18n={t.key === 'custom' ? 'pg.propf.custom' : undefined}>{presetLabel(t)}</option>)}
+        {!templates.length && <option value="custom" data-i18n="pg.propf.custom">Custom rules</option>}
       </select>
     </label>
-    <label class="tl-f"><span>Phase</span>
+    <label class="tl-f"><span data-i18n="pg.propf.phase">Phase</span>
       <select id="pr-phase">
-        {phases.map((p) => <option value={String(p.phase_index)}>{p.phase_name}</option>)}
-        {!phases.length && <option value="0">Phase 1</option>}
+        {phases.map((p) => <option value={String(p.phase_index)} data-i18n={phaseKey(p.phase_name)}>{p.phase_name}</option>)}
+        {!phases.length && <option value="0" data-i18n="pg.propf.ph.phase_1">Phase 1</option>}
       </select>
     </label>
-    <label class="tl-f"><span>Account size</span>
+    <label class="tl-f"><span data-i18n="pg.propf.size">Account size</span>
       <select id="pr-size">
         {sizes.map((s) => <option value={String(s)} selected={s === 100000}>{fmt(s)}</option>)}
-        <option value="other">Other amount</option>
+        <option value="other" data-i18n="pg.propf.other">Other amount</option>
       </select>
     </label>
-    <label class="tl-f tl-span2" id="pr-size-other-wrap" hidden><span>Other account size ($)</span>
+    <label class="tl-f tl-span2" id="pr-size-other-wrap" hidden><span data-i18n="pg.propf.size_other">Other account size ($)</span>
       <input id="pr-size-other" type="number" inputmode="decimal" min="100" step="any" value="100000" />
     </label>
   </div>
 
   <details class="tl-rules">
-    <summary><span>Rules used</span><span class="tl-rules-sum" id="pr-rules-sum"></span></summary>
+    <summary><span data-i18n="pg.propf.rules">Rules used</span><span class="tl-rules-sum" id="pr-rules-sum"></span></summary>
     <div class="tl-grid">
-      <label class="tl-f"><span>Profit target (%)</span>
+      <label class="tl-f"><span data-i18n="pg.propf.target">Profit target (%)</span>
         <input id="pr-target" type="number" inputmode="decimal" min="0" max="100" step="any" value={p0 && p0.profit_target_pct != null ? String(p0.profit_target_pct) : ''} placeholder="none" />
       </label>
-      <label class="tl-f"><span>Daily loss limit (%)</span>
+      <label class="tl-f"><span data-i18n="pg.propf.daily">Daily loss limit (%)</span>
         <input id="pr-daily" type="number" inputmode="decimal" min="0.1" max="100" step="any" value={p0 ? String(p0.daily_loss_limit_pct) : '5'} />
       </label>
-      <label class="tl-f tl-span2"><span>Daily limit is a % of</span>
+      <label class="tl-f tl-span2"><span data-i18n="pg.propf.daily_base">Daily limit is a % of</span>
         <select id="pr-daily-base">
-          <option value="initial_balance">Starting balance (fixed amount)</option>
-          <option value="day_start_balance">Today’s starting balance</option>
+          <option value="initial_balance" data-i18n="pg.propf.base_initial">Starting balance (fixed amount)</option>
+          <option value="day_start_balance" data-i18n="pg.propf.base_day">Today’s starting balance</option>
         </select>
       </label>
-      <label class="tl-f"><span>Max loss (%)</span>
+      <label class="tl-f"><span data-i18n="pg.propf.max">Max loss (%)</span>
         <input id="pr-max" type="number" inputmode="decimal" min="0.1" max="100" step="any" value={p0 ? String(p0.max_loss_limit_pct) : '10'} />
       </label>
-      <label class="tl-f"><span>Max loss type</span>
+      <label class="tl-f"><span data-i18n="pg.propf.max_type">Max loss type</span>
         <select id="pr-max-type">
-          <option value="static">Static</option>
-          <option value="eod_trailing">Trailing (end of day)</option>
+          <option value="static" data-i18n="pg.propf.static">Static</option>
+          <option value="eod_trailing" data-i18n="pg.propf.trailing">Trailing (end of day)</option>
         </select>
       </label>
-      <label class="tl-f tl-span2" id="pr-lock-wrap"><span>Trailing stop stops rising at</span>
+      <label class="tl-f tl-span2" id="pr-lock-wrap"><span data-i18n="pg.propf.lock">Trailing stop stops rising at</span>
         <select id="pr-lock">
-          <option value="none">Never (keeps trailing)</option>
-          <option value="at_starting_balance">The starting balance</option>
+          <option value="none" data-i18n="pg.propf.lock_none">Never (keeps trailing)</option>
+          <option value="at_starting_balance" data-i18n="pg.propf.lock_start">The starting balance</option>
         </select>
       </label>
       {simulation && (
         <>
-          <label class="tl-f"><span>Min trading days</span>
+          <label class="tl-f"><span data-i18n="pg.propf.min_days">Min trading days</span>
             <input id="pr-min-days" type="number" inputmode="numeric" min="0" step="1" placeholder="none" />
           </label>
-          <label class="tl-f"><span>Max trading days</span>
+          <label class="tl-f"><span data-i18n="pg.propf.max_days">Max trading days</span>
             <input id="pr-max-days" type="number" inputmode="numeric" min="1" step="1" placeholder="none" />
           </label>
-          <label class="tl-f tl-span2"><span>Consistency: best day max % of total profit</span>
+          <label class="tl-f tl-span2"><span data-i18n="pg.propf.consistency">Consistency: best day max % of total profit</span>
             <input id="pr-consistency" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="off" />
           </label>
         </>
       )}
     </div>
   </details>
-  <p class="tl-hint" id="pr-preset-note">Preset values come from Wawe Journal’s prop tracker. Rules change; confirm the numbers with your firm.</p>
+  <p class="tl-hint" id="pr-preset-note" data-i18n="pg.propf.note">Preset values come from Wawe Journal’s prop tracker. Rules change; confirm the numbers with your firm.</p>
 </fieldset>
 
 <script is:inline>
@@ -99,6 +101,44 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 // FALLBACK kurallarıyla (özel kural) çalışmaya devam eder.
 (function () {
   'use strict';
+  // Dil: /tr/ ve /de/ kopyalarında <html lang> o dildir (scripts/localize.mjs). Statik metinler data-i18n ile,
+  // betiğin yazdığı metinler buradaki sözlükle çevrilir; İngilizce çıktı aynen korunur.
+  var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+  var LOC = LANG === 'tr' ? 'tr-TR' : LANG === 'de' ? 'de-DE' : 'en-US';
+  function dec(v) { return String(v).replace('.', ','); }
+  var EN = {
+    custom: 'Custom rules', other: 'Other amount', none: 'none', off: 'off',
+    phase: function (n) { return 'Phase ' + n; }, funded: 'Funded', single: '(Single Phase)',
+    serverTime: 'your platform’s server time',
+    pct: function (v) { return v + '%'; },
+    note: function (name, date, tz) { return name + (date ? ' preset, last checked ' + date : '') + '. Daily reset: midnight, ' + tz + '. Every value is editable. Rules change; confirm the numbers with your firm.'; },
+    target: 'target ', daily: 'daily ', max: 'max ', trailing: 'trailing', stat: 'static'
+  };
+  var S = ({
+    en: EN,
+    tr: {
+      custom: 'Özel kurallar', other: 'Başka tutar', none: 'yok', off: 'kapalı',
+      phase: function (n) { return 'Faz ' + n; }, funded: 'Fonlu hesap', single: '(Tek Faz)',
+      serverTime: 'platformunun sunucu saati',
+      pct: function (v) { return '%' + dec(v); },
+      note: function (name, date, tz) { return name + (date ? ' ön ayarı, son kontrol: ' + date : '') + '. Günlük sıfırlama: gece yarısı, ' + tz + '. Tüm değerleri değiştirebilirsin. Kurallar değişebilir; rakamları firmanla teyit et.'; },
+      target: 'hedef ', daily: 'günlük ', max: 'max ', trailing: 'trailing', stat: 'statik'
+    },
+    de: {
+      custom: 'Eigene Regeln', other: 'Anderer Betrag', none: 'keine', off: 'aus',
+      phase: function (n) { return 'Phase ' + n; }, funded: 'Funded-Konto', single: '(einphasig)',
+      serverTime: 'Serverzeit deiner Plattform',
+      pct: function (v) { return dec(v) + ' %'; },
+      note: function (name, date, tz) { return name + (date ? ' Preset, zuletzt geprüft am ' + date : '') + '. Täglicher Reset: Mitternacht, ' + tz + '. Alle Werte kannst du anpassen. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.'; },
+      target: 'Ziel ', daily: 'täglich ', max: 'max. ', trailing: 'trailing', stat: 'statisch'
+    }
+  })[LANG] || EN;
+  // Şablondaki İngilizce faz adı → o dil ("Phase 1 (Challenge)" → "Faz 1 (Challenge)"); program adları aynen kalır
+  function phaseLabel(name) {
+    if (!name || S === EN) return name;
+    return String(name).replace(/^Phase (\d+)/, function (m, n) { return S.phase(n); })
+      .replace(/^Funded\b/, S.funded).replace('(Single Phase)', S.single);
+  }
   var FALLBACK = {
     phase_name: 'Phase 1', profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance',
     max_loss_limit_pct: 10, max_loss_type: 'static', max_loss_trail_lock: 'none', min_trading_days: null,
@@ -117,11 +157,11 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
   function money(n, dec) {
     if (!isFinite(n)) return '—';
     var neg = n < 0, a = Math.abs(n);
-    var s = a.toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+    var s = a.toLocaleString(LOC, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
     return (neg ? '−$' : '$') + s;
   }
   function tzLabel(tz) {
-    if (!tz) return 'your platform’s server time';
+    if (!tz) return S.serverTime;
     var m = /^Etc\/GMT([+-])(\d{1,2})$/.exec(tz);
     if (m) return 'UTC' + (m[1] === '-' ? '+' : '-') + m[2];
     return tz;
@@ -140,6 +180,12 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
     };
     var sum = $('pr-rules-sum'), note = $('pr-preset-note');
     var preset = FALLBACK;
+    if (S !== EN) {
+      if (f.target) f.target.placeholder = S.none;
+      if (f.minDays) f.minDays.placeholder = S.none;
+      if (f.maxDays) f.maxDays.placeholder = S.none;
+      if (f.cons) f.cons.placeholder = S.off;
+    }
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
 
     function templates() {
@@ -166,7 +212,7 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
       list.forEach(function (t) {
         var o = document.createElement('option');
         o.value = t.key;
-        o.textContent = t.key === 'custom' ? 'Custom rules' : t.name;
+        o.textContent = t.key === 'custom' ? S.custom : t.name;
         firm.appendChild(o);
       });
       firm.value = keep && list.some(function (t) { return t.key === keep; }) ? keep : list[0].key;
@@ -177,7 +223,7 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
       phaseList().forEach(function (p) {
         var o = document.createElement('option');
         o.value = String(p.phase_index);
-        o.textContent = p.phase_name || ('Phase ' + (p.phase_index + 1));
+        o.textContent = phaseLabel(p.phase_name) || S.phase(p.phase_index + 1);
         phase.appendChild(o);
       });
       if (keep && Array.prototype.some.call(phase.options, function (o) { return o.value === keep; })) phase.value = keep;
@@ -195,7 +241,7 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
       });
       var other = document.createElement('option');
       other.value = 'other';
-      other.textContent = 'Other amount';
+      other.textContent = S.other;
       size.appendChild(other);
       if (keep && Array.prototype.some.call(size.options, function (o) { return o.value === keep; })) size.value = keep;
       else size.value = list.indexOf(100000) !== -1 ? '100000' : String(list[list.length - 1]);
@@ -221,9 +267,8 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
       syncLock();
       if (note) {
         var t = tpl();
-        var name = t ? (t.key === 'custom' ? 'Custom rules' : t.name) : 'Custom rules';
-        note.textContent = name + (t && t.key !== 'custom' && preset.last_verified ? ' preset, last checked ' + preset.last_verified : '') +
-          '. Daily reset: midnight, ' + tzLabel(preset.reset_tz) + '. Every value is editable. Rules change; confirm the numbers with your firm.';
+        var name = t ? (t.key === 'custom' ? S.custom : t.name) : S.custom;
+        note.textContent = S.note(name, t && t.key !== 'custom' && preset.last_verified ? preset.last_verified : '', tzLabel(preset.reset_tz));
       }
     }
 
@@ -263,9 +308,9 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
       if (!sum) return;
       var a = account(), r = a.rules;
       var parts = [];
-      if (r.profit_target_pct) parts.push('target ' + r.profit_target_pct + '%');
-      if (r.daily_loss_limit_pct) parts.push('daily ' + r.daily_loss_limit_pct + '%');
-      if (r.max_loss_limit_pct) parts.push('max ' + r.max_loss_limit_pct + '% ' + (r.max_loss_type === 'eod_trailing' ? 'trailing' : 'static'));
+      if (r.profit_target_pct) parts.push(S.target + S.pct(r.profit_target_pct));
+      if (r.daily_loss_limit_pct) parts.push(S.daily + S.pct(r.daily_loss_limit_pct));
+      if (r.max_loss_limit_pct) parts.push(S.max + S.pct(r.max_loss_limit_pct) + ' ' + (r.max_loss_type === 'eod_trailing' ? S.trailing : S.stat));
       sum.textContent = parts.join(' · ');
     }
 
@@ -290,6 +335,32 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
     return { account: account, balance: balance, preset: function () { return preset; } };
   }
 
-  window.WWPropRuleForm = { init: init, num: num, money: money };
+  // Motorun geçersiz kural mesajı (calculatePropStatus error_code) o dilde; İngilizcede motor metni aynen kullanılır
+  var RULE_ERR = {
+    tr: {
+      INVALID_STARTING_BALANCE: 'Sıfırdan büyük bir hesap büyüklüğü gir',
+      INVALID_DAILY_LOSS_PCT: 'Günlük kayıp limiti 0 ile 100 arasında olmalı',
+      INVALID_MAX_LOSS_PCT: 'Maksimum kayıp 0 ile 100 arasında olmalı',
+      INVALID_PROFIT_TARGET_PCT: 'Kâr hedefi 0 ile 100 arasında olmalı',
+      INVALID_MIN_TRADING_DAYS: 'Min. işlem günü negatif olamaz',
+      INVALID_CONSISTENCY_PCT: 'Tutarlılık yüzdesi 0 ile 100 arasında olmalı',
+      '': 'Kuralları kontrol et'
+    },
+    de: {
+      INVALID_STARTING_BALANCE: 'Gib eine Kontogröße über null ein',
+      INVALID_DAILY_LOSS_PCT: 'Das Tagesverlustlimit muss zwischen 0 und 100 liegen',
+      INVALID_MAX_LOSS_PCT: 'Der maximale Verlust muss zwischen 0 und 100 liegen',
+      INVALID_PROFIT_TARGET_PCT: 'Das Gewinnziel muss zwischen 0 und 100 liegen',
+      INVALID_MIN_TRADING_DAYS: 'Min. Handelstage dürfen nicht negativ sein',
+      INVALID_CONSISTENCY_PCT: 'Der Konsistenz-Wert muss zwischen 0 und 100 liegen',
+      '': 'Prüfe die Regeln'
+    }
+  }[LANG];
+  function ruleError(st) {
+    if (RULE_ERR) return (st && RULE_ERR[st.error_code]) || RULE_ERR[''];
+    return st && st.error_message ? st.error_message.replace(/_/g, ' ') : 'Check the rules';
+  }
+
+  window.WWPropRuleForm = { init: init, num: num, money: money, lang: LANG, locale: LOC, pct: S.pct, ruleError: ruleError };
 })();
 </script>

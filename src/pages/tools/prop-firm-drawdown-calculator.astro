@@ -16,6 +16,15 @@ const maxType = (p: { max_loss_type?: string; max_loss_trail_lock?: string }) =>
     ? (p.max_loss_trail_lock === 'at_starting_balance' ? 'trailing EOD, locks at start' : 'trailing EOD')
     : 'static';
 const dailyBase = (p: { daily_loss_amount_base?: string }) => (p.daily_loss_amount_base === 'day_start_balance' ? 'of day-start balance' : 'of starting balance');
+// TR/DE kopyası için çeviri anahtarları (scripts/localize.mjs, metinler public/index-i18n.js'te). Anahtarı olmayan
+// yeni bir değer çıkarsa hücre İngilizce kalır (derleme uyarır); hesap ya da İngilizce çıktı değişmez.
+const pctKey = (v: number | null | undefined) => (v === null || v === undefined ? undefined : 'pg.dd.pct.' + String(v).replace('.', '_'));
+const maxTypeKey = (p: { max_loss_type?: string; max_loss_trail_lock?: string }) =>
+  p.max_loss_type === 'eod_trailing' || p.max_loss_type === 'trailing_eod'
+    ? (p.max_loss_trail_lock === 'at_starting_balance' ? 'pg.dd.tbl.trail_lock' : 'pg.dd.tbl.trail')
+    : 'pg.dd.tbl.static';
+const dailyBaseKey = (p: { daily_loss_amount_base?: string }) => (p.daily_loss_amount_base === 'day_start_balance' ? 'pg.dd.tbl.of_day_start' : 'pg.dd.tbl.of_start');
+const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 const faq = [
   {
@@ -72,29 +81,29 @@ const schema = [
   <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
   <section class="page-hero">
     <div class="wrap">
-      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools">Tools</a><span aria-hidden="true">/</span><span>Drawdown calculator</span></nav>
-      <h1 class="anim wide" style="--d:.1s">Prop firm drawdown calculator</h1>
-      <p class="page-lead anim" style="--d:.2s">Pick your firm, phase and account size, enter today’s numbers and see exactly where your daily loss limit and max drawdown sit, and how much you can still lose today before a rule breaks.</p>
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.dd.crumb">Drawdown calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.dd.h1">Prop firm drawdown calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.dd.lead">Pick your firm, phase and account size, enter today’s numbers and see exactly where your daily loss limit and max drawdown sit, and how much you can still lose today before a rule breaks.</p>
     </div>
   </section>
 
   <div class="wrap">
     <div class="tl-calc anim" style="--d:.3s">
       <form class="tl-panel" id="dd-form" novalidate onsubmit="return false">
-        <h2>Your challenge</h2>
+        <h2 data-i18n="pg.dd.form_h">Your challenge</h2>
         <PropRuleFields />
         <fieldset class="tl-fs">
-          <legend>Today</legend>
+          <legend data-i18n="pg.dd.today">Today</legend>
           <div class="tl-grid">
-            <label class="tl-f tl-span2"><span>Current equity (balance + open P&amp;L)</span>
+            <label class="tl-f tl-span2"><span data-i18n="pg.dd.equity">Current equity (balance + open P&amp;L)</span>
               <input id="dd-equity" type="number" inputmode="decimal" step="any" value="99500" />
             </label>
-            <label class="tl-f tl-span2"><span>Balance at the start of today</span>
+            <label class="tl-f tl-span2"><span data-i18n="pg.dd.daystart">Balance at the start of today</span>
               <input id="dd-daystart" type="number" inputmode="decimal" step="any" value="101000" />
             </label>
-            <label class="tl-f tl-span2" id="dd-peak-wrap"><span>Highest end-of-day balance so far</span>
+            <label class="tl-f tl-span2" id="dd-peak-wrap"><span data-i18n="pg.dd.peak">Highest end-of-day balance so far</span>
               <input id="dd-peak" type="number" inputmode="decimal" step="any" value="101000" />
-              <small>Trailing drawdown follows your best daily close, not intraday highs.</small>
+              <small data-i18n="pg.dd.peak_hint">Trailing drawdown follows your best daily close, not intraday highs.</small>
             </label>
           </div>
         </fieldset>
@@ -102,109 +111,109 @@ const schema = [
 
       <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
         <div class="tl-kpi">
-          <div class="tl-kpi-label">You can lose today</div>
+          <div class="tl-kpi-label" data-i18n="pg.dd.kpi">You can lose today</div>
           <div class="tl-kpi-val" id="dd-room">—</div>
-          <div class="tl-kpi-sub" id="dd-room-sub">Fill in your numbers to see the room left before a rule breaks.</div>
+          <div class="tl-kpi-sub" id="dd-room-sub" data-i18n="pg.dd.room_empty">Fill in your numbers to see the room left before a rule breaks.</div>
         </div>
 
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Daily loss limit</h3><span class="tl-badge" id="dd-daily-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.dd.daily_h">Daily loss limit</h3><span class="tl-badge" id="dd-daily-badge">—</span></div>
           <div class="tl-big" id="dd-daily-room">—</div>
           <div class="tl-meter" id="dd-daily-meter" role="progressbar" aria-label="Daily loss limit used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <div class="tl-rows">
-            <span>Limit today</span><b id="dd-daily-limit">—</b>
-            <span>Equity must stay above</span><b id="dd-daily-floor">—</b>
-            <span>Lost so far today</span><b id="dd-daily-used">—</b>
+            <span data-i18n="pg.dd.row.limit">Limit today</span><b id="dd-daily-limit">—</b>
+            <span data-i18n="pg.dd.row.floor">Equity must stay above</span><b id="dd-daily-floor">—</b>
+            <span data-i18n="pg.dd.row.used">Lost so far today</span><b id="dd-daily-used">—</b>
           </div>
         </div>
 
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Max drawdown</h3><span class="tl-badge" id="dd-max-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.dd.max_h">Max drawdown</h3><span class="tl-badge" id="dd-max-badge">—</span></div>
           <div class="tl-big" id="dd-max-room">—</div>
           <div class="tl-meter" id="dd-max-meter" role="progressbar" aria-label="Max drawdown used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <div class="tl-rows">
-            <span>Type</span><b id="dd-max-type">—</b>
-            <span>Stop level (account fails below)</span><b id="dd-max-stop">—</b>
-            <span>Distance in % of start</span><b id="dd-max-pct">—</b>
-            <span id="dd-next-label" hidden>Stop tomorrow if today closes here</span><b id="dd-next" hidden>—</b>
+            <span data-i18n="pg.dd.row.type">Type</span><b id="dd-max-type">—</b>
+            <span data-i18n="pg.dd.row.stop">Stop level (account fails below)</span><b id="dd-max-stop">—</b>
+            <span data-i18n="pg.dd.row.dist">Distance in % of start</span><b id="dd-max-pct">—</b>
+            <span id="dd-next-label" hidden data-i18n="pg.dd.row.next">Stop tomorrow if today closes here</span><b id="dd-next" hidden>—</b>
           </div>
         </div>
 
         <div class="tl-card">
-          <div class="tl-card-top"><h3>Profit target</h3><span class="tl-badge" id="dd-target-badge">—</span></div>
+          <div class="tl-card-top"><h3 data-i18n="pg.dd.target_h">Profit target</h3><span class="tl-badge" id="dd-target-badge">—</span></div>
           <div class="tl-big" id="dd-target-prog">—</div>
           <div class="tl-meter good" id="dd-target-meter" role="progressbar" aria-label="Profit target progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <div class="tl-rows">
-            <span>Target balance</span><b id="dd-target-bal">—</b>
-            <span>Still needed</span><b id="dd-target-left">—</b>
+            <span data-i18n="pg.dd.row.target_bal">Target balance</span><b id="dd-target-bal">—</b>
+            <span data-i18n="pg.dd.row.target_left">Still needed</span><b id="dd-target-left">—</b>
           </div>
         </div>
         <div class="tl-msg" id="dd-msg" hidden></div>
-        <p class="tl-disc">An estimate for planning, not investment advice. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.</p>
+        <p class="tl-disc" data-i18n="pg.dd.disc">An estimate for planning, not investment advice. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.</p>
       </section>
     </div>
 
     <section class="fp-sec reveal">
-      <h2>Two loss rules decide every challenge. <span class="dim">Here is how each one is measured.</span></h2>
+      <h2 data-i18n-html="pg.dd.rules_h">Two loss rules decide every challenge. <span class="dim">Here is how each one is measured.</span></h2>
       <div class="fp-grid two">
-        <div class="fp-item"><span class="num">01</span><h3>Daily loss limit</h3><p>The most you may lose in one trading day, counted from the balance the day started with and usually checked on equity, so open trades count. The amount is either fixed from the starting balance (5% of $100,000 is $5,000 every day) or a share of the day’s starting balance, which grows after winning days. It resets at the firm’s daily reset.</p></div>
-        <div class="fp-item"><span class="num">02</span><h3>Max drawdown</h3><p>The lowest level your account may ever reach. With a 10% static limit on $100,000 the stop sits at $90,000 for the whole challenge. With a trailing limit the stop follows your best result, so profits you give back count against you.</p></div>
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.dd.rules.0.t">Daily loss limit</h3><p data-i18n="pg.dd.rules.0.d">The most you may lose in one trading day, counted from the balance the day started with and usually checked on equity, so open trades count. The amount is either fixed from the starting balance (5% of $100,000 is $5,000 every day) or a share of the day’s starting balance, which grows after winning days. It resets at the firm’s daily reset.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.dd.rules.1.t">Max drawdown</h3><p data-i18n="pg.dd.rules.1.d">The lowest level your account may ever reach. With a 10% static limit on $100,000 the stop sits at $90,000 for the whole challenge. With a trailing limit the stop follows your best result, so profits you give back count against you.</p></div>
       </div>
     </section>
 
     <section class="fp-sec reveal">
-      <h2>Static vs trailing drawdown, <span class="dim">on a $100,000 account with a 10% limit.</span></h2>
+      <h2 data-i18n-html="pg.dd.sv_h">Static vs trailing drawdown, <span class="dim">on a $100,000 account with a 10% limit.</span></h2>
       <div class="fp-grid">
-        <div class="fp-item"><h3>Static</h3><p>The stop is $90,000 from day one to the end. Making $4,000 and giving it back does not move it. You always know the worst-case number in advance.</p></div>
-        <div class="fp-item"><h3>Trailing end of day</h3><p>The stop is your highest daily closing balance minus $10,000. Close a day at $104,000 and the stop rises to $94,000; it never moves down again. Intraday highs do not count, only the balance at the daily reset.</p></div>
-        <div class="fp-item"><h3>Trailing with a lock</h3><p>Some firms stop trailing once the stop reaches the starting balance. After that your floor is $100,000 for good, which works like a static limit above break-even. Pick “The starting balance” under the rules to model it.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.dd.sv.0.t">Static</h3><p data-i18n="pg.dd.sv.0.d">The stop is $90,000 from day one to the end. Making $4,000 and giving it back does not move it. You always know the worst-case number in advance.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.dd.sv.1.t">Trailing end of day</h3><p data-i18n="pg.dd.sv.1.d">The stop is your highest daily closing balance minus $10,000. Close a day at $104,000 and the stop rises to $94,000; it never moves down again. Intraday highs do not count, only the balance at the daily reset.</p></div>
+        <div class="fp-item"><h3 data-i18n="pg.dd.sv.2.t">Trailing with a lock</h3><p data-i18n="pg.dd.sv.2.d">Some firms stop trailing once the stop reaches the starting balance. After that your floor is $100,000 for good, which works like a static limit above break-even. Pick “The starting balance” under the rules to model it.</p></div>
       </div>
-      <p class="fp-note">The calculator moves a trailing stop only at the end of the day, the same way the Wawe Journal prop tracker does. If your firm trails intraday on equity, your real stop can be higher.</p>
+      <p class="fp-note" data-i18n="pg.dd.sv_note">The calculator moves a trailing stop only at the end of the day, the same way the Wawe Journal prop tracker does. If your firm trails intraday on equity, your real stop can be higher.</p>
     </section>
 
     {templates.length > 0 && (
       <section class="fp-sec reveal">
-        <h2>Preset rules <span class="dim">used by the calculator.</span></h2>
-        <p class="lead">These are the presets of the Wawe Journal prop tracker{lastChecked ? `, last checked ${lastChecked}` : ''}. Rules change; confirm the numbers with your firm. For any other firm, choose “Custom rules” and enter its limits.</p>
+        <h2 data-i18n-html="pg.dd.presets_h">Preset rules <span class="dim">used by the calculator.</span></h2>
+        <p class="lead"><span data-i18n="pg.dd.presets_lead">These are the presets of the Wawe Journal prop tracker</span>{lastChecked ? <>, <span data-i18n="pg.dd.last_checked">last checked</span> {lastChecked}</> : ''}. <span data-i18n="pg.dd.presets_lead2">Rules change; confirm the numbers with your firm. For any other firm, choose “Custom rules” and enter its limits.</span></p>
         <div class="fp-table-wrap">
           <table class="fp-table">
-            <thead><tr><th>Preset</th><th>Phase</th><th>Target</th><th>Daily loss</th><th>Max loss</th><th>Daily reset</th></tr></thead>
+            <thead><tr><th data-i18n="pg.dd.th.preset">Preset</th><th data-i18n="pg.dd.th.phase">Phase</th><th data-i18n="pg.dd.th.target">Target</th><th data-i18n="pg.dd.th.daily">Daily loss</th><th data-i18n="pg.dd.th.max">Max loss</th><th data-i18n="pg.dd.th.reset">Daily reset</th></tr></thead>
             <tbody>
               {templates.flatMap((t) => t.phases.map((p) => (
                 <tr>
                   <td>{presetLabel(t)}</td>
-                  <td>{p.phase_name}</td>
-                  <td>{pct(p.profit_target_pct)}</td>
-                  <td>{pct(p.daily_loss_limit_pct)} {dailyBase(p)}</td>
-                  <td>{pct(p.max_loss_limit_pct)} {maxType(p)}</td>
-                  <td>{fmtTz(t.reset_tz)}</td>
+                  <td data-i18n={phaseKey(p.phase_name)}>{p.phase_name}</td>
+                  <td data-i18n={pctKey(p.profit_target_pct)}>{pct(p.profit_target_pct)}</td>
+                  <td><span data-i18n={pctKey(p.daily_loss_limit_pct)}>{pct(p.daily_loss_limit_pct)}</span> <span data-i18n={dailyBaseKey(p)}>{dailyBase(p)}</span></td>
+                  <td><span data-i18n={pctKey(p.max_loss_limit_pct)}>{pct(p.max_loss_limit_pct)}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>
+                  <td data-i18n={t.reset_tz ? undefined : 'pg.dd.tbl.server_time'}>{fmtTz(t.reset_tz)}</td>
                 </tr>
               )))}
             </tbody>
           </table>
         </div>
-        <p class="fp-note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
+        <p class="fp-note" data-i18n="pg.dd.tm_note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
       </section>
     )}
 
     <section class="fp-sec reveal">
-      <h2>Drawdown calculator questions</h2>
+      <h2 data-i18n="pg.dd.faq_h">Drawdown calculator questions</h2>
       <div class="fp-faq">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.dd.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.dd.faq.${i}.a`}>{f.a}</div></details>
         ))}
       </div>
       <div class="fp-related">
-        <a href="/tools/prop-firm-pass-probability" class="btn btn-line">Pass probability calculator →</a>
-        <a href="/prop-firm-tracker" class="btn btn-line">Prop firm rule tracker →</a>
-        <a href="/pricing" class="btn btn-line">Plans and pricing →</a>
+        <a href="/tools/prop-firm-pass-probability" class="btn btn-line" data-i18n="pg.dd.rel.pp">Pass probability calculator →</a>
+        <a href="/prop-firm-tracker" class="btn btn-line" data-i18n="pg.dd.rel.tracker">Prop firm rule tracker →</a>
+        <a href="/pricing" class="btn btn-line" data-i18n="pg.dd.rel.pricing">Plans and pricing →</a>
       </div>
     </section>
 
     <section class="cta reveal">
-      <h2>Let the journal do this math.</h2>
-      <p>Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.</p>
-      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+      <h2 data-i18n="pg.dd.cta_h">Let the journal do this math.</h2>
+      <p data-i18n="pg.dd.cta_p">Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.dd.cta_btn">Start for free</a>
     </section>
   </div>
 
@@ -220,7 +229,55 @@ const schema = [
       var F = window.WWPropRuleForm;
       if (!F) return;
       var PC = window.PropCalculator || null;
-      var num = F.num, money = F.money;
+      var num = F.num, money = F.money, P = F.pct || function (v) { return v + '%'; };
+      // Betiğin yazdığı metinler: sözlük T (TR/DE kopyasında <html lang> o dildir; S aşağıda başlangıç bakiyesi). İngilizce metinler değişmedi.
+      var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+      var EN = {
+        fill: 'Fill in your numbers to see the room left before a rule breaks.',
+        size0: 'Enter an account size above zero.', ds0: 'Enter today’s starting balance.',
+        calcErr: 'Could not calculate: ', checkRules: 'check the rules',
+        left: function (v) { return v + ' left'; }, limitReached: 'Limit reached', stopReached: 'Stop reached',
+        limitTxt: function (amt, p, dayStart) { return amt + ' (' + p + ' of ' + (dayStart ? 'day start' : 'start') + ')'; },
+        breached: 'Breached', close: 'Close', ok: 'OK',
+        maxType: function (p, trailing, lock) { return p + ' ' + (trailing ? 'trailing (EOD)' + (lock ? ', locks at start' : '') : 'static'); },
+        noTarget: 'No target', funded: 'Funded', reached: 'Reached', inProgress: 'In progress',
+        roomSub: function (daily, amt) { return 'before the ' + (daily ? 'daily loss limit' : 'max drawdown') + ' breaks. Equity must stay above ' + amt + ' today.'; },
+        broken: function (daily) { return 'The ' + (daily ? 'daily loss limit' : 'max drawdown') + ' is already broken at this equity.'; },
+        aria: null
+      };
+      var T = ({
+        en: EN,
+        tr: {
+          fill: 'Bir kural bozulmadan önce ne kadar alanın kaldığını görmek için rakamlarını gir.',
+          size0: 'Sıfırdan büyük bir hesap büyüklüğü gir.', ds0: 'Bugünün açılış bakiyesini gir.',
+          calcErr: 'Hesaplanamadı: ', checkRules: 'kuralları kontrol et',
+          left: function (v) { return v + ' kaldı'; }, limitReached: 'Limite ulaşıldı', stopReached: 'Stop seviyesine ulaşıldı',
+          limitTxt: function (amt, p, dayStart) { return amt + ' (' + p + ', ' + (dayStart ? 'gün başı bakiyesi' : 'başlangıç bakiyesi') + ')'; },
+          breached: 'Aşıldı', close: 'Yakın', ok: 'Tamam',
+          maxType: function (p, trailing, lock) { return p + ' ' + (trailing ? 'trailing (gün sonu)' + (lock ? ', başlangıç bakiyesinde durur' : '') : 'statik'); },
+          noTarget: 'Hedef yok', funded: 'Fonlu', reached: 'Ulaşıldı', inProgress: 'Devam ediyor',
+          roomSub: function (daily, amt) { return (daily ? 'Günlük kayıp limiti' : 'Max drawdown') + ' aşılmadan önce. Equity bugün ' + amt + ' seviyesinin üzerinde kalmalı.'; },
+          broken: function (daily) { return 'Bu equity ile ' + (daily ? 'günlük kayıp limiti' : 'max drawdown') + ' zaten aşılmış.'; },
+          aria: { crumb: 'Sayfa yolu', results: 'Sonuçlar', daily: 'Kullanılan günlük kayıp limiti', max: 'Kullanılan max drawdown', target: 'Kâr hedefi ilerlemesi' }
+        },
+        de: {
+          fill: 'Gib deine Zahlen ein, um zu sehen, wie viel Spielraum dir bleibt, bevor eine Regel bricht.',
+          size0: 'Gib eine Kontogröße über null ein.', ds0: 'Gib den Kontostand zu Tagesbeginn ein.',
+          calcErr: 'Berechnung nicht möglich: ', checkRules: 'prüfe die Regeln',
+          left: function (v) { return 'noch ' + v; }, limitReached: 'Limit erreicht', stopReached: 'Stop erreicht',
+          limitTxt: function (amt, p, dayStart) { return amt + ' (' + p + ' ' + (dayStart ? 'des Kontostands bei Tagesbeginn' : 'des Startkontostands') + ')'; },
+          breached: 'Verletzt', close: 'Knapp', ok: 'OK',
+          maxType: function (p, trailing, lock) { return p + ' ' + (trailing ? 'trailing (Tagesende)' + (lock ? ', stoppt beim Startkontostand' : '') : 'statisch'); },
+          noTarget: 'Kein Ziel', funded: 'Funded', reached: 'Erreicht', inProgress: 'Läuft',
+          roomSub: function (daily, amt) { return (daily ? 'bevor das Tagesverlustlimit' : 'bevor der max. Drawdown') + ' verletzt wird. Dein Equity muss heute über ' + amt + ' bleiben.'; },
+          broken: function (daily) { return 'Bei diesem Equity ist ' + (daily ? 'das Tagesverlustlimit' : 'der max. Drawdown') + ' bereits verletzt.'; },
+          aria: { crumb: 'Brotkrümelnavigation', results: 'Ergebnisse', daily: 'Genutztes Tagesverlustlimit', max: 'Genutzter max. Drawdown', target: 'Fortschritt zum Gewinnziel' }
+        }
+      })[LANG] || EN;
+      if (T.aria) {
+        var ariaSet = [['.crumbs', T.aria.crumb], ['.tl-out', T.aria.results], ['#dd-daily-meter', T.aria.daily], ['#dd-max-meter', T.aria.max], ['#dd-target-meter', T.aria.target]];
+        ariaSet.forEach(function (a) { var n = document.querySelector(a[0]); if (n) n.setAttribute('aria-label', a[1]); });
+      }
       function $(id) { return document.getElementById(id); }
       function r2(v) { return Math.round(v * 100) / 100; }
       function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -270,7 +327,7 @@ const schema = [
           .forEach(function (id) { setText(id, '—'); });
         ['dd-daily-badge', 'dd-max-badge', 'dd-target-badge'].forEach(function (id) { badge(id, '—', ''); });
         meter('dd-daily-meter', 0, ''); meter('dd-max-meter', 0, ''); meter('dd-target-meter', 0, 'good');
-        setText('dd-room-sub', 'Fill in your numbers to see the room left before a rule breaks.');
+        setText('dd-room-sub', T.fill);
         msg(text);
       }
 
@@ -279,41 +336,41 @@ const schema = [
         var trailing = r.max_loss_type === 'eod_trailing';
         if (pkWrap) pkWrap.hidden = !trailing;
         var S = Number(acc.starting_balance);
-        if (!(S > 0)) return blank('Enter an account size above zero.');
+        if (!(S > 0)) return blank(T.size0);
         var ds = num(dsEl.value); if (!isFinite(ds)) ds = S;
         var eq = num(eqEl.value); if (!isFinite(eq)) eq = ds;
-        if (ds <= 0) return blank('Enter today’s starting balance.');
+        if (ds <= 0) return blank(T.ds0);
         var pkIn = num(pkEl.value);
         var peak = trailing ? Math.max(S, ds, isFinite(pkIn) ? pkIn : 0) : S;
 
         var st;
-        try { st = status(acc, ds, peak); } catch (e) { return blank('Could not calculate: ' + (e && e.message ? e.message : 'check the rules')); }
-        if (!st || st.overall_status === 'invalid_rules') return blank((st && st.error_message ? st.error_message.replace(/_/g, ' ') : 'Check the rules') + '.');
+        try { st = status(acc, ds, peak); } catch (e) { return blank(T.calcErr + (e && e.message ? e.message : T.checkRules)); }
+        if (!st || st.overall_status === 'invalid_rules') return blank((F.ruleError ? F.ruleError(st) : (st && st.error_message ? st.error_message.replace(/_/g, ' ') : 'Check the rules')) + '.');
 
         // Günlük kayıp: limit motordan, zemin = gün başı bakiye - limit, kalan = equity - zemin
         var dLimit = Number(st.daily_loss.limit_amount);
         var dFloor = r2(ds - dLimit);
         var dRoom = r2(eq - dFloor);
         var dUsed = Math.max(0, r2(ds - eq));
-        setText('dd-daily-room', dRoom > 0 ? money(dRoom) + ' left' : 'Limit reached');
-        setText('dd-daily-limit', money(dLimit) + ' (' + r.daily_loss_limit_pct + '% of ' + (r.daily_loss_amount_base === 'day_start_balance' ? 'day start' : 'start') + ')');
+        setText('dd-daily-room', dRoom > 0 ? T.left(money(dRoom)) : T.limitReached);
+        setText('dd-daily-limit', T.limitTxt(money(dLimit), P(r.daily_loss_limit_pct), r.daily_loss_amount_base === 'day_start_balance'));
         setText('dd-daily-floor', money(dFloor));
         setText('dd-daily-used', money(dUsed));
         var dFrac = dLimit > 0 ? dRoom / dLimit : 0;
         meter('dd-daily-meter', dLimit > 0 ? dUsed / dLimit * 100 : 0, level(dFrac));
-        badge('dd-daily-badge', dRoom <= 0 ? 'Breached' : dFrac < 0.25 ? 'Close' : 'OK', dRoom <= 0 ? 'bad' : dFrac < 0.25 ? 'warn' : 'ok');
+        badge('dd-daily-badge', dRoom <= 0 ? T.breached : dFrac < 0.25 ? T.close : T.ok, dRoom <= 0 ? 'bad' : dFrac < 0.25 ? 'warn' : 'ok');
 
         // Maksimum kayıp: stop motordan (statik ya da gün sonu takipli + kilit)
         var stop = Number(st.max_loss.hard_stop_level);
         var span = S * r.max_loss_limit_pct / 100;
         var mRoom = r2(eq - stop);
         var mFrac = span > 0 ? mRoom / span : 0;
-        setText('dd-max-room', mRoom > 0 ? money(mRoom) + ' left' : 'Stop reached');
-        setText('dd-max-type', r.max_loss_limit_pct + '% ' + (trailing ? 'trailing (EOD)' + (r.max_loss_trail_lock === 'at_starting_balance' ? ', locks at start' : '') : 'static'));
+        setText('dd-max-room', mRoom > 0 ? T.left(money(mRoom)) : T.stopReached);
+        setText('dd-max-type', T.maxType(P(r.max_loss_limit_pct), trailing, r.max_loss_trail_lock === 'at_starting_balance'));
         setText('dd-max-stop', money(stop));
-        setText('dd-max-pct', (Math.round(mRoom / S * 10000) / 100).toFixed(2) + '%');
+        setText('dd-max-pct', P((Math.round(mRoom / S * 10000) / 100).toFixed(2)));
         meter('dd-max-meter', (1 - mFrac) * 100, level(mFrac));
-        badge('dd-max-badge', mRoom <= 0 ? 'Breached' : mFrac < 0.25 ? 'Close' : 'OK', mRoom <= 0 ? 'bad' : mFrac < 0.25 ? 'warn' : 'ok');
+        badge('dd-max-badge', mRoom <= 0 ? T.breached : mFrac < 0.25 ? T.close : T.ok, mRoom <= 0 ? 'bad' : mFrac < 0.25 ? 'warn' : 'ok');
 
         // Takipli stop: bugün bu equity ile kapanırsa yarınki stop (motor bugünü de bir gün olarak işler)
         var nextLabel = $('dd-next-label'), nextEl = $('dd-next');
@@ -327,28 +384,28 @@ const schema = [
         // Kâr hedefi
         var tAmt = st.profit_target ? st.profit_target.target_amount : null;
         if (tAmt === null || tAmt === undefined) {
-          setText('dd-target-prog', 'No target');
+          setText('dd-target-prog', T.noTarget);
           setText('dd-target-bal', '—');
           setText('dd-target-left', '—');
           meter('dd-target-meter', 0, 'good');
-          badge('dd-target-badge', 'Funded', '');
+          badge('dd-target-badge', T.funded, '');
         } else {
           var tBal = Number(st.profit_target.target_balance);
           var prog = tAmt > 0 ? clamp((eq - S) / tAmt * 100, 0, 100) : 0;
-          setText('dd-target-prog', prog.toFixed(1) + '%' );
-          setText('dd-target-bal', money(tBal) + ' (+' + r.profit_target_pct + '%)');
+          setText('dd-target-prog', P(prog.toFixed(1)));
+          setText('dd-target-bal', money(tBal) + ' (+' + P(r.profit_target_pct) + ')');
           setText('dd-target-left', money(Math.max(0, r2(tBal - eq))));
           meter('dd-target-meter', prog, 'good');
-          badge('dd-target-badge', prog >= 100 ? 'Reached' : 'In progress', prog >= 100 ? 'ok' : '');
+          badge('dd-target-badge', prog >= 100 ? T.reached : T.inProgress, prog >= 100 ? 'ok' : '');
         }
 
         // Başlık: hangi kural önce kırılır
         var room = Math.min(dRoom, mRoom);
         setText('dd-room', room > 0 ? money(room) : money(0));
-        var first = dRoom <= mRoom ? 'daily loss limit' : 'max drawdown';
+        var firstDaily = dRoom <= mRoom;
         setText('dd-room-sub', room > 0
-          ? 'before the ' + first + ' breaks. Equity must stay above ' + money(Math.max(dFloor, stop)) + ' today.'
-          : 'The ' + first + ' is already broken at this equity.');
+          ? T.roomSub(firstDaily, money(Math.max(dFloor, stop)))
+          : T.broken(firstDaily));
         msg('');
       }
 
