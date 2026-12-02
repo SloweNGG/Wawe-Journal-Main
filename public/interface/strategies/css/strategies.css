@@ -15,6 +15,16 @@
   box-sizing: border-box;
 }
 
+/* LCP (2026-12-03, scripts/perf/lcp-trace.mjs): the page's largest first-screen element is its title (h1), which needs no data.
+   The shared entrance (navbar.css: .strategies-main and .page-enter → fadeInContent, opacity .94 → 1 and 2 px, i.e. invisible)
+   ran twice on a full load: from the CSS, then again when page-transition.js added .page-enter. In half of the slow-4G runs
+   Chrome reported the title only after that restart (+0.5–0.7 s); without the animation it is in the first frame every time.
+   .page-enter keeps working on the other pages; .strategies-main.page-enter beats its !important by specificity. */
+.strategies-main,
+.strategies-main.page-enter {
+  animation: none !important;
+}
+
 /* ⭐ FAZ 3.5: .page-header kopyası KALDIRILDI - styles.css'te tek kaynak */
 /* page-header styles.css'ten gelir, burada sadece strategies'e özel alt öğeler */
 

@@ -11,7 +11,7 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function waitFor(fn, ms, what) { var t = Date.now(); while (Date.now() - t < (ms || 20000)) { try { if (fn()) return true; } catch (e) {} await sleep(50); } out.push('TIMEOUT ' + what); return false; }
   function setv(id, v) { var e = $(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
-  var T = function () { return window.__btTest; }, pp = window.__pp, W = window.WwBtDesk;
+  var T = function () { return window.__btTest; }, pp = window.__pp, W = new Proxy({}, { get: function (_, k) { return window.WwBtDesk[k]; } });
   function win(id) { return q('.bt-win[data-win="' + id + '"]'); }
   function vis(e) { if (typeof e === 'string') e = $(e); if (!e || e.hidden) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; }
   function box(id) { var d = $('bt-desk').getBoundingClientRect(), r = win(id).getBoundingClientRect(); return { x: Math.round(r.left - d.left), y: Math.round(r.top - d.top), w: Math.round(r.width), h: Math.round(r.height) }; }

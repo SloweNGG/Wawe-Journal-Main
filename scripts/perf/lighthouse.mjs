@@ -15,6 +15,10 @@
 //    Supabase'e yazan her istek engellenir ve sonda listelenir. --base http://127.0.0.1:<port> de olur (yerel dist + canlı Supabase);
 //    oturum yalnızca o adres + port için geçerlidir. Profil klasörü (ör. .perf-profile/) .gitignore'da; commit'lemeyin.
 // --save <klasör>: her çalıştırmanın Lighthouse raporunu JSON olarak kaydeder.
+// --no-gpu: Chrome'u --disable-gpu ile açar. Windows'ta başsız Chrome'un GPU yolu ilk karede ana iş parçacığını ~1–2 sn
+//    bloke ediyor (içerikten bağımsız; boş sayfada da var, scripts/perf/lcp-trace.mjs ve 2026-12-03 ölçümü); Lighthouse
+//    simülasyonu bunu ×4 sayar ve LCP'ye ~4 sn ekler. Sayfa kodunun etkisini görmek için ikinci ölçüm olarak kullanın;
+//    varsayılan ölçüm yöntemi değişmedi (önceki sonuçlarla karşılaştırma bayraksız yapılır).
 // Her çalıştırmada supabase.co istekleri sayılır (live-guard.mjs); --mock'ta canlıya tek istek / WebSocket bile varsa hata.
 // Her çalıştırmadan sonra tarayıcı süreçlerinin kapandığı doğrulanır.
 //    Turnstile 127.0.0.1'de geçmediği için yerel adrese giriş: --login --from https://wawejournal.com (oturum taşınır).
@@ -96,7 +100,8 @@ for (const name of pages) {
   for (let i = 0; i < runs; i++) {
     const mock = !!opt('mock', false);
     // sahte modda *.supabase.co hiç çözümlenmez (güvenlik ağı); her istek live-guard.mjs ile sayılır, kaçak varsa hata
-    const browser = await puppeteer.launch({ executablePath: chrome, headless: 'new', userDataDir: profile ? path.resolve(profile) : undefined, args: mock ? MOCK_CHROME_ARGS : [] });
+    const browser = await puppeteer.launch({ executablePath: chrome, headless: 'new', userDataDir: profile ? path.resolve(profile) : undefined,
+      args: (mock ? MOCK_CHROME_ARGS : []).concat(opt('no-gpu', false) ? ['--disable-gpu'] : []) });
     const page = await browser.newPage();
     const ms = mock ? await mockSession(page) : null;
     if (ms) await watchWorkers(browser, ms.backend);

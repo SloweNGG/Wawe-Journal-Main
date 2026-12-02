@@ -1,5 +1,5 @@
 // Grafik kütüphaneleri gecikmeli (perf 2b): dashboard / analytics / strategies açılışta ApexCharts ve
-// lightweight-charts yüklemez; admin ve backtest dokunulmadan kalır; CDN sürümleri tek yerde.
+// lightweight-charts yüklemez; admin dokunulmadan kalır; backtest grafiği hesap açılınca yükler (2026-12-03); CDN sürümleri tek yerde.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,9 +25,12 @@ describe('lazy chart libraries', () => {
     }
   });
 
-  it('admin and backtest keep their own tags (out of scope / main content)', () => {
+  it('admin keeps its own tag; backtest loads the chart library with the replay (same address everywhere)', () => {
     assert.ok(read('src/pages/admin.astro').includes(APEX));
-    assert.ok(read('src/pages/backtest.astro').includes(LWC));
+    const page = read('src/pages/backtest.astro');
+    assert.ok(!/<script[^>]+lightweight-charts/.test(page), 'backtest: no eager lightweight-charts tag (the account list draws no chart)');
+    assert.ok(page.includes("pl.href = '" + LWC + "'"), 'backtest preflight preloads the same address when an account is reopened');
+    assert.ok(read('public/interface/backtest/js/backtest.js').includes("['LightweightCharts', '" + LWC + "']"), 'backtest.js REPLAY_MODULES');
   });
 
   it('WwLazy.LIBS uses the same versions as the remaining page tags', () => {

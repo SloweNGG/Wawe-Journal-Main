@@ -12,7 +12,7 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function waitFor(fn, ms, what) { var t = Date.now(); while (Date.now() - t < (ms || 20000)) { try { if (fn()) return true; } catch (e) {} await sleep(50); } out.push('TIMEOUT ' + what); return false; }
   function setv(id, v) { var e = $(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
-  var T = function () { return window.__btTest; }, D = window.WwBtDraw, pp = window.__pp, shot = /[?&]shot=1/.test(location.search), sb = /[?&]backend=supabase/.test(location.search);
+  var T = function () { return window.__btTest; }, D = new Proxy({}, { get: function (_, k) { return window.WwBtDraw[k]; } }), pp = window.__pp, shot = /[?&]shot=1/.test(location.search), sb = /[?&]backend=supabase/.test(location.search);
   function list() { return T().draw().set.list(); }
   function lastD() { var l = list(); return l[l.length - 1]; }
   function get(id) { return T().draw().set.get(id); }

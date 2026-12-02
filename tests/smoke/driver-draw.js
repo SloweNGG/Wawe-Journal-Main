@@ -9,7 +9,7 @@
   async function waitFor(fn, ms, what) { var t = Date.now(); while (Date.now() - t < (ms || 20000)) { try { if (fn()) return true; } catch (e) {} await sleep(50); } out.push('TIMEOUT ' + what); return false; }
   function setv(id, v) { var e = $(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
   function key(k, o) { document.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true }, o || {}))); }
-  var T = function () { return window.__btTest; }, D = window.WwBtDraw;
+  var T = function () { return window.__btTest; }, D = new Proxy({}, { get: function (_, k) { return window.WwBtDraw[k]; } });
   function list() { return T().draw().set.list(); }
   function rect() { return $('bt-chart').getBoundingClientRect(); }
   // client coordinates of a (time, price) point on the current chart, computed like the drawing layer does

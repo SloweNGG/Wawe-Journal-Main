@@ -8,7 +8,7 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function waitFor(fn, ms, what) { var t = Date.now(); while (Date.now() - t < (ms || 20000)) { try { if (fn()) return true; } catch (e) {} await sleep(50); } out.push('TIMEOUT ' + what); return false; }
   function setv(id, v) { var e = $(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
-  var T = function () { return window.__btTest; }, I = window.WwBtInd, pp = window.__pp, pro = /plan=premium/.test(location.search), shot = /[?&]shot=1/.test(location.search);
+  var T = function () { return window.__btTest; }, I = new Proxy({}, { get: function (_, k) { return window.WwBtInd[k]; } }), pp = window.__pp, pro = /plan=premium/.test(location.search), shot = /[?&]shot=1/.test(location.search);
   function J(x) { return JSON.stringify(x); }
   function R() { return T().R(); }
   async function clickEl(e) { var r = e.getBoundingClientRect(); await pp({ op: 'click', x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }); await sleep(120); }

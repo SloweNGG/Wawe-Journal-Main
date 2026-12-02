@@ -5,8 +5,9 @@ head = html[:html.index('<body')]
 # the page's own scripts in production order (the shared ones are loaded by BaseHead in production, listed here by hand)
 # (the build may place them in <head> or <body>: the whole page is searched)
 own = re.findall(r'<script src="(/interface/backtest/js/[^"?]+)[^"]*"', html)
-shared = ['https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js',
-          '/interface/shared/time-settings.js', '/interface/shared/trade-metrics.js', '/interface/shared/chart-theme.js', '/interface/shared/chart-viewer.js', '/interface/shared/trades-source.js',
+# Lightweight Charts and the replay modules are not here: backtest.js loads them through WwLazy when an account opens
+# (REPLAY_MODULES), as in production, so the harness tests that path too.
+shared = ['/interface/shared/lazy-load.js', '/interface/shared/time-settings.js', '/interface/shared/trade-metrics.js', '/interface/shared/chart-theme.js', '/interface/shared/chart-viewer.js', '/interface/shared/trades-source.js',
           'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js']
 css = [h for h in re.findall(r'<link rel="stylesheet" href="((?:/|https://fonts)[^"]+)"', head)]
 links = '\n'.join('<link rel="stylesheet" href="%s">' % h for h in css)

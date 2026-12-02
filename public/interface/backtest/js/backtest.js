@@ -27,6 +27,25 @@
     de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
   };
 
+  // Replay-only scripts (2026-12-03, perf): the account list (the first screen, LCP) does not draw a chart, so these are no
+  // longer <script> tags in backtest.astro. ensureReplayModules() loads them once, in this order (parallel download, ordered
+  // execution), when an account is opened or reopened; after the list is drawn an idle prefetch warms the HTTP cache.
+  // The list itself needs only bt-symbols, bt-candles, bt-engine, bt-synthetic, bt-data, bt-ctrader, bt-archive, bt-store,
+  // bt-sync and bt-plan (still in the page). tests/backtest-lazy-replay.test.js keeps this list and the page in step.
+  // Lightweight Charts: the same address as dashboard.astro and WwLazy.LIBS (SpaRouter treats it as the same library).
+  var REPLAY_MODULES = [
+    ['LightweightCharts', 'https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js'],
+    ['WwBtLayout', '/interface/backtest/js/bt-layout.js?v=__WW_BUILD_ID__'],
+    ['WwBtDesk', '/interface/backtest/js/bt-desk.js?v=__WW_BUILD_ID__'],
+    ['WwBtLook', '/interface/backtest/js/bt-look.js?v=__WW_BUILD_ID__'],
+    ['WwBtInd', '/interface/backtest/js/bt-ind.js?v=__WW_BUILD_ID__'],
+    ['WwBtDraw', '/interface/backtest/js/bt-draw.js?v=__WW_BUILD_ID__'],
+    ['WwBtStats', '/interface/backtest/js/bt-stats.js?v=__WW_BUILD_ID__'],
+    ['WwBtRange', '/interface/backtest/js/bt-range.js?v=__WW_BUILD_ID__'],
+    ['WwBtFsEdit', '/interface/backtest/js/bt-fsedit.js?v=__WW_BUILD_ID__']
+  ];
+  var REPLAY_PREFETCH_DELAY_MS = 2500;
+
   // Backend: 'local' (Phase A, localStorage, no journal sync) or 'supabase' (Phase B: SupabaseStore + journal sync).
   // Live since migrations 00-05 ran on 2026-10-20; window.WW_BT_BACKEND = 'local' exists for the browser smoke tests only.
   var BACKEND = window.WW_BT_BACKEND === 'local' ? 'local' : 'supabase';
@@ -143,11 +162,11 @@
   // ---------------------------------------------------------------- boot
   function start() {
     if (!PAGE.alive) return;
-    // Lightweight Charts is NOT waited for here: the account list does not draw a chart, so the list (the first screen, LCP)
-    // no longer waits for the ~160 KB library. openAccount awaits chartsReady() before the replay chart is built.
-    var ok = window.sb && typeof window.requireAuth === 'function' && window.journal &&
+    // Only what the account list needs: the replay scripts (REPLAY_MODULES, Lightweight Charts among them) are not waited
+    // for here, they load when an account opens (ensureReplay).
+    var ok = window.sb && typeof window.requireAuth === 'function' && window.journal && window.WwLazy &&
       window.WwBtSymbols && window.WwBtCandles && window.WwBtEngine && window.WwBtSynthetic && window.WwBtData && window.WwBtCTrader &&
-      window.WwBtStore && window.WwBtGate && window.WwTime && window.WwChart && window.WwBtLayout && window.WwBtDesk && window.WwBtLook && window.WwBtInd && window.WwBtDraw && window.WwBtStats && window.WwBtPlan && window.WwBtRange && window.WwBtFsEdit &&
+      window.WwBtStore && window.WwBtGate && window.WwTime && window.WwChart && window.WwBtPlan &&
       (BACKEND !== 'supabase' || (window.WwBtSync && window.WwTrades));
     if (!ok) {
       if (++tries >= BOOT_MAX_TRIES) return setPageState('fatal');
@@ -156,24 +175,94 @@
     }
     S = window.WwBtSymbols; C = window.WwBtCandles; E = window.WwBtEngine;
     SYNC = BACKEND === 'supabase' ? window.WwBtSync : null;
+    // an account is about to be reopened (the pre-paint check showed the replay skeleton): its scripts download alongside
+    // the session check and the account list instead of after them
+    if ($('bt-root').getAttribute('data-state') === 'resume') ensureReplayModules().catch(function () { /* openAccount retries and reports */ });
     init().catch(bootFailed);
   }
-  // Lightweight Charts (defer script in backtest.astro) for the replay: resolves at once when it is there, otherwise when it arrives
-  var chartsWait = null;
-  function chartsReady() {
-    if (window.LightweightCharts) return Promise.resolve();
-    if (!chartsWait) {
-      chartsWait = new Promise(function (resolve, reject) {
-        var n = 0;
-        (function poll() {
-          if (window.LightweightCharts) return resolve();
-          if (++n > 600 || !PAGE.alive) { chartsWait = null; return reject(Object.assign(new Error('charts library not loaded'), { code: 'NETWORK' })); }
-          setTimeout(poll, 50);
-        })();
+  // The replay scripts, loaded once per document (WwLazy keeps them across SPA visits: a second visit resolves at once).
+  // Rejects with code 'REPLAY_LOAD' when one of them cannot be loaded (the next call tries again).
+  var replayLoad = null;
+  function replayModulesReady() { return REPLAY_MODULES.every(function (m) { return !!window[m[0]]; }); }
+  function ensureReplayModules() {
+    if (replayModulesReady()) return Promise.resolve();
+    if (!replayLoad) {
+      replayLoad = window.WwLazy.loadScriptsInOrder(REPLAY_MODULES.map(function (m) {
+        return { url: m[1], test: function () { return !!window[m[0]]; } };
+      })).then(function () {
+        if (!replayModulesReady()) throw new Error('replay scripts incomplete');
+      }).catch(function (e) {
+        replayLoad = null;
+        throw Object.assign(new Error('replay scripts not loaded: ' + (e && e.message)), { code: 'REPLAY_LOAD' });
       });
     }
-    return chartsWait;
+    return replayLoad;
   }
+  // After the list is on screen (never before its first paint): a low-priority prefetch of the replay scripts, so that
+  // opening an account does not wait for the network. Skipped on Save-Data / 2g and once they are loaded.
+  var prefetchTimer = 0, prefetched = false;
+  function prefetchReplaySoon() {
+    if (prefetched || replayModulesReady()) return;
+    try { var c = navigator.connection; if (c && (c.saveData || /2g$/.test(c.effectiveType || ''))) return; } catch (e) { /* no Network Information API */ }
+    prefetched = true;
+    prefetchTimer = later(function () {
+      var go = function () {
+        if (!PAGE.alive || replayLoad || replayModulesReady()) return;
+        REPLAY_MODULES.forEach(function (m) {
+          if (window[m[0]] || document.querySelector('link[rel="prefetch"][href="' + m[1] + '"]')) return;
+          var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = m[1];
+          document.head.appendChild(l);
+        });
+      };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 3000 }); else go();
+    }, REPLAY_PREFETCH_DELAY_MS);
+  }
+  // The replay controllers (drawing tools, statistics, layout, full screen, windows, drawers, date panel): mounted once, the
+  // first time an account opens. Until then LAY / DESK / DRAW / STATS / FSEDIT / RANGE / DRAWER / IND_DRAWER stay null and every
+  // list-side caller checks them.
+  var replayMount = null;
+  function ensureReplay() {
+    if (LAY) return Promise.resolve();
+    if (!replayMount) {
+      replayMount = ensureReplayModules().then(function () {
+        if (PAGE.alive && !LAY) mountReplay();
+      }, function (e) { replayMount = null; throw e; });
+    }
+    return replayMount;
+  }
+  function mountReplay() {
+    var user = L.user;
+    L.look = window.WwBtLook.load(safeStorage());
+    L.ind = window.WwBtInd.load(safeStorage());
+    DRAW = window.WwBtDraw.createController({
+      // every tool, drawings saved to the account: free for every plan (owner, 2026-10-26; migration 202610260002)
+      bar: $('bt-draw-bar'), t: _t, pro: function () { return true; }, saveable: function () { return true; },
+      upgrade: function () { openUpgrade('backtest_drawings'); }, toast: toast, newId: newId, confirm: function (txt) { return askConfirm(txt); },
+      icons: icons, local: safeStorage(), session: safeSession(), db: drawingsDb(), userId: function () { return L.user && L.user.id; }, quote: drawQuote
+    });
+    STATS = window.WwBtStats.createView();
+    LAY = window.WwBtLayout.mount({ page: PAGE, root: $('bt-root'), view: $('bt-view-replay'), t: _t, storage: safeStorage(), onChange: onLayoutChange });
+    FSEDIT = window.WwBtFsEdit.create({ root: $('bt-root'), host: document.body, t: _t, storage: safeStorage(),
+      isOn: function () { return !!LAY && LAY.isFullscreen(); }, frame: function () { return LAY ? LAY.fsFrame() : null; },
+      onChange: function (on) { $('bt-fs-edit').setAttribute('aria-pressed', on ? 'true' : 'false'); },
+      onVisibility: function () { if (DESK) DESK.apply(); else FSEDIT.apply(); if (R) { renderTables(); renderOrders(true); renderStats(); } } });
+    DESK = window.WwBtDesk.mount({ page: PAGE, desk: $('bt-desk'), storage: safeStorage(), userId: user.id, t: _t, mode: function () { return LAY.mode(); },
+      wide: wideScreen, fullscreen: function () { return LAY.isFullscreen(); }, pro: function () { return can('backtestMultiChart'); }, present: chartPresent,
+      charts: function () { return shownLayout(); }, setCharts: setChartsFromDesk, upgrade: function () { openUpgrade('backtest_multichart'); }, toast: toast,
+      onChange: onDeskChange, icons: icons, placed: function (kind) { placeDrawBar(kind); if (FSEDIT) FSEDIT.apply(); },
+      fsShown: function (id) { return !!FSEDIT && FSEDIT.shownWin(id); } });
+    // appearance drawer
+    DRAWER = window.WwBtLook.mountDrawer({ box: $('bt-look-body'), t: _t, state: function () { return L.look; }, pro: function () { return can('backtestThemes'); },
+      light: function () { return window.WwChart.isLight(); }, upgrade: function () { openUpgrade('backtest_themes'); }, newId: newId,
+      change: function (next, how) { L.look = next; window.WwBtLook.save(safeStorage(), next); applyLook(how); } });
+    // indicators drawer (every plan): the same list on every chart of the page, stored in this browser
+    IND_DRAWER = window.WwBtInd.mountDrawer({ box: $('bt-ind-body'), t: _t, state: function () { return L.ind; },
+      change: function (next) { L.ind = next; window.WwBtInd.save(safeStorage(), next); views().forEach(function (v) { if (v.ind) v.ind.apply(next.list); }); } });
+    setupRange();
+    if (booted) applyReplayMode();
+  }
+  // the view follows the plan (simple / advanced), the windows and the statistics' place
+  function applyReplayMode() { LAY.setMode(planMode(), true); DESK.apply(); placeCells(); placeStatsHost(); }
   // anything that throws while the page boots: the error banner with the reload button, never an endless skeleton
   function bootFailed(e) {
     if (!PAGE.alive) return;
@@ -182,8 +271,11 @@
   }
   // the parts of the boot that need the account list and the plan (also run by the retry button after a failed first load)
   function finishBoot() {
-    LAY.setMode(planMode(), true); DESK.apply(); placeCells(); placeStatsHost(); booted = true;
+    booted = true;
+    if (LAY) applyReplayMode(); else setModeAttr();
   }
+  // before the replay controllers are mounted: the same data-mode bt-layout writes (simple / advanced), set from the boot on as before
+  function setModeAttr() { var root = $('bt-root'); if (root) root.setAttribute('data-mode', planMode()); }
 
   async function init() {
     var user = await withTimeout(Promise.resolve().then(function () { return window.requireAuth(); }), AUTH_TIMEOUT_MS);
@@ -224,29 +316,10 @@
     L.store = BACKEND === 'supabase'
       ? window.WwBtStore.createSupabaseStore({ sb: window.sb, userId: user.id })
       : window.WwBtStore.createLocalStore({ userId: user.id, limit: function () { return L.plan === 'premium' ? PRO_LIMIT : FREE_LIMIT; } });
-    // The account list (the first screen's content, LCP) is requested now, before the replay controllers below are mounted:
-    // the network round trips overlap that work instead of following it. Its answer is handled after this synchronous part.
-    var listP = loadList();
+    // The account list (the first screen's content, LCP) is requested now: the network round trips overlap the binding below.
     // Journals are only needed to link cTrader-data accounts (synthetic accounts cannot be linked: database CHECK); loaded on demand (ensureJournals).
-    L.look = window.WwBtLook.load(safeStorage());
-    L.ind = window.WwBtInd.load(safeStorage());
-    DRAW = window.WwBtDraw.createController({
-      // every tool, drawings saved to the account: free for every plan (owner, 2026-10-26; migration 202610260002)
-      bar: $('bt-draw-bar'), t: _t, pro: function () { return true; }, saveable: function () { return true; },
-      upgrade: function () { openUpgrade('backtest_drawings'); }, toast: toast, newId: newId, confirm: function (txt) { return askConfirm(txt); },
-      icons: icons, local: safeStorage(), session: safeSession(), db: drawingsDb(), userId: function () { return L.user && L.user.id; }, quote: drawQuote
-    });
-    STATS = window.WwBtStats.createView();
-    LAY = window.WwBtLayout.mount({ page: PAGE, root: $('bt-root'), view: $('bt-view-replay'), t: _t, storage: safeStorage(), onChange: onLayoutChange });
-    FSEDIT = window.WwBtFsEdit.create({ root: $('bt-root'), host: document.body, t: _t, storage: safeStorage(),
-      isOn: function () { return !!LAY && LAY.isFullscreen(); }, frame: function () { return LAY ? LAY.fsFrame() : null; },
-      onChange: function (on) { $('bt-fs-edit').setAttribute('aria-pressed', on ? 'true' : 'false'); },
-      onVisibility: function () { if (DESK) DESK.apply(); else FSEDIT.apply(); if (R) { renderTables(); renderOrders(true); renderStats(); } } });
-    DESK = window.WwBtDesk.mount({ page: PAGE, desk: $('bt-desk'), storage: safeStorage(), userId: user.id, t: _t, mode: function () { return LAY.mode(); },
-      wide: wideScreen, fullscreen: function () { return LAY.isFullscreen(); }, pro: function () { return can('backtestMultiChart'); }, present: chartPresent,
-      charts: function () { return shownLayout(); }, setCharts: setChartsFromDesk, upgrade: function () { openUpgrade('backtest_multichart'); }, toast: toast,
-      onChange: onDeskChange, icons: icons, placed: function (kind) { placeDrawBar(kind); if (FSEDIT) FSEDIT.apply(); },
-      fsShown: function (id) { return !!FSEDIT && FSEDIT.shownWin(id); } });
+    // The replay controllers are mounted when an account opens (ensureReplay), not here.
+    var listP = loadList();
     bindStaticUi(); setupThemeObserver(); setupI18n(); setupKeyboard(); setupFocusOrigin(); setupVisibility();
     var ok = false;
     try { ok = (await withTimeout(Promise.all([listP, planReady]), LIST_TIMEOUT_MS))[0]; }
@@ -254,7 +327,7 @@
     if (!PAGE.alive) return;
     if (!ok) { setPageState('list'); return; }                 // the list's error banner and retry button
     finishBoot();
-    if (resume && findAccount(resume)) { await whenActivated(); if (PAGE.alive) openAccount(resume); } else showList();
+    if (resume && findAccount(resume)) { await whenActivated(); if (PAGE.alive) openAccount(resume); } else { showList(); prefetchReplaySoon(); }
   }
   // the remembered account of this user (another user on the same browser starts on the list)
   function rememberedAccount() {
@@ -307,13 +380,16 @@
   // the plan changed on an open page: every plan-dependent control is drawn again (before the first load, init draws them)
   function applyPlan() {
     if (!booted) return;
-    LAY.setMode(planMode());                                  // the view follows the plan (Premium: advanced, free: simple)
-    DESK.apply(); placeCells(); placeStatsHost(); renderPlan();
+    if (LAY) {                                                // replay controllers mounted (an account was opened)
+      LAY.setMode(planMode());                                // the view follows the plan (Premium: advanced, free: simple)
+      DESK.apply(); placeCells(); placeStatsHost();
+    } else setModeAttr();
+    renderPlan();
     if (R) {
       applyLook(); applyChartLayout(); renderStats(); renderLimit(); updateControls();
       if (marketData(R.acc)) loadUsage().then(function () { if (R) { renderLimit(); updateControls(); } });
     } else renderList();
-    renderLayoutPicker();
+    if (LAY) renderLayoutPicker();
     if (DRAWER && !$('bt-look-drawer').hidden) DRAWER.render();
   }
   function isPro() { return L.plan === 'premium'; }
@@ -1127,7 +1203,10 @@
     }
     showCtNeeded(false);
     try {
-      var rows = await L.store.listTrades(id);
+      // first opening on this page: the replay scripts load (in parallel with the account's trades) behind the replay skeleton
+      var mounting = !LAY;
+      if (mounting && $('bt-root').getAttribute('data-state') === 'list') setPageState('resume');
+      var rows = (await Promise.all([L.store.listTrades(id), ensureReplay()]))[0];
       if (!PAGE.alive) return;
       var eng = E.createState({ sym: sym, startCents: acc.startCents, spreadPts: E.spreadPts(sym, acc.spreadH), cplCents: acc.cplCents });
       E.restore(eng, rows);
@@ -1151,8 +1230,6 @@
       try { var u = new URL(location.href); u.searchParams.set('account', id); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
       overlay(_t('backtest.chart.loading', 'Mum verisi yükleniyor…'));
       DRAW.setAccount(acc.id);
-      await chartsReady();
-      if (!PAGE.alive || !R || R.acc.id !== acc.id) return;
       buildChart(R);
       R.cov = await R.src.coverage(sym.id);
       if (!PAGE.alive || !R) return;
@@ -1177,6 +1254,7 @@
       var ctLost = acc.dataSource === 'ctrader' && ctLostErr(e);
       closeReplayState(); showList();
       if (ctLost) { L.ct = null; showCtNeeded(true, e.code === 'ACCESS_LOST' ? 'access' : 'auth'); }                        // trades and journal copies stay; only the data needs the connection
+      else if (e && e.code === 'REPLAY_LOAD') toast(_t('backtest.deps_error', 'Backtest yüklenemedi. Sayfayı yenileyip tekrar dene.'), 'error');   // the replay scripts did not load (offline, blocked CDN)
       else toast(acc.dataSource === 'ctrader' && e && e.code ? ctErrorText(e) : _t('backtest.data.unavailable', 'Mum verisi şu an kullanılamıyor.'), 'error');
     }
   }
@@ -2820,7 +2898,7 @@
     $('bt-play-btn').addEventListener('click', function () { if (R && R.playing) pause(); else play(); });
     $('bt-step-btn').addEventListener('click', stepCandle);
     $('bt-step1m-btn').addEventListener('click', stepMinute);
-    setupRange();
+    // (the date panel, WwBtRange, is created with the other replay controllers: mountReplay)
     $('bt-goto-btn').addEventListener('click', function () { goTo(fromLocalInput($('bt-goto-input').value)); });   // hidden; the smoke drivers use it
     $('bt-center-btn').addEventListener('click', function () { centerAll(); });
     $('bt-now-btn').addEventListener('click', function () { centerAll(); });
@@ -2847,14 +2925,8 @@
     $('bt-keys-btn').addEventListener('click', function (e) { openKeys(e.currentTarget); });
     $('bt-keys-link').addEventListener('click', function (e) { openKeys(e.currentTarget); });
     $('bt-keys-close').addEventListener('click', function () { closeModal('bt-keys-modal'); });
-    // appearance drawer
-    DRAWER = window.WwBtLook.mountDrawer({ box: $('bt-look-body'), t: _t, state: function () { return L.look; }, pro: function () { return can('backtestThemes'); },
-      light: function () { return window.WwChart.isLight(); }, upgrade: function () { openUpgrade('backtest_themes'); }, newId: newId,
-      change: function (next, how) { L.look = next; window.WwBtLook.save(safeStorage(), next); applyLook(how); } });
+    // appearance and indicators drawers: mounted with the replay controllers (mountReplay), the buttons live in the replay view
     $('bt-look-btn').addEventListener('click', function () { toggleDrawer(); });
-    // indicators drawer (every plan): the same list on every chart of the page, stored in this browser
-    IND_DRAWER = window.WwBtInd.mountDrawer({ box: $('bt-ind-body'), t: _t, state: function () { return L.ind; },
-      change: function (next) { L.ind = next; window.WwBtInd.save(safeStorage(), next); views().forEach(function (v) { if (v.ind) v.ind.apply(next.list); }); } });
     $('bt-ind-btn').addEventListener('click', function () { toggleIndDrawer(); });
     $('bt-ind-close').addEventListener('click', function () { toggleIndDrawer(false); });
     $('bt-limit-upgrade').addEventListener('click', function () { openUpgrade('backtest_trades'); });
@@ -3195,7 +3267,7 @@
   // ---------------------------------------------------------------- teardown
   function cleanup() {
     if (cleaned) return; cleaned = true;
-    clearTimeout(bootTimer); clearTimeout(resizeTimer); clearTimeout(chipTimer); clearTimeout(planTimer); planSeq++;
+    clearTimeout(bootTimer); clearTimeout(resizeTimer); clearTimeout(chipTimer); clearTimeout(planTimer); clearTimeout(prefetchTimer); planSeq++;
     if (SYNC) { try { SYNC.cancelPending(); } catch (e) { /* ignore */ } }
     if (confirmResolve) { var cr = confirmResolve; confirmResolve = null; cr(false); }
     if (backResolve) { var br = backResolve; backResolve = null; br('cancel'); }
