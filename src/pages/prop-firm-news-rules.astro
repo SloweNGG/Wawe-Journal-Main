@@ -1,0 +1,169 @@
+---
+// Rehber sayfası: prop firmalarının haber kuralları (FTMO, FundedNext, FundingPips). İçerik İngilizce, sunucuda hazır.
+// Kurallar firmaların KENDİ yardım sayfalarından okundu (CHECKED tarihi). Firma kuralı değişince tabloyu, firma
+// bölümlerini ve SSS'yi birlikte güncelle; başka kaynaktan (blog, affiliate) kural yazma.
+// Kaynaklar:
+//   FTMO: https://ftmo.com/en/faq/can-i-trade-news/ (sayfa 2026-10-11), Swing: .../what-is-the-swing-account-type-and-how-does-it-work/
+//   FundedNext: https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext (2026-11-27)
+//   FundingPips: https://help.fundingpips.com/hc/en-us/articles/34504137479441-News-Trading-Weekend-Holding (2026-11-27)
+import PageLayout from '../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/prop-firm-news-rules';
+const CHECKED = '2 December 2026';
+
+const SRC = {
+  ftmo: 'https://ftmo.com/en/faq/can-i-trade-news/',
+  ftmoCal: 'https://ftmo.com/en/calendar/',
+  fn: 'https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext',
+  fp: 'https://help.fundingpips.com/hc/en-us/articles/34504137479441-News-Trading-Weekend-Holding',
+};
+
+const rows = [
+  { firm: 'FTMO', win: '2 min before and after restricted events', evalp: 'Allowed (Challenge, Verification)', funded: 'Restricted (FTMO Account; Swing accounts exempt)', broken: 'The account may be terminated' },
+  { firm: 'FundedNext (Stellar)', win: '5 min before and after high-impact news', evalp: 'Allowed (all Stellar challenges)', funded: 'Restricted (FundedNext Account)', broken: 'Only 40% of the profit counts; losses count in full' },
+  { firm: 'FundingPips', win: '5 min before and after (speeches: until 5 min after they end)', evalp: 'No time window, but deliberate news trading is not allowed', funded: 'Restricted (Master account)', broken: 'The full profit of the trade is deducted' },
+];
+
+const faq = [
+  {
+    q: 'Does FTMO allow news trading?',
+    a: 'In the FTMO Challenge and Verification, yes. On a funded FTMO Account, FTMO restricts order execution from 2 minutes before to 2 minutes after selected high-impact releases, on the instruments the news affects. Stop loss, take profit and pending orders that fill in that window count too. A position opened more than 2 minutes before the release may stay open. Swing accounts are exempt. Breaking the rule may end the account.',
+  },
+  {
+    q: 'Can I trade news during a prop firm challenge?',
+    a: 'At FTMO, FundedNext and FundingPips the time-window news rules apply to funded accounts, not to the evaluation. FundingPips still does not allow deliberate news trading in the evaluation. Daily loss and max drawdown limits apply in every phase, and news spikes are a common way to hit them.',
+  },
+  {
+    q: 'What happens if I trade during news on FundedNext?',
+    a: 'On a funded FundedNext Account (Stellar 1-Step, 2-Step and Lite), profitable trades opened or closed from 5 minutes before to 5 minutes after a listed high-impact release on that pair count at only 40% of their profit. Losses count in full. Holding a trade through the news is allowed, and the challenge phases are not affected.',
+  },
+  {
+    q: 'Does FundingPips allow news trading?',
+    a: 'In the evaluation there is no time window, but trading the news on purpose is not allowed. On a Master account, a trade opened or closed from 5 minutes before to 5 minutes after a release on the affected currency loses its full profit; the account stays open. For speeches the window runs until 5 minutes after the speech ends. Trades opened at least 5 hours before the release are excluded.',
+  },
+  {
+    q: 'Which news events are restricted?',
+    a: 'High-impact releases for the currency of the instrument: interest rate decisions, central bank press conferences, non-farm payrolls, CPI and similar. USD news affects USD pairs and, at FTMO, also gold, US indices and the dollar index. Each firm publishes the exact list: FTMO marks restricted events in its economic calendar, FundingPips uses the calendar in its member dashboard.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'Article',
+    '@id': URL_SELF + '#article',
+    headline: 'Prop firm news trading rules: FTMO, FundedNext and FundingPips',
+    description: 'How many minutes before and after high-impact news each firm restricts, in which phase, and what happens if you break the rule.',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    inLanguage: 'en',
+    author: { '@id': 'https://wawejournal.com/#organization' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+    mainEntityOfPage: URL_SELF,
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Prop Firm News Rules: FTMO, FundedNext, FundingPips"
+  description="News trading rules at FTMO, FundedNext and FundingPips: minutes restricted before and after high-impact news, which phase, which pairs and what a breach costs."
+  crumb="Prop firm news rules"
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span>Prop firm news rules</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Prop firm news trading rules</h1>
+      <p class="page-lead anim" style="--d:.2s">How many minutes before and after high-impact news you can’t trade, in which phase, on which pairs and what it costs if you do. FTMO, FundedNext and FundingPips, read from each firm’s own help pages.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Track your news rule free</a>
+        <a href="/prop-firm-tracker" class="btn btn-line btn-lg">Prop firm tracker</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec anim" style="--d:.35s">
+      <h2>The rules side by side. <span class="dim">Checked {CHECKED}.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th>Firm</th><th>News window</th><th>Evaluation</th><th>Funded account</th><th>If you break it</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (<tr><td><b>{r.firm}</b></td><td>{r.win}</td><td>{r.evalp}</td><td>{r.funded}</td><td>{r.broken}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note">Summaries of each firm’s public rules on the date above. Firms change their terms and some programs have their own variants, so check your account’s rules before a news week: <a href={SRC.ftmo} rel="nofollow noopener" target="_blank">FTMO</a>, <a href={SRC.fn} rel="nofollow noopener" target="_blank">FundedNext</a>, <a href={SRC.fp} rel="nofollow noopener" target="_blank">FundingPips</a>. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>FTMO <span class="dim">news rule.</span></h2>
+      <ul class="plan-feats">
+        <li><b>Window:</b> no order execution from 2 minutes before to 2 minutes after selected high-impact releases.</li>
+        <li><b>Who:</b> the funded FTMO Account and FTMO Instant Account. The Challenge and Verification are not restricted, and neither are Swing accounts (offered in the 2-Step Challenge).</li>
+        <li><b>What counts:</b> any execution, including your stop loss, take profit and pending orders. A position opened more than 2 minutes before the release may stay open.</li>
+        <li><b>Which instruments:</b> those of the affected currency. For USD news that means USD forex pairs, gold (XAUUSD), US indices and the dollar index; crude oil inventories affect oil.</li>
+        <li><b>If broken:</b> FTMO says it may terminate the account.</li>
+        <li><b>Which events:</b> FTMO marks restricted events in its <a href={SRC.ftmoCal} rel="nofollow noopener" target="_blank">economic calendar</a>.</li>
+      </ul>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>FundedNext <span class="dim">news rule.</span></h2>
+      <ul class="plan-feats">
+        <li><b>Window:</b> 5 minutes before to 5 minutes after a listed high-impact release.</li>
+        <li><b>Who:</b> funded FundedNext Accounts from Stellar 1-Step, 2-Step and Lite. Challenge accounts are not subject to the rule.</li>
+        <li><b>What counts:</b> trades opened or closed in the window, including pending orders and stop loss or take profit fills. Holding a trade through the news is allowed.</li>
+        <li><b>Which instruments:</b> only news that directly relates to the pair. USD or EUR news affects EUR/USD; low- and medium-impact news is not restricted.</li>
+        <li><b>If broken:</b> it is not a breach. Only 40% of the profit from those trades is counted, while losses count in full.</li>
+      </ul>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>FundingPips <span class="dim">news rule.</span></h2>
+      <ul class="plan-feats">
+        <li><b>Window:</b> 5 minutes before to 5 minutes after a release. For speeches, from 5 minutes before the start until 5 minutes after the end.</li>
+        <li><b>Who:</b> Master (funded) accounts. The evaluation has no time window, but deliberately trading the news is not allowed in either phase.</li>
+        <li><b>What counts:</b> trades opened or closed inside the window. Trades opened at least 5 hours before the release are excluded.</li>
+        <li><b>Which instruments:</b> those of the currency the news affects, for example all USD pairs for USD news.</li>
+        <li><b>If broken:</b> the account stays open, but the full profit of the affected trade is deducted, not just the part made during the news. The Zero program is stricter, with a longer window and account closure.</li>
+        <li><b>Which events:</b> the calendar in the FundingPips dashboard is the firm’s official source.</li>
+      </ul>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Staying clear of news, <span class="dim">trade by trade.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Check the week on Sunday</h3><p>Note every high-impact release for the currencies you trade, with the time in your own time zone. Rate decisions, NFP and CPI are the usual ones, plus central bank speeches.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Mind the open orders</h3><p>A take profit or pending order that fills during the window can count as a news trade. Before the release, close or move orders that sit near the price, or leave the trade alone if the firm allows holding.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Count the cost afterwards</h3><p>Tag trades that were open around news and compare them with the rest. Many traders find a few news trades account for a large share of their worst days.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Your news rule in Wawe Journal. <span class="dim">Set it once.</span></h2>
+      <p class="lead">Add your firm’s news window to a prop account in the prop firm tracker. The economic calendar in the app then shows the no-trade window around each high-impact release for the pairs you trade, with a countdown to the next one, and the dashboard lists trades that broke the rule. The AI coach can tell you which news is coming up this week.</p>
+      <div class="fp-related">
+        <a href="/prop-firm-tracker" class="btn btn-line">Prop firm rule tracker →</a>
+        <a href="/blog/trading-the-news-economic-calendar" class="btn btn-line">Trading the news: a guide →</a>
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line">Prop firm drawdown calculator →</a>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Prop firm news rule questions</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (<details><summary>{f.q}</summary><div class="a">{f.a}</div></details>))}
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Pass the challenge, keep the account.</h2>
+      <p>Wawe Journal checks your daily loss, max drawdown and news rule from every trade you log or sync. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+    </section>
+  </div>
+</PageLayout>

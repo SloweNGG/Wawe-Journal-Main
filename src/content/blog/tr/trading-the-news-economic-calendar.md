@@ -54,7 +54,7 @@ Tek bir doğru yaklaşım yok. Önemli olan, seanstan önce birini seçip ona sa
 
 Bazı trader’lar stratejilerini doğrudan verinin kendisi üzerine kurar. İşe yarayabilir, ama hızlı emir iletimi, hızlı piyasada iyi dolum yapan bir broker, slippage’ı karşılamak için daha küçük pozisyon ve test edilmiş bir plan gerektirir. Bunu, bir işlem hâlâ açık kaldığı için kazara yapma.
 
-> **Prop firma trader’ları:** bazı firmalar funded hesaplarda yüksek etkili haberler etrafında işlem yapmayı kısıtlar ya da bu işlemlerden gelen kârı farklı değerlendirir. Kurallar firmadan firmaya değişir ve zamanla güncellenir; yoğun bir haber haftasından önce kendi firmanınkini kontrol et.
+> **Prop firma trader’ları:** bazı firmalar funded hesaplarda yüksek etkili haberler etrafında işlem yapmayı kısıtlar ya da bu işlemlerden gelen kârı farklı değerlendirir. Kurallar firmadan firmaya değişir ve zamanla güncellenir; yoğun bir haber haftasından önce kendi firmanınkini kontrol et. FTMO, FundedNext ve FundingPips kurallarının karşılaştırması [prop firma haber kuralları](/prop-firm-news-rules) sayfasında (İngilizce).
 
 ## Seans öncesi haber rutini
 

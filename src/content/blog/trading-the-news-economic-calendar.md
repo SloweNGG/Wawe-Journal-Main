@@ -54,7 +54,7 @@ Let the first spike happen, wait for spreads to normalise and for price to show 
 
 Some traders build strategies around the release itself. It can work, but it needs fast execution, a broker that fills well in fast markets, smaller size to account for slippage, and a tested plan. Don't do it by accident because a trade was still open.
 
-> **Prop firm traders:** some firms restrict trading around high-impact news on funded accounts, or treat profits from it differently. The rules differ between firms and change over time; check yours before a news week.
+> **Prop firm traders:** some firms restrict trading around high-impact news on funded accounts, or treat profits from it differently. The rules differ between firms and change over time; check yours before a news week. The [prop firm news rules](/prop-firm-news-rules) page compares FTMO, FundedNext and FundingPips.
 
 ## A pre-session news routine
 

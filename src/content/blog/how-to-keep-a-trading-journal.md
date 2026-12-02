@@ -95,7 +95,7 @@ Pick **one** change for next week from the answers. One rule you keep beats five
 
 A spreadsheet is free and flexible, and it is a fine way to start. Its limits show up when you trade often: copying fills by hand takes time, mistakes creep into formulas, and breakdowns by setup, session or weekday mean building pivot tables yourself.
 
-A dedicated journal does the bookkeeping for you. In [Wawe Journal](/), for example, trades come in through [cTrader auto-sync](/ctrader-trading-journal) or a statement import from [MetaTrader, TradingView, Binance, Bybit and others](/integrations); win rate, profit factor, expectancy and drawdown are calculated for each strategy; and the [AI coach](/ai-trading-coach) answers questions like "when does my day start going wrong?" from your own trades. The free plan covers journaling, imports and core analytics.
+A dedicated journal does the bookkeeping for you. In [Wawe Journal](/), for example, trades come in through auto-sync from [MetaTrader 4/5](/integrations/metatrader) and [cTrader](/ctrader-trading-journal), or a statement import from [Tradovate](/integrations/tradovate), [TradingView, Binance, Bybit and others](/integrations); win rate, profit factor, expectancy and drawdown are calculated for each strategy; and the [AI coach](/ai-trading-coach) answers questions like "when does my day start going wrong?" from your own trades. The free plan covers journaling, imports and core analytics.
 
 Whichever tool you use, the routine above is what makes the difference.
 

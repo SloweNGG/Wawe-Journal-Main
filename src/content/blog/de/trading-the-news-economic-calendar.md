@@ -54,7 +54,7 @@ Lass den ersten Ausschlag passieren, warte, bis sich die Spreads normalisiert ha
 
 Manche Trader bauen Strategien rund um die Veröffentlichung selbst. Das kann funktionieren, braucht aber schnelle Ausführung, einen Broker, der auch in schnellen Märkten gut ausführt, eine kleinere Positionsgröße, um Slippage einzuplanen, und einen getesteten Plan. Mach es nicht aus Versehen, nur weil noch ein Trade offen war.
 
-> **Prop-Firm-Trader:** Manche Firmen schränken das Traden rund um High-Impact-News auf Funded-Accounts ein oder behandeln Gewinne daraus anders. Die Regeln unterscheiden sich von Firma zu Firma und ändern sich mit der Zeit; prüfe deine vor einer News-Woche.
+> **Prop-Firm-Trader:** Manche Firmen schränken das Traden rund um High-Impact-News auf Funded-Accounts ein oder behandeln Gewinne daraus anders. Die Regeln unterscheiden sich von Firma zu Firma und ändern sich mit der Zeit; prüfe deine vor einer News-Woche. Einen Vergleich von FTMO, FundedNext und FundingPips findest du auf der Seite [Prop-Firm-News-Regeln](/prop-firm-news-rules) (Englisch).
 
 ## Eine News-Routine vor der Session
 

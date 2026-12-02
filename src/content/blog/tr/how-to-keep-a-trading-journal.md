@@ -95,7 +95,7 @@ Cevaplardan yola çıkarak gelecek hafta için **tek bir** değişiklik seç. Uy
 
 Bir tablo ücretsiz ve esnektir; başlamak için gayet iyi bir yoldur. Sınırları sık işlem yaptığında ortaya çıkar: gerçekleşen işlemleri elle kopyalamak zaman alır, formüllere hatalar sızar ve setup, seans ya da haftanın gününe göre döküm almak için pivot tabloları kendin kurman gerekir.
 
-Özel bir işlem günlüğü bu muhasebe işini senin yerine yapar. Örneğin [Wawe Journal](/)’da işlemler [cTrader otomatik senkronizasyonu](/ctrader-trading-journal) ya da [MetaTrader, TradingView, Binance, Bybit ve diğerlerinden](/integrations) ekstre içe aktarma ile gelir; win rate, profit factor, expectancy ve drawdown her strateji için hesaplanır; [AI koç](/ai-trading-coach) da «günüm ne zaman kötüye gitmeye başlıyor?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar. Ücretsiz plan günlük tutmayı, içe aktarmaları ve temel analizleri kapsar.
+Özel bir işlem günlüğü bu muhasebe işini senin yerine yapar. Örneğin [Wawe Journal](/)’da işlemler [MetaTrader 4/5](/integrations/metatrader) ve [cTrader](/ctrader-trading-journal) otomatik senkronizasyonuyla ya da [Tradovate](/integrations/tradovate), [TradingView, Binance, Bybit ve diğerlerinden](/integrations) ekstre içe aktarma ile gelir; win rate, profit factor, expectancy ve drawdown her strateji için hesaplanır; [AI koç](/ai-trading-coach) da «günüm ne zaman kötüye gitmeye başlıyor?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar. Ücretsiz plan günlük tutmayı, içe aktarmaları ve temel analizleri kapsar.
 
 Hangi aracı kullanırsan kullan, farkı yaratan yukarıdaki rutindir.
 
