@@ -1,0 +1,119 @@
+---
+// Risk/ödül hesaplayıcı (sözlük: /glossary/risk-reward-ratio). Yalnızca İngilizce (sözlük TR/DE üretilmiyor).
+// Giriş, stop ve hedef fiyatından yön kendiliğinden bulunur: stop girişin altındaysa long, üstündeyse short.
+// R:R = |hedef − giriş| ÷ |giriş − stop|; başa baş kazanma oranı = 1 ÷ (1 + R:R);
+// beklenti (R) = kazanma oranı × R:R − (1 − kazanma oranı). Maliyetler (spread, komisyon) dahil değil.
+---
+<div class="tl-calc">
+  <form class="tl-panel" id="rr-form" novalidate onsubmit="return false">
+    <h2>Risk-reward calculator</h2>
+    <p>Enter the entry, stop loss and take profit prices. Long or short is detected from where the stop is.</p>
+    <fieldset class="tl-fs">
+      <legend>Trade prices</legend>
+      <div class="tl-grid">
+        <label class="tl-f tl-span2"><span>Entry price</span>
+          <input id="rr-entry" type="number" inputmode="decimal" step="any" min="0" value="1.1000" />
+        </label>
+        <label class="tl-f"><span>Stop loss</span>
+          <input id="rr-stop" type="number" inputmode="decimal" step="any" min="0" value="1.0950" />
+        </label>
+        <label class="tl-f"><span>Take profit</span>
+          <input id="rr-tp" type="number" inputmode="decimal" step="any" min="0" value="1.1100" />
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="tl-fs">
+      <legend>Optional</legend>
+      <div class="tl-grid">
+        <label class="tl-f"><span>Your win rate (%)</span>
+          <input id="rr-wr" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" />
+        </label>
+        <label class="tl-f"><span>Risk per trade ($)</span>
+          <input id="rr-risk" type="number" inputmode="decimal" step="any" min="0" value="100" />
+        </label>
+      </div>
+      <p class="tl-hint">The win rate shows whether this ratio makes money for you. Costs such as spread and commission are not included.</p>
+    </fieldset>
+  </form>
+
+  <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Risk-reward result">
+    <div class="tl-kpi">
+      <div class="tl-kpi-label">Risk : reward</div>
+      <div class="tl-kpi-val" id="rr-ratio">—</div>
+      <div class="tl-kpi-sub" id="rr-sub">Fill in the three prices.</div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-card-top"><h3>Trade</h3><span class="tl-badge" id="rr-dir">—</span></div>
+      <div class="tl-rows">
+        <span>Risk (entry to stop)</span><b id="rr-risk-d">—</b>
+        <span>Reward (entry to target)</span><b id="rr-rew-d">—</b>
+        <span>Win rate needed to break even</span><b id="rr-be">—</b>
+      </div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-card-top"><h3>With your win rate</h3><span class="tl-badge" id="rr-edge">—</span></div>
+      <div class="tl-big" id="rr-exp">—</div>
+      <div class="tl-rows">
+        <span>Win at target</span><b id="rr-win">—</b>
+        <span>Loss at stop</span><b id="rr-loss">—</b>
+        <span>Expected result per trade</span><b id="rr-exp-usd">—</b>
+        <span>Expected result over 100 trades</span><b id="rr-exp-100">—</b>
+      </div>
+    </div>
+    <div class="tl-msg" id="rr-msg" hidden></div>
+    <p class="tl-disc">Expected results assume every trade ends at the stop or the target. A planning number, not investment advice.</p>
+  </section>
+</div>
+
+<script is:inline>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+  function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+  function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+  function money(n) { if (!isFinite(n)) return '—'; var b = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (n < 0 ? '−$' : n > 0 ? '+$' : '$') + b; }
+  function r2(n) { return (Math.round(n * 100) / 100).toString(); }
+  // Fiyat farkını girişin ondalık hanesine göre yaz (1.1000 → 0.0050)
+  function dp(s) { var m = String(s).split('.')[1]; return m ? Math.min(m.length, 6) : 0; }
+  function blank(text) {
+    ['rr-ratio', 'rr-risk-d', 'rr-rew-d', 'rr-be', 'rr-exp', 'rr-win', 'rr-loss', 'rr-exp-usd', 'rr-exp-100'].forEach(function (id) { setText(id, '—'); });
+    setText('rr-sub', 'Fill in the three prices.'); badge('rr-dir', '—', ''); badge('rr-edge', '—', '');
+    var m = $('rr-msg'); m.hidden = !text; m.textContent = text || '';
+  }
+  function run() {
+    var e = num($('rr-entry').value), s = num($('rr-stop').value), t = num($('rr-tp').value);
+    var wr = num($('rr-wr').value), risk = num($('rr-risk').value);
+    if (!(e > 0) || !(s > 0) || !(t > 0)) return blank('Enter the entry, stop loss and take profit prices.');
+    if (s === e) return blank('The stop loss can’t be at the entry price.');
+    var long = s < e;
+    if (long ? t <= e : t >= e) return blank(long ? 'With the stop below the entry this is a long trade, so the take profit has to be above the entry.' : 'With the stop above the entry this is a short trade, so the take profit has to be below the entry.');
+    var rd = Math.abs(e - s), wd = Math.abs(t - e), rr = wd / rd, be = 1 / (1 + rr);
+    var d = Math.max(dp($('rr-entry').value), dp($('rr-stop').value), dp($('rr-tp').value));
+    setText('rr-ratio', '1 : ' + r2(rr));
+    setText('rr-sub', 'Reward is ' + r2(rr) + ' times the risk (' + r2(rr) + 'R at the target).');
+    badge('rr-dir', long ? 'Long' : 'Short', 'ok');
+    setText('rr-risk-d', rd.toFixed(d));
+    setText('rr-rew-d', wd.toFixed(d));
+    setText('rr-be', (Math.round(be * 1000) / 10) + '%');
+    $('rr-msg').hidden = true;
+    if (wr >= 0 && wr <= 100) {
+      var w = wr / 100, ex = w * rr - (1 - w);
+      setText('rr-exp', (ex >= 0 ? '+' : '−') + Math.abs(Math.round(ex * 100) / 100) + 'R per trade');
+      badge('rr-edge', ex > 0.0001 ? 'Positive' : ex < -0.0001 ? 'Negative' : 'Break-even', ex > 0.0001 ? 'ok' : 'warn');
+      if (risk > 0) {
+        setText('rr-win', money(risk * rr)); setText('rr-loss', money(-risk));
+        setText('rr-exp-usd', money(risk * ex)); setText('rr-exp-100', money(risk * ex * 100));
+      } else { ['rr-win', 'rr-loss', 'rr-exp-usd', 'rr-exp-100'].forEach(function (id) { setText(id, '—'); }); }
+    } else {
+      setText('rr-exp', '—'); badge('rr-edge', '—', '');
+      ['rr-win', 'rr-loss', 'rr-exp-usd', 'rr-exp-100'].forEach(function (id) { setText(id, '—'); });
+    }
+  }
+  function boot() {
+    ['rr-entry', 'rr-stop', 'rr-tp', 'rr-wr', 'rr-risk'].forEach(function (id) { $(id).addEventListener('input', run); });
+    run();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>

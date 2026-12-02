@@ -24,7 +24,22 @@ export interface GlossaryTerm {
   inWawe: { text: string; href: string; label: string };
   related: string[];
   faq: { q: string; a: string }[];
+  /** Sayfaya gömülü hesaplayıcı (src/components/glossary/*) */
+  calc?: 'rr';
+  /** Ek tablo; satırlar derleme anında hesaplanabilir (elle sayı yazma) */
+  table?: { h: string; intro: string; head: string[]; rows: string[][]; note?: string };
+  /** Ek rehber bölümleri (Worked example'dan sonra) */
+  guide?: { h: string; p: string[] }[];
 }
+
+// R:R tablosu: başa baş kazanma oranı ve farklı kazanma oranlarında işlem başına beklenti (R), maliyetler hariç
+const pctTxt = (x: number) => (Math.round(x * 1000) / 10).toFixed(1) + '%';
+const rTxt = (x: number) => (x > 0.0001 ? '+' : x < -0.0001 ? '−' : '') + Math.abs(Math.round(x * 100) / 100).toFixed(2) + 'R';
+const RR_ROWS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5].map((r) => [
+  '1:' + r,
+  pctTxt(1 / (1 + r)),
+  ...[0.3, 0.4, 0.5].map((w) => rTxt(w * r - (1 - w))),
+]);
 
 export const GLOSSARY: GlossaryTerm[] = [
   {
@@ -186,8 +201,8 @@ export const GLOSSARY: GlossaryTerm[] = [
     slug: 'risk-reward-ratio',
     term: 'Risk-reward ratio',
     h1: 'What is the risk-reward ratio?',
-    title: 'Risk-Reward Ratio: Formula & Example',
-    description: "The risk-reward ratio compares a trade's planned profit with its planned loss. See the formula, the break-even win rate for each ratio and common mistakes.",
+    title: 'Risk-Reward Ratio: Calculator & Formula',
+    description: "Calculate the risk-reward ratio of a trade from entry, stop and target. Formula, a break-even win rate table for every ratio, examples and common mistakes.",
     short: 'The planned profit of a trade compared with its planned loss, set by the distance to the target and the stop.',
     formula: ['Risk = |entry − stop loss|', 'Reward = |take profit − entry|', 'R:R = reward ÷ risk (written 1:2 or 2.0)'],
     formulaNote: 'Break-even win rate for a given R:R = 1 ÷ (1 + R:R), before costs.',
@@ -210,6 +225,42 @@ export const GLOSSARY: GlossaryTerm[] = [
     faq: [
       { q: 'Is a 1:2 risk-reward always better than 1:1?', a: 'Only if the win rate does not drop too much. 1:1 at 60% gives +0.2R per trade; 1:2 at 30% gives −0.1R.' },
       { q: 'How is risk-reward different from payoff ratio?', a: 'Risk-reward is planned before the trade from the stop and target. Payoff ratio is measured after the trades from your actual average win and loss.' },
+      { q: 'What does a risk-reward ratio of 2 mean?', a: 'The target is twice as far from the entry as the stop. If you risk $100, the trade makes $200 at the target and loses $100 at the stop. You need to win more than 33.3% of such trades to come out ahead before costs.' },
+      { q: 'Is risk-reward written 1:2 or 2:1?', a: 'Both are used. "Risk to reward 1:2" and "reward to risk 2:1" describe the same trade: one unit of risk for two units of reward. Many traders and platforms simply write the reward multiple, 2.0 or 2R. When a number is quoted alone, check which way round it is meant.' },
+      { q: 'How do I see the risk-reward ratio on TradingView?', a: 'Use the Long Position or Short Position drawing tool. Place it at the entry, then drag the stop and target edges; the tool shows the risk-reward ratio in the middle of the box, and the settings let you enter your account size and risk to see the quantity.' },
+      { q: 'What is a good risk-reward ratio for day trading?', a: 'There is no single number. Day traders often aim for 1:1.5 to 1:2, but spread and commission take a bigger share of small targets, so the realized ratio is lower than the planned one. Check your journal: the ratio is good if your real win rate is above the break-even rate for it after costs.' },
+    ],
+    calc: 'rr',
+    table: {
+      h: 'Risk-reward ratio table',
+      intro: 'The break-even win rate for each ratio, and the average result per trade (in R, where 1R is the amount you risk) at three win rates. Before spread and commission.',
+      head: ['Risk : reward', 'Break-even win rate', 'At 30% wins', 'At 40% wins', 'At 50% wins'],
+      rows: RR_ROWS,
+      note: 'Expected result per trade = win rate × R:R − (1 − win rate). +0.20R means you make 20% of your risk per trade on average: $20 per trade when you risk $100.',
+    },
+    guide: [
+      {
+        h: 'How to calculate the risk-reward ratio',
+        p: [
+          'Measure two distances from the entry price: to the stop loss (the risk) and to the take profit (the reward). Divide the reward by the risk. The prices can be pips, points or dollars, as long as both distances use the same unit.',
+          'A short gold trade: entry 4,000.00, stop 4,010.00, target 3,970.00. Risk = 10.00, reward = 30.00, so the ratio is 30 ÷ 10 = 1:3. On a short trade the stop sits above the entry and the target below it; the math is the same.',
+          'The ratio does not depend on the lot size. Lot size decides how many dollars one unit of risk is; the position size calculator turns the stop distance and your risk per trade into lots.',
+        ],
+      },
+      {
+        h: 'Risk-reward ratio and win rate',
+        p: [
+          'A ratio is only half of the picture. The higher the ratio, the further away the target is, and the less often price gets there. 1:3 at a 20% hit rate loses money (−0.20R per trade); 1:1 at 60% makes money (+0.20R).',
+          'Compare the break-even win rate in the table with your real win rate for that setup. If your journal shows 45% winners on 1:1.5 trades, you are above the 40% break-even and have an edge of +0.13R per trade before costs.',
+        ],
+      },
+      {
+        h: 'Planned vs realized risk-reward',
+        p: [
+          'The ratio you plan is not always the ratio you get. Moving the stop to break-even, closing early, partial exits and slippage all change the result. Your payoff ratio (average win ÷ average loss) shows the realized number.',
+          'Costs count too. With a 10-pip stop, a 20-pip target and 1 pip of spread and commission, the real risk is about 11 pips and the real reward about 19, so a planned 1:2 is closer to 1:1.7.',
+        ],
+      },
     ],
   },
   {

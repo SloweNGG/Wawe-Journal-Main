@@ -2,6 +2,7 @@
 // Sözlük terim sayfası: içerik src/data/glossary.ts'ten. Yeni terim = veriye bir kayıt eklemek.
 import PageLayout from '../../layouts/PageLayout.astro';
 import { GLOSSARY, glossaryBySlug, type GlossaryTerm } from '../../data/glossary';
+import RrCalculator from '../../components/glossary/RrCalculator.astro';
 
 export function getStaticPaths() {
   return GLOSSARY.map((t) => ({ params: { slug: t.slug }, props: { t } }));
@@ -42,6 +43,7 @@ const toolFor: Record<string, { href: string; name: string }> = {
   crumbParent={{ name: 'Glossary', href: '/glossary' }}
   schema={schema}
 >
+  {t.calc && <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>}
   <section class="page-hero">
     <div class="wrap">
       <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/glossary">Glossary</a><span aria-hidden="true">/</span><span>{t.term}</span></nav>
@@ -57,6 +59,8 @@ const toolFor: Record<string, { href: string; name: string }> = {
       {t.formulaNote && <p class="lead">{t.formulaNote}</p>}
     </section>
 
+    {t.calc === 'rr' && <RrCalculator />}
+
     <section class="fp-sec reveal">
       <h2>Worked example</h2>
       <p class="lead">{t.example.intro}</p>
@@ -69,6 +73,27 @@ const toolFor: Record<string, { href: string; name: string }> = {
         </table>
       </div>
     </section>
+
+    {t.table && (
+      <section class="fp-sec reveal">
+        <h2>{t.table.h}</h2>
+        <p class="lead">{t.table.intro}</p>
+        <div class="fp-table-wrap">
+          <table class="fp-table gl-table">
+            <thead><tr>{t.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+            <tbody>{t.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        {t.table.note && <p class="fp-note">{t.table.note}</p>}
+      </section>
+    )}
+
+    {t.guide && t.guide.map((g) => (
+      <section class="fp-sec reveal">
+        <h2>{g.h}</h2>
+        {g.p.map((x) => <p class="lead">{x}</p>)}
+      </section>
+    ))}
 
     <section class="fp-sec reveal">
       <div class="fp-grid two">
