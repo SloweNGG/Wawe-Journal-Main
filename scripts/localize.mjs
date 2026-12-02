@@ -129,8 +129,8 @@ const META = {
       description: "Wawe Journal fiyatları: işlem günlüğü, analiz, backtest ve prop firma takibi için ücretsiz Starter; Pro aylık $12 veya yıllık $99. Özellikleri karşılaştır.",
     },
     de: {
-      title: "Preise: Gratis-Plan & Pro ab $8.25/Monat | Wawe Journal",
-      description: "Wawe Journal Preise: kostenloser Starter für Trading-Journal, Analysen, Backtesting und Prop-Firm-Tracking, Pro für $12/Monat oder $99/Jahr. Funktionen im Vergleich.",
+      title: "Preise: Gratis-Plan & Pro ab 8,25 $/Monat | Wawe Journal",
+      description: "Wawe Journal Preise: kostenloser Starter für Trading-Journal, Analysen, Backtesting und Prop-Firm-Tracking, Pro für 12 $/Monat oder 99 $/Jahr. Funktionen im Vergleich.",
     },
   },
   '/prop-firm-tracker': {

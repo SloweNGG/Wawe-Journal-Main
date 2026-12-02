@@ -3676,7 +3676,7 @@
             "per_month": "/ Monat",
             "per_year": "/ Jahr",
             "desc_m": "Für Trader mit mehreren Konten und Strategien.",
-            "desc_y": "Etwa $8.25 im Monat, 2 Monate gratis.",
+            "desc_y": "Etwa 8,25 $ im Monat, 2 Monate gratis.",
             "cta": "Pro holen",
             "f0": "Alles aus Starter",
             "f1": "Täglich mehr KI-Coach-Nachrichten",
@@ -3776,7 +3776,7 @@
             },
             "4": {
               "q": "Wie viel spare ich mit dem Jahresplan?",
-              "a": "Der Jahresplan kostet $99 im Jahr, etwa $8.25 im Monat, verglichen mit $144 für zwölf Monatszahlungen: rund 31 % weniger, also zwei Monate gratis."
+              "a": "Der Jahresplan kostet 99 $ im Jahr, etwa 8,25 $ im Monat, verglichen mit 144 $ für zwölf Monatszahlungen: rund 31 % weniger, also zwei Monate gratis."
             }
           }
         },
@@ -3825,7 +3825,7 @@
             },
             "1": {
               "t": "Wähle deine Firma und Größe",
-              "d": "Wähle das Preset, die Phase und die Kontogröße, von $5K bis $200K oder einen eigenen Kontostand."
+              "d": "Wähle das Preset, die Phase und die Kontogröße, von 5.000 $ bis 200.000 $ oder einen eigenen Kontostand."
             },
             "2": {
               "t": "Handle mit den Zahlen im Blick",
@@ -4133,7 +4133,7 @@
             },
             "2": {
               "t": "Auszahlung in Krypto",
-              "d": "Jeder neue Abonnent erhöht dein Guthaben um deine Provision. Ab $20 kannst du eine Auszahlung in BTC oder LTC anfordern."
+              "d": "Jeder neue Abonnent erhöht dein Guthaben um deine Provision. Ab 20 $ kannst du eine Auszahlung in BTC oder LTC anfordern."
             }
           },
           "comm_h": "Provision pro Tarif",
@@ -4187,7 +4187,7 @@
             },
             "3": {
               "q": "Wie und wann werde ich bezahlt?",
-              "a": "Dein Guthaben wächst mit jedem neuen Abonnenten. Sobald es $20 erreicht, fordere unter „Meine Einnahmen“ eine Auszahlung an. Nach Prüfung der Anfrage senden wir sie in BTC oder LTC an die gespeicherte Wallet-Adresse."
+              "a": "Dein Guthaben wächst mit jedem neuen Abonnenten. Sobald es 20 $ erreicht, fordere unter „Meine Einnahmen“ eine Auszahlung an. Nach Prüfung der Anfrage senden wir sie in BTC oder LTC an die gespeicherte Wallet-Adresse."
             },
             "4": {
               "q": "Welche Käufe zählen nicht?",
