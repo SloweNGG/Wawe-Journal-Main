@@ -158,6 +158,7 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
     if (!isFinite(n)) return '—';
     var neg = n < 0, a = Math.abs(n);
     var s = a.toLocaleString(LOC, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+    if (LANG === 'de') return (neg ? '−' : '') + s + ' $'; // Almanca: tutar + boşluk + $ (pozisyon hesaplayıcısıyla aynı)
     return (neg ? '−$' : '$') + s;
   }
   function tzLabel(tz) {

@@ -3429,26 +3429,26 @@
           "rules": {
             "0": {
               "t": "Tagesverlustlimit",
-              "d": "Der Höchstbetrag, den du an einem Handelstag verlieren darfst. Er wird ab dem Kontostand zu Tagesbeginn gezählt und meist auf Equity-Basis geprüft, offene Trades zählen also mit. Der Betrag ist entweder fest vom Startkontostand abgeleitet (5 % von $100.000 sind jeden Tag $5.000) oder ein Anteil des Kontostands zu Tagesbeginn, der nach Gewinntagen wächst. Er wird beim täglichen Reset der Firma zurückgesetzt."
+              "d": "Der Höchstbetrag, den du an einem Handelstag verlieren darfst. Er wird ab dem Kontostand zu Tagesbeginn gezählt und meist auf Equity-Basis geprüft, offene Trades zählen also mit. Der Betrag ist entweder fest vom Startkontostand abgeleitet (5 % von 100.000 $ sind jeden Tag 5.000 $) oder ein Anteil des Kontostands zu Tagesbeginn, der nach Gewinntagen wächst. Er wird beim täglichen Reset der Firma zurückgesetzt."
             },
             "1": {
               "t": "Max. Drawdown",
-              "d": "Der tiefste Stand, den dein Konto je erreichen darf. Bei einem statischen Limit von 10 % auf $100.000 liegt der Stop die ganze Challenge über bei $90.000. Bei einem Trailing-Limit folgt der Stop deinem besten Ergebnis, zurückgegebene Gewinne zählen also gegen dich."
+              "d": "Der tiefste Stand, den dein Konto je erreichen darf. Bei einem statischen Limit von 10 % auf 100.000 $ liegt der Stop die ganze Challenge über bei 90.000 $. Bei einem Trailing-Limit folgt der Stop deinem besten Ergebnis, zurückgegebene Gewinne zählen also gegen dich."
             }
           },
-          "sv_h": "Statischer vs. Trailing-Drawdown <span class=\"dim\">auf einem $100.000-Konto mit 10 % Limit.</span>",
+          "sv_h": "Statischer vs. Trailing-Drawdown <span class=\"dim\">auf einem Konto mit 100.000 $ und 10 % Limit.</span>",
           "sv": {
             "0": {
               "t": "Statisch",
-              "d": "Der Stop liegt vom ersten bis zum letzten Tag bei $90.000. $4.000 Gewinn zu machen und wieder abzugeben, verschiebt ihn nicht. Du kennst den Worst Case immer im Voraus."
+              "d": "Der Stop liegt vom ersten bis zum letzten Tag bei 90.000 $. 4.000 $ Gewinn zu machen und wieder abzugeben, verschiebt ihn nicht. Du kennst den Worst Case immer im Voraus."
             },
             "1": {
               "t": "Trailing zum Tagesende",
-              "d": "Der Stop ist dein höchster Kontostand zum Tagesschluss minus $10.000. Schließt ein Tag bei $104.000, steigt der Stop auf $94.000 und sinkt nie wieder. Intraday-Hochs zählen nicht, nur der Kontostand beim täglichen Reset."
+              "d": "Der Stop ist dein höchster Kontostand zum Tagesschluss minus 10.000 $. Schließt ein Tag bei 104.000 $, steigt der Stop auf 94.000 $ und sinkt nie wieder. Intraday-Hochs zählen nicht, nur der Kontostand beim täglichen Reset."
             },
             "2": {
               "t": "Trailing mit Lock",
-              "d": "Manche Firmen beenden das Trailing, sobald der Stop den Startkontostand erreicht. Danach liegt deine Untergrenze dauerhaft bei $100.000 – wie ein statisches Limit oberhalb von Break-even. Wähle in den Regeln „Startkontostand“, um das abzubilden."
+              "d": "Manche Firmen beenden das Trailing, sobald der Stop den Startkontostand erreicht. Danach liegt deine Untergrenze dauerhaft bei 100.000 $ – wie ein statisches Limit oberhalb von Break-even. Wähle in den Regeln „Startkontostand“, um das abzubilden."
             }
           },
           "sv_note": "Der Rechner zieht einen Trailing-Stop nur zum Tagesende nach, genau wie der Prop-Firm-Tracker von Wawe Journal. Trailt deine Firma intraday auf Equity-Basis, kann dein echter Stop höher liegen.",
@@ -3492,11 +3492,11 @@
           "faq": {
             "0": {
               "q": "Was ist der Unterschied zwischen statischem und Trailing-Drawdown?",
-              "a": "Ein statischer max. Drawdown ist eine feste Untergrenze: Auf einem $100.000-Konto mit 10 % Limit scheiterst du, wenn das Equity unter $90.000 fällt – egal, wie viel du vorher verdient hast. Ein Trailing-Drawdown zum Tagesende folgt deinem höchsten Schlusskontostand: Hat dein bester Tag bei $104.000 geschlossen, steigt die Untergrenze auf $94.000 und sinkt nie wieder. Manche Firmen stoppen das Trailing, sobald die Untergrenze den Startkontostand erreicht."
+              "a": "Ein statischer max. Drawdown ist eine feste Untergrenze: Auf einem Konto mit 100.000 $ und 10 % Limit scheiterst du, wenn das Equity unter 90.000 $ fällt – egal, wie viel du vorher verdient hast. Ein Trailing-Drawdown zum Tagesende folgt deinem höchsten Schlusskontostand: Hat dein bester Tag bei 104.000 $ geschlossen, steigt die Untergrenze auf 94.000 $ und sinkt nie wieder. Manche Firmen stoppen das Trailing, sobald die Untergrenze den Startkontostand erreicht."
             },
             "1": {
               "q": "Wird das Tagesverlustlimit auf Kontostand oder Equity gemessen?",
-              "a": "Die meisten Firmen prüfen den Tagesverlust auf Equity-Basis, also inklusive offener Trades, gegen den Kontostand zu Tagesbeginn. Deshalb fragt dieser Rechner nach deinem aktuellen Equity. Der Limitbetrag selbst ist entweder ein fester Anteil des Startkontostands (das FTMO-Preset nutzt jeden Tag 5 % von $100.000 = $5.000) oder ein Anteil des Kontostands zu Tagesbeginn (die FundingPips-Presets)."
+              "a": "Die meisten Firmen prüfen den Tagesverlust auf Equity-Basis, also inklusive offener Trades, gegen den Kontostand zu Tagesbeginn. Deshalb fragt dieser Rechner nach deinem aktuellen Equity. Der Limitbetrag selbst ist entweder ein fester Anteil des Startkontostands (das FTMO-Preset nutzt jeden Tag 5 % von 100.000 $ = 5.000 $) oder ein Anteil des Kontostands zu Tagesbeginn (die FundingPips-Presets)."
             },
             "2": {
               "q": "Wann wird das Tagesverlustlimit zurückgesetzt?",
@@ -3534,7 +3534,7 @@
           "win": "Durchschnittlicher Gewinn (R)",
           "loss": "Durchschnittlicher Verlust (R)",
           "risk": "Risiko pro Trade (% des Kontos)",
-          "risk_hint": "1R = $1.000 auf diesem Konto.",
+          "risk_hint": "1R = 1.000 $ auf diesem Konto.",
           "kpi": "Bestehenswahrscheinlichkeit",
           "running": "Simulation läuft…",
           "stat": {
