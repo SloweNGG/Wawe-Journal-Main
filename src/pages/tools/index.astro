@@ -1,34 +1,47 @@
 ---
 // Ücretsiz araçlar merkezi (/tools). Kısa sayfa: hesaplayıcılara bağlantı verir. Yeni araç eklenince `tools` dizisine ekle.
+// Çeviri anahtarı pg.tools.items.<k> (sırayla değil, k ile): yeni araca sıradaki boş k'yi ver, sırası serbest.
 import PageLayout from '../../layouts/PageLayout.astro';
 
 const tools = [
   {
     href: '/tools/position-size-calculator',
+    k: 0,
     name: 'Position size calculator',
     desc: 'Get your lot size for forex pairs and gold from account balance, risk per trade and stop loss. Rounded down so the real risk stays under your limit, with the profit and risk-reward at your take profit.',
     cta: 'Open the position size calculator',
   },
   {
+    href: '/tools/leverage-calculator',
+    k: 5,
+    name: 'Leverage and margin calculator',
+    desc: 'See the margin a forex or gold trade needs at your leverage, the effective leverage you are really running, your free margin and how many pips against you it takes to reach margin call and stop-out.',
+    cta: 'Open the leverage calculator',
+  },
+  {
     href: '/tools/risk-of-ruin-calculator',
+    k: 1,
     name: 'Risk of ruin calculator',
     desc: 'See how likely a losing streak is to take your account to a drawdown limit, from your win rate, risk-reward and risk per trade. 10,000 simulated accounts, plus the deepest drawdown and longest losing streak to expect.',
     cta: 'Open the risk of ruin calculator',
   },
   {
     href: '/tools/prop-firm-drawdown-calculator',
+    k: 2,
     name: 'Prop firm drawdown calculator',
     desc: 'See your daily loss limit, your static or trailing max drawdown level and how much you can still lose today. Presets for FTMO, FundedNext and FundingPips, or enter custom rules.',
     cta: 'Open the drawdown calculator',
   },
   {
     href: '/tools/prop-firm-pass-probability',
+    k: 3,
     name: 'Challenge pass probability calculator',
     desc: 'Enter your win rate, average win and loss, risk and trades per day. A Monte Carlo simulation estimates how often you pass and whether the daily loss or max drawdown ends the challenge.',
     cta: 'Open the pass probability calculator',
   },
   {
     href: '/trading-journal-template',
+    k: 4,
     name: 'Trading journal template',
     desc: 'A free Excel and Google Sheets journal: log one row per trade and get win rate, profit factor, expectancy, max drawdown, R multiples and results per setup by formula. Imports into Wawe Journal as it is.',
     cta: 'Download the template',
@@ -65,9 +78,9 @@ const schema = [
         {tools.map((t, i) => (
           <div class="fp-item">
             <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <h2 class="fp-tool-h"><a href={t.href} data-i18n={`pg.tools.items.${i}.name`}>{t.name}</a></h2>
-            <p data-i18n={`pg.tools.items.${i}.desc`}>{t.desc}</p>
-            <a href={t.href} class="btn btn-line" data-i18n={`pg.tools.items.${i}.cta`}>{t.cta} →</a>
+            <h2 class="fp-tool-h"><a href={t.href} data-i18n={`pg.tools.items.${t.k}.name`}>{t.name}</a></h2>
+            <p data-i18n={`pg.tools.items.${t.k}.desc`}>{t.desc}</p>
+            <a href={t.href} class="btn btn-line" data-i18n={`pg.tools.items.${t.k}.cta`}>{t.cta} →</a>
           </div>
         ))}
       </div>

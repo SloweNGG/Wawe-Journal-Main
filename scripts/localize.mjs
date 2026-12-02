@@ -37,6 +37,7 @@ export const PAGES = [
   { file: 'affiliate.html', path: '/affiliate', ns: 'aff' },
   { file: 'tools.html', path: '/tools', ns: 'tools' },
   { file: 'tools/position-size-calculator.html', path: '/tools/position-size-calculator', ns: 'ps' },
+  { file: 'tools/leverage-calculator.html', path: '/tools/leverage-calculator', ns: 'lev' },
   { file: 'tools/risk-of-ruin-calculator.html', path: '/tools/risk-of-ruin-calculator', ns: 'ror' },
   { file: 'tools/prop-firm-drawdown-calculator.html', path: '/tools/prop-firm-drawdown-calculator', ns: 'dd' },
   { file: 'tools/prop-firm-pass-probability.html', path: '/tools/prop-firm-pass-probability', ns: 'pp' },
@@ -61,6 +62,16 @@ const META = {
     "de": {
       "title": "Positionsgrößenrechner (Forex & Gold) | Wawe Journal",
       "description": "Kostenloser Positionsgrößenrechner: Lotgröße berechnen für Forex und Gold aus Kontostand, Risiko pro Trade und Stop Loss. Abgerundet, damit dein Risiko passt."
+    }
+  },
+  "/tools/leverage-calculator": {
+    "tr": {
+      "title": "Kaldıraç ve Marjin Hesaplama (Forex, Altın) | Wawe Journal",
+      "description": "Ücretsiz kaldıraç hesaplama: forex ya da altın işleminin istediği marjini, efektif kaldıracını, serbest marjinini ve stop-out'a kaç pip kaldığını gör."
+    },
+    "de": {
+      "title": "Hebelrechner & Margin-Rechner (Forex, Gold) | Wawe Journal",
+      "description": "Kostenloser Hebelrechner: Margin für Forex- und Gold-Trades berechnen, dazu effektiver Hebel, freie Margin und wie viele Pips bis zum Stop-out bleiben."
     }
   },
   "/tools/risk-of-ruin-calculator": {

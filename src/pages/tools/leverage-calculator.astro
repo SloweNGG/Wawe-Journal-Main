@@ -1,0 +1,440 @@
+---
+// Ücretsiz araç: kaldıraç ve marjin hesaplayıcı. İçerik İngilizce ve sunucuda hazır; hesap tarayıcıda.
+// Hesap (hesap birimi USD, başka açık pozisyon yok, özsermaye = bakiye varsayılır):
+//   pozisyon değeri = lot × sözleşme × baz para biriminin USD değeri
+//   gereken marjin  = pozisyon değeri ÷ kaldıraç
+//   efektif kaldıraç = pozisyon değeri ÷ bakiye
+//   marjin seviyesi = bakiye ÷ marjin × 100; margin call / stop-out'a kalan zarar = bakiye − seviye% × marjin
+// Çapraz paritelerde (EUR/JPY gibi) baz para biriminin USD kuru ayrıca istenir; varsayılan fiyat ve kurlar örnektir.
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/tools/leverage-calculator';
+
+const instruments = [
+  { g: 'Major pairs', items: [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDJPY', 'USD/JPY'], ['USDCHF', 'USD/CHF'], ['USDCAD', 'USD/CAD']] },
+  { g: 'Crosses', items: [['EURJPY', 'EUR/JPY'], ['GBPJPY', 'GBP/JPY'], ['EURGBP', 'EUR/GBP'], ['AUDJPY', 'AUD/JPY'], ['EURAUD', 'EUR/AUD'], ['GBPAUD', 'GBP/AUD'], ['EURCHF', 'EUR/CHF'], ['CADJPY', 'CAD/JPY']] },
+  { g: 'Metals', items: [['XAUUSD', 'XAU/USD (gold, 100 oz)'], ['XAGUSD', 'XAG/USD (silver, 5,000 oz)']] },
+  { g: 'Other', items: [['CUSTOM', 'Other (index, stock, crypto)']] },
+];
+const SYM_KEY = { XAUUSD: 'gold', XAGUSD: 'silver', CUSTOM: 'custom' };
+const LEVERAGES = [1, 2, 5, 10, 20, 30, 50, 100, 200, 300, 400, 500, 1000];
+
+const faq = [
+  {
+    q: 'How is margin calculated in forex?',
+    a: 'Margin = lots × contract size × price ÷ leverage, in your account currency. One lot of EUR/USD at 1.1600 is worth $116,000. At 1:100 leverage the broker holds $1,160 of margin, at 1:30 it holds $3,866.67. On pairs where USD is the base currency, like USD/JPY, one lot is always $100,000, so the margin at 1:100 is $1,000.',
+  },
+  {
+    q: 'What is effective leverage?',
+    a: 'Effective leverage is the value of your open positions compared with your balance. Account leverage (1:100, 1:500) only sets how much you are allowed to open. Holding 1 lot of EUR/USD, worth $116,000, on a $10,000 account is 11.6:1 effective leverage, on a 1:30 account and a 1:500 account alike. The effective number decides how much each pip moves your balance.',
+  },
+  {
+    q: 'Does higher leverage mean more risk?',
+    a: 'Not by itself. With the same lot size and the same stop, a trade loses the same money at 1:30 and at 1:500. Higher leverage lowers the margin, so it lets you open bigger positions and leaves more free margin before a stop-out. The risk comes from the lot size. Size each trade from your stop with the position size calculator and treat leverage as a limit, not a target.',
+  },
+  {
+    q: 'What happens at margin call and stop-out?',
+    a: 'Margin level = equity ÷ used margin × 100. When losses push it down to the margin call level (often 100%) you can no longer open new trades. At the stop-out level (often 50%, the latest point allowed for EU retail accounts) the broker starts closing your positions, usually the biggest loser first, until the level is back above it. The calculator shows how many pips against you that takes.',
+  },
+  {
+    q: 'What leverage should a beginner use?',
+    a: 'The leverage you actually run matters more than the account setting. Many traders keep their open positions under about 5 to 10 times the balance and risk 0.5% to 2% per trade. A 1:30 to 1:100 account is enough for that on forex. Prop firm accounts set their own leverage, so check your account terms.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    '@id': URL_SELF + '#app',
+    name: 'Leverage and Margin Calculator',
+    url: URL_SELF,
+    description: 'Free forex and gold leverage calculator: required margin, effective leverage, free margin, margin level and the distance to margin call and stop-out.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Leverage & Margin Calculator (Forex & Gold) | Wawe Journal"
+  description="Free leverage and margin calculator: see the margin a forex or gold trade needs, your real effective leverage, free margin and how many pips until stop-out."
+  crumb="Leverage calculator"
+  crumbParent={{ name: 'Tools', href: '/tools' }}
+  schema={schema}
+>
+  <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.lev.crumb">Leverage calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.lev.h1">Leverage and margin calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.lev.lead">Enter your balance, leverage and lot size. See the margin the trade ties up, the leverage you are really using and how far price can move against you before a margin call or stop-out.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="tl-calc anim" style="--d:.3s">
+      <form class="tl-panel" id="lv-form" novalidate onsubmit="return false">
+        <h2 data-i18n="pg.lev.form.h">Your trade</h2>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.lev.form.acct">Account (USD)</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.lev.form.balance">Account balance</span>
+              <input id="lv-balance" type="number" inputmode="decimal" step="any" min="0" value="10000" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.lev.form.lev">Account leverage</span>
+              <select id="lv-lev">
+                {LEVERAGES.map((l) => <option value={l} selected={l === 100}>1:{l}</option>)}
+                <option value="other" data-i18n="pg.lev.form.lev_other">Other</option>
+              </select>
+            </label>
+            <label class="tl-f" id="lv-levc-wrap" hidden><span data-i18n="pg.lev.form.lev_custom">Leverage (1:x)</span>
+              <input id="lv-levc" type="number" inputmode="decimal" step="any" min="1" value="100" />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.lev.form.instr_legend">Instrument and size</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.lev.form.instr">Instrument</span>
+              <select id="lv-sym">
+                {instruments.map((grp) => (
+                  <optgroup label={grp.g}>
+                    {grp.items.map(([v, l]) => <option value={v} selected={v === 'EURUSD'} data-i18n={SYM_KEY[v] && `pg.lev.sym.${SYM_KEY[v]}`}>{l}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label class="tl-f"><span data-i18n="pg.lev.form.lots">Lot size</span>
+              <input id="lv-lots" type="number" inputmode="decimal" step="any" min="0" value="1" />
+            </label>
+            <label class="tl-f"><span id="lv-price-label" data-i18n="pg.lev.form.price">Price</span>
+              <input id="lv-price" type="number" inputmode="decimal" step="any" min="0" value="1.16" />
+            </label>
+            <label class="tl-f tl-span2" id="lv-rate-wrap" hidden><span id="lv-rate-label" data-i18n="pg.lev.form.rate">Exchange rate</span>
+              <input id="lv-rate" type="number" inputmode="decimal" step="any" min="0" />
+            </label>
+            <label class="tl-f tl-span2" id="lv-contract-wrap" hidden><span data-i18n="pg.lev.form.contract">Contract size (units per lot)</span>
+              <input id="lv-contract" type="number" inputmode="decimal" step="any" min="0" value="1" />
+              <small data-i18n="pg.lev.form.contract_hint">Find it in your platform’s contract specification. Indices often use 1 or 10 per lot, crypto 1 coin.</small>
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.lev.form.price_hint">Prices and rates filled in are examples. Enter the current ones for an exact margin.</p>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.lev.form.levels">Broker levels</legend>
+          <div class="tl-grid">
+            <label class="tl-f"><span data-i18n="pg.lev.form.mc">Margin call level (%)</span>
+              <input id="lv-mc" type="number" inputmode="decimal" step="any" min="0" value="100" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.lev.form.so">Stop-out level (%)</span>
+              <input id="lv-so" type="number" inputmode="decimal" step="any" min="0" value="50" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.lev.form.levels_hint">Many brokers use 100% and 50%. EU retail accounts are closed out at 50% at the latest.</p>
+        </fieldset>
+      </form>
+
+      <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
+        <div class="tl-kpi">
+          <div class="tl-kpi-label" data-i18n="pg.lev.out.kpi">Required margin</div>
+          <div class="tl-kpi-val" id="lv-margin">—</div>
+          <div class="tl-kpi-sub" id="lv-margin-sub" data-i18n="pg.lev.out.sub">Fill in your numbers to see the margin.</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.lev.out.eff_h">Effective leverage</h3><span class="tl-badge" id="lv-eff-badge">—</span></div>
+          <div class="tl-big" id="lv-eff">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.lev.out.notional">Position value</span><b id="lv-notional">—</b>
+            <span data-i18n="pg.lev.out.units">Units</span><b id="lv-units">—</b>
+            <span data-i18n="pg.lev.out.rate">Margin requirement</span><b id="lv-mrate">—</b>
+            <span data-i18n="pg.lev.out.free">Free margin</span><b id="lv-free">—</b>
+            <span data-i18n="pg.lev.out.level">Margin level</span><b id="lv-level">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.lev.out.so_h">Room before stop-out</h3><span class="tl-badge" id="lv-so-badge">—</span></div>
+          <div class="tl-big" id="lv-so-dist">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.lev.out.to_mc">Loss to margin call</span><b id="lv-to-mc">—</b>
+            <span data-i18n="pg.lev.out.to_so">Loss to stop-out</span><b id="lv-to-so">—</b>
+            <span id="lv-pipval-label" data-i18n="pg.lev.out.pipval">Value of this position per pip</span><b id="lv-pipval">—</b>
+            <span data-i18n="pg.lev.out.max">Max lots at this leverage</span><b id="lv-max">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.lev.out.levels_h">Same trade, other leverage</h3></div>
+          <table class="tl-risk" aria-label="Margin at other leverage levels">
+            <thead><tr><th data-i18n="pg.lev.out.th_lev">Leverage</th><th data-i18n="pg.lev.out.th_margin">Margin</th><th data-i18n="pg.lev.out.th_max">Max lots</th></tr></thead>
+            <tbody id="lv-table"></tbody>
+          </table>
+        </div>
+        <div class="tl-msg" id="lv-msg" hidden></div>
+        <p class="tl-disc" data-i18n="pg.lev.out.disc">A planning number, not investment advice. Assumes a USD account with no other open positions. Brokers set their own margin rates per instrument and can raise them around news and weekends; check your platform.</p>
+      </section>
+    </div>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.lev.how_h">Leverage sets the margin. <span class="dim">Lot size sets the risk.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.lev.steps.0.t">Find the position value</h3><p data-i18n="pg.lev.steps.0.d">Lots × contract size × price. One lot of EUR/USD at 1.1600 is 100,000 euros, worth $116,000. One lot of gold at $4,000 is 100 ounces, worth $400,000.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.lev.steps.1.t">Divide by the leverage</h3><p data-i18n="pg.lev.steps.1.d">Margin = position value ÷ leverage. At 1:100 the EUR/USD lot needs $1,160 of margin, at 1:30 it needs $3,866.67. The broker holds this money while the trade is open.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.lev.steps.2.t">Compare with your balance</h3><p data-i18n="pg.lev.steps.2.d">Effective leverage = position value ÷ balance. On a $10,000 account that lot is 11.6:1, whatever the account leverage is. This is the number that decides how hard each pip hits you.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.lev.lim.h">Leverage limits for retail traders <span class="dim">in the EU and UK.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th data-i18n="pg.lev.lim.th_mkt">Market</th><th data-i18n="pg.lev.lim.th_lev">Max leverage</th><th data-i18n="pg.lev.lim.th_m">Margin</th></tr></thead>
+          <tbody>
+            <tr><td data-i18n="pg.lev.lim.r0">Major currency pairs</td><td>1:30</td><td data-i18n="pg.lev.lim.m0">3.33%</td></tr>
+            <tr><td data-i18n="pg.lev.lim.r1">Other currency pairs, gold, major indices</td><td>1:20</td><td data-i18n="pg.lev.lim.m1">5%</td></tr>
+            <tr><td data-i18n="pg.lev.lim.r2">Other commodities and indices</td><td>1:10</td><td data-i18n="pg.lev.lim.m2">10%</td></tr>
+            <tr><td data-i18n="pg.lev.lim.r3">Individual stocks</td><td>1:5</td><td data-i18n="pg.lev.lim.m3">20%</td></tr>
+            <tr><td data-i18n="pg.lev.lim.r4">Cryptocurrencies</td><td>1:2</td><td data-i18n="pg.lev.lim.m4">50%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note" data-i18n="pg.lev.lim.note">Retail limits from ESMA’s CFD rules, also applied in the UK by the FCA; major pairs are those made of USD, EUR, JPY, GBP, CAD and CHF. Professional clients can get more. In the USA retail forex is capped at 1:50 on major pairs and 1:20 on the others. Offshore brokers and prop firms often allow more; your platform shows the real number.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n="pg.lev.faq_h">Leverage and margin questions</h2>
+      <div class="fp-faq">
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.lev.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.lev.faq.${i}.a`}>{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tools/position-size-calculator" class="btn btn-line" data-i18n="pg.lev.rel.ps">Position size calculator →</a>
+        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.lev.rel.ror">Risk of ruin calculator →</a>
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.lev.rel.dd">Prop firm drawdown calculator →</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2 data-i18n="pg.lev.cta_h">Know the size behind every trade.</h2>
+      <p data-i18n="pg.lev.cta_p">Wawe Journal shows your average loss and max drawdown from every trade you log or sync, so you can see when your position sizes start to drift. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.lev.cta_btn">Start for free</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  // Kaldıraç ve marjin hesabı. Hesap birimi USD, başka açık pozisyon yok, özsermaye = bakiye.
+  (function () {
+    'use strict';
+    // Dil: /tr/ ve /de/ kopyalarında <html lang> o dildir (scripts/localize.mjs). Script'in yazdığı her metin S'den gelir.
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      groups: ['Major pairs', 'Crosses', 'Metals', 'Other'],
+      ariaResults: 'Results', ariaTable: 'Margin at other leverage levels',
+      price: '{pair} price', priceCustom: 'Price (USD)', rate: '{pair} rate',
+      fill: 'Fill in your numbers to see the margin.',
+      errBal: 'Enter an account balance above zero.', errLev: 'Enter a leverage of 1 or more.',
+      errLots: 'Enter a lot size above zero.', errPrice: 'Enter the current price.',
+      errRate: 'Enter the current exchange rate.', errContract: 'Enter the contract size of one lot.',
+      errLevels: 'The stop-out level has to be lower than the margin call level.',
+      sub: '{p} of your balance is held as margin.',
+      short: 'This trade needs {m} of margin, {s} more than your balance. At 1:{l} you can open up to {x}.',
+      mcNow: 'Opening this trade would put your margin level at {v}, at or below the margin call level. You would not be able to open more trades.',
+      bLow: 'Low', bMod: 'Moderate', bHigh: 'High',
+      lPip: 'Value of this position per pip', lMetal: 'Value per $1.00 move', lCustom: 'Value per 1.00 price move',
+      dPip: '{v} pips', dPrice: '{v} price move', against: 'against you',
+      bSo: 'Stop-out at {p}', bNoRoom: 'No room', lots: '{v} lots', ltMin: '< 0.01', oz: ' oz'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        groups: ['Majör pariteler', 'Çapraz pariteler', 'Metaller', 'Diğer'],
+        ariaResults: 'Sonuçlar', ariaTable: 'Diğer kaldıraç seviyelerinde marjin',
+        price: '{pair} fiyatı', priceCustom: 'Fiyat (USD)', rate: '{pair} kuru',
+        fill: 'Marjini görmek için rakamlarını gir.',
+        errBal: 'Sıfırdan büyük bir hesap bakiyesi gir.', errLev: '1 veya daha büyük bir kaldıraç gir.',
+        errLots: 'Sıfırdan büyük bir lot gir.', errPrice: 'Güncel fiyatı gir.',
+        errRate: 'Güncel döviz kurunu gir.', errContract: '1 lotun sözleşme büyüklüğünü gir.',
+        errLevels: 'Stop-out seviyesi margin call seviyesinden düşük olmalı.',
+        sub: 'Bakiyenin {p} kadarı marjin olarak tutuluyor.',
+        short: 'Bu işlem {m} marjin istiyor, bakiyenden {s} fazla. 1:{l} kaldıraçla en fazla {x} açabilirsin.',
+        mcNow: 'Bu işlemi açınca marjin seviyen {v} olur, margin call seviyesinde ya da altında. Yeni işlem açamazsın.',
+        bLow: 'Düşük', bMod: 'Orta', bHigh: 'Yüksek',
+        lPip: 'Bu pozisyonda pip değeri', lMetal: '$1,00 hareketin değeri', lCustom: '1,00 fiyat hareketinin değeri',
+        dPip: '{v} pip', dPrice: '{v} fiyat hareketi', against: 'aleyhine',
+        bSo: 'Stop-out {p}', bNoRoom: 'Pay yok', lots: '{v} lot', ltMin: '< 0,01', oz: ' ons'
+      },
+      de: {
+        groups: ['Majors', 'Crosses', 'Metalle', 'Sonstiges'],
+        ariaResults: 'Ergebnisse', ariaTable: 'Margin bei anderen Hebeln',
+        price: '{pair}-Kurs', priceCustom: 'Kurs (USD)', rate: '{pair}-Kurs',
+        fill: 'Gib deine Zahlen ein, um die Margin zu sehen.',
+        errBal: 'Gib einen Kontostand über null ein.', errLev: 'Gib einen Hebel von 1 oder mehr ein.',
+        errLots: 'Gib eine Lotgröße über null ein.', errPrice: 'Gib den aktuellen Kurs ein.',
+        errRate: 'Gib den aktuellen Wechselkurs ein.', errContract: 'Gib die Kontraktgröße eines Lots ein.',
+        errLevels: 'Das Stop-out-Level muss unter dem Margin-Call-Level liegen.',
+        sub: '{p} deines Kontos sind als Margin gebunden.',
+        short: 'Dieser Trade braucht {m} Margin, {s} mehr als dein Kontostand. Mit 1:{l} kannst du höchstens {x} eröffnen.',
+        mcNow: 'Mit diesem Trade läge dein Margin-Level bei {v}, also am oder unter dem Margin-Call-Level. Du könntest keine weiteren Trades eröffnen.',
+        bLow: 'Niedrig', bMod: 'Mittel', bHigh: 'Hoch',
+        lPip: 'Wert dieser Position pro Pip', lMetal: 'Wert pro 1,00-$-Bewegung', lCustom: 'Wert pro 1,00 Kursbewegung',
+        dPip: '{v} Pips', dPrice: '{v} Kursbewegung', against: 'gegen dich',
+        bSo: 'Stop-out bei {p}', bNoRoom: 'Kein Spielraum', lots: '{v} Lots', ltMin: '< 0,01', oz: ' oz'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    function fmt(v, d) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function pct(v, d) { var s = fmt(v, d === undefined ? 1 : d); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
+    function money(n, d) {
+      if (!isFinite(n)) return '—';
+      var body = fmt(Math.abs(n), d === undefined ? 2 : d);
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
+    }
+    function lotsTxt(l) { return l < 0.01 ? S.ltMin : fmt(l, 2); }
+    // b: baz, q: kotasyon para birimi, c: 1 lotun birimi, def: örnek fiyat
+    var SPEC = {
+      EURUSD: { b: 'EUR', q: 'USD', def: 1.16 }, GBPUSD: { b: 'GBP', q: 'USD', def: 1.33 }, AUDUSD: { b: 'AUD', q: 'USD', def: 0.65 }, NZDUSD: { b: 'NZD', q: 'USD', def: 0.58 },
+      USDJPY: { b: 'USD', q: 'JPY', def: 150 }, USDCHF: { b: 'USD', q: 'CHF', def: 0.8 }, USDCAD: { b: 'USD', q: 'CAD', def: 1.4 },
+      EURJPY: { b: 'EUR', q: 'JPY', def: 174 }, GBPJPY: { b: 'GBP', q: 'JPY', def: 200 }, EURGBP: { b: 'EUR', q: 'GBP', def: 0.87 },
+      AUDJPY: { b: 'AUD', q: 'JPY', def: 97.5 }, EURAUD: { b: 'EUR', q: 'AUD', def: 1.78 }, GBPAUD: { b: 'GBP', q: 'AUD', def: 2.05 },
+      EURCHF: { b: 'EUR', q: 'CHF', def: 0.93 }, CADJPY: { b: 'CAD', q: 'JPY', def: 107 },
+      XAUUSD: { b: 'XAU', q: 'USD', c: 100, metal: true, def: 4000 }, XAGUSD: { b: 'XAG', q: 'USD', c: 5000, metal: true, def: 50 },
+      CUSTOM: { custom: true, q: 'USD', def: 100 }
+    };
+    // Çapraz paritelerde baz para biriminin USD değeri: EUR/GBP/AUD için XXX/USD, CAD için USD/CAD. Varsayılanlar örnek.
+    var BASE = {
+      EUR: { pair: 'EUR/USD', def: 1.16, usd: function (r) { return r; } },
+      GBP: { pair: 'GBP/USD', def: 1.33, usd: function (r) { return r; } },
+      AUD: { pair: 'AUD/USD', def: 0.65, usd: function (r) { return r; } },
+      CAD: { pair: 'USD/CAD', def: 1.4, usd: function (r) { return 1 / r; } }
+    };
+    function $(id) { return document.getElementById(id); }
+    function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+    function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+    function msg(text) { var el = $('lv-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
+    function pairName(sym) { return sym.slice(0, 3) + '/' + sym.slice(3); }
+    function isCross(sp) { return !sp.custom && !sp.metal && sp.b !== 'USD' && sp.q !== 'USD'; }
+
+    var lastSym = null, lastBase = null;
+    function syncFields() {
+      var sym = $('lv-sym').value, sp = SPEC[sym] || {};
+      $('lv-levc-wrap').hidden = $('lv-lev').value !== 'other';
+      $('lv-contract-wrap').hidden = !sp.custom;
+      var cross = isCross(sp);
+      $('lv-rate-wrap').hidden = !cross;
+      if (cross) {
+        var B = BASE[sp.b];
+        setText('lv-rate-label', tpl(S.rate, { pair: B.pair }));
+        if (lastBase !== sp.b) { $('lv-rate').value = B.def; lastBase = sp.b; }
+      }
+      setText('lv-price-label', sp.custom ? S.priceCustom : tpl(S.price, { pair: pairName(sym) }));
+      if (lastSym !== sym) { if (lastSym !== null) $('lv-price').value = sp.def; lastSym = sym; }
+      setText('lv-pipval-label', sp.metal ? S.lMetal : sp.custom ? S.lCustom : S.lPip);
+    }
+
+    function blank(text) {
+      ['lv-margin', 'lv-eff', 'lv-notional', 'lv-units', 'lv-mrate', 'lv-free', 'lv-level', 'lv-so-dist', 'lv-to-mc', 'lv-to-so', 'lv-pipval', 'lv-max'].forEach(function (id) { setText(id, '—'); });
+      setText('lv-margin-sub', S.fill);
+      badge('lv-eff-badge', '—', ''); badge('lv-so-badge', '—', '');
+      $('lv-table').innerHTML = '';
+      msg(text);
+    }
+
+    function maxLots(bal, lev, perLotUsd) { return Math.floor(bal * lev / perLotUsd * 100 + 1e-9) / 100; }
+
+    function run() {
+      syncFields();
+      var sp = SPEC[$('lv-sym').value] || {};
+      var bal = num($('lv-balance').value);
+      var lev = $('lv-lev').value === 'other' ? num($('lv-levc').value) : num($('lv-lev').value);
+      var lots = num($('lv-lots').value);
+      var price = num($('lv-price').value);
+      var mc = num($('lv-mc').value), so = num($('lv-so').value);
+      if (!(bal > 0)) return blank(S.errBal);
+      if (!(lev >= 1)) return blank(S.errLev);
+      if (!(lots > 0)) return blank(S.errLots);
+      if (!(price > 0)) return blank(S.errPrice);
+      var contract = sp.custom ? num($('lv-contract').value) : sp.metal ? sp.c : 100000;
+      if (!(contract > 0)) return blank(S.errContract);
+      if (!(mc >= 0) || !(so >= 0) || so >= mc) return blank(S.errLevels);
+
+      // 1 baz biriminin ve 1 kotasyon biriminin USD değeri
+      var baseUsd, quoteUsd;
+      if (sp.q === 'USD') { baseUsd = price; quoteUsd = 1; }
+      else if (sp.b === 'USD') { baseUsd = 1; quoteUsd = 1 / price; }
+      else {
+        var r = num($('lv-rate').value);
+        if (!(r > 0)) return blank(S.errRate);
+        baseUsd = BASE[sp.b].usd(r); quoteUsd = baseUsd / price;
+      }
+
+      var perLot = contract * baseUsd;            // 1 lotun USD değeri
+      var notional = lots * perLot;
+      var margin = notional / lev;
+      var eff = notional / bal;
+      var level = bal / margin * 100;
+      // Fiyat birimi: forex'te pip (JPY kotasyonunda 0.01), metal ve diğerlerinde 1.00 fiyat hareketi
+      var step = sp.custom || sp.metal ? 1 : sp.q === 'JPY' ? 0.01 : 0.0001;
+      var perStep = lots * contract * step * quoteUsd; // pozisyonun birim başına USD değeri
+
+      setText('lv-margin', money(margin));
+      setText('lv-margin-sub', tpl(S.sub, { p: pct(margin / bal * 100) }));
+      setText('lv-eff', fmt(eff, eff < 10 ? 2 : 1) + ' : 1');
+      badge('lv-eff-badge', eff <= 5 ? S.bLow : eff <= 10 ? S.bMod : S.bHigh, eff <= 10 ? 'ok' : 'warn');
+      setText('lv-notional', money(notional));
+      var u = (lots * contract).toLocaleString(LOC, { maximumFractionDigits: 2 });
+      setText('lv-units', sp.metal ? u + S.oz : u);
+      setText('lv-mrate', '1:' + fmt(lev, lev % 1 ? 1 : 0) + ' · ' + pct(100 / lev, (100 / lev) % 1 ? 2 : 0));
+      setText('lv-free', money(bal - margin));
+      setText('lv-level', pct(level, 0));
+      setText('lv-pipval', money(perStep));
+      setText('lv-max', lotsTxt(maxLots(bal, lev, perLot)));
+
+      function dist(loss) {
+        if (!(loss > 0)) return '—';
+        var d = loss / perStep;
+        return sp.metal ? tpl(S.dPrice, { v: money(d) }) : sp.custom ? tpl(S.dPrice, { v: fmt(d, 2) }) : tpl(S.dPip, { v: fmt(d, d < 100 ? 1 : 0) });
+      }
+      var lossMc = bal - mc / 100 * margin, lossSo = bal - so / 100 * margin;
+      setText('lv-to-mc', lossMc > 0 ? money(lossMc) + ' · ' + dist(lossMc) : '—');
+      setText('lv-to-so', lossSo > 0 ? money(lossSo) + ' · ' + dist(lossSo) : '—');
+      setText('lv-so-dist', lossSo > 0 ? dist(lossSo) + ' ' + S.against : '—');
+      if (lossSo > 0) badge('lv-so-badge', tpl(S.bSo, { p: pct(so, so % 1 ? 1 : 0) }), lossSo / bal < 0.5 ? 'warn' : 'ok');
+      else badge('lv-so-badge', S.bNoRoom, 'warn');
+
+      // Aynı işlem, farklı kaldıraç
+      var rows = [10, 30, 50, 100, 200, 500];
+      if (rows.indexOf(lev) < 0) { rows.push(lev); rows.sort(function (a, b) { return a - b; }); }
+      $('lv-table').innerHTML = rows.map(function (L) {
+        return '<tr' + (L === lev ? ' class="cur"' : '') + '><td>1:' + fmt(L, L % 1 ? 1 : 0) + '</td><td>' + money(notional / L) + '</td><td>' + lotsTxt(maxLots(bal, L, perLot)) + '</td></tr>';
+      }).join('');
+
+      if (margin > bal) msg(tpl(S.short, { m: money(margin), s: money(margin - bal), l: fmt(lev, lev % 1 ? 1 : 0), x: tpl(S.lots, { v: lotsTxt(maxLots(bal, lev, perLot)) }) }));
+      else if (level <= mc) msg(tpl(S.mcNow, { v: pct(level, 0) }));
+      else msg('');
+    }
+
+    function boot() {
+      // HTML özniteliklerini localize.mjs çeviremez: optgroup etiketleri ve aria-label'lar burada dile göre
+      var groups = document.querySelectorAll('#lv-sym optgroup');
+      for (var gi = 0; gi < groups.length; gi++) if (S.groups[gi]) groups[gi].label = S.groups[gi];
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      var tblEl = document.querySelector('.tl-risk'); if (tblEl) tblEl.setAttribute('aria-label', S.ariaTable);
+      ['lv-balance', 'lv-levc', 'lv-lots', 'lv-price', 'lv-rate', 'lv-contract', 'lv-mc', 'lv-so'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
+      ['lv-lev', 'lv-sym'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', run); });
+      run();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+</PageLayout>

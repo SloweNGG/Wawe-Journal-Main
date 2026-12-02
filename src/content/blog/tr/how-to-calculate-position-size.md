@@ -109,6 +109,8 @@ Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir 
 4. **Pozisyonu hesapladıktan sonra stopu kaydırmak.** Girişten sonra 25 pip stopu 40 pipe genişletirsen 100 $’lık risk 160 $ olur. Fikir daha geniş bir stop gerektiriyorsa, girmeden önce büyüklüğü yeniden hesapla.
 5. **Zarardaki işleme ekleme yapmak.** Maliyet düşürmek (averaging down), planlanan 1R’lik zararı 2R ya da 3R’ye çevirir. Planında kademeli giriş yoksa, bu işlemin parçası değildir.
 
+**Peki kaldıraç?** Kaldıraç bu hesabı değiştirmez. Yalnızca brokerın pozisyon için ne kadar marjin tutacağını belirler: stopta kaybedilen para 1:30'da da 1:500'de de aynıdır. [Kaldıraç ve marjin hesaplayıcı](/tools/leverage-calculator) marjini, gerçekte kullandığın kaldıracı ve stop-out'a kadar fiyatın ne kadar gidebileceğini gösterir.
+
 ## Pozisyon büyüklüğünü günlükte kontrol et
 
 Hesaplama on saniye sürer; zor olan, 200 işlem boyunca ona sadık kalmak. İşlem günlüğü tam burada işe yarar. −1R’nin çok altında kapanan her zarar bir pozisyon büyüklüğü ya da stop sorunudur ve işlemlerin tek bir yerde olduğunda bunları fark etmek kolaydır. [Wawe Journal’da](/) ortalama kazancın, ortalama zararın ve [maksimum drawdown](/glossary/max-drawdown) değerin, kaydettiğin ya da senkronize ettiğin her işlemden hesaplanır; [AI koç](/ai-trading-coach) da stopsuz işlemleri ve −1R’yi aşan zararları, sana neye mal olduklarıyla birlikte listeleyebilir.

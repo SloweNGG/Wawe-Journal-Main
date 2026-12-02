@@ -39,6 +39,11 @@
               "name": "Trading journal template",
               "desc": "A free Excel and Google Sheets journal: log one row per trade and get win rate, profit factor, expectancy, max drawdown, R multiples and results per setup by formula. Imports into Wawe Journal as it is.",
               "cta": "Download the template →"
+            },
+            "5": {
+              "name": "Leverage and margin calculator",
+              "desc": "See the margin a forex or gold trade needs at your leverage, the effective leverage you are really running, your free margin and how many pips against you it takes to reach margin call and stop-out.",
+              "cta": "Open the leverage calculator →"
             }
           },
           "note": "Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
@@ -134,6 +139,12 @@
             "r3_val": "$1 per $0.01, $100 per $1.00",
             "note": "The exchange rates above are examples. Pip values on non-USD quotes move with the market, which is why the calculator asks for the current rate."
           },
+          "gold": {
+            "h": "Gold (XAU/USD) lot size <span class=\"dim\">from your stop loss.</span>",
+            "p0": "One lot of gold is usually 100 ounces, so every $1.00 the price moves is worth $100 per lot, and $0.01 is worth $1. Pick gold in the calculator and enter the stop as a price distance, not in pips: a stop at 3,990.00 for an entry at 4,000.00 is 10.00.",
+            "p1": "With $100 at risk, a $2.00 stop gives 0.50 lots, a $5.00 stop 0.20 lots, a $10.00 stop 0.10 lots and a $20.00 stop 0.05 lots. Double the risk and every lot size doubles.",
+            "p2": "Gold can move tens of dollars in a day, so stops are wider than most traders are used to from forex, and lot sizes are smaller. Check your broker’s contract size: if one lot is not 100 ounces, choose “Other” and enter the value of a $1.00 move for one lot."
+          },
           "faq_h": "Position size calculator questions",
           "faq": {
             "0": {
@@ -160,10 +171,126 @@
           "rel": {
             "ror": "Risk of ruin calculator →",
             "dd": "Prop firm drawdown calculator →",
-            "rr": "Risk-reward ratio explained →"
+            "rr": "Risk-reward ratio explained →",
+            "lev": "Leverage and margin calculator →"
           },
           "cta_h": "Size it right, then see if it worked.",
           "cta_p": "Wawe Journal shows your average win, average loss and max drawdown from every trade you log or sync, so you can see whether your sizing keeps your losses even. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "lev": {
+          "crumb": "Leverage calculator",
+          "h1": "Leverage and margin calculator",
+          "lead": "Enter your balance, leverage and lot size. See the margin the trade ties up, the leverage you are really using and how far price can move against you before a margin call or stop-out.",
+          "app_name": "Leverage and Margin Calculator",
+          "app_desc": "Free forex and gold leverage calculator: required margin, effective leverage, free margin, margin level and the distance to margin call and stop-out.",
+          "form": {
+            "h": "Your trade",
+            "acct": "Account (USD)",
+            "balance": "Account balance",
+            "lev": "Account leverage",
+            "lev_other": "Other",
+            "lev_custom": "Leverage (1:x)",
+            "instr_legend": "Instrument and size",
+            "instr": "Instrument",
+            "lots": "Lot size",
+            "price": "Price",
+            "rate": "Exchange rate",
+            "contract": "Contract size (units per lot)",
+            "contract_hint": "Find it in your platform’s contract specification. Indices often use 1 or 10 per lot, crypto 1 coin.",
+            "price_hint": "Prices and rates filled in are examples. Enter the current ones for an exact margin.",
+            "levels": "Broker levels",
+            "mc": "Margin call level (%)",
+            "so": "Stop-out level (%)",
+            "levels_hint": "Many brokers use 100% and 50%. EU retail accounts are closed out at 50% at the latest."
+          },
+          "sym": {
+            "gold": "XAU/USD (gold, 100 oz)",
+            "silver": "XAG/USD (silver, 5,000 oz)",
+            "custom": "Other (index, stock, crypto)"
+          },
+          "out": {
+            "kpi": "Required margin",
+            "sub": "Fill in your numbers to see the margin.",
+            "eff_h": "Effective leverage",
+            "notional": "Position value",
+            "units": "Units",
+            "rate": "Margin requirement",
+            "free": "Free margin",
+            "level": "Margin level",
+            "so_h": "Room before stop-out",
+            "to_mc": "Loss to margin call",
+            "to_so": "Loss to stop-out",
+            "pipval": "Value of this position per pip",
+            "max": "Max lots at this leverage",
+            "levels_h": "Same trade, other leverage",
+            "th_lev": "Leverage",
+            "th_margin": "Margin",
+            "th_max": "Max lots",
+            "disc": "A planning number, not investment advice. Assumes a USD account with no other open positions. Brokers set their own margin rates per instrument and can raise them around news and weekends; check your platform."
+          },
+          "how_h": "Leverage sets the margin. <span class=\"dim\">Lot size sets the risk.</span>",
+          "steps": {
+            "0": {
+              "t": "Find the position value",
+              "d": "Lots × contract size × price. One lot of EUR/USD at 1.1600 is 100,000 euros, worth $116,000. One lot of gold at $4,000 is 100 ounces, worth $400,000."
+            },
+            "1": {
+              "t": "Divide by the leverage",
+              "d": "Margin = position value ÷ leverage. At 1:100 the EUR/USD lot needs $1,160 of margin, at 1:30 it needs $3,866.67. The broker holds this money while the trade is open."
+            },
+            "2": {
+              "t": "Compare with your balance",
+              "d": "Effective leverage = position value ÷ balance. On a $10,000 account that lot is 11.6:1, whatever the account leverage is. This is the number that decides how hard each pip hits you."
+            }
+          },
+          "lim": {
+            "h": "Leverage limits for retail traders <span class=\"dim\">in the EU and UK.</span>",
+            "th_mkt": "Market",
+            "th_lev": "Max leverage",
+            "th_m": "Margin",
+            "r0": "Major currency pairs",
+            "r1": "Other currency pairs, gold, major indices",
+            "r2": "Other commodities and indices",
+            "r3": "Individual stocks",
+            "r4": "Cryptocurrencies",
+            "m0": "3.33%",
+            "m1": "5%",
+            "m2": "10%",
+            "m3": "20%",
+            "m4": "50%",
+            "note": "Retail limits from ESMA’s CFD rules, also applied in the UK by the FCA; major pairs are those made of USD, EUR, JPY, GBP, CAD and CHF. Professional clients can get more. In the USA retail forex is capped at 1:50 on major pairs and 1:20 on the others. Offshore brokers and prop firms often allow more; your platform shows the real number."
+          },
+          "faq_h": "Leverage and margin questions",
+          "faq": {
+            "0": {
+              "q": "How is margin calculated in forex?",
+              "a": "Margin = lots × contract size × price ÷ leverage, in your account currency. One lot of EUR/USD at 1.1600 is worth $116,000. At 1:100 leverage the broker holds $1,160 of margin, at 1:30 it holds $3,866.67. On pairs where USD is the base currency, like USD/JPY, one lot is always $100,000, so the margin at 1:100 is $1,000."
+            },
+            "1": {
+              "q": "What is effective leverage?",
+              "a": "Effective leverage is the value of your open positions compared with your balance. Account leverage (1:100, 1:500) only sets how much you are allowed to open. Holding 1 lot of EUR/USD, worth $116,000, on a $10,000 account is 11.6:1 effective leverage, on a 1:30 account and a 1:500 account alike. The effective number decides how much each pip moves your balance."
+            },
+            "2": {
+              "q": "Does higher leverage mean more risk?",
+              "a": "Not by itself. With the same lot size and the same stop, a trade loses the same money at 1:30 and at 1:500. Higher leverage lowers the margin, so it lets you open bigger positions and leaves more free margin before a stop-out. The risk comes from the lot size. Size each trade from your stop with the position size calculator and treat leverage as a limit, not a target."
+            },
+            "3": {
+              "q": "What happens at margin call and stop-out?",
+              "a": "Margin level = equity ÷ used margin × 100. When losses push it down to the margin call level (often 100%) you can no longer open new trades. At the stop-out level (often 50%, the latest point allowed for EU retail accounts) the broker starts closing your positions, usually the biggest loser first, until the level is back above it. The calculator shows how many pips against you that takes."
+            },
+            "4": {
+              "q": "What leverage should a beginner use?",
+              "a": "The leverage you actually run matters more than the account setting. Many traders keep their open positions under about 5 to 10 times the balance and risk 0.5% to 2% per trade. A 1:30 to 1:100 account is enough for that on forex. Prop firm accounts set their own leverage, so check your account terms."
+            }
+          },
+          "rel": {
+            "ps": "Position size calculator →",
+            "ror": "Risk of ruin calculator →",
+            "dd": "Prop firm drawdown calculator →"
+          },
+          "cta_h": "Know the size behind every trade.",
+          "cta_p": "Wawe Journal shows your average loss and max drawdown from every trade you log or sync, so you can see when your position sizes start to drift. Free to start.",
           "cta_btn": "Start for free"
         },
         "ror": {
@@ -739,7 +866,7 @@
             },
             "2": {
               "q": "How does the tracker get my trades?",
-              "a": "From your journal: connect cTrader for automatic sync, import a MetaTrader 4/5 or other broker statement, or log trades by hand. The tracker recalculates every rule from those trades."
+              "a": "From your journal: connect MetaTrader 4/5 or cTrader for automatic sync, import a statement from another broker, or log trades by hand. The tracker recalculates every rule from those trades."
             },
             "3": {
               "q": "Is the prop firm tracker free?",
@@ -1594,6 +1721,11 @@
               "name": "İşlem günlüğü şablonu",
               "desc": "Ücretsiz Excel ve Google Sheets günlüğü: her işlem için bir satır gir; kazanma oranı, profit factor, beklenti (expectancy), max drawdown, R katları ve setup bazında sonuçlar formüllerle hesaplansın. Olduğu gibi Wawe Journal'a aktarılır.",
               "cta": "Şablonu indir →"
+            },
+            "5": {
+              "name": "Kaldıraç ve marjin hesaplayıcı",
+              "desc": "Kaldıracına göre bir forex ya da altın işleminin ne kadar marjin istediğini, gerçekte kullandığın efektif kaldıracı, serbest marjinini ve margin call ile stop-out'a kaç pip kaldığını gör.",
+              "cta": "Kaldıraç hesaplayıcıyı aç →"
             }
           },
           "note": "Planlama için tahminlerdir, yatırım tavsiyesi değildir. Prop firma hesaplayıcıları, Wawe Journal prop takipçisiyle aynı kural motorunu kullanır. Firma adları sahiplerinin ticari markalarıdır; Wawe Journal bu firmalarla bağlantılı değildir ve onlar tarafından desteklenmez. Kurallar değişebilir; rakamları firmanla teyit et.",
@@ -1689,6 +1821,12 @@
             "r3_val": "$0,01 başına $1, $1,00 başına $100",
             "note": "Yukarıdaki kurlar örnektir. Kotasyonu USD olmayan paritelerde pip değeri piyasayla birlikte değişir; hesaplayıcının güncel kuru sormasının nedeni bu."
           },
+          "gold": {
+            "h": "Altın (XAU/USD) lot hesaplama: <span class=\"dim\">stop loss'tan.</span>",
+            "p0": "Bir lot altın genelde 100 ons; yani fiyattaki her $1,00'lık hareket lot başına $100, $0,01'lik hareket $1 eder. Hesaplayıcıda altını seç ve stopu pip olarak değil fiyat farkı olarak gir: 4.000,00 girişte 3.990,00 stop, 10,00 eder.",
+            "p1": "$100 riskle $2,00 stop 0,50 lot, $5,00 stop 0,20 lot, $10,00 stop 0,10 lot, $20,00 stop 0,05 lot verir. Riski ikiye katlarsan her lot da ikiye katlanır.",
+            "p2": "Altın bir günde onlarca dolar hareket edebilir; bu yüzden stoplar forex'ten alışık olunandan geniş, lotlar daha küçük olur. Brokerının sözleşme büyüklüğüne bak: 1 lot 100 ons değilse “Diğer”i seç ve 1 lot için $1,00'lık hareketin değerini gir."
+          },
           "faq_h": "Pozisyon büyüklüğü hesaplama soruları",
           "faq": {
             "0": {
@@ -1715,10 +1853,126 @@
           "rel": {
             "ror": "Risk of ruin hesaplayıcı →",
             "dd": "Prop firma drawdown hesaplayıcı →",
-            "rr": "Risk/ödül oranı nedir? →"
+            "rr": "Risk/ödül oranı nedir? →",
+            "lev": "Kaldıraç ve marjin hesaplayıcı →"
           },
           "cta_h": "Doğru boyutlandır, sonra işe yarayıp yaramadığını gör.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kazancını, ortalama kaybını ve max drawdown'unu gösterir; böylece lot büyüklüğünün kayıplarını dengede tutup tutmadığını görürsün. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "lev": {
+          "crumb": "Kaldıraç hesaplayıcı",
+          "h1": "Kaldıraç ve marjin hesaplayıcı",
+          "lead": "Bakiyeni, kaldıracını ve lot büyüklüğünü gir. İşlemin ne kadar marjin bağladığını, gerçekte kaç kat kaldıraç kullandığını ve margin call ya da stop-out'a kadar fiyatın aleyhine ne kadar gidebileceğini gör.",
+          "app_name": "Kaldıraç ve Marjin Hesaplayıcı",
+          "app_desc": "Ücretsiz forex ve altın kaldıraç hesaplama: gereken marjin, efektif kaldıraç, serbest marjin, marjin seviyesi ve margin call ile stop-out'a kalan mesafe.",
+          "form": {
+            "h": "İşlemin",
+            "acct": "Hesap (USD)",
+            "balance": "Hesap bakiyesi",
+            "lev": "Hesap kaldıracı",
+            "lev_other": "Diğer",
+            "lev_custom": "Kaldıraç (1:x)",
+            "instr_legend": "Enstrüman ve büyüklük",
+            "instr": "Enstrüman",
+            "lots": "Lot büyüklüğü",
+            "price": "Fiyat",
+            "rate": "Döviz kuru",
+            "contract": "Sözleşme büyüklüğü (1 lottaki birim)",
+            "contract_hint": "Platformundaki sözleşme özelliklerinde yazar. Endekslerde genelde lot başına 1 ya da 10, kriptoda 1 coin.",
+            "price_hint": "Doldurulan fiyat ve kurlar örnektir. Kesin marjin için güncel değerleri gir.",
+            "levels": "Broker seviyeleri",
+            "mc": "Margin call seviyesi (%)",
+            "so": "Stop-out seviyesi (%)",
+            "levels_hint": "Çoğu broker %100 ve %50 kullanır. AB'deki bireysel hesaplarda pozisyonlar en geç %50'de kapatılır."
+          },
+          "sym": {
+            "gold": "XAU/USD (altın, 100 ons)",
+            "silver": "XAG/USD (gümüş, 5.000 ons)",
+            "custom": "Diğer (endeks, hisse, kripto)"
+          },
+          "out": {
+            "kpi": "Gereken marjin",
+            "sub": "Marjini görmek için rakamlarını gir.",
+            "eff_h": "Efektif kaldıraç",
+            "notional": "Pozisyon değeri",
+            "units": "Birim",
+            "rate": "Marjin oranı",
+            "free": "Serbest marjin",
+            "level": "Marjin seviyesi",
+            "so_h": "Stop-out'a kalan pay",
+            "to_mc": "Margin call'a kadar zarar",
+            "to_so": "Stop-out'a kadar zarar",
+            "pipval": "Bu pozisyonda pip değeri",
+            "max": "Bu kaldıraçla en fazla lot",
+            "levels_h": "Aynı işlem, farklı kaldıraç",
+            "th_lev": "Kaldıraç",
+            "th_margin": "Marjin",
+            "th_max": "En fazla lot",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. Hesabın USD olduğu ve başka açık pozisyon olmadığı varsayılır. Brokerlar her enstrüman için kendi marjin oranını belirler, haber ve hafta sonu öncesinde yükseltebilir; platformunu kontrol et."
+          },
+          "how_h": "Kaldıraç marjini belirler. <span class=\"dim\">Riski lot belirler.</span>",
+          "steps": {
+            "0": {
+              "t": "Pozisyon değerini bul",
+              "d": "Lot × sözleşme büyüklüğü × fiyat. 1,1600'dan 1 lot EUR/USD 100.000 euro, yani $116.000 eder. $4.000'dan 1 lot altın 100 ons, yani $400.000 eder."
+            },
+            "1": {
+              "t": "Kaldıraca böl",
+              "d": "Marjin = pozisyon değeri ÷ kaldıraç. 1:100 kaldıraçla bu EUR/USD lotu $1.160 marjin ister, 1:30 ile $3.866,67. İşlem açık kaldıkça broker bu parayı bloke eder."
+            },
+            "2": {
+              "t": "Bakiyenle karşılaştır",
+              "d": "Efektif kaldıraç = pozisyon değeri ÷ bakiye. $10.000'lık hesapta bu lot, hesap kaldıracı ne olursa olsun 11,6:1 eder. Her pipin seni ne kadar etkileyeceğini bu rakam belirler."
+            }
+          },
+          "lim": {
+            "h": "AB ve Birleşik Krallık'ta <span class=\"dim\">bireysel trader kaldıraç limitleri.</span>",
+            "th_mkt": "Piyasa",
+            "th_lev": "En yüksek kaldıraç",
+            "th_m": "Marjin",
+            "r0": "Majör pariteler",
+            "r1": "Diğer pariteler, altın, ana endeksler",
+            "r2": "Diğer emtialar ve endeksler",
+            "r3": "Tek tek hisseler",
+            "r4": "Kripto paralar",
+            "m0": "%3,33",
+            "m1": "%5",
+            "m2": "%10",
+            "m3": "%20",
+            "m4": "%50",
+            "note": "ESMA'nın CFD kurallarındaki bireysel yatırımcı limitleri; Birleşik Krallık'ta FCA da aynısını uygular. Majör pariteler USD, EUR, JPY, GBP, CAD ve CHF'den oluşanlardır. Profesyonel müşteriler daha yüksek kaldıraç alabilir. ABD'de bireysel forex kaldıracı majör paritelerde 1:50, diğerlerinde 1:20 ile sınırlı. Offshore brokerlar ve prop firmalar çoğu zaman daha fazlasına izin verir; gerçek rakamı platformun gösterir."
+          },
+          "faq_h": "Kaldıraç ve marjin hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Forex'te marjin nasıl hesaplanır?",
+              "a": "Marjin = lot × sözleşme büyüklüğü × fiyat ÷ kaldıraç, hesap para biriminde. 1,1600'dan 1 lot EUR/USD $116.000 eder. 1:100 kaldıraçta broker $1.160 marjin tutar, 1:30'da $3.866,67. USD'nin baz para birimi olduğu paritelerde, örneğin USD/JPY'de, 1 lot her zaman $100.000'dır; 1:100'de marjin $1.000 olur."
+            },
+            "1": {
+              "q": "Efektif kaldıraç nedir?",
+              "a": "Efektif kaldıraç, açık pozisyonlarının değerinin bakiyene oranıdır. Hesap kaldıracı (1:100, 1:500) yalnızca ne kadar pozisyon açmana izin verildiğini belirler. $10.000'lık hesapta $116.000 değerindeki 1 lot EUR/USD, hesap 1:30 da olsa 1:500 de olsa 11,6:1 efektif kaldıraçtır. Her pipin bakiyeni ne kadar oynatacağını bu rakam belirler."
+            },
+            "2": {
+              "q": "Yüksek kaldıraç daha fazla risk mi demek?",
+              "a": "Tek başına değil. Lot ve stop aynıysa işlem 1:30'da da 1:500'de de aynı parayı kaybettirir. Yüksek kaldıraç marjini düşürür; daha büyük pozisyon açmana izin verir ve stop-out'tan önce daha fazla serbest marjin bırakır. Riski lot büyüklüğü belirler. Her işlemi stopuna göre pozisyon büyüklüğü hesaplayıcıyla boyutlandır, kaldıracı hedef değil sınır olarak gör."
+            },
+            "3": {
+              "q": "Margin call ve stop-out'ta ne olur?",
+              "a": "Marjin seviyesi = özsermaye ÷ kullanılan marjin × 100. Zararlar onu margin call seviyesine (genelde %100) indirince yeni işlem açamazsın. Stop-out seviyesinde (genelde %50; AB'deki bireysel hesaplarda izin verilen en son nokta) broker, seviye yeniden üstüne çıkana kadar pozisyonlarını kapatmaya başlar, genelde en çok zarardakinden. Hesaplayıcı bunun için fiyatın kaç pip aleyhine gitmesi gerektiğini gösterir."
+            },
+            "4": {
+              "q": "Yeni başlayan biri hangi kaldıracı kullanmalı?",
+              "a": "Hesap ayarından çok, gerçekte kullandığın kaldıraç önemlidir. Birçok trader açık pozisyonlarını bakiyenin yaklaşık 5 ila 10 katının altında tutar ve işlem başına %0,5 ile %2 arası risk alır. Forex'te bunun için 1:30 ile 1:100 arası bir hesap yeterlidir. Prop firma hesapları kendi kaldıracını belirler, hesap koşullarına bak."
+            }
+          },
+          "rel": {
+            "ps": "Pozisyon büyüklüğü hesaplayıcı →",
+            "ror": "Risk of ruin hesaplayıcı →",
+            "dd": "Prop firma drawdown hesaplayıcı →"
+          },
+          "cta_h": "Her işlemin arkasındaki büyüklüğü bil.",
+          "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kaybını ve max drawdown'unu gösterir; böylece pozisyon büyüklüklerin kaymaya başladığında görürsün. Başlamak ücretsiz.",
           "cta_btn": "Ücretsiz başla"
         },
         "ror": {
@@ -2294,7 +2548,7 @@
             },
             "2": {
               "q": "Takipçi işlemlerimi nasıl alıyor?",
-              "a": "İşlem günlüğünden: otomatik senkron için cTrader’ı bağla, bir MetaTrader 4/5 ya da başka bir broker ekstresini içe aktar veya işlemleri elle gir. Takipçi her kuralı bu işlemlerden yeniden hesaplar."
+              "a": "İşlem günlüğünden: otomatik senkron için MetaTrader 4/5 ya da cTrader’ı bağla, başka bir brokerın ekstresini içe aktar veya işlemleri elle gir. Takipçi her kuralı bu işlemlerden yeniden hesaplar."
             },
             "3": {
               "q": "Prop firma takibi ücretsiz mi?",
@@ -3144,6 +3398,11 @@
               "name": "Trading-Journal-Vorlage",
               "desc": "Ein kostenloses Journal für Excel und Google Sheets: eine Zeile pro Trade, und Formeln liefern Trefferquote, Profit Factor, Erwartungswert, Max Drawdown, R-Multiples und Ergebnisse pro Setup. Lässt sich unverändert in Wawe Journal importieren.",
               "cta": "Vorlage herunterladen →"
+            },
+            "5": {
+              "name": "Hebelrechner und Margin-Rechner",
+              "desc": "Sieh, wie viel Margin ein Forex- oder Gold-Trade bei deinem Hebel braucht, welchen effektiven Hebel du wirklich fährst, deine freie Margin und wie viele Pips gegen dich bis zum Margin Call und Stop-out bleiben.",
+              "cta": "Hebelrechner öffnen →"
             }
           },
           "note": "Schätzungen zur Planung, keine Anlageberatung. Die Prop-Firm-Rechner nutzen dieselbe Regel-Engine wie der Prop-Tracker von Wawe Journal. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln ändern sich; prüf die Zahlen bei deiner Firm nach.",
@@ -3239,6 +3498,12 @@
             "r3_val": "1 $ pro 0,01 $, 100 $ pro 1,00 $",
             "note": "Die Wechselkurse oben sind Beispiele. Bei Paaren, die nicht in USD notieren, bewegt sich der Pip-Wert mit dem Markt – deshalb fragt der Rechner nach dem aktuellen Kurs."
           },
+          "gold": {
+            "h": "Gold (XAU/USD): Lotgröße <span class=\"dim\">aus dem Stop Loss.</span>",
+            "p0": "Ein Lot Gold sind meist 100 Unzen. Jede Kursbewegung um 1,00 $ ist also 100 $ pro Lot wert, 0,01 $ entsprechen 1 $. Wähle im Rechner Gold und gib den Stop als Preisabstand ein, nicht in Pips: Einstieg bei 4.000,00 und Stop bei 3.990,00 ergibt 10,00.",
+            "p1": "Bei 100 $ Risiko ergibt ein Stop von 2,00 $ 0,50 Lots, 5,00 $ ergeben 0,20 Lots, 10,00 $ 0,10 Lots und 20,00 $ 0,05 Lots. Verdoppelst du das Risiko, verdoppelt sich jede Lotgröße.",
+            "p2": "Gold kann sich an einem Tag um Dutzende Dollar bewegen. Stops sind deshalb weiter als von Forex gewohnt und Lotgrößen kleiner. Prüfe die Kontraktgröße deines Brokers: Ist ein Lot nicht 100 Unzen, wähle „Sonstiges“ und gib den Wert einer 1,00-$-Bewegung für ein Lot ein."
+          },
           "faq_h": "Fragen zum Positionsgrößenrechner",
           "faq": {
             "0": {
@@ -3265,10 +3530,126 @@
           "rel": {
             "ror": "Risk-of-Ruin-Rechner →",
             "dd": "Prop-Firm-Drawdown-Rechner →",
-            "rr": "Chance-Risiko-Verhältnis (CRV) erklärt →"
+            "rr": "Chance-Risiko-Verhältnis (CRV) erklärt →",
+            "lev": "Hebel- und Margin-Rechner →"
           },
           "cta_h": "Richtig dimensionieren, dann prüfen, ob es funktioniert hat.",
           "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsgewinn, Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, ob deine Positionsgrößen deine Verluste gleichmäßig halten. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "lev": {
+          "crumb": "Hebelrechner",
+          "h1": "Hebelrechner und Margin-Rechner",
+          "lead": "Gib Kontostand, Hebel und Lotgröße ein. Sieh, wie viel Margin der Trade bindet, welchen Hebel du wirklich nutzt und wie weit der Kurs gegen dich laufen kann, bevor Margin Call oder Stop-out kommen.",
+          "app_name": "Hebelrechner und Margin-Rechner",
+          "app_desc": "Kostenloser Hebelrechner für Forex und Gold: benötigte Margin, effektiver Hebel, freie Margin, Margin-Level und der Abstand zu Margin Call und Stop-out.",
+          "form": {
+            "h": "Dein Trade",
+            "acct": "Konto (USD)",
+            "balance": "Kontostand",
+            "lev": "Kontohebel",
+            "lev_other": "Anderer",
+            "lev_custom": "Hebel (1:x)",
+            "instr_legend": "Instrument und Größe",
+            "instr": "Instrument",
+            "lots": "Lotgröße",
+            "price": "Kurs",
+            "rate": "Wechselkurs",
+            "contract": "Kontraktgröße (Einheiten pro Lot)",
+            "contract_hint": "Steht in der Kontraktspezifikation deiner Plattform. Indizes haben oft 1 oder 10 pro Lot, Krypto 1 Coin.",
+            "price_hint": "Die eingetragenen Kurse sind Beispiele. Gib die aktuellen ein, um die Margin genau zu berechnen.",
+            "levels": "Broker-Level",
+            "mc": "Margin-Call-Level (%)",
+            "so": "Stop-out-Level (%)",
+            "levels_hint": "Viele Broker nutzen 100 % und 50 %. Bei Privatkundenkonten in der EU werden Positionen spätestens bei 50 % geschlossen."
+          },
+          "sym": {
+            "gold": "XAU/USD (Gold, 100 Unzen)",
+            "silver": "XAG/USD (Silber, 5.000 Unzen)",
+            "custom": "Sonstiges (Index, Aktie, Krypto)"
+          },
+          "out": {
+            "kpi": "Benötigte Margin",
+            "sub": "Gib deine Zahlen ein, um die Margin zu sehen.",
+            "eff_h": "Effektiver Hebel",
+            "notional": "Positionswert",
+            "units": "Einheiten",
+            "rate": "Margin-Anforderung",
+            "free": "Freie Margin",
+            "level": "Margin-Level",
+            "so_h": "Spielraum bis zum Stop-out",
+            "to_mc": "Verlust bis Margin Call",
+            "to_so": "Verlust bis Stop-out",
+            "pipval": "Wert dieser Position pro Pip",
+            "max": "Max. Lots bei diesem Hebel",
+            "levels_h": "Gleicher Trade, anderer Hebel",
+            "th_lev": "Hebel",
+            "th_margin": "Margin",
+            "th_max": "Max. Lots",
+            "disc": "Ein Planungswert, keine Anlageberatung. Angenommen wird ein USD-Konto ohne weitere offene Positionen. Broker legen die Margin je Instrument selbst fest und können sie vor News und Wochenenden erhöhen; prüfe deine Plattform."
+          },
+          "how_h": "Der Hebel bestimmt die Margin. <span class=\"dim\">Die Lotgröße bestimmt das Risiko.</span>",
+          "steps": {
+            "0": {
+              "t": "Positionswert ermitteln",
+              "d": "Lots × Kontraktgröße × Kurs. Ein Lot EUR/USD bei 1,1600 sind 100.000 Euro, also 116.000 $. Ein Lot Gold bei 4.000 $ sind 100 Unzen, also 400.000 $."
+            },
+            "1": {
+              "t": "Durch den Hebel teilen",
+              "d": "Margin = Positionswert ÷ Hebel. Bei 1:100 braucht das EUR/USD-Lot 1.160 $ Margin, bei 1:30 sind es 3.866,67 $. Der Broker blockiert dieses Geld, solange der Trade offen ist."
+            },
+            "2": {
+              "t": "Mit dem Kontostand vergleichen",
+              "d": "Effektiver Hebel = Positionswert ÷ Kontostand. Auf einem Konto mit 10.000 $ ist dieses Lot 11,6:1, egal welchen Kontohebel du hast. Diese Zahl entscheidet, wie stark dich jeder Pip trifft."
+            }
+          },
+          "lim": {
+            "h": "Hebel-Limits für Privatkunden <span class=\"dim\">in der EU und in Großbritannien.</span>",
+            "th_mkt": "Markt",
+            "th_lev": "Max. Hebel",
+            "th_m": "Margin",
+            "r0": "Wichtige Währungspaare (Majors)",
+            "r1": "Andere Währungspaare, Gold, wichtige Indizes",
+            "r2": "Andere Rohstoffe und Indizes",
+            "r3": "Einzelaktien",
+            "r4": "Kryptowährungen",
+            "m0": "3,33 %",
+            "m1": "5 %",
+            "m2": "10 %",
+            "m3": "20 %",
+            "m4": "50 %",
+            "note": "Privatkunden-Limits aus den CFD-Regeln der ESMA, die in Großbritannien auch die FCA anwendet; Majors sind Paare aus USD, EUR, JPY, GBP, CAD und CHF. Professionelle Kunden können mehr bekommen. In den USA ist Forex für Privatkunden auf 1:50 bei Majors und 1:20 bei allen anderen begrenzt. Offshore-Broker und Prop-Firms erlauben oft mehr; die echte Zahl zeigt deine Plattform."
+          },
+          "faq_h": "Fragen zu Hebel und Margin",
+          "faq": {
+            "0": {
+              "q": "Wie wird die Margin im Forex berechnet?",
+              "a": "Margin = Lots × Kontraktgröße × Kurs ÷ Hebel, in deiner Kontowährung. Ein Lot EUR/USD bei 1,1600 ist 116.000 $ wert. Bei einem Hebel von 1:100 blockiert der Broker 1.160 $ Margin, bei 1:30 sind es 3.866,67 $. Bei Paaren mit USD als Basiswährung, etwa USD/JPY, ist ein Lot immer 100.000 $, die Margin bei 1:100 also 1.000 $."
+            },
+            "1": {
+              "q": "Was ist der effektive Hebel?",
+              "a": "Der effektive Hebel ist der Wert deiner offenen Positionen im Verhältnis zu deinem Kontostand. Der Kontohebel (1:100, 1:500) legt nur fest, wie viel du eröffnen darfst. Ein Lot EUR/USD im Wert von 116.000 $ auf einem Konto mit 10.000 $ ist ein effektiver Hebel von 11,6:1, egal ob das Konto 1:30 oder 1:500 hat. Diese Zahl entscheidet, wie stark jeder Pip deinen Kontostand bewegt."
+            },
+            "2": {
+              "q": "Bedeutet ein höherer Hebel mehr Risiko?",
+              "a": "Nicht für sich allein. Bei gleicher Lotgröße und gleichem Stop verliert ein Trade bei 1:30 genauso viel wie bei 1:500. Ein höherer Hebel senkt die Margin: Du kannst größere Positionen eröffnen und hast mehr freie Margin bis zum Stop-out. Das Risiko kommt von der Lotgröße. Berechne jeden Trade mit dem Positionsgrößenrechner vom Stop aus und sieh den Hebel als Grenze, nicht als Ziel."
+            },
+            "3": {
+              "q": "Was passiert bei Margin Call und Stop-out?",
+              "a": "Margin-Level = Equity ÷ genutzte Margin × 100. Drücken Verluste es auf das Margin-Call-Level (oft 100 %), kannst du keine neuen Trades mehr eröffnen. Beim Stop-out-Level (oft 50 %, für Privatkunden in der EU der späteste erlaubte Punkt) schließt der Broker deine Positionen, meist die mit dem größten Verlust zuerst, bis das Level wieder darüber liegt. Der Rechner zeigt, wie viele Pips gegen dich das braucht."
+            },
+            "4": {
+              "q": "Welchen Hebel sollten Anfänger nutzen?",
+              "a": "Wichtiger als die Kontoeinstellung ist der Hebel, den du tatsächlich fährst. Viele Trader halten ihre offenen Positionen unter etwa dem 5- bis 10-Fachen des Kontostands und riskieren 0,5 % bis 2 % pro Trade. Dafür reicht im Forex ein Konto mit 1:30 bis 1:100. Prop-Firm-Konten haben ihren eigenen Hebel, also prüfe deine Kontobedingungen."
+            }
+          },
+          "rel": {
+            "ps": "Positionsgrößenrechner →",
+            "ror": "Risk-of-Ruin-Rechner →",
+            "dd": "Prop-Firm-Drawdown-Rechner →"
+          },
+          "cta_h": "Kenne die Größe hinter jedem Trade.",
+          "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, wann deine Positionsgrößen aus dem Ruder laufen. Der Einstieg ist kostenlos.",
           "cta_btn": "Kostenlos starten"
         },
         "ror": {
@@ -3844,7 +4225,7 @@
             },
             "2": {
               "q": "Woher bekommt der Tracker meine Trades?",
-              "a": "Aus deinem Journal: Verbinde cTrader für die automatische Synchronisierung, importiere einen MetaTrader-4/5- oder anderen Broker-Kontoauszug oder erfasse Trades von Hand. Der Tracker berechnet jede Regel aus diesen Trades neu."
+              "a": "Aus deinem Journal: Verbinde MetaTrader 4/5 oder cTrader für die automatische Synchronisierung, importiere den Kontoauszug eines anderen Brokers oder erfasse Trades von Hand. Der Tracker berechnet jede Regel aus diesen Trades neu."
             },
             "3": {
               "q": "Ist der Prop-Firm-Tracker kostenlos?",

@@ -109,6 +109,8 @@ Verlustserien von 8 bis 10 Trades sind bei einer Strategie mit 40 % bis 50 % Tre
 4. **Den Stop nach der Berechnung verschieben.** Erweiterst du einen 25-Pip-Stop nach dem Einstieg auf 40 Pips, werden aus 100 $ Risiko 160 $. Braucht die Idee einen weiteren Stop, berechne die Größe vor dem Einstieg neu.
 5. **Verlusttrades aufstocken.** Nachkaufen im Verlust (Averaging down) macht aus einem geplanten Verlust von 1R schnell 2R oder 3R. Wenn dein Plan kein Scaling-in vorsieht, gehört es nicht zum Trade.
 
+**Und der Hebel?** Der Hebel ändert an dieser Rechnung nichts. Er legt nur fest, wie viel Margin der Broker für die Position blockiert: Der Verlust am Stop ist bei 1:30 und bei 1:500 gleich. Der [Hebelrechner](/tools/leverage-calculator) zeigt dir die Margin, den Hebel, den du wirklich fährst, und wie weit der Kurs bis zum Stop-out laufen kann.
+
 ## Prüf deine Positionsgröße im Journal
 
 Die Berechnung dauert zehn Sekunden; sich 200 Trades lang daran zu halten, ist der schwierige Teil. Genau da hilft ein Journal. Jeder Verlust, der deutlich unter −1R endete, ist ein Problem mit Positionsgröße oder Stop, und solche Trades fallen sofort auf, sobald alle deine Trades an einem Ort liegen. In [Wawe Journal](/) werden dein Durchschnittsgewinn, dein Durchschnittsverlust und dein [maximaler Drawdown](/glossary/max-drawdown) aus jedem Trade berechnet, den du erfasst oder synchronisierst, und der [KI-Coach](/ai-trading-coach) listet dir die Trades ohne Stop und die Verluste jenseits von −1R auf, samt dem, was sie dich gekostet haben.

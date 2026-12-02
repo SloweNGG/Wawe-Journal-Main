@@ -109,6 +109,8 @@ Losing streaks of 8 to 10 trades are normal for a strategy that wins 40% to 50% 
 4. **Moving the stop after sizing.** Widen a 25-pip stop to 40 pips after entry and a $100 risk becomes $160. If the idea needs a wider stop, recalculate the size before you enter.
 5. **Adding to a losing trade.** Averaging down turns a planned 1R loss into 2R or 3R. If the plan does not include scaling in, it is not part of the trade.
 
+**What about leverage?** Leverage does not change this math. It only sets how much margin the broker holds for the position: the money lost at the stop is the same at 1:30 and at 1:500. The [leverage and margin calculator](/tools/leverage-calculator) shows the margin, the leverage you are really running and how far price can move before a stop-out.
+
 ## Check your sizing in the journal
 
 The calculation takes ten seconds; sticking to it for 200 trades is the hard part. That is where a journal helps. Every loss that ended well below −1R is a sizing or stop problem, and they are easy to spot once your trades are in one place. In [Wawe Journal](/) your average win, average loss and [max drawdown](/glossary/max-drawdown) are calculated from every trade you log or sync, and the [AI coach](/ai-trading-coach) can list the trades without a stop and the losses that went beyond −1R, with what they cost you.

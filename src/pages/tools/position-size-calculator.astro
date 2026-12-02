@@ -193,6 +193,13 @@ const schema = [
     </section>
 
     <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.ps.gold.h">Gold (XAU/USD) lot size <span class="dim">from your stop loss.</span></h2>
+      <p class="lead" data-i18n="pg.ps.gold.p0">One lot of gold is usually 100 ounces, so every $1.00 the price moves is worth $100 per lot, and $0.01 is worth $1. Pick gold in the calculator and enter the stop as a price distance, not in pips: a stop at 3,990.00 for an entry at 4,000.00 is 10.00.</p>
+      <p class="lead" data-i18n="pg.ps.gold.p1">With $100 at risk, a $2.00 stop gives 0.50 lots, a $5.00 stop 0.20 lots, a $10.00 stop 0.10 lots and a $20.00 stop 0.05 lots. Double the risk and every lot size doubles.</p>
+      <p class="lead" data-i18n="pg.ps.gold.p2">Gold can move tens of dollars in a day, so stops are wider than most traders are used to from forex, and lot sizes are smaller. Check your broker’s contract size: if one lot is not 100 ounces, choose “Other” and enter the value of a $1.00 move for one lot.</p>
+    </section>
+
+    <section class="fp-sec reveal">
       <h2 data-i18n="pg.ps.faq_h">Position size calculator questions</h2>
       <div class="fp-faq">
         {faq.map((f, i) => (
@@ -200,6 +207,7 @@ const schema = [
         ))}
       </div>
       <div class="fp-related">
+        <a href="/tools/leverage-calculator" class="btn btn-line" data-i18n="pg.ps.rel.lev">Leverage and margin calculator →</a>
         <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.ps.rel.ror">Risk of ruin calculator →</a>
         <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.ps.rel.dd">Prop firm drawdown calculator →</a>
         <a href="/glossary/risk-reward-ratio" class="btn btn-line" data-i18n="pg.ps.rel.rr">Risk-reward ratio explained →</a>
