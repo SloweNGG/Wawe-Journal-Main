@@ -274,9 +274,11 @@ import Layout from '../layouts/Layout.astro';
               <option value="" data-i18n="prop.tz_select">-- Saat Dilimi Seçiniz --</option>
               <option value="Europe/Prague" data-i18n="prop.tz_prague">Europe/Prague (FTMO — CET/CEST Gece Yarısı)</option>
               <option value="Etc/GMT-3" data-i18n="prop.tz_gmt3">Etc/GMT-3 (FundingPips — UTC+3 Gece Yarısı)</option>
+              <option value="Etc/GMT-2" data-i18n="prop.tz_gmt2">Etc/GMT-2 (UTC+2 Gece Yarısı)</option>
               <option value="Europe/Athens" data-i18n="prop.tz_athens">Europe/Athens (FundedNext — MT5 Sunucu Saati)</option>
               <option value="UTC" data-i18n="prop.tz_utc">UTC (Evrensel Gece Yarısı)</option>
               <option value="America/New_York" data-i18n="prop.tz_ny">America/New_York (ABD Doğu Saati)</option>
+              <option value="America/Chicago" data-i18n="prop.tz_chicago">America/Chicago (Futures — CT Gece Yarısı)</option>
               <option value="Europe/London" data-i18n="prop.tz_london">Europe/London (GMT/BST)</option>
               <option value="Asia/Dubai" data-i18n="prop.tz_dubai">Asia/Dubai (GST - UTC+4)</option>
             </select>
@@ -326,7 +328,7 @@ import Layout from '../layouts/Layout.astro';
               </div>
               <div class="journal-field" style="margin-bottom:0;">
                 <label data-i18n="prop.daily_loss">Günlük Kayıp (%)</label>
-                <input type="number" id="prop-rule-daily" class="journal-prop-input" value="5" step="0.5" min="0">
+                <input type="number" id="prop-rule-daily" class="journal-prop-input" value="5" step="0.5" min="0" data-i18n-placeholder="prop.no_daily_limit_ph" placeholder="Yok">
               </div>
               <div class="journal-field" style="margin-bottom:0;">
                 <label data-i18n="prop.daily_loss_base">Günlük Kayıp Tabanı</label>
@@ -344,6 +346,7 @@ import Layout from '../layouts/Layout.astro';
                 <select id="prop-rule-max-type" class="journal-prop-select">
                   <option value="static" data-i18n="prop.type_static">Sabit (Static)</option>
                   <option value="eod_trailing" data-i18n="prop.type_trailing_eod">Gün Sonu Takip Eden (Trailing EOD)</option>
+                  <option value="trailing_equity" data-i18n="prop.type_trailing_intraday">Anlık Takip Eden (Trailing Intraday)</option>
                 </select>
               </div>
               <div class="journal-field" style="margin-bottom:0;">

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="mff-grad" x1="12" y1="16" x2="88" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="mff-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#06b6d4" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#mff-glow)">
+    <path d="M18 78L34 22H52L44 48H66L74 22H88L72 78H56L62 58H40L34 78H18Z" fill="url(#mff-grad)"/>
+  </g>
+</svg>

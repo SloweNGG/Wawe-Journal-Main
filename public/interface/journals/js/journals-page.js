@@ -91,17 +91,85 @@
   var deleteId = null;
   var currentModalMode = 'create';
   
+  function getSelectedStartingBalance() {
+    var balSel = document.getElementById('prop-balance-select');
+    var customBal = document.getElementById('prop-custom-balance');
+    if (!balSel) return 100000;
+    if (balSel.value === 'custom') {
+      var cv = Number(customBal && customBal.value);
+      return cv > 0 ? cv : 100000;
+    }
+    var bv = Number(balSel.value);
+    return bv > 0 ? bv : 100000;
+  }
+
   function populatePropTemplates() {
     var sel = document.getElementById('prop-template-select');
     if (!sel || !window.PropTemplates) return;
     sel.innerHTML = '';
     var templates = window.PropTemplates.getPropTemplates();
-    templates.forEach(function(tmpl) {
-      var opt = document.createElement('option');
-      opt.value = tmpl.key;
-      opt.textContent = tmpl.name;
-      sel.appendChild(opt);
+    var groups = [
+      { key: 'forex', label: jt('prop.cat_forex', 'Forex / CFD Prop Firms') },
+      { key: 'futures', label: jt('prop.cat_futures', 'Futures Prop Firms') },
+      { key: 'custom', label: jt('prop.cat_custom', 'Özel / Custom') }
+    ];
+    groups.forEach(function(g) {
+      var list = templates.filter(function(t) { return (t.category || 'forex') === g.key; });
+      if (!list.length) return;
+      var grp = document.createElement('optgroup');
+      grp.label = g.label;
+      list.forEach(function(tmpl) {
+        var opt = document.createElement('option');
+        opt.value = tmpl.key;
+        opt.textContent = tmpl.name;
+        grp.appendChild(opt);
+      });
+      sel.appendChild(grp);
     });
+  }
+
+  function populatePropBalances(tmpl, preserveBal) {
+    var balSel = document.getElementById('prop-balance-select');
+    var customBal = document.getElementById('prop-custom-balance');
+    if (!balSel) return;
+    var balances = (tmpl && Array.isArray(tmpl.starting_balances) && tmpl.starting_balances.length)
+      ? tmpl.starting_balances
+      : [5000, 10000, 25000, 50000, 100000, 200000];
+    var isCustomSelected = balSel.value === 'custom';
+    balSel.innerHTML = '';
+    balances.forEach(function(amt) {
+      var opt = document.createElement('option');
+      opt.value = String(amt);
+      opt.textContent = Number(amt).toLocaleString('en-US') + ' $';
+      balSel.appendChild(opt);
+    });
+    var customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.setAttribute('data-i18n', 'prop.custom_amount');
+    customOpt.textContent = jt('prop.custom_amount', 'Özel Tutar...');
+    balSel.appendChild(customOpt);
+
+    if (isCustomSelected && preserveBal > 0) {
+      balSel.value = 'custom';
+      if (customBal) {
+        customBal.style.display = 'block';
+        customBal.value = String(preserveBal);
+      }
+      return;
+    }
+
+    var nextBal = null;
+    if (preserveBal && balances.indexOf(Number(preserveBal)) !== -1) {
+      nextBal = Number(preserveBal);
+    } else if (balances.indexOf(100000) !== -1) {
+      nextBal = 100000;
+    } else if (balances.indexOf(50000) !== -1) {
+      nextBal = 50000;
+    } else {
+      nextBal = balances[0];
+    }
+    balSel.value = String(nextBal);
+    if (customBal) customBal.style.display = 'none';
   }
 
   function escapeHtml(str) {
@@ -135,7 +203,7 @@
     var consistencyEl = document.getElementById('prop-rule-consistency');
 
     if (targetEl) targetEl.value = (phaseRules.profit_target_pct !== null && phaseRules.profit_target_pct !== undefined) ? phaseRules.profit_target_pct : '';
-    if (dailyEl) dailyEl.value = (phaseRules.daily_loss_limit_pct !== null && phaseRules.daily_loss_limit_pct !== undefined) ? phaseRules.daily_loss_limit_pct : 5;
+    if (dailyEl) dailyEl.value = (phaseRules.daily_loss_limit_pct !== null && phaseRules.daily_loss_limit_pct !== undefined && phaseRules.daily_loss_limit_pct !== '') ? phaseRules.daily_loss_limit_pct : '';
     if (dailyBaseEl) dailyBaseEl.value = phaseRules.daily_loss_amount_base || 'initial_balance';
     if (maxEl) maxEl.value = (phaseRules.max_loss_limit_pct !== null && phaseRules.max_loss_limit_pct !== undefined) ? phaseRules.max_loss_limit_pct : 10;
     if (maxTypeEl) maxTypeEl.value = phaseRules.max_loss_type || 'static';
@@ -165,7 +233,7 @@
 
     var tmplKey = tmplSel.value;
     var phaseIdx = parseInt(phaseSel.value, 10) || 0;
-    var def = window.PropTemplates.getDefaultRules(tmplKey, phaseIdx);
+    var def = window.PropTemplates.getDefaultRules(tmplKey, phaseIdx, getSelectedStartingBalance());
     if (!def) return false;
 
     if (tmplKey === 'custom') {
@@ -175,7 +243,8 @@
 
     var targetVal = document.getElementById('prop-rule-target')?.value;
     var curTarget = (targetVal === '' || targetVal === null) ? null : Number(targetVal);
-    var curDaily = Number(document.getElementById('prop-rule-daily')?.value);
+    var dailyVal = document.getElementById('prop-rule-daily')?.value;
+    var curDaily = (dailyVal === '' || dailyVal === null || dailyVal === undefined) ? null : Number(dailyVal);
     var curDailyBase = document.getElementById('prop-rule-daily-base')?.value;
     var curMax = Number(document.getElementById('prop-rule-max')?.value);
     var curMaxType = document.getElementById('prop-rule-max-type')?.value;
@@ -183,11 +252,12 @@
     var conVal = document.getElementById('prop-rule-consistency')?.value;
     var curCon = conVal ? Number(conVal) : null;
 
+    var defDaily = (def.daily_loss_limit_pct !== null && def.daily_loss_limit_pct !== undefined && def.daily_loss_limit_pct !== '') ? Number(def.daily_loss_limit_pct) : null;
     var defCon = (def.consistency_rule && def.consistency_rule.enabled) ? def.consistency_rule.max_single_day_profit_pct : null;
 
     var isDiff = (
       curTarget !== def.profit_target_pct ||
-      curDaily !== def.daily_loss_limit_pct ||
+      curDaily !== defDaily ||
       curDailyBase !== def.daily_loss_amount_base ||
       curMax !== def.max_loss_limit_pct ||
       curMaxType !== def.max_loss_type ||
@@ -209,7 +279,11 @@
       unverifiedAlert.style.display = (phase.verified === false) ? 'flex' : 'none';
     }
 
-    syncAdvancedRulesInputs(phase);
+    var tmplSel = document.getElementById('prop-template-select');
+    var effective = (tmplSel && window.PropTemplates)
+      ? (window.PropTemplates.getDefaultRules(tmplSel.value, phase.phase_index, getSelectedStartingBalance()) || phase)
+      : phase;
+    syncAdvancedRulesInputs(effective);
   }
 
   function onPropTemplateChange() {
@@ -223,6 +297,8 @@
     var tmplKey = tmplSel.value;
     var tmpl = window.PropTemplates.getPropTemplate(tmplKey);
     if (!tmpl) return;
+
+    populatePropBalances(tmpl, getSelectedStartingBalance());
 
     // Phases
     phaseSel.innerHTML = '';
@@ -474,6 +550,15 @@
 
     var balSel = document.getElementById('prop-balance-select');
     var customBal = document.getElementById('prop-custom-balance');
+    function onBalanceInputChange() {
+      var badge = document.getElementById('prop-customized-badge');
+      var wasCustom = badge && badge.style.display !== 'none';
+      if (!wasCustom) {
+        onPropPhaseChange();
+      } else {
+        checkIsCustomized();
+      }
+    }
     if (balSel) {
       balSel.addEventListener('change', function() {
         if (balSel.value === 'custom') {
@@ -482,7 +567,11 @@
         } else {
           customBal.style.display = 'none';
         }
+        onBalanceInputChange();
       });
+    }
+    if (customBal) {
+      customBal.addEventListener('input', onBalanceInputChange);
     }
 
     var propToggle = document.getElementById('journal-prop-toggle');
@@ -1137,8 +1226,8 @@
               if (timeDisplay) timeDisplay.textContent = hoursText(shiftVal);
 
               var balVal = String(Number(propAcc.starting_balance) || 100000);
-              var stdVals = ['5000', '10000', '25000', '50000', '100000', '200000'];
-              if (stdVals.includes(balVal)) {
+              var hasBalOpt = propBalSel && Array.from(propBalSel.options).some(function(o) { return o.value === balVal && o.value !== 'custom'; });
+              if (hasBalOpt) {
                 if (propBalSel) propBalSel.value = balVal;
                 if (propCustomBal) propCustomBal.style.display = 'none';
               } else {
@@ -1922,7 +2011,7 @@
             var rawShift = parseFloat(document.getElementById('prop-time-shift-num')?.value);
             var propTimeShift = isNaN(rawShift) ? 0 : Math.min(14, Math.max(-14, rawShift));
             var defaultRules = (window.PropTemplates && propTmplKey !== 'custom') 
-              ? window.PropTemplates.getDefaultRules(propTmplKey, propPhaseIdx) 
+              ? window.PropTemplates.getDefaultRules(propTmplKey, propPhaseIdx, propStartingBal) 
               : {};
             var isCustomized = checkIsCustomized();
             var propRules = Object.assign({}, defaultRules);
@@ -1931,17 +2020,19 @@
               propRules.is_customized = true;
               var targetVal = document.getElementById('prop-rule-target')?.value;
               propRules.profit_target_pct = (targetVal === '' || targetVal === null) ? null : Number(targetVal);
-              propRules.daily_loss_limit_pct = Number(document.getElementById('prop-rule-daily')?.value) || 5;
+              var dailyVal = document.getElementById('prop-rule-daily')?.value;
+              propRules.daily_loss_limit_pct = (dailyVal === '' || dailyVal === null || dailyVal === undefined) ? null : Number(dailyVal);
               propRules.daily_loss_amount_base = document.getElementById('prop-rule-daily-base')?.value || 'initial_balance';
               propRules.max_loss_limit_pct = Number(document.getElementById('prop-rule-max')?.value) || 10;
               propRules.max_loss_type = document.getElementById('prop-rule-max-type')?.value || 'static';
               propRules.min_trading_days = Number(document.getElementById('prop-rule-min-days')?.value) || 0;
               
+              var prevBasis = (defaultRules && defaultRules.consistency_rule && defaultRules.consistency_rule.basis) ? defaultRules.consistency_rule.basis : 'positive_days';
               var conVal = document.getElementById('prop-rule-consistency')?.value;
               if (conVal && Number(conVal) > 0) {
-                propRules.consistency_rule = { enabled: true, max_single_day_profit_pct: Number(conVal) };
+                propRules.consistency_rule = { enabled: true, max_single_day_profit_pct: Number(conVal), basis: prevBasis };
               } else {
-                propRules.consistency_rule = { enabled: false, max_single_day_profit_pct: null };
+                propRules.consistency_rule = { enabled: false, max_single_day_profit_pct: null, basis: prevBasis };
               }
             } else {
               propRules.is_customized = false;

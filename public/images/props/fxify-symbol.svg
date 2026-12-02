@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="fxify-grad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="fxify-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#10b981" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#fxify-glow)">
+    <path d="M22 20H78V34H36V44H68V58H36V80H22V20Z" fill="url(#fxify-grad)"/>
+    <path d="M56 64L80 80H64L48 69L56 64Z" fill="#a7f3d0"/>
+  </g>
+</svg>

@@ -20,13 +20,26 @@ const p0 = phases[0];
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 // Faz adı → çeviri anahtarı (pg.propf.ph.<slug>); TR/DE metni index-i18n.js'te, tarayıcıdaki karşılığı aşağıdaki betikte
 const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+// Firma listesi gruplu basılır; optgroup etiketi öznitelik olduğu için data-i18n almaz, TR/DE'de betik (fillFirms) çevirir
+const groups = [
+  { key: 'forex', label: 'Forex / CFD' },
+  { key: 'futures', label: 'Futures' },
+  { key: 'custom', label: 'Custom' },
+];
 ---
 <fieldset class="tl-fs" data-simulation={simulation ? '1' : '0'}>
   <legend data-i18n="pg.propf.legend">Firm and account</legend>
   <div class="tl-grid">
     <label class="tl-f tl-span2"><span data-i18n="pg.propf.firm">Prop firm preset</span>
       <select id="pr-firm">
-        {templates.map((t) => <option value={t.key} selected={t.key === (first && first.key)} data-i18n={t.key === 'custom' ? 'pg.propf.custom' : undefined}>{presetLabel(t)}</option>)}
+        {groups.map((g) => {
+          const list = templates.filter((t) => (t.category || 'forex') === g.key);
+          return list.length ? (
+            <optgroup label={g.label}>
+              {list.map((t) => <option value={t.key} selected={t.key === (first && first.key)} data-i18n={t.key === 'custom' ? 'pg.propf.custom' : undefined}>{presetLabel(t)}</option>)}
+            </optgroup>
+          ) : null;
+        })}
         {!templates.length && <option value="custom" data-i18n="pg.propf.custom">Custom rules</option>}
       </select>
     </label>
@@ -54,7 +67,7 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
         <input id="pr-target" type="number" inputmode="decimal" min="0" max="100" step="any" value={p0 && p0.profit_target_pct != null ? String(p0.profit_target_pct) : ''} placeholder="none" />
       </label>
       <label class="tl-f"><span data-i18n="pg.propf.daily">Daily loss limit (%)</span>
-        <input id="pr-daily" type="number" inputmode="decimal" min="0.1" max="100" step="any" value={p0 ? String(p0.daily_loss_limit_pct) : '5'} />
+        <input id="pr-daily" type="number" inputmode="decimal" min="0.1" max="100" step="any" value={p0 && p0.daily_loss_limit_pct != null ? String(p0.daily_loss_limit_pct) : ''} placeholder="none" />
       </label>
       <label class="tl-f tl-span2"><span data-i18n="pg.propf.daily_base">Daily limit is a % of</span>
         <select id="pr-daily-base">
@@ -69,6 +82,7 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
         <select id="pr-max-type">
           <option value="static" data-i18n="pg.propf.static">Static</option>
           <option value="eod_trailing" data-i18n="pg.propf.trailing">Trailing (end of day)</option>
+          <option value="trailing_equity" data-i18n="pg.propf.trailing_intraday">Trailing (intraday)</option>
         </select>
       </label>
       <label class="tl-f tl-span2" id="pr-lock-wrap"><span data-i18n="pg.propf.lock">Trailing stop stops rising at</span>
@@ -112,7 +126,8 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
     serverTime: 'your platform’s server time',
     pct: function (v) { return v + '%'; },
     note: function (name, date, tz) { return name + (date ? ' preset, last checked ' + date : '') + '. Daily reset: midnight, ' + tz + '. Every value is editable. Rules change; confirm the numbers with your firm.'; },
-    target: 'target ', daily: 'daily ', max: 'max ', trailing: 'trailing', stat: 'static'
+    target: 'target ', daily: 'daily ', max: 'max ', trailing: 'trailing', trailingIntraday: 'trailing (intraday)', stat: 'static',
+    groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Custom' }
   };
   var S = ({
     en: EN,
@@ -122,7 +137,8 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
       serverTime: 'platformunun sunucu saati',
       pct: function (v) { return '%' + dec(v); },
       note: function (name, date, tz) { return name + (date ? ' ön ayarı, son kontrol: ' + date : '') + '. Günlük sıfırlama: gece yarısı, ' + tz + '. Tüm değerleri değiştirebilirsin. Kurallar değişebilir; rakamları firmanla teyit et.'; },
-      target: 'hedef ', daily: 'günlük ', max: 'max ', trailing: 'trailing', stat: 'statik'
+      target: 'hedef ', daily: 'günlük ', max: 'max ', trailing: 'trailing', trailingIntraday: 'trailing (gün içi)', stat: 'statik',
+      groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Özel' }
     },
     de: {
       custom: 'Eigene Regeln', other: 'Anderer Betrag', none: 'keine', off: 'aus',
@@ -130,7 +146,8 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
       serverTime: 'Serverzeit deiner Plattform',
       pct: function (v) { return dec(v) + ' %'; },
       note: function (name, date, tz) { return name + (date ? ' Preset, zuletzt geprüft am ' + date : '') + '. Täglicher Reset: Mitternacht, ' + tz + '. Alle Werte kannst du anpassen. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.'; },
-      target: 'Ziel ', daily: 'täglich ', max: 'max. ', trailing: 'trailing', stat: 'statisch'
+      target: 'Ziel ', daily: 'täglich ', max: 'max. ', trailing: 'trailing', trailingIntraday: 'trailing (intraday)', stat: 'statisch',
+      groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Eigene' }
     }
   })[LANG] || EN;
   // Şablondaki İngilizce faz adı → o dil ("Phase 1 (Challenge)" → "Faz 1 (Challenge)"); program adları aynen kalır
@@ -183,6 +200,7 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
     var preset = FALLBACK;
     if (S !== EN) {
       if (f.target) f.target.placeholder = S.none;
+      if (f.daily) f.daily.placeholder = S.none;
       if (f.minDays) f.minDays.placeholder = S.none;
       if (f.maxDays) f.maxDays.placeholder = S.none;
       if (f.cons) f.cons.placeholder = S.off;
@@ -210,11 +228,19 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
       if (!list.length) return; // sunucuda basılan seçenekler kalır
       var keep = firm.value;
       firm.innerHTML = '';
-      list.forEach(function (t) {
-        var o = document.createElement('option');
-        o.value = t.key;
-        o.textContent = t.key === 'custom' ? S.custom : t.name;
-        firm.appendChild(o);
+      var cats = ['forex', 'futures', 'custom'];
+      cats.forEach(function (key) {
+        var sub = list.filter(function (t) { return (t.category || 'forex') === key; });
+        if (!sub.length) return;
+        var grp = document.createElement('optgroup');
+        grp.label = S.groups[key];
+        sub.forEach(function (t) {
+          var o = document.createElement('option');
+          o.value = t.key;
+          o.textContent = t.key === 'custom' ? S.custom : t.name;
+          grp.appendChild(o);
+        });
+        firm.appendChild(grp);
       });
       firm.value = keep && list.some(function (t) { return t.key === keep; }) ? keep : list[0].key;
     }
@@ -249,17 +275,20 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
       syncSizeOther();
     }
     function syncSizeOther() { if (sizeOtherWrap) sizeOtherWrap.hidden = size.value !== 'other'; }
-    function syncLock() { if (f.lockWrap) f.lockWrap.hidden = f.type.value !== 'eod_trailing'; }
+    function syncLock() { if (f.lockWrap) f.lockWrap.hidden = (f.type.value !== 'eod_trailing' && f.type.value !== 'trailing_equity'); }
 
     function applyPreset() {
       var r = null;
-      try { r = PT && PT.getDefaultRules ? PT.getDefaultRules(firm.value, Number(phase.value) || 0) : null; } catch (e) { r = null; }
+      var bal = balance();
+      try { r = PT && PT.getDefaultRules ? PT.getDefaultRules(firm.value, Number(phase.value) || 0, isFinite(bal) ? bal : undefined) : null; } catch (e) { r = null; }
       preset = r || FALLBACK;
       setVal(f.target, preset.profit_target_pct);
       setVal(f.daily, preset.daily_loss_limit_pct);
       f.base.value = preset.daily_loss_amount_base === 'day_start_balance' ? 'day_start_balance' : 'initial_balance';
       setVal(f.max, preset.max_loss_limit_pct);
-      f.type.value = preset.max_loss_type === 'eod_trailing' || preset.max_loss_type === 'trailing_eod' ? 'eod_trailing' : 'static';
+      f.type.value = (preset.max_loss_type === 'trailing_equity' || preset.max_loss_type === 'intraday_trailing')
+        ? 'trailing_equity'
+        : ((preset.max_loss_type === 'eod_trailing' || preset.max_loss_type === 'trailing_eod') ? 'eod_trailing' : 'static');
       f.lock.value = preset.max_loss_trail_lock === 'at_starting_balance' ? 'at_starting_balance' : 'none';
       setVal(f.minDays, preset.min_trading_days || null);
       setVal(f.maxDays, preset.max_trading_days);
@@ -282,24 +311,28 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
     // bu yüzden reset saat dilimi sonucu değiştirmez; yine de zorunlu alan olduğu için 'UTC' verilir.
     function account() {
       var target = num(f.target.value);
+      var dailyRaw = f.daily.value.trim();
+      var dailyVal = dailyRaw === '' ? null : num(dailyRaw);
       var minD = f.minDays ? num(f.minDays.value) : NaN;
       var maxD = f.maxDays ? num(f.maxDays.value) : NaN;
       var cons = f.cons ? num(f.cons.value) : NaN;
+      var isTrailing = f.type.value === 'eod_trailing' || f.type.value === 'trailing_equity';
+      var basis = (preset.consistency_rule && preset.consistency_rule.basis) ? preset.consistency_rule.basis : 'positive_days';
       var rules = {
         profit_target_pct: target > 0 ? target : null,
-        daily_loss_limit_pct: num(f.daily.value),
+        daily_loss_limit_pct: dailyVal,
         daily_loss_amount_base: f.base.value,
         max_loss_limit_pct: num(f.max.value),
         max_loss_type: f.type.value,
-        max_loss_trail_lock: f.type.value === 'eod_trailing' ? f.lock.value : 'none',
+        max_loss_trail_lock: isTrailing ? f.lock.value : 'none',
         min_trading_days: f.minDays ? (minD > 0 ? Math.floor(minD) : null) : (preset.min_trading_days || null),
         max_trading_days: f.maxDays ? (maxD > 0 ? Math.floor(maxD) : null) : null,
         consistency_rule: f.cons
-          ? (cons > 0 ? { enabled: true, max_single_day_profit_pct: cons } : { enabled: false, max_single_day_profit_pct: null })
-          : { enabled: false, max_single_day_profit_pct: null },
+          ? (cons > 0 ? { enabled: true, max_single_day_profit_pct: cons, basis: basis } : { enabled: false, max_single_day_profit_pct: null, basis: basis })
+          : { enabled: false, max_single_day_profit_pct: null, basis: basis },
         reset_tz: 'UTC'
       };
-      if (!(rules.daily_loss_limit_pct > 0)) rules.daily_loss_limit_pct = '';
+      if (dailyRaw !== '' && !(rules.daily_loss_limit_pct > 0)) rules.daily_loss_limit_pct = '';
       if (!(rules.max_loss_limit_pct > 0)) rules.max_loss_limit_pct = '';
       var bal = balance();
       return { id: 'wawe-tools', starting_balance: bal > 0 ? bal : '', start_date: '2026-01-01', reset_tz: 'UTC', time_shift_hours: 0, rules: rules };
@@ -311,11 +344,19 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
       var parts = [];
       if (r.profit_target_pct) parts.push(S.target + S.pct(r.profit_target_pct));
       if (r.daily_loss_limit_pct) parts.push(S.daily + S.pct(r.daily_loss_limit_pct));
-      if (r.max_loss_limit_pct) parts.push(S.max + S.pct(r.max_loss_limit_pct) + ' ' + (r.max_loss_type === 'eod_trailing' ? S.trailing : S.stat));
+      if (r.max_loss_limit_pct) {
+        var typeLbl = r.max_loss_type === 'trailing_equity' ? S.trailingIntraday : (r.max_loss_type === 'eod_trailing' ? S.trailing : S.stat);
+        parts.push(S.max + S.pct(r.max_loss_limit_pct) + ' ' + typeLbl);
+      }
       sum.textContent = parts.join(' · ');
     }
 
     function changed() { summary(); onChange(); }
+    function syncSizePreset() {
+      var curMax = num(f.max.value);
+      var preMax = Number(preset.max_loss_limit_pct);
+      if (curMax === preMax) applyPreset();
+    }
 
     fillFirms();
     fillPhases();
@@ -325,8 +366,8 @@ const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/
 
     firm.addEventListener('change', function () { fillPhases(); fillSizes(); applyPreset(); changed(); });
     phase.addEventListener('change', function () { applyPreset(); changed(); });
-    size.addEventListener('change', function () { syncSizeOther(); changed(); });
-    if (sizeOther) sizeOther.addEventListener('input', changed);
+    size.addEventListener('change', function () { syncSizeOther(); syncSizePreset(); changed(); });
+    if (sizeOther) sizeOther.addEventListener('input', function () { syncSizePreset(); changed(); });
     f.type.addEventListener('change', syncLock);
     [f.target, f.daily, f.base, f.max, f.type, f.lock, f.minDays, f.maxDays, f.cons].forEach(function (el) {
       if (!el) return;

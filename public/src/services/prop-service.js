@@ -418,7 +418,7 @@
     var newRules = account.rules || {};
     var propTemplates = (typeof window !== 'undefined' && window.PropTemplates) ? window.PropTemplates : (typeof root !== 'undefined' ? root.PropTemplates : null);
     if (propTemplates && account.template_key) {
-      var defaultRules = propTemplates.getDefaultRules(account.template_key, targetIndex);
+      var defaultRules = propTemplates.getDefaultRules(account.template_key, targetIndex, startingBalance);
       if (defaultRules) {
         if (keepCustomRules && account.rules && account.rules.is_customized) {
           // Preserve customized rules while setting new phase index and phase name

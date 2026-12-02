@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="tpt-grad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <filter id="tpt-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#f97316" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#tpt-glow)">
+    <path d="M18 20H82V34H57V80H43V34H18V20Z" fill="url(#tpt-grad)"/>
+    <path d="M62 66L74 54L84 64L72 76L62 66Z" fill="#fde047"/>
+  </g>
+</svg>

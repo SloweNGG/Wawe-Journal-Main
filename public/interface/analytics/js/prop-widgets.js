@@ -94,7 +94,8 @@ function signedColor(v) {
 // tone: 'ok' | 'warn' | 'bad' | 'info' — değer yalnızca ihlalde renklenir; uyarı sadece çubukta (sade görünüm)
 function ruleModels(s) {
   var d = s.daily, m = s.maxLoss, g = s.target, days = s.days;
-  var dailyTone = d.remaining <= 0 ? 'bad' : (d.consumedPct > 75 ? 'warn' : 'ok');
+  var hasDaily = d.hasDaily !== false && Number(d.limit) > 0;
+  var dailyTone = !hasDaily ? 'info' : (d.remaining <= 0 ? 'bad' : (d.consumedPct > 75 ? 'warn' : 'ok'));
   var floorTone = m.distance <= 0 ? 'bad' : (m.distancePct <= 25 ? 'warn' : 'ok');
   var hasTarget = g.amount > 0;
   var daysWord = _t('prop.days', 'gün');
@@ -102,15 +103,22 @@ function ruleModels(s) {
     {
       key: 'prop-daily',
       label: _t('prop.today_margin', 'Bugünün Kalan Marjı'),
-      value: money(d.remaining),
+      value: hasDaily ? money(d.remaining) : esc(_t('prop.no_daily_limit', 'Limit Yok')),
       tone: dailyTone,
-      badge: d.consumedPct === 0 ? _t('prop.full_margin', 'Tam Marj') : pctLabel('prop.margin_remaining_badge', '%{pct} Kalan', d.remainingPct),
-      bar: d.remaining <= 0 ? 100 : Math.max(4, d.remainingPct),
-      barColor: dailyTone === 'bad' ? RED : (dailyTone === 'warn' ? AMBER : GREEN),
-      foot: [
-        [_t('prop.limit', 'Limit'), money(d.limit)],
-        [_t('prop.today', 'Bugün'), formatCurrency(d.todayPnl), signedColor(d.todayPnl)]
-      ]
+      badge: hasDaily
+        ? (d.consumedPct === 0 ? _t('prop.full_margin', 'Tam Marj') : pctLabel('prop.margin_remaining_badge', '%{pct} Kalan', d.remainingPct))
+        : _t('prop.unlimited', 'Sınırsız'),
+      bar: hasDaily ? (d.remaining <= 0 ? 100 : Math.max(4, d.remainingPct)) : 0,
+      barColor: dailyTone === 'bad' ? RED : (dailyTone === 'warn' ? AMBER : (dailyTone === 'info' ? ACCENT : GREEN)),
+      foot: hasDaily
+        ? [
+            [_t('prop.limit', 'Limit'), money(d.limit)],
+            [_t('prop.today', 'Bugün'), formatCurrency(d.todayPnl), signedColor(d.todayPnl)]
+          ]
+        : [
+            [_t('prop.today', 'Bugün'), formatCurrency(d.todayPnl), signedColor(d.todayPnl)],
+            [_t('prop.status_label', 'Durum'), esc(_t('prop.no_requirement', 'Şart yok'))]
+          ]
     },
     {
       key: 'prop-maxloss',

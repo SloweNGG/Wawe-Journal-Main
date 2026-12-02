@@ -2,14 +2,14 @@
 // Özellik sayfası: prop firma kural takibi. İçerik İngilizce ve sunucuda hazır.
 // Firma listesi ve kural tipleri public/src/core/prop-templates.js ile aynı olmalı (şablon eklenince burayı da güncelle).
 import PageLayout from '../layouts/PageLayout.astro';
+import { loadPropTemplates } from '../components/tools/prop-presets';
 
-// Yalnızca prop-templates.js'te gerçek kural seti olan firmalar (diğerleri logo/renk olarak var, kuralları özel şablonla girilir)
-const firms = ['FTMO 2-Step', 'FTMO 1-Step', 'FundedNext Stellar 2-Step', 'FundedNext Stellar 1-Step', 'FundedNext Stellar Lite', 'FundingPips 2-Step Standard', 'FundingPips 2-Step Pro'];
+const firms = loadPropTemplates().filter((t) => t.key !== 'custom').map((t) => t.name);
 
 const faq = [
   {
     q: 'Which prop firms are supported?',
-    a: 'Wawe Journal ships ready rule presets for FTMO (1-Step and 2-Step), FundedNext (Stellar 1-Step, 2-Step and Lite) and FundingPips (2-Step Standard and Pro). For any other firm, such as The5ers, Topstep, E8 Markets, Apex Trader Funding or Alpha Capital, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself.',
+    a: 'Wawe Journal ships 33 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself.',
   },
   {
     q: 'Are the rule presets always up to date?',
@@ -39,7 +39,7 @@ const schema = [
 ---
 <PageLayout
   title="Prop Firm Tracker: Daily Loss & Drawdown | Wawe Journal"
-  description="Track FTMO, FundedNext, FundingPips or any custom challenge in Wawe Journal: daily loss, max drawdown, profit target and pass probability from your own trades."
+  description="Track FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Apex, Topstep or any custom challenge in Wawe Journal: daily loss, max drawdown, profit target and pass probability."
   crumb="Prop firm tracker"
   schema={schema}
 >
@@ -57,7 +57,7 @@ const schema = [
 
   <div class="wrap">
     <section class="fp-sec reveal">
-      <h2 data-i18n-html="pg.prop.presets_title">Ready presets for FTMO, FundedNext and FundingPips <span class="dim">and a custom template for any other firm.</span></h2>
+      <h2 data-i18n-html="pg.prop.presets_title">33 ready presets across 17 Forex &amp; Futures firms <span class="dim">and a custom template for any other firm.</span></h2>
       <div class="fp-chips">{firms.map((f) => <span>{f}</span>)}<span data-i18n="pg.prop.custom_chip">Custom rules for any firm</span></div>
       <p class="fp-note" data-i18n="pg.prop.note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
     </section>

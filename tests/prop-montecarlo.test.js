@@ -65,6 +65,13 @@ describe('prop pass probability', () => {
     const st = run(ACC, t), tr = run({ ...ACC, rules: { ...ACC.rules, max_loss_type: 'eod_trailing', max_loss_limit_pct: 4 } }, t);
     assert.ok(tr.fail_max_pct > st.fail_max_pct, st.fail_max_pct + ' vs ' + tr.fail_max_pct);
   });
+  it('supports optional null daily loss and trailing_equity max loss', () => {
+    const t = history(80, 0.55, 250, -150);
+    const noDaily = run({ ...ACC, rules: { ...ACC.rules, daily_loss_limit_pct: null, max_loss_type: 'trailing_equity', max_loss_limit_pct: 5 } }, t);
+    assert.equal(noDaily.kind, 'challenge');
+    assert.equal(noDaily.fail_daily_pct, 0);
+    assert.ok(noDaily.pass_pct + noDaily.fail_max_pct + (noDaily.open_pct || 0) + (noDaily.fail_time_pct || 0) > 99);
+  });
   it('funded account without a target: survival; too few trades / passed / failed are reported as such', () => {
     const t = history(60, 0.5, 200, -100);
     const funded = run({ ...ACC, rules: { daily_loss_limit_pct: 5, max_loss_limit_pct: 10 } }, t);

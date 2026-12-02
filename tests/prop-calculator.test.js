@@ -49,7 +49,8 @@ const {
   PROP_TEMPLATES,
   getPropTemplates,
   getPropTemplate,
-  getDefaultRules
+  getDefaultRules,
+  getPropFirmInfo
 } = browserWindow.PropTemplates;
 
 const {
@@ -61,9 +62,9 @@ const {
 } = browserWindow.PropCalculator;
 
 describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
-  it('Yalnızca belirtilen 8 şablon mevcut olmalı, eski şablonlar bulunmamalıdır', () => {
+  it('34 doğrulanmış şablon mevcut olmalı, kategorileri ve logoları eksiksiz olmalıdır', () => {
     const templates = getPropTemplates();
-    assert.equal(templates.length, 8);
+    assert.equal(templates.length, 34);
 
     const expectedKeys = [
       'ftmo-2step',
@@ -73,6 +74,32 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
       'fundednext-stellar-lite',
       'fundingpips-2step-standard',
       'fundingpips-2step-pro',
+      'fundingpips-1step',
+      'bem-classic-2step',
+      'bem-one-1step',
+      'bem-one-only-1step',
+      'the5ers-high-stakes-2step',
+      'the5ers-bootcamp-3step',
+      'alpha-pro-2step',
+      'alpha-one-1step',
+      'e8-classic-2step',
+      'e8-one-1step',
+      'brightfunded-2step',
+      'brightfunded-1step',
+      'blueberry-2step',
+      'blueberry-1step',
+      'maven-2step',
+      'maven-1step',
+      'fxify-2step',
+      'fxify-1step',
+      'gft-2step',
+      'gft-1step',
+      'topstep-combine',
+      'apex-eod',
+      'apex-intraday',
+      'myfundedfutures-core',
+      'takeprofittrader-test',
+      'tradeify-growth',
       'custom'
     ];
 
@@ -80,14 +107,21 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     assert.deepEqual(actualKeys, [...expectedKeys].sort());
 
     for (const key of expectedKeys) {
-      assert.ok(PROP_TEMPLATES[key], `Şablon eksik: ${key}`);
-      assert.equal(PROP_TEMPLATES[key].key, key);
-      assert.equal(PROP_TEMPLATES[key].last_verified, '2026-10-04');
-      assert.ok(typeof PROP_TEMPLATES[key].notes === 'string');
-      assert.ok(Array.isArray(PROP_TEMPLATES[key].estimated_rules));
+      const tmpl = PROP_TEMPLATES[key];
+      assert.ok(tmpl, `Şablon eksik: ${key}`);
+      assert.equal(tmpl.key, key);
+      assert.equal(tmpl.last_verified, '2026-12-03');
+      assert.ok(typeof tmpl.notes === 'string');
+      assert.ok(Array.isArray(tmpl.estimated_rules));
+      assert.ok(['forex', 'futures', 'custom'].includes(tmpl.category), `Geçersiz kategori: ${key}`);
+      if (key !== 'custom') {
+        const info = getPropFirmInfo(key);
+        assert.ok(info && info.logo, `Logo tanımı eksik: ${key}`);
+        const logoRel = info.logo.replace(/^\//, '');
+        assert.ok(fs.existsSync(path.resolve('public', logoRel)), `Logo dosyası yok: ${logoRel}`);
+      }
     }
 
-    assert.equal(PROP_TEMPLATES['fundingpips-1step'], undefined);
     assert.equal(PROP_TEMPLATES['fundingpips-3step'], undefined);
     assert.equal(PROP_TEMPLATES['ftmo_aggressive_2step'], undefined);
     assert.equal(PROP_TEMPLATES['fundednext_express'], undefined);
@@ -120,27 +154,31 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     assert.deepEqual([...rules.estimated_rules], ['daily_loss']);
   });
 
-  it('fundednext-stellar-lite: daily_loss_type=equity_based, verified=false', () => {
-    const rules = getDefaultRules('fundednext-stellar-lite', 0);
-    assert.equal(rules.daily_loss_type, 'equity_based');
-    assert.equal(rules.daily_loss_amount_base, 'initial_balance');
-    assert.equal(rules.verified, false);
-    assert.equal(rules.source_url, 'https://fundednext.com/cfds/stellar-lite');
-  });
-
-  it('FundedNext funded fazları verified=false, FTMO ve FundingPips Master verified=true olmalıdır', () => {
-    const fn2Funded = getDefaultRules('fundednext-stellar-2step', 2);
-    assert.equal(fn2Funded.verified, false);
-
-    const ftmoFunded = getDefaultRules('ftmo-2step', 2);
-    assert.equal(ftmoFunded.verified, true);
-
-    const fpMaster = getDefaultRules('fundingpips-2step-standard', 2);
-    assert.equal(fpMaster.verified, true);
+  it('fundednext-stellar-lite ve fundingpips-2step-pro kuralları ve size_overrides doğru uygulanmalıdır', () => {
+    const lite = getDefaultRules('fundednext-stellar-lite', 0);
+    assert.equal(lite.daily_loss_type, 'equity_based');
+    assert.equal(lite.daily_loss_amount_base, 'initial_balance');
+    assert.equal(lite.verified, true);
 
     const fpPro = getDefaultRules('fundingpips-2step-pro', 0);
-    assert.equal(fpPro.verified, false);
-    assert.equal(fpPro.source_url, '');
+    assert.equal(fpPro.verified, true);
+    assert.equal(fpPro.profit_target_pct, 6);
+    assert.equal(fpPro.daily_loss_limit_pct, 3);
+    assert.equal(fpPro.max_loss_limit_pct, 6);
+
+    const bem = getDefaultRules('bem-classic-2step', 0);
+    assert.equal(bem.reset_tz, 'Etc/GMT-2');
+    assert.equal(bem.min_day_profit_pct, 0.5);
+
+    const apex50 = getDefaultRules('apex-eod', 0, 50000);
+    const apex150 = getDefaultRules('apex-eod', 0, 150000);
+    assert.notEqual(apex50.max_loss_limit_pct, apex150.max_loss_limit_pct);
+    assert.equal(apex150.max_loss_limit_pct, 3.33);
+
+    const ts50 = getDefaultRules('topstep-combine', 0, 50000);
+    const ts150 = getDefaultRules('topstep-combine', 0, 150000);
+    assert.equal(ts50.max_loss_limit_pct, 4);
+    assert.equal(ts150.max_loss_limit_pct, 3);
   });
 });
 
@@ -831,5 +869,146 @@ describe('11. Adım 5 düzeltmeleri: funded durumu, zirve drawdown, gün içi ih
     assert.equal(res.stats.losses, 1);
     assert.equal(res.stats.breakeven, 1);
     assert.equal(res.stats.win_rate_pct, 33.33);
+  });
+});
+
+describe('11. 2026.2 Motor Güncellemeleri (Opsiyonel Günlük Limit, Pause, Intraday Trailing, Net Profit Tutarlılık, Min Gün Kârı, Takvim Günü)', () => {
+  it('public/ ve supabase/functions/_shared/ prop-calculator kopyaları birebir aynı olmalıdır', () => {
+    assert.equal(
+      fs.readFileSync('supabase/functions/_shared/prop-calculator.js', 'utf8'),
+      fs.readFileSync('public/src/utils/prop-calculator.js', 'utf8')
+    );
+  });
+
+  it('daily_loss_limit_pct: null limit yok demektir; -5 veya 120 hala INVALID_DAILY_LOSS_PCT vermelidir', () => {
+    const noDailyAcc = {
+      starting_balance: 50000,
+      start_date: '2026-05-01',
+      reset_tz: 'America/Chicago',
+      rules: { profit_target_pct: 6, daily_loss_limit_pct: null, max_loss_limit_pct: 4, max_loss_type: 'eod_trailing' }
+    };
+    const okRes = calculatePropStatus({ account: noDailyAcc, trades: [{ trade_date: '2026-05-02 10:00:00', pnl: -1500 }], currentDate: '2026-05-05' });
+    assert.notEqual(okRes.overall_status, 'invalid_rules');
+    assert.equal(okRes.daily_loss.is_violated, false);
+    assert.equal(okRes.daily_loss.limit_amount, null);
+
+    const negRes = calculatePropStatus({ account: { ...noDailyAcc, rules: { ...noDailyAcc.rules, daily_loss_limit_pct: -5 } }, trades: [], currentDate: '2026-05-05' });
+    assert.equal(negRes.overall_status, 'invalid_rules');
+    assert.equal(negRes.error_code, 'INVALID_DAILY_LOSS_PCT');
+
+    const bigRes = calculatePropStatus({ account: { ...noDailyAcc, rules: { ...noDailyAcc.rules, daily_loss_limit_pct: 120 } }, trades: [], currentDate: '2026-05-05' });
+    assert.equal(bigRes.overall_status, 'invalid_rules');
+    assert.equal(bigRes.error_code, 'INVALID_DAILY_LOSS_PCT');
+  });
+
+  it('daily_loss_action: pause yumuşak duraklatma verir, sert ihlal oluşturmaz', () => {
+    const pauseAcc = {
+      starting_balance: 100000,
+      start_date: '2026-05-01',
+      reset_tz: 'Europe/Athens',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_action: 'pause', max_loss_limit_pct: 10, max_loss_type: 'static' }
+    };
+    const res = calculatePropStatus({
+      account: pauseAcc,
+      trades: [{ trade_date: '2026-05-02 10:00:00', pnl: -4500 }],
+      currentDate: '2026-05-02'
+    });
+    assert.equal(res.overall_status, 'in_progress');
+    assert.equal(res.daily_loss.is_violated, false);
+    assert.equal(res.daily_loss.soft_breach, true);
+    assert.equal(res.warnings.includes('DAILY_PAUSE_TRIGGERED'), true);
+  });
+
+  it('trailing_equity gün içi zirveyi takip eder ve at_starting_balance kilidine uyar', () => {
+    const intradayAcc = {
+      starting_balance: 100000,
+      start_date: '2026-05-01',
+      reset_tz: 'UTC',
+      rules: { profit_target_pct: 9, daily_loss_limit_pct: null, max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance' }
+    };
+    const res1 = calculatePropStatus({
+      account: intradayAcc,
+      trades: [
+        { trade_date: '2026-05-02 10:00:00', pnl: 4000 },
+        { trade_date: '2026-05-02 12:00:00', pnl: -2000 }
+      ],
+      currentDate: '2026-05-03'
+    });
+    assert.equal(res1.max_loss.current_drawdown, 2000);
+    assert.equal(res1.max_loss.hard_stop_level, 98000);
+
+    const resLock = calculatePropStatus({
+      account: intradayAcc,
+      trades: [
+        { trade_date: '2026-05-02 10:00:00', pnl: 8000 },
+        { trade_date: '2026-05-02 12:00:00', pnl: -2000 }
+      ],
+      currentDate: '2026-05-03'
+    });
+    assert.equal(resLock.max_loss.current_drawdown, 2000);
+    assert.equal(resLock.max_loss.hard_stop_level, 100000);
+  });
+
+  it('consistency_rule.basis === net_profit paydada net toplam kârı kullanır', () => {
+    const acc = {
+      starting_balance: 100000,
+      start_date: '2026-05-01',
+      reset_tz: 'UTC',
+      rules: {
+        profit_target_pct: 6,
+        daily_loss_limit_pct: 4,
+        max_loss_limit_pct: 6,
+        consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }
+      }
+    };
+    // +4000, +3000, -1000 -> pozitif günler toplamı 7000 (4000/7000=57%), net kâr 6000 (4000/6000=66.67%)
+    const res = calculatePropStatus({
+      account: acc,
+      trades: [
+        { trade_date: '2026-05-02 10:00:00', pnl: 4000 },
+        { trade_date: '2026-05-03 10:00:00', pnl: 3000 },
+        { trade_date: '2026-05-04 10:00:00', pnl: -1000 }
+      ],
+      currentDate: '2026-05-05'
+    });
+    assert.equal(res.consistency.is_met, false);
+    assert.equal(res.consistency.best_day_profit_pct, 66.67);
+  });
+
+  it('min_day_profit_pct / min_day_profit_amount yalnızca eşiği geçen günleri nitelikli sayar', () => {
+    const acc = {
+      starting_balance: 100000,
+      start_date: '2026-05-01',
+      reset_tz: 'Etc/GMT-2',
+      rules: { profit_target_pct: 9, daily_loss_limit_pct: 4.5, max_loss_limit_pct: 9, min_trading_days: 3, min_day_profit_pct: 0.5 }
+    };
+    const res = calculatePropStatus({
+      account: acc,
+      trades: [
+        { trade_date: '2026-05-02 10:00:00', pnl: 200 },  // %0.2 < %0.5 -> niteliksiz
+        { trade_date: '2026-05-03 10:00:00', pnl: 600 },  // %0.6 >= %0.5 -> nitelikli
+        { trade_date: '2026-05-04 10:00:00', pnl: 500 }   // %0.5 >= %0.5 -> nitelikli
+      ],
+      currentDate: '2026-05-05'
+    });
+    assert.equal(res.trading_days.total_active_days, 3);
+    assert.equal(res.trading_days.count, 2);
+    assert.equal(res.trading_days.is_reached, false);
+  });
+
+  it('max_calendar_days aşıldığında MAX_CALENDAR_DAYS_EXCEEDED ile ihlal olmalıdır', () => {
+    const acc = {
+      starting_balance: 100000,
+      start_date: '2026-05-01',
+      reset_tz: 'UTC',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 5, max_loss_limit_pct: 10, max_calendar_days: 30 }
+    };
+    const res = calculatePropStatus({
+      account: acc,
+      trades: [{ trade_date: '2026-06-05 10:00:00', pnl: 1000 }],
+      currentDate: '2026-06-05'
+    });
+    assert.equal(res.overall_status, 'failed');
+    assert.equal(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'), true);
   });
 });

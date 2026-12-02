@@ -179,10 +179,11 @@
         var hasNextPhase = Boolean(tmpl && tmpl.phases && tmpl.phases.length > _proPropNextPhaseIdx);
 
         // Kart hesapları (eski kokpit bandıyla aynı)
-        var dailyRem = Number(status.daily_loss.remaining_margin) || 0;
-        var dailyLimit = Number(status.daily_loss.limit_amount) || 0;
-        var consumedAmt = Math.max(0, dailyLimit - dailyRem);
-        var consumedPct = dailyLimit > 0 ? Math.min(100, Math.round((consumedAmt / dailyLimit) * 100)) : 0;
+        var hasDailyLimit = Boolean(status.daily_loss && status.daily_loss.limit_amount !== null && Number(status.daily_loss.limit_amount) > 0);
+        var dailyRem = hasDailyLimit ? (Number(status.daily_loss.remaining_margin) || 0) : 0;
+        var dailyLimit = hasDailyLimit ? (Number(status.daily_loss.limit_amount) || 0) : 0;
+        var consumedAmt = hasDailyLimit ? Math.max(0, dailyLimit - dailyRem) : 0;
+        var consumedPct = (hasDailyLimit && dailyLimit > 0) ? Math.min(100, Math.round((consumedAmt / dailyLimit) * 100)) : 0;
         var maxDist = Number(status.max_loss.distance_to_stop) || 0;
         var maxDistPct = Number(status.max_loss.distance_to_stop_pct) || 0;
         var targetAmount = Number(status.profit_target.target_amount) || 0;
@@ -209,11 +210,12 @@
           startBalance: Number(status.account.starting_balance) || 0,
           currentBalance: Number(status.current_balance) || 0,
           daily: {
+            hasDaily: hasDailyLimit,
             remaining: dailyRem,
             limit: dailyLimit,
             todayPnl: Number(status.daily_loss.today_pnl) || 0,
             consumedPct: consumedPct,
-            remainingPct: Math.max(0, 100 - consumedPct)
+            remainingPct: hasDailyLimit ? Math.max(0, 100 - consumedPct) : 100
           },
           maxLoss: {
             stop: Number(status.max_loss.hard_stop_level) || 0,
@@ -253,6 +255,7 @@
           else if (w === 'INTRADAY_BREACH_POSSIBLE') msg = t('prop.warn_intraday_breach');
           else if (w === 'INTRADAY_ORDER_UNKNOWN') msg = t('prop.warn_intraday_order');
           else if (w === 'CONSISTENCY_NOT_MET') msg = t('prop.warn_consistency');
+          else if (w === 'DAILY_PAUSE_TRIGGERED') msg = t('prop.warn_daily_pause');
           else msg = w;
           itemsHtml += `
             <div class="prop-notice-item">

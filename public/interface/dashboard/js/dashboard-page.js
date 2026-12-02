@@ -164,10 +164,11 @@
         bindHudButtons(account, tmpl, nextPhaseIdx, warningsList);
 
         // Calculations for Prop Card
-        var dailyRem = status.daily_loss ? Number(status.daily_loss.remaining_margin || 0) : 0;
-        var dailyLimit = status.daily_loss ? Number(status.daily_loss.limit_amount || 0) : 0;
+        var hasDailyLimit = Boolean(status.daily_loss && status.daily_loss.limit_amount !== null && Number(status.daily_loss.limit_amount) > 0);
+        var dailyRem = hasDailyLimit && status.daily_loss ? Number(status.daily_loss.remaining_margin || 0) : 0;
+        var dailyLimit = hasDailyLimit && status.daily_loss ? Number(status.daily_loss.limit_amount || 0) : 0;
         var dailyToday = status.daily_loss ? Number(status.daily_loss.today_pnl || 0) : 0;
-        var dailyValColor = dailyRem <= 0 ? 'var(--red,#ef4444)' : 'var(--green,#22c55e)';
+        var dailyValColor = !hasDailyLimit ? 'var(--muted)' : (dailyRem <= 0 ? 'var(--red,#ef4444)' : 'var(--green,#22c55e)');
 
         var maxStop = status.max_loss ? Number(status.max_loss.hard_stop_level || 0) : 0;
         var maxDist = status.max_loss ? Number(status.max_loss.distance_to_stop || 0) : 0;
@@ -264,10 +265,10 @@
                   <span class="prop-card-dot" style="background:${dailyValColor};"></span>
                 </div>
                 <div class="prop-card-box-value" style="color:${dailyValColor};">
-                  ${fmtDelta(dailyRem)}
+                  ${hasDailyLimit ? fmtDelta(dailyRem) : escapeHtml(t('prop.no_daily_limit') || 'Limit Yok')}
                 </div>
                 <div class="prop-card-box-sub">
-                  <span>${escapeHtml(t('prop.limit'))}: ${fmtPlain(dailyLimit)}</span>
+                  <span>${escapeHtml(t('prop.limit'))}: ${hasDailyLimit ? fmtPlain(dailyLimit) : escapeHtml(t('prop.unlimited') || 'Sınırsız')}</span>
                   <span>${escapeHtml(t('prop.today'))}: ${fmtDelta(dailyToday)}</span>
                 </div>
               </div>
@@ -678,6 +679,7 @@
           else if (w === 'INTRADAY_BREACH_POSSIBLE') msg = t('prop.warn_intraday_breach');
           else if (w === 'INTRADAY_ORDER_UNKNOWN') msg = t('prop.warn_intraday_order');
           else if (w === 'CONSISTENCY_NOT_MET') msg = t('prop.warn_consistency');
+          else if (w === 'DAILY_PAUSE_TRIGGERED') msg = t('prop.warn_daily_pause');
           else if (w && w.code === 'NEWS_RULE') {
             var nr = w.rule, lng = (window.i18n && i18n.getCurrentLanguage) ? i18n.getCurrentLanguage() : 'tr';
             var when = function (iso) { return window.WwTime && WwTime.formatDateTime ? WwTime.formatDateTime(iso, lng) : String(iso).slice(0, 16).replace('T', ' '); };

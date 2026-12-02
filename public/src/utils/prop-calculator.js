@@ -155,16 +155,19 @@
       }
     }
 
-    // Input Validation: daily_loss_limit_pct (0 - 100)
+    // Input Validation: daily_loss_limit_pct (optional: null/'' means no daily loss limit; otherwise 0 < pct <= 100)
     var dailyLossLimitPct = 5;
+    var hasDailyLimit = true;
     if (rules.daily_loss_limit_pct !== undefined) {
       var rawDailyLoss = rules.daily_loss_limit_pct;
       if (rawDailyLoss === null || rawDailyLoss === '') {
-        return { overall_status: 'invalid_rules', error_code: 'INVALID_DAILY_LOSS_PCT', error_message: 'daily_loss_limit_pct is required' };
-      }
-      dailyLossLimitPct = Number(rawDailyLoss);
-      if (isNaN(dailyLossLimitPct) || dailyLossLimitPct <= 0 || dailyLossLimitPct > 100) {
-        return { overall_status: 'invalid_rules', error_code: 'INVALID_DAILY_LOSS_PCT', error_message: 'daily_loss_limit_pct must be between 0 and 100' };
+        dailyLossLimitPct = null;
+        hasDailyLimit = false;
+      } else {
+        dailyLossLimitPct = Number(rawDailyLoss);
+        if (isNaN(dailyLossLimitPct) || dailyLossLimitPct <= 0 || dailyLossLimitPct > 100) {
+          return { overall_status: 'invalid_rules', error_code: 'INVALID_DAILY_LOSS_PCT', error_message: 'daily_loss_limit_pct must be between 0 and 100' };
+        }
       }
     }
 
@@ -219,7 +222,10 @@
 
     // Rule parameters
     var dailyLossAmountBase = rules.daily_loss_amount_base || 'initial_balance';
+    var dailyLossAction = rules.daily_loss_action === 'pause' ? 'pause' : 'breach';
     var maxLossType = rules.max_loss_type || 'static';
+    var isIntradayTrailing = (maxLossType === 'trailing_equity' || maxLossType === 'intraday_trailing');
+    var isEodTrailing = (maxLossType === 'eod_trailing' || maxLossType === 'trailing_eod');
     var trailLock = rules.max_loss_trail_lock || rules.trail_lock || 'none';
     // Boş string/NaN "limit yok" demektir (Number('') === 0 olduğu için eskiden ilk işlemde MAX_TRADING_DAYS_EXCEEDED çıkıyordu)
     var maxTradingDays = null;
@@ -227,6 +233,18 @@
       var parsedMaxDays = Number(rules.max_trading_days);
       maxTradingDays = isNaN(parsedMaxDays) ? null : parsedMaxDays;
     }
+    var maxCalendarDays = null;
+    if (rules.max_calendar_days !== undefined && rules.max_calendar_days !== null && rules.max_calendar_days !== '') {
+      var parsedCalDays = Number(rules.max_calendar_days);
+      if (!isNaN(parsedCalDays) && parsedCalDays > 0) maxCalendarDays = Math.floor(parsedCalDays);
+    }
+    var minDayProfitPct = (rules.min_day_profit_pct !== undefined && rules.min_day_profit_pct !== null && rules.min_day_profit_pct !== '' && Number(rules.min_day_profit_pct) > 0)
+      ? Number(rules.min_day_profit_pct) : null;
+    var minDayProfitAmount = (rules.min_day_profit_amount !== undefined && rules.min_day_profit_amount !== null && rules.min_day_profit_amount !== '' && Number(rules.min_day_profit_amount) > 0)
+      ? Number(rules.min_day_profit_amount) : null;
+    var minDayThreshold = minDayProfitAmount !== null
+      ? minDayProfitAmount
+      : (minDayProfitPct !== null ? Math.round(startingBalance * (minDayProfitPct / 100) * 100) / 100 : null);
 
     // 1. Trade Filtering: ONLY trades where propDate >= account.start_date
     var validTrades = [];
@@ -274,6 +292,8 @@
     // 4. Daily Progression & Historical Drawdown Evaluation
     var runningBalance = startingBalance;
     var peakEodBalance = startingBalance;
+    var peakIntradayBalance = startingBalance;
+    var trailDistance = Math.round(startingBalance * (maxLossLimitPct / 100) * 100) / 100;
     
     // Initial hard stop level (zemin)
     var initialStopLevel = Math.round(startingBalance * (1 - maxLossLimitPct / 100) * 100) / 100;
@@ -283,6 +303,7 @@
     var worstDailyLossDay = null;
     var worstDailyLossPct = 0; // limitin dayanağına (başlangıç/gün başı bakiye) göre en kötü gün %
     var closedDailyBreach = false;
+    var softDailyPause = false;
     var closedBalanceBreach = false;
     var intradayOrderUnknown = false;
     var dailyHistory = [];
@@ -302,14 +323,14 @@
       // Daily limit calculation:
       // - 'day_start_balance': % * startOfDayBalance (e.g. FundingPips 107K * 3% = 3,210)
       // - 'initial_balance': % * startingBalance (e.g. FTMO 100K * 5% = 5,000 always)
-      var dayLimitBase = startingBalance;
-      if (dailyLossAmountBase === 'day_start_balance') {
-        dayLimitBase = startOfDayBalance;
-      } else {
-        dayLimitBase = startingBalance;
+      var dayLimitBase = 0;
+      var dayLimitAmount = null;
+      var dayLossFloor = null;
+      if (hasDailyLimit) {
+        dayLimitBase = (dailyLossAmountBase === 'day_start_balance') ? startOfDayBalance : startingBalance;
+        dayLimitAmount = Math.round(dayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
+        dayLossFloor = Math.round((startOfDayBalance - dayLimitAmount) * 100) / 100;
       }
-      var dayLimitAmount = Math.round(dayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
-      var dayLossFloor = Math.round((startOfDayBalance - dayLimitAmount) * 100) / 100;
       var dayDailyBreach = false; // bu günde günlük kayıp limiti (gün içi dahil) aşıldı mı
 
       // INTRADAY SEQUENTIAL EVALUATION (Günün içi sıralı değerlendirme)
@@ -328,10 +349,24 @@
             dayWorstIntradayPnl = runningIntradayPnl;
           }
 
+          if (isIntradayTrailing) {
+            if (runningIntradayBalance > peakIntradayBalance) {
+              peakIntradayBalance = runningIntradayBalance;
+            }
+            var intradayCand = Math.round((peakIntradayBalance - trailDistance) * 100) / 100;
+            if (trailLock === 'at_starting_balance' && intradayCand > startingBalance) {
+              intradayCand = startingBalance;
+            }
+            if (intradayCand > stopLevel) {
+              stopLevel = intradayCand;
+            }
+          }
+
           // Daily loss breach at this exact trade moment:
-          if (runningIntradayPnl < -dayLimitAmount - 0.0001) {
-            closedDailyBreach = true;
+          if (hasDailyLimit && runningIntradayPnl < -dayLimitAmount - 0.0001) {
             dayDailyBreach = true;
+            if (dailyLossAction === 'pause') softDailyPause = true;
+            else closedDailyBreach = true;
           }
           // Max loss breach at this exact trade moment:
           if (runningIntradayBalance < stopLevel - 0.0001) {
@@ -343,20 +378,21 @@
           worstDailyLoss = dayWorstIntradayPnl;
           worstDailyLossDay = day;
         }
-        if (dayLimitBase > 0) {
+        if (hasDailyLimit && dayLimitBase > 0) {
           worstDailyLossPct = Math.max(worstDailyLossPct, Math.abs(dayWorstIntradayPnl) / dayLimitBase * 100);
         }
       } else {
         // Date-only trades: sequence is unknown, evaluate only net EOD result
-        if (dayPnl < -dayLimitAmount - 0.0001) {
-          closedDailyBreach = true;
+        if (hasDailyLimit && dayPnl < -dayLimitAmount - 0.0001) {
           dayDailyBreach = true;
+          if (dailyLossAction === 'pause') softDailyPause = true;
+          else closedDailyBreach = true;
         }
         if (dayPnl < worstDailyLoss) {
           worstDailyLoss = dayPnl;
           worstDailyLossDay = day;
         }
-        if (dayLimitBase > 0 && dayPnl < 0) {
+        if (hasDailyLimit && dayLimitBase > 0 && dayPnl < 0) {
           worstDailyLossPct = Math.max(worstDailyLossPct, Math.abs(dayPnl) / dayLimitBase * 100);
         }
       }
@@ -369,8 +405,19 @@
       }
 
       // Max loss EOD check and stop level update for next day
-      if (maxLossType === 'eod_trailing' || maxLossType === 'trailing_eod') {
-        var trailDistance = Math.round(startingBalance * (maxLossLimitPct / 100) * 100) / 100;
+      if (isIntradayTrailing) {
+        if (runningBalance > peakIntradayBalance) {
+          peakIntradayBalance = runningBalance;
+        }
+        var eodIntradayCand = Math.round((peakIntradayBalance - trailDistance) * 100) / 100;
+        if (trailLock === 'at_starting_balance' && eodIntradayCand > startingBalance) {
+          eodIntradayCand = startingBalance;
+        }
+        stopLevel = Math.max(stopLevel, eodIntradayCand);
+        if (runningBalance < stopLevel - 0.0001) {
+          closedBalanceBreach = true;
+        }
+      } else if (isEodTrailing) {
         var candidateStop = Math.round((peakEodBalance - trailDistance) * 100) / 100;
 
         if (trailLock === 'at_starting_balance' && candidateStop > startingBalance) {
@@ -389,7 +436,7 @@
         }
       }
 
-      var dayMarginEod = Math.max(0, Math.round((runningBalance - dayLossFloor) * 100) / 100);
+      var dayMarginEod = hasDailyLimit ? Math.max(0, Math.round((runningBalance - dayLossFloor) * 100) / 100) : null;
 
       dailyHistory.push({
         date: day,
@@ -402,9 +449,9 @@
         margin_eod: dayMarginEod,
         stop_level_eod: stopLevel,
         // Yüzde, limitin hesaplandığı dayanağa (başlangıç veya gün başı bakiye) göre verilir
-        daily_loss_pct: dayLimitBase > 0 ? Math.round((Math.abs(Math.min(0, dayPnl)) / dayLimitBase) * 10000) / 100 : 0,
+        daily_loss_pct: (hasDailyLimit && dayLimitBase > 0) ? Math.round((Math.abs(Math.min(0, dayPnl)) / dayLimitBase) * 10000) / 100 : 0,
         // Gün içinde limit aşılıp günü toparlasa bile ihlaldir (daily_loss.is_violated ile tutarlı)
-        is_violation: dayDailyBreach || dayPnl < -dayLimitAmount - 0.0001
+        is_violation: dayDailyBreach || (hasDailyLimit && dayPnl < -dayLimitAmount - 0.0001)
       });
     }
 
@@ -430,7 +477,9 @@
     }
 
     // 6. Trading Days
-    var tradingDaysCount = dailyHistory.length;
+    var tradingDaysCount = minDayThreshold !== null
+      ? dailyHistory.filter(function (d) { return d.pnl >= minDayThreshold - 0.0001; }).length
+      : dailyHistory.length;
     var minTradingDaysReached = minTradingDays === null || tradingDaysCount >= minTradingDays;
     var tradingDaysRemaining = minTradingDays !== null ? Math.max(0, minTradingDays - tradingDaysCount) : 0;
     var maxTradingDaysExceeded = maxTradingDays !== null && tradingDaysCount > maxTradingDays;
@@ -444,33 +493,43 @@
       todayStr = formatYMDInTz(cDate.getTime(), resetTz);
     }
 
+    var calendarDaysElapsed = 0;
+    var maxCalendarDaysExceeded = false;
+    if (maxCalendarDays !== null && /^\d{4}-\d{2}-\d{2}$/.test(rawStartDate) && /^\d{4}-\d{2}-\d{2}$/.test(todayStr)) {
+      var sp = rawStartDate.split('-'), tp = todayStr.split('-');
+      var startUtc = Date.UTC(+sp[0], +sp[1] - 1, +sp[2]);
+      var todayUtc = Date.UTC(+tp[0], +tp[1] - 1, +tp[2]);
+      calendarDaysElapsed = Math.max(0, Math.round((todayUtc - startUtc) / 86400000));
+      maxCalendarDaysExceeded = calendarDaysElapsed > maxCalendarDays;
+    }
+
     var todayRecord = dailyHistory.find(function (d) { return d.date === todayStr; });
     var todayPnl = todayRecord ? todayRecord.pnl : 0;
 
-    var todayStartBalance = startingBalance;
-    if (todayRecord) {
-      todayStartBalance = todayRecord.balance_start;
-    } else {
-      todayStartBalance = currentBalance;
-    }
+    var todayStartBalance = todayRecord ? todayRecord.balance_start : currentBalance;
+    var todayLimitAmount = null;
+    var todayRemainingMargin = null;
+    var todayDailyLossViolated = false;
 
-    var todayLimitBase = startingBalance;
-    if (dailyLossAmountBase === 'day_start_balance') {
-      todayLimitBase = todayStartBalance;
-    } else {
-      todayLimitBase = startingBalance;
+    if (hasDailyLimit) {
+      var todayLimitBase = (dailyLossAmountBase === 'day_start_balance') ? todayStartBalance : startingBalance;
+      todayLimitAmount = Math.round(todayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
+      // Marj = anlık_kapanmış_bakiye - zemin = (todayStartBalance + todayPnl) - (todayStartBalance - todayLimitAmount) = todayLimitAmount + todayPnl
+      // Math.min(limit, ...) sınırlaması YOKTUR: gün içi kâr marjı genişletir!
+      todayRemainingMargin = Math.max(0, Math.round((todayLimitAmount + todayPnl) * 100) / 100);
+      if (todayPnl < -todayLimitAmount - 0.0001) {
+        if (dailyLossAction === 'pause') softDailyPause = true;
+        else todayDailyLossViolated = true;
+      }
     }
-    var todayLimitAmount = Math.round(todayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
-
-    // Marj = anlık_kapanmış_bakiye - zemin = (todayStartBalance + todayPnl) - (todayStartBalance - todayLimitAmount) = todayLimitAmount + todayPnl
-    // Math.min(limit, ...) sınırlaması YOKTUR: gün içi kâr marjı genişletir!
-    var todayRemainingMargin = Math.max(0, Math.round((todayLimitAmount + todayPnl) * 100) / 100);
-    var todayDailyLossViolated = todayPnl < -todayLimitAmount - 0.0001;
 
     // 8. Consistency Rule Check
-    // Formula: en_iyi_gün_kâr / (pozitif günlerin kâr toplamı)
+    // Formula:
+    //   - basis === 'positive_days' (default, e.g. FTMO 1-Step): en_iyi_gün_kâr / (pozitif günlerin kâr toplamı)
+    //   - basis === 'net_profit' (e.g. Topstep, Apex, Alpha Capital): en_iyi_gün_kâr / net_toplam_kâr
     // CRITICAL SPEC: Exceeding ratio is NOT a failure!
     var consistencyRuleExceeded = false;
+    var consistencyBasis = (consistencyRule && consistencyRule.basis === 'net_profit') ? 'net_profit' : 'positive_days';
     var bestDayProfit = 0;
     var positiveDaysProfitSum = 0;
     var bestDayProfitPct = 0;
@@ -488,13 +547,14 @@
         }
       }
 
-      if (positiveDaysProfitSum > 0) {
-        bestDayProfitPct = Math.round((bestDayProfit / positiveDaysProfitSum) * 10000) / 100;
+      var consDenominator = consistencyBasis === 'net_profit' ? totalPnl : positiveDaysProfitSum;
+      if (consDenominator > 0 && bestDayProfit > 0) {
+        bestDayProfitPct = Math.round((bestDayProfit / consDenominator) * 10000) / 100;
         if (bestDayProfitPct > maxAllowedPct + 0.0001) {
           consistencyRuleExceeded = true;
           var limitFraction = maxAllowedPct / 100;
           if (limitFraction > 0) {
-            requiredAdditionalProfit = Math.round(((bestDayProfit / limitFraction) - positiveDaysProfitSum) * 100) / 100;
+            requiredAdditionalProfit = Math.round(((bestDayProfit / limitFraction) - consDenominator) * 100) / 100;
             if (requiredAdditionalProfit < 0) requiredAdditionalProfit = 0;
           }
         }
@@ -503,7 +563,7 @@
 
     // 9. Fail Reasons & Warnings
     var failReasons = [];
-    if (closedDailyBreach || todayDailyLossViolated) {
+    if (dailyLossAction !== 'pause' && (closedDailyBreach || todayDailyLossViolated)) {
       failReasons.push('DAILY_LOSS_EXCEEDED');
     }
     if (closedBalanceBreach) {
@@ -512,13 +572,16 @@
     if (maxTradingDaysExceeded) {
       failReasons.push('MAX_TRADING_DAYS_EXCEEDED');
     }
+    if (maxCalendarDaysExceeded) {
+      failReasons.push('MAX_CALENDAR_DAYS_EXCEEDED');
+    }
 
-    var hasEquityBasedDailyLoss = (
-      rules.daily_loss_type === 'equity_based' ||
+    var hasEquityBasedDailyLoss = Boolean(
+      (hasDailyLimit && rules.daily_loss_type === 'equity_based') ||
       (rules.estimated_rules && rules.estimated_rules.includes('daily_loss'))
     );
-    var hasEquityBasedMaxLoss = (
-      rules.max_loss_type === 'trailing_equity' ||
+    var hasEquityBasedMaxLoss = Boolean(
+      isIntradayTrailing ||
       (rules.estimated_rules && rules.estimated_rules.includes('max_loss'))
     );
 
@@ -533,6 +596,9 @@
     }
     if (intradayOrderUnknown) {
       warnings.push('INTRADAY_ORDER_UNKNOWN');
+    }
+    if (softDailyPause) {
+      warnings.push('DAILY_PAUSE_TRIGGERED');
     }
     if (consistencyRule.enabled && consistencyRuleExceeded) {
       warnings.push('CONSISTENCY_NOT_MET');
@@ -564,7 +630,8 @@
 
     var distanceToStop = Math.round((currentBalance - stopLevel) * 100) / 100;
     var distanceToStopPct = Math.round((distanceToStop / startingBalance) * 10000) / 100;
-    var currentDrawdownAmount = Math.max(0, Math.round((peakEodBalance - currentBalance) * 100) / 100);
+    var effectivePeak = isIntradayTrailing ? Math.max(peakEodBalance, peakIntradayBalance) : peakEodBalance;
+    var currentDrawdownAmount = Math.max(0, Math.round((effectivePeak - currentBalance) * 100) / 100);
 
     return {
       account: {
@@ -588,11 +655,13 @@
       daily_loss: {
         limit_pct: dailyLossLimitPct,
         amount_base: dailyLossAmountBase,
+        action: dailyLossAction,
         limit_amount: todayLimitAmount,
         today_pnl: todayPnl,
         remaining_margin: todayRemainingMargin,
-        is_violated: closedDailyBreach || todayDailyLossViolated,
-        today_violated: todayDailyLossViolated,
+        is_violated: (dailyLossAction !== 'pause') && (closedDailyBreach || todayDailyLossViolated),
+        today_violated: (dailyLossAction !== 'pause') && todayDailyLossViolated,
+        soft_breach: softDailyPause,
         worst_daily_loss: worstDailyLoss,
         worst_daily_loss_pct: Math.round(worstDailyLossPct * 100) / 100,
         worst_daily_loss_day: worstDailyLossDay
@@ -611,13 +680,19 @@
       },
       trading_days: {
         count: tradingDaysCount,
+        total_active_days: dailyHistory.length,
         min_required: minTradingDays,
+        min_day_profit_pct: minDayProfitPct,
+        min_day_profit_amount: minDayProfitAmount,
         remaining: tradingDaysRemaining,
         is_reached: minTradingDaysReached,
-        max_allowed: maxTradingDays
+        max_allowed: maxTradingDays,
+        max_calendar_days: maxCalendarDays,
+        calendar_days_elapsed: calendarDaysElapsed
       },
       consistency: {
         enabled: Boolean(consistencyRule.enabled),
+        basis: consistencyBasis,
         max_allowed_pct: consistencyRule.max_single_day_profit_pct,
         best_day_profit: bestDayProfit,
         positive_days_profit_sum: positiveDaysProfitSum,

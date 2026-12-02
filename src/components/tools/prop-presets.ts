@@ -10,20 +10,21 @@ export interface PropPhase {
   phase_index: number;
   phase_name: string;
   profit_target_pct: number | null;
-  daily_loss_limit_pct: number;
+  daily_loss_limit_pct: number | null;
   daily_loss_amount_base?: string;
   max_loss_limit_pct: number;
   max_loss_type?: string;
   max_loss_trail_lock?: string;
   min_trading_days?: number | null;
   max_trading_days?: number | null;
-  consistency_rule?: { enabled: boolean; max_single_day_profit_pct: number | null };
+  consistency_rule?: { enabled: boolean; max_single_day_profit_pct: number | null; basis?: string };
 }
 
 export interface PropTemplate {
   key: string;
   name: string;
   firm: string;
+  category?: 'forex' | 'futures' | 'custom';
   last_verified?: string;
   reset_tz?: string | null;
   starting_balances?: number[];

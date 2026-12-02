@@ -492,6 +492,9 @@
             "static": "static",
             "trail": "trailing EOD",
             "trail_lock": "trailing EOD, locks at start",
+            "trail_intraday": "trailing intraday",
+            "trail_intraday_lock": "trailing intraday, locks at start",
+            "none": "None",
             "server_time": "platform server time"
           },
           "pct": {
@@ -655,6 +658,7 @@
           "max_type": "Max loss type",
           "static": "Static",
           "trailing": "Trailing (end of day)",
+          "trailing_intraday": "Trailing (intraday)",
           "lock": "Trailing stop stops rising at",
           "lock_none": "Never (keeps trailing)",
           "lock_start": "The starting balance",
@@ -808,7 +812,7 @@
           "lead": "Wawe Journal’s prop firm tracker checks your trades against your firm’s rule set: daily loss, max drawdown, profit target and trading days. You see how much room is left before a bad day ends the challenge.",
           "cta_track": "Track a challenge free",
           "cta_plans": "See plans",
-          "presets_title": "Ready presets for FTMO, FundedNext and FundingPips <span class=\"dim\">and a custom template for any other firm.</span>",
+          "presets_title": "33 ready presets across 17 Forex &amp; Futures firms <span class=\"dim\">and a custom template for any other firm.</span>",
           "custom_chip": "Custom rules for any firm",
           "note": "Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.",
           "rules_title": "Every rule that can fail a challenge, <span class=\"dim\">tracked.</span>",
@@ -858,7 +862,7 @@
           "faq": {
             "0": {
               "q": "Which prop firms are supported?",
-              "a": "Wawe Journal ships ready rule presets for FTMO (1-Step and 2-Step), FundedNext (Stellar 1-Step, 2-Step and Lite) and FundingPips (2-Step Standard and Pro). For any other firm, such as The5ers, Topstep, E8 Markets, Apex Trader Funding or Alpha Capital, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself."
+              "a": "Wawe Journal ships 33 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself."
             },
             "1": {
               "q": "Are the rule presets always up to date?",
@@ -2174,6 +2178,9 @@
             "static": "statik",
             "trail": "gün sonu trailing",
             "trail_lock": "gün sonu trailing, başlangıçta kilitlenir",
+            "trail_intraday": "gün içi trailing",
+            "trail_intraday_lock": "gün içi trailing, başlangıçta kilitlenir",
+            "none": "Yok",
             "server_time": "platform sunucu saati"
           },
           "pct": {
@@ -2337,6 +2344,7 @@
           "max_type": "Maksimum kayıp türü",
           "static": "Statik",
           "trailing": "Trailing (gün sonu)",
+          "trailing_intraday": "Trailing (gün içi)",
           "lock": "Trailing stop’un yükselmeyi bıraktığı seviye",
           "lock_none": "Hiçbir zaman (takip etmeye devam eder)",
           "lock_start": "Başlangıç bakiyesi",
@@ -2490,7 +2498,7 @@
           "lead": "Wawe Journal’ın prop firma takibi, işlemlerini firmanın kural setine göre kontrol eder: günlük kayıp limiti, maksimum düşüş, kâr hedefi ve işlem günleri. Kötü bir gün challenge’ı bitirmeden önce ne kadar payının kaldığını görürsün.",
           "cta_track": "Challenge’ı ücretsiz takip et",
           "cta_plans": "Planları gör",
-          "presets_title": "FTMO, FundedNext ve FundingPips için hazır ön ayarlar <span class=\"dim\">ve diğer tüm firmalar için özel şablon.</span>",
+          "presets_title": "17 Forex ve Futures firmasında 33 hazır ön ayar <span class=\"dim\">ve diğer tüm firmalar için özel şablon.</span>",
           "custom_chip": "Her firma için özel kurallar",
           "note": "Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.",
           "rules_title": "Bir challenge’ı bozabilecek her kural, <span class=\"dim\">takipte.</span>",
@@ -2540,7 +2548,7 @@
           "faq": {
             "0": {
               "q": "Hangi prop firmalar destekleniyor?",
-              "a": "Wawe Journal; FTMO (1-Step ve 2-Step), FundedNext (Stellar 1-Step, 2-Step ve Lite) ve FundingPips (2-Step Standard ve Pro) için hazır kural ön ayarları sunar. The5ers, Topstep, E8 Markets, Apex Trader Funding veya Alpha Capital gibi diğer firmalar için özel şablonla başla ve günlük kayıp, düşüş, hedef ve sıfırlanma saat dilimini kendin gir."
+              "a": "Wawe Journal; FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader ve Tradeify dahil 17 Forex/CFD ve Futures firması için 33 hazır kural ön ayarı sunar. Diğer herhangi bir firma için özel şablonla başlayıp günlük kayıp, düşüş, hedef ve sıfırlanma saat dilimini kendin girebilirsin."
             },
             "1": {
               "q": "Kural ön ayarları her zaman güncel mi?",
@@ -3851,6 +3859,9 @@
             "static": "statisch",
             "trail": "Trailing (Tagesende)",
             "trail_lock": "Trailing (Tagesende), Lock beim Start",
+            "trail_intraday": "Trailing (intraday)",
+            "trail_intraday_lock": "Trailing (intraday), Lock beim Start",
+            "none": "Keins",
             "server_time": "Serverzeit der Plattform"
           },
           "pct": {
@@ -4014,6 +4025,7 @@
           "max_type": "Art des Maximalverlusts",
           "static": "Statisch",
           "trailing": "Trailing (Tagesende)",
+          "trailing_intraday": "Trailing (intraday)",
           "lock": "Trailing-Stop steigt nicht mehr ab",
           "lock_none": "Nie (trailt weiter)",
           "lock_start": "Startkontostand",
@@ -4167,7 +4179,7 @@
           "lead": "Der Prop-Firm-Tracker von Wawe Journal prüft deine Trades gegen das Regelwerk deiner Firma: Tagesverlustlimit, maximaler Drawdown, Gewinnziel und Handelstage. Du siehst, wie viel Spielraum dir bleibt, bevor ein schlechter Tag die Challenge beendet.",
           "cta_track": "Challenge kostenlos tracken",
           "cta_plans": "Pläne ansehen",
-          "presets_title": "Fertige Presets für FTMO, FundedNext und FundingPips <span class=\"dim\">und eine eigene Vorlage für jede andere Firma.</span>",
+          "presets_title": "33 fertige Presets für 17 Forex- &amp; Futures-Firms <span class=\"dim\">und eine eigene Vorlage für jede andere Firma.</span>",
           "custom_chip": "Eigene Regeln für jede Firma",
           "note": "Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt.",
           "rules_title": "Jede Regel, die eine Challenge scheitern lassen kann, <span class=\"dim\">im Blick.</span>",
@@ -4217,7 +4229,7 @@
           "faq": {
             "0": {
               "q": "Welche Prop-Firms werden unterstützt?",
-              "a": "Wawe Journal bringt fertige Regel-Presets für FTMO (1-Step und 2-Step), FundedNext (Stellar 1-Step, 2-Step und Lite) und FundingPips (2-Step Standard und Pro) mit. Für jede andere Firma, etwa The5ers, Topstep, E8 Markets, Apex Trader Funding oder Alpha Capital, startest du mit der eigenen Vorlage und gibst Tagesverlust, Drawdown, Ziel und Reset-Zeitzone selbst ein."
+              "a": "Wawe Journal bietet 33 fertige Regel-Presets für 17 Forex/CFD- und Futures-Prop-Firms – darunter FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader und Tradeify. Für jede andere Firma startest du mit der eigenen Vorlage und gibst Tagesverlust, Drawdown, Ziel und Reset-Zeitzone selbst ein."
             },
             "1": {
               "q": "Sind die Regel-Presets immer aktuell?",

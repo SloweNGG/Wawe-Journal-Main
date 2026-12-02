@@ -55,15 +55,21 @@
     closed.forEach(function (t) { var d = String(t.trade_date).slice(0, 10); perDay[d] = (perDay[d] || 0) + 1; });
     var dayCounts = Object.keys(perDay).map(function (k) { return perDay[k]; });
 
-    var dailyPct = num(rules.daily_loss_limit_pct, 5), maxPct = num(rules.max_loss_limit_pct, 10);
+    var rawDailyPct = rules.daily_loss_limit_pct;
+    var hasDaily = !(rawDailyPct === null || rawDailyPct === '' || rules.daily_loss_action === 'pause');
+    var dailyPct = hasDaily ? num(rawDailyPct, 5) : null;
+    if (hasDaily && !(dailyPct > 0)) hasDaily = false;
+    var maxPct = num(rules.max_loss_limit_pct, 10);
     var dailyBase = rules.daily_loss_amount_base || 'initial_balance';
     var maxType = rules.max_loss_type || 'static';
     var trailing = maxType === 'eod_trailing' || maxType === 'trailing_eod';
+    var intradayTrailing = maxType === 'trailing_equity' || maxType === 'intraday_trailing';
     var trailLock = rules.max_loss_trail_lock || rules.trail_lock || 'none';
     var target = status.profit_target && status.profit_target.target_amount != null ? status.profit_target.target_amount : null;
     var minDays = status.trading_days && status.trading_days.min_required != null ? status.trading_days.min_required : 0;
     var maxDays = status.trading_days && status.trading_days.max_allowed != null ? status.trading_days.max_allowed : null;
     var cons = status.consistency && status.consistency.enabled ? Number(status.consistency.max_allowed_pct) : null;
+    var consBasis = (status.consistency && status.consistency.basis === 'net_profit') ? 'net_profit' : 'positive_days';
 
     // where the challenge stands now
     var history = status.daily_history || [];
@@ -73,24 +79,41 @@
     var stop0 = status.max_loss && status.max_loss.hard_stop_level != null ? status.max_loss.hard_stop_level : start * (1 - maxPct / 100);
     var horizon = maxDays != null ? Math.max(0, maxDays - days0) : HORIZON_DAYS;
     var trailDist = start * (maxPct / 100);
+    if (intradayTrailing && status.max_loss && isFinite(Number(status.max_loss.current_drawdown))) {
+      var impliedPeak = bal0 + Number(status.max_loss.current_drawdown);
+      if (impliedPeak > peak0) peak0 = impliedPeak;
+    }
+
+    function consMet(balNow, bestDay, posSum) {
+      if (cons === null) return true;
+      var denom = consBasis === 'net_profit' ? (balNow - start) : posSum;
+      if (!(denom > 0) || !(bestDay > 0)) return true;
+      return bestDay / denom * 100 <= cons + 0.0001;
+    }
 
     function one(rand, scale) {
       var bal = bal0, peak = peak0, stop = stop0, days = days0, best = best0, pos = posSum0;
       for (var d = 0; d < horizon; d++) {
-        var reached = target !== null && bal - start >= target - 0.0001 && (cons === null || pos <= 0 || best / pos * 100 <= cons + 0.0001);
+        var reached = target !== null && bal - start >= target - 0.0001 && consMet(bal, best, pos);
         if (reached) return { r: 'pass', days: d };   // the remaining minimum days are placed with minimal trades
         var n = dayCounts[Math.floor(rand() * dayCounts.length)];
-        var dayStart = bal, dayLimit = (dailyBase === 'day_start_balance' ? dayStart : start) * (dailyPct / 100), dayPnl = 0;
+        var dayStart = bal, dayLimit = hasDaily ? (dailyBase === 'day_start_balance' ? dayStart : start) * (dailyPct / 100) : Infinity, dayPnl = 0;
         for (var i = 0; i < n; i++) {
           var p = returns[Math.floor(rand() * returns.length)] * start * scale;
           dayPnl += p; bal += p;
-          if (dayPnl < -dayLimit - 0.0001) return { r: 'fail', why: 'daily', days: d + 1 };
+          if (intradayTrailing) {
+            if (bal > peak) peak = bal;
+            var icand = peak - trailDist;
+            if (trailLock === 'at_starting_balance' && icand > start) icand = start;
+            if (icand > stop) stop = icand;
+          }
+          if (hasDaily && dayPnl < -dayLimit - 0.0001) return { r: 'fail', why: 'daily', days: d + 1 };
           if (bal < stop - 0.0001) return { r: 'fail', why: 'max', days: d + 1 };
         }
         days++;
         if (dayPnl > 0) { pos += dayPnl; if (dayPnl > best) best = dayPnl; }
         if (bal > peak) peak = bal;
-        if (trailing) {
+        if (trailing || intradayTrailing) {
           var cand = peak - trailDist;
           if (trailLock === 'at_starting_balance' && cand > start) cand = start;
           if (cand > stop) stop = cand;
@@ -98,7 +121,7 @@
         }
         if (maxDays !== null && days > maxDays) return { r: 'fail', why: 'time', days: d + 1 };
       }
-      var done = target !== null && bal - start >= target - 0.0001 && (cons === null || pos <= 0 || best / pos * 100 <= cons + 0.0001);
+      var done = target !== null && bal - start >= target - 0.0001 && consMet(bal, best, pos);
       return done ? { r: 'pass', days: horizon } : { r: 'open' };
     }
 
