@@ -15,7 +15,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 const faq = [
   {
     q: 'What columns does my file need?',
-    a: 'At minimum: symbol, direction (buy/sell or long/short), size, entry price and exit price, with the column names on the first row. Add the close date and a P&L column for the best results. Commission, swap, stop loss, take profit, open time, a ticket number and notes are picked up when present.',
+    a: 'At minimum: symbol, direction (buy/sell or long/short), size, entry price, exit price and a date (Close Time, Date or Open Time), with the column names on the first row. Add a P&L column for the best results. Commission, swap, stop loss, take profit, a ticket number and notes are picked up when present.',
   },
   {
     q: 'Do my column names have to match exactly?',
@@ -74,9 +74,9 @@ const schema = [
 
     <section class="fp-sec reveal">
       <h2>A layout that always works</h2>
-      <p class="lead">If you are building the file yourself, use these column names on the first row. Only the first five are required.</p>
+      <p class="lead">If you are building the file yourself, use these column names on the first row. Only the first six are required.</p>
       <div class="fp-chips"><span>Symbol</span><span>Side</span><span>Quantity</span><span>Entry Price</span><span>Exit Price</span><span>Close Time</span><span>Open Time</span><span>Profit</span><span>Commission</span><span>Swap</span><span>Stop Loss</span><span>Take Profit</span><span>Notes</span></div>
-      <p class="fp-note">Side accepts Buy/Sell or Long/Short. Prefer to paste? The Bulk Paste tab takes one trade per line as symbol, direction, lot, entry, exit, date, notes.</p>
+      <p class="fp-note">Want this layout ready-made? Our free <a href="/trading-journal-template">trading journal template</a> uses these columns and imports as it is. Side accepts Buy/Sell or Long/Short. Prefer to paste? The Bulk Paste tab takes one trade per line as symbol, direction, lot, entry, exit, date, notes.</p>
     </section>
 
     <section class="fp-sec reveal">
@@ -93,7 +93,7 @@ const schema = [
       <h2>Good to know <span class="dim">before you import.</span></h2>
       <div class="fp-grid">
         <div class="fp-item"><h3>Title rows are fine</h3><p>Column names work best on the first row, but title or account summary rows above them are skipped as long as the headers include a symbol and an entry price. From Excel files the first sheet is read; from HTML files, the largest table.</p></div>
-        <div class="fp-item"><h3>Rows that are skipped</h3><p>A row without a symbol, size, entry or exit price is skipped and listed. If a date cannot be read, that trade gets today’s date and you are warned.</p></div>
+        <div class="fp-item"><h3>Rows that are skipped</h3><p>A row without a symbol, size, entry price, exit price or a readable date is skipped and listed, so no trade lands on the wrong day.</p></div>
         <div class="fp-item"><h3>Times and time zones</h3><p>Choose under Settings whether the times in your files are in your own time zone, UTC or a fixed offset.</p></div>
       </div>
     </section>

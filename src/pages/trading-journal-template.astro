@@ -1,0 +1,177 @@
+---
+// Ücretsiz trading journal şablonu (Excel / Google Sheets) indirme sayfası. Dosya: public/downloads/wawe-trading-journal-template.xlsx,
+// scripts/make-journal-template.py ile üretilir. Sayfadaki sütun / istatistik listesi o script'le aynı tutulmalı.
+// Amaç: "trading journal template" aramaları ve doğal backlink; dosyanın ilk sayfası Wawe Journal importuna doğrudan girer.
+import PageLayout from '../layouts/PageLayout.astro';
+
+const FILE = '/downloads/wawe-trading-journal-template.xlsx';
+
+const columns = [
+  ['Close Time', 'When the trade closed', true],
+  ['Symbol', 'EURUSD, XAUUSD, BTCUSDT, NAS100…', true],
+  ['Side', 'Buy or Sell (Long / Short also work)', true],
+  ['Quantity', 'Lots for forex, gold and indices; units or contracts otherwise', true],
+  ['Entry Price', 'Your fill price', true],
+  ['Exit Price', 'Your closing price', true],
+  ['Stop Loss', 'Your initial stop, used for the R multiple', false],
+  ['Take Profit', 'Your initial target', false],
+  ['Profit', 'P&L in account currency, as your broker shows it, before fees', false],
+  ['Commission', 'Fees for the trade; positive or negative both work', false],
+  ['Setup', 'Your setup name, used for the per-setup table', false],
+  ['Notes', 'Why you took it and what you would do differently', false],
+] as const;
+
+const stats = [
+  ['Win rate', 'Wins ÷ trades', '/glossary/win-rate'],
+  ['Profit factor', 'Gross profit ÷ gross loss', '/glossary/profit-factor'],
+  ['Expectancy', 'Net P&L ÷ trades: what an average trade makes', '/glossary/expectancy'],
+  ['Payoff ratio', 'Average win ÷ average loss', '/glossary/payoff-ratio'],
+  ['Max drawdown', 'Deepest fall from a running equity peak', '/glossary/max-drawdown'],
+  ['Average R multiple', '(Exit − Entry) ÷ (Entry − Stop), averaged', '/glossary/r-multiple'],
+] as const;
+
+const faq = [
+  {
+    q: 'Is the trading journal template really free?',
+    a: 'Yes. Download it, use it and share it. There is no sign-up and no email gate. It is a plain .xlsx file with no macros.',
+  },
+  {
+    q: 'Does it work in Google Sheets?',
+    a: 'Yes. Upload the file to Google Drive and open it with Google Sheets, or use File, Import, Upload in an empty sheet. The formulas use standard functions such as COUNTIF, SUMIF and AVERAGEIF, so they also work in LibreOffice and Apple Numbers.',
+  },
+  {
+    q: 'What does the Stats sheet calculate?',
+    a: 'Trades, wins, losses, win rate, net P&L, gross profit and loss, profit factor, average win and loss, payoff ratio, expectancy per trade, max drawdown, average R multiple, best and worst trade, and a table of trades, win rate, net P&L and average R for each setup you name.',
+  },
+  {
+    q: 'Can I move my spreadsheet into Wawe Journal later?',
+    a: 'Yes. The Trades sheet uses the same column names as the Wawe Journal importer. Sign up free, open Add Trade, switch to CSV Import and drop the file in. The importer reads the first sheet and shows every trade in a preview before anything is saved.',
+  },
+  {
+    q: 'Why is commission subtracted from profit?',
+    a: 'Most brokers report trade P&L and fees separately. Net P&L, the number every stat in the template uses, is Profit minus Commission, so a strategy that only works before fees does not look profitable.',
+  },
+  {
+    q: 'How many trades does it hold?',
+    a: 'It has room for 1,000 trades. To go further, copy the last row of formulas on the Calc sheet down and widen the ranges on the Stats sheet, or move to a journal app that has no limit.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/trading-journal-template#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Free Trading Journal Template (Excel, Sheets) | Wawe Journal"
+  description="Free trading journal template for Excel and Google Sheets. Log your trades and get win rate, profit factor, expectancy, drawdown and R multiples by formula."
+  crumb="Trading journal template"
+  schema={schema}
+>
+  <Fragment slot="head">
+    <style is:global>
+      .tj-sheets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+      .tj-sheet{padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+      .tj-sheet b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+      .tj-sheet h3{margin:8px 0 6px;font-size:18px;color:var(--ink)}
+      .tj-sheet p{margin:0;font-size:14px;color:var(--muted)}
+      .tj-meta{margin-top:14px;font-size:13px;color:var(--faint)}
+      @media (max-width:760px){.tj-sheets{grid-template-columns:1fr}}
+    </style>
+  </Fragment>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools">Tools</a><span aria-hidden="true">/</span><span>Trading journal template</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Free trading journal template for Excel and Google Sheets</h1>
+      <p class="page-lead anim" style="--d:.2s">Log one row per trade and the template does the maths: win rate, profit factor, expectancy, max drawdown, R multiples and results per setup. No sign-up, no macros.</p>
+      <div class="hero-actions anim" style="--d:.25s">
+        <a href={FILE} download class="btn btn-accent btn-lg">Download the template (.xlsx)</a>
+        <a href="#google-sheets" class="btn btn-line btn-lg">Use it in Google Sheets</a>
+      </div>
+      <p class="tj-meta anim" style="--d:.3s">Excel .xlsx · 115 KB · works in Excel, Google Sheets, LibreOffice and Numbers</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>What is inside</h2>
+      <div class="tj-sheets">
+        <div class="tj-sheet"><b>Sheet 1</b><h3>Trades</h3><p>Twelve columns, one row per closed trade, with a Buy / Sell picker and green and red P&amp;L. Five sample rows show the format.</p></div>
+        <div class="tj-sheet"><b>Sheet 2</b><h3>Stats</h3><p>Fourteen numbers that update as you type, plus a table that compares your setups by trades, win rate, net P&amp;L and average R.</p></div>
+        <div class="tj-sheet"><b>Sheet 3</b><h3>Read me</h3><p>How to fill it in, how to open it in Google Sheets and how to move it into a journal app when you outgrow it.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>The columns</h2>
+      <p class="lead">The first six are required. Fill in Stop Loss to get R multiples, and Setup to see which setups actually pay.</p>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th>Column</th><th>What to enter</th><th>Required</th></tr></thead>
+          <tbody>
+            {columns.map(([name, what, req]) => (
+              <tr><td>{name}</td><td>{what}</td><td class={req ? 'yes' : ''}>{req ? 'Yes' : 'Optional'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note">Not sure what a trade should record beyond these columns? Read <a href="/blog/how-to-keep-a-trading-journal">how to keep a trading journal</a>.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>The stats it calculates</h2>
+      <p class="lead">Every stat uses net P&amp;L, which is Profit minus Commission, so fees are never hidden.</p>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th>Stat</th><th>Formula</th></tr></thead>
+          <tbody>
+            {stats.map(([name, formula, href]) => (
+              <tr><td><a href={href}>{name}</a></td><td>{formula}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note">Also on the Stats sheet: trades, wins, losses, net P&amp;L, gross profit and loss, average win and loss, best and worst trade.</p>
+    </section>
+
+    <section class="fp-sec reveal" id="google-sheets">
+      <h2>Using it in Google Sheets</h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Download</h3><p>Save the .xlsx file with the button above.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Upload</h3><p>Drop it into Google Drive, right-click it and choose Open with, Google Sheets. Or open an empty sheet and use File, Import, Upload.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Start logging</h3><p>Delete the five sample rows on the Trades sheet and add your own. The Stats sheet updates by itself.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>When a spreadsheet stops being enough</h2>
+      <p class="lead">A spreadsheet is a good way to start. Its limits show when you trade every day: typing fills by hand, formulas that break and no way to ask why last month went wrong.</p>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Bring the same file with you</h3><p>The Trades sheet uses the column names the <a href="/integrations/csv-excel">Wawe Journal importer</a> reads. Drop the file in and every trade comes across, with duplicates skipped.</p></div>
+        <div class="fp-item"><h3>Stop typing trades</h3><p>Sync <a href="/ctrader-trading-journal">cTrader</a> automatically or import statements from <a href="/integrations">MetaTrader, TradingView, Binance, Bybit and others</a>.</p></div>
+        <div class="fp-item"><h3>Ask instead of building pivots</h3><p>The <a href="/ai-trading-coach">AI coach</a> answers questions like “which session loses me money?” from your own trades.</p></div>
+        <div class="fp-item"><h3>Prop firm rules, checked</h3><p>The <a href="/prop-firm-tracker">prop firm tracker</a> watches daily loss, drawdown and profit target on every trade.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Template questions</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <p class="fp-note">A record-keeping tool, not investment advice. Trading involves risk. More free tools: <a href="/tools">trading calculators</a>.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Rather not maintain a spreadsheet?</h2>
+      <p>Wawe Journal is free to start: import your trades and get the same stats and more, without a single formula.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Start for free</a>
+    </section>
+  </div>
+</PageLayout>

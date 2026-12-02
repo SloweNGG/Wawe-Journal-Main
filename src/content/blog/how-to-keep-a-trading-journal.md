@@ -44,7 +44,7 @@ You do not need more than this. A journal with 25 columns gets abandoned; one wi
 
 ## A trading journal template you can copy
 
-If you start in a spreadsheet, use these columns in this order:
+Want it ready-made? Download our free [trading journal template for Excel and Google Sheets](/trading-journal-template): it calculates win rate, profit factor, expectancy, drawdown and R for you. If you would rather build your own, use these columns in this order:
 
 ```
 Date | Session | Symbol | Long/Short | Setup | Entry | Stop | Target | Size | Risk % |
