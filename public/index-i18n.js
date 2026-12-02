@@ -466,12 +466,14 @@
         "aff": {
           "crumb": "Affiliate program",
           "h1": "Earn with every trader you bring.",
-          "lead": "Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.",
+          "lead": "Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a commission on every new subscriber, paid in BTC or LTC.",
           "apply": "Apply as a partner",
           "how_link": "How it works",
           "stat": {
-            "monthly": "per new monthly subscriber",
-            "yearly": "per new yearly subscriber",
+            "rate_v": "Custom",
+            "rate": "commission rate, agreed with you",
+            "disc_v": "Your code",
+            "disc": "discount for your audience",
             "payout": "minimum payout, BTC or LTC",
             "review_v": "24–48 h",
             "review": "application review"
@@ -488,11 +490,11 @@
             },
             "2": {
               "t": "Withdraw in crypto",
-              "d": "Every new subscriber adds a fixed commission to your balance. From $20, request a payout in BTC or LTC."
+              "d": "Every new subscriber adds your commission to your balance. From $20, request a payout in BTC or LTC."
             }
           },
           "comm_h": "Commission per plan",
-          "comm_lead": "Standard rates. You earn once per new subscriber, on their first purchase with your code.",
+          "comm_lead": "Rates are agreed with each partner, based on your audience and how you plan to promote Wawe Journal. You earn once per new subscriber, on their first purchase with your code.",
           "th": {
             "plan": "Plan",
             "price": "List price",
@@ -504,9 +506,11 @@
             "yearly": "Pro yearly",
             "per_month": "/ month",
             "per_year": "/ year",
-            "discount": "Discount on the first payment"
+            "discount": "Discount on the first payment",
+            "earn_v": "Agreed with you"
           },
-          "comm_note": "One yearly subscriber reaches the $20 payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.",
+          "comm_contact": "Want to talk about your rate? Email <a href=\"mailto:support@wawejournal.com?subject=Partner%20commission\">support@wawejournal.com</a> and tell us about your audience.",
+          "comm_note": "Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.",
           "who_h": "Who it is for",
           "who_lead": "Anyone with a trading audience that would benefit from journaling their trades. The application asks for your Instagram profile and your audience size, from 1K followers.",
           "fits": {
@@ -532,7 +536,7 @@
             },
             "1": {
               "q": "How much do I earn?",
-              "a": "Standard rates are $2.40 for every new monthly subscriber and $20 for every new yearly subscriber who uses your code. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission."
+              "a": "Commission rates are agreed with each partner, based on your audience and how you plan to promote Wawe Journal. Email support@wawejournal.com to talk about your rate. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission."
             },
             "2": {
               "q": "What does my audience get?",
@@ -1479,12 +1483,14 @@
         "aff": {
           "crumb": "Ortaklık programı",
           "h1": "Getirdiğin her trader ile kazan.",
-          "lead": "Kitlene Wawe Journal Pro için kendi indirim kodunu ver. Onlar ilk ödemelerinde tasarruf eder, sen de her yeni abone için sabit bir komisyon kazanırsın; ödeme BTC veya LTC ile yapılır.",
+          "lead": "Kitlene Wawe Journal Pro için kendi indirim kodunu ver. Onlar ilk ödemelerinde tasarruf eder, sen de her yeni abone için komisyon kazanırsın; ödeme BTC veya LTC ile yapılır.",
           "apply": "Partner olarak başvur",
           "how_link": "Nasıl çalışır",
           "stat": {
-            "monthly": "yeni aylık abone başına",
-            "yearly": "yeni yıllık abone başına",
+            "rate_v": "Özel",
+            "rate": "seninle belirlenen komisyon oranı",
+            "disc_v": "Kendi kodun",
+            "disc": "kitlene özel indirim",
             "payout": "minimum çekim, BTC veya LTC",
             "review_v": "24–48 sa",
             "review": "başvuru incelemesi"
@@ -1501,11 +1507,11 @@
             },
             "2": {
               "t": "Kripto ile çek",
-              "d": "Her yeni abone bakiyene sabit bir komisyon ekler. $20'dan itibaren BTC veya LTC ile çekim talep edebilirsin."
+              "d": "Her yeni abone bakiyene komisyonunu ekler. $20'dan itibaren BTC veya LTC ile çekim talep edebilirsin."
             }
           },
           "comm_h": "Plana göre komisyon",
-          "comm_lead": "Standart oranlar. Her yeni abone için bir kez, kodunla yaptığı ilk satın alma üzerinden kazanırsın.",
+          "comm_lead": "Oranlar her partnerle ayrı belirlenir; kitlene ve Wawe Journal'ı nasıl tanıtacağına göre değişir. Her yeni abone için bir kez, kodunla yaptığı ilk satın alma üzerinden kazanırsın.",
           "th": {
             "plan": "Plan",
             "price": "Liste fiyatı",
@@ -1517,9 +1523,11 @@
             "yearly": "Pro yıllık",
             "per_month": "/ ay",
             "per_year": "/ yıl",
-            "discount": "İlk ödemede indirim"
+            "discount": "İlk ödemede indirim",
+            "earn_v": "Seninle belirlenir"
           },
-          "comm_note": "Tek bir yıllık abone $20 minimum çekim tutarına ulaştırır. Yenilemelerden komisyon kazanılmaz. Bakiyen, kodların ve çekim taleplerin uygulamadaki Kazançlarım sayfasında.",
+          "comm_contact": "Oranını konuşmak ister misin? <a href=\"mailto:support@wawejournal.com?subject=Partner%20commission\">support@wawejournal.com</a> adresine yaz, bize kitleni anlat.",
+          "comm_note": "Yenilemelerden komisyon kazanılmaz. Bakiyen, kodların ve çekim taleplerin uygulamadaki Kazançlarım sayfasında.",
           "who_h": "Kimler için",
           "who_lead": "İşlemlerini günlüğe kaydetmekten fayda görecek bir trading kitlesi olan herkes için. Başvuruda Instagram profilin ve kitle büyüklüğün sorulur; 1K takipçiden itibaren.",
           "fits": {
@@ -1545,7 +1553,7 @@
             },
             "1": {
               "q": "Ne kadar kazanırım?",
-              "a": "Standart oranlar, kodunu kullanan her yeni aylık abone için $2.40, her yeni yıllık abone için $20'dır. Komisyon abonenin ilk satın alımında bir kez kazanılır. Yenilemelerden komisyon kazanılmaz."
+              "a": "Komisyon oranı her partnerle ayrı belirlenir; kitlene ve Wawe Journal'ı nasıl tanıtacağına göre değişir. Oranını konuşmak için support@wawejournal.com adresine yaz. Komisyon abonenin ilk satın alımında bir kez kazanılır. Yenilemelerden komisyon kazanılmaz."
             },
             "2": {
               "q": "Kitlem ne kazanır?",
@@ -2487,12 +2495,14 @@
         "aff": {
           "crumb": "Partnerprogramm",
           "h1": "Verdiene mit jedem Trader, den du mitbringst.",
-          "lead": "Gib deiner Community deinen eigenen Rabattcode für Wawe Journal Pro. Sie spart bei der ersten Zahlung, du verdienst eine feste Provision für jeden neuen Abonnenten, ausgezahlt in BTC oder LTC.",
+          "lead": "Gib deiner Community deinen eigenen Rabattcode für Wawe Journal Pro. Sie spart bei der ersten Zahlung, du verdienst eine Provision für jeden neuen Abonnenten, ausgezahlt in BTC oder LTC.",
           "apply": "Als Partner bewerben",
           "how_link": "So funktioniert es",
           "stat": {
-            "monthly": "pro neuem Monatsabonnenten",
-            "yearly": "pro neuem Jahresabonnenten",
+            "rate_v": "Individuell",
+            "rate": "Provisionssatz, mit dir vereinbart",
+            "disc_v": "Dein Code",
+            "disc": "Rabatt für deine Community",
             "payout": "Mindestauszahlung, BTC oder LTC",
             "review_v": "24–48 Std.",
             "review": "Prüfung der Bewerbung"
@@ -2509,11 +2519,11 @@
             },
             "2": {
               "t": "Auszahlung in Krypto",
-              "d": "Jeder neue Abonnent erhöht dein Guthaben um eine feste Provision. Ab $20 kannst du eine Auszahlung in BTC oder LTC anfordern."
+              "d": "Jeder neue Abonnent erhöht dein Guthaben um deine Provision. Ab $20 kannst du eine Auszahlung in BTC oder LTC anfordern."
             }
           },
           "comm_h": "Provision pro Tarif",
-          "comm_lead": "Standardsätze. Du verdienst einmal pro neuem Abonnenten, bei dessen erstem Kauf mit deinem Code.",
+          "comm_lead": "Die Sätze vereinbaren wir mit jedem Partner einzeln, je nach Community und Art der Werbung. Du verdienst einmal pro neuem Abonnenten, bei dessen erstem Kauf mit deinem Code.",
           "th": {
             "plan": "Tarif",
             "price": "Listenpreis",
@@ -2525,9 +2535,11 @@
             "yearly": "Pro jährlich",
             "per_month": "/ Monat",
             "per_year": "/ Jahr",
-            "discount": "Rabatt auf die erste Zahlung"
+            "discount": "Rabatt auf die erste Zahlung",
+            "earn_v": "Mit dir vereinbart"
           },
-          "comm_note": "Ein Jahresabonnent reicht für die Mindestauszahlung von $20. Verlängerungen bringen keine Provision. Dein Guthaben, deine Codes und Auszahlungsanfragen findest du in der App unter „Meine Einnahmen“.",
+          "comm_contact": "Du möchtest über deinen Satz sprechen? Schreib an <a href=\"mailto:support@wawejournal.com?subject=Partner%20commission\">support@wawejournal.com</a> und erzähl uns von deiner Community.",
+          "comm_note": "Verlängerungen bringen keine Provision. Dein Guthaben, deine Codes und Auszahlungsanfragen findest du in der App unter „Meine Einnahmen“.",
           "who_h": "Für wen es gedacht ist",
           "who_lead": "Für alle mit einer Trading-Community, die vom Trade-Journaling profitiert. Die Bewerbung fragt nach deinem Instagram-Profil und deiner Reichweite, ab 1K Followern.",
           "fits": {
@@ -2553,7 +2565,7 @@
             },
             "1": {
               "q": "Wie viel verdiene ich?",
-              "a": "Die Standardsätze betragen $2.40 für jeden neuen Monatsabonnenten und $20 für jeden neuen Jahresabonnenten, der deinen Code nutzt. Die Provision wird einmalig beim ersten Kauf des Abonnenten verdient. Verlängerungen bringen keine Provision."
+              "a": "Den Provisionssatz vereinbaren wir mit jedem Partner einzeln, je nach Community und Art der Werbung. Schreib an support@wawejournal.com, um über deinen Satz zu sprechen. Die Provision wird einmalig beim ersten Kauf des Abonnenten verdient. Verlängerungen bringen keine Provision."
             },
             "2": {
               "q": "Was bekommt meine Community?",

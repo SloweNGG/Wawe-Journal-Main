@@ -1,15 +1,16 @@
 ---
 // Herkese açık partner (affiliate) programı sayfası. Başvuru ve kazanç takibi uygulamadaki /my-earnings'te.
-// Rakamlar şunlarla aynı tutulmalı: standart komisyon (admin varsayılanı $2.40 aylık / $20 yıllık, yalnızca ilk satın alma),
+// Komisyon tutarı bu sayfada YAZILMAZ: oran her partnerle ayrı konuşulur (support@wawejournal.com). Eski $2.40 / $20
+// rakamları yanlış olduğu için 2026-12-02'de kaldırıldı. Diğer bilgiler şunlarla aynı tutulmalı: yalnızca ilk satın alma,
 // minimum çekim $20, ödeme BTC/LTC, başvuru 24-48 saat, ret sonrası 14 gün bekleme (my-earnings), terms.astro madde 9.
 // "Başvur" düğmesi: ziyaretçi → /register?next=partner (giriş/kayıt sonrası /my-earnings#apply), oturum açık → /my-earnings#apply.
 import PageLayout from '../layouts/PageLayout.astro';
 
 const MONTHLY = 12;
 const YEARLY = 99;
-const COMMISSION_MONTHLY = '2.40';
-const COMMISSION_YEARLY = '20';
 const MIN_PAYOUT = 20;
+const MAIL = 'support@wawejournal.com';
+const MAIL_HREF = `mailto:${MAIL}?subject=Partner%20commission`;
 
 const faq = [
   {
@@ -18,7 +19,7 @@ const faq = [
   },
   {
     q: 'How much do I earn?',
-    a: `Standard rates are $${COMMISSION_MONTHLY} for every new monthly subscriber and $${COMMISSION_YEARLY} for every new yearly subscriber who uses your code. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission.`,
+    a: `Commission rates are agreed with each partner, based on your audience and how you plan to promote Wawe Journal. Email ${MAIL} to talk about your rate. Commission is earned once, on the subscriber's first purchase. Renewals do not earn commission.`,
   },
   {
     q: 'What does my audience get?',
@@ -49,14 +50,14 @@ const schema = [
 const steps = [
   { t: 'Apply in the app', d: 'Sign up for free, open My Earnings and send a short application. Every application is reviewed by hand within 24–48 hours.' },
   { t: 'Share your code', d: 'Once approved you get your own referral code. Your audience uses it at checkout and gets a discount on their first Pro payment.' },
-  { t: 'Withdraw in crypto', d: `Every new subscriber adds a fixed commission to your balance. From $${MIN_PAYOUT}, request a payout in BTC or LTC.` },
+  { t: 'Withdraw in crypto', d: `Every new subscriber adds your commission to your balance. From $${MIN_PAYOUT}, request a payout in BTC or LTC.` },
 ];
 
 const fits = ['Trading educators', 'Instagram, YouTube & TikTok creators', 'Telegram & Discord communities', 'Prop firm traders', 'Trading newsletters'];
 ---
 <PageLayout
   title="Affiliate Program: Earn With Every New Subscriber | Wawe Journal"
-  description={`Join the Wawe Journal partner program: give your audience a discount on Pro and earn $${COMMISSION_MONTHLY} per monthly or $${COMMISSION_YEARLY} per yearly subscriber, paid in BTC or LTC.`}
+  description="Join the Wawe Journal partner program: give your trading audience a discount on Pro and earn a commission on every new subscriber, paid in BTC or LTC."
   crumb="Affiliate program"
   schema={schema}
 >
@@ -77,14 +78,14 @@ const fits = ['Trading educators', 'Instagram, YouTube & TikTok creators', 'Tele
     <div class="wrap">
       <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><span data-i18n="pg.aff.crumb">Affiliate program</span></nav>
       <h1 class="anim wide" style="--d:.1s" data-i18n="pg.aff.h1">Earn with every trader you bring.</h1>
-      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.aff.lead">Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a fixed commission on every new subscriber, paid in BTC or LTC.</p>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.aff.lead">Give your audience your own discount code for Wawe Journal Pro. They save on their first payment, you earn a commission on every new subscriber, paid in BTC or LTC.</p>
       <div class="hero-actions anim" style="--d:.25s">
         <a href="/register?next=partner" class="btn btn-accent btn-lg" data-af-apply data-i18n="pg.aff.apply">Apply as a partner</a>
         <a href="#how" class="btn btn-line btn-lg" data-i18n="pg.aff.how_link">How it works</a>
       </div>
       <div class="af-stats anim" style="--d:.3s">
-        <div class="af-stat"><b>${COMMISSION_MONTHLY}</b><span data-i18n="pg.aff.stat.monthly">per new monthly subscriber</span></div>
-        <div class="af-stat"><b>${COMMISSION_YEARLY}</b><span data-i18n="pg.aff.stat.yearly">per new yearly subscriber</span></div>
+        <div class="af-stat"><b data-i18n="pg.aff.stat.rate_v">Custom</b><span data-i18n="pg.aff.stat.rate">commission rate, agreed with you</span></div>
+        <div class="af-stat"><b data-i18n="pg.aff.stat.disc_v">Your code</b><span data-i18n="pg.aff.stat.disc">discount for your audience</span></div>
         <div class="af-stat"><b>${MIN_PAYOUT}</b><span data-i18n="pg.aff.stat.payout">minimum payout, BTC or LTC</span></div>
         <div class="af-stat"><b data-i18n="pg.aff.stat.review_v">24–48 h</b><span data-i18n="pg.aff.stat.review">application review</span></div>
       </div>
@@ -103,17 +104,18 @@ const fits = ['Trading educators', 'Instagram, YouTube & TikTok creators', 'Tele
 
     <section class="fp-sec reveal">
       <h2 data-i18n="pg.aff.comm_h">Commission per plan</h2>
-      <p class="lead" data-i18n="pg.aff.comm_lead">Standard rates. You earn once per new subscriber, on their first purchase with your code.</p>
+      <p class="lead" data-i18n="pg.aff.comm_lead">Rates are agreed with each partner, based on your audience and how you plan to promote Wawe Journal. You earn once per new subscriber, on their first purchase with your code.</p>
       <div class="fp-table-wrap">
         <table class="fp-table">
           <thead><tr><th data-i18n="pg.aff.th.plan">Plan</th><th data-i18n="pg.aff.th.price">List price</th><th data-i18n="pg.aff.th.audience">Your audience</th><th data-i18n="pg.aff.th.earn">You earn</th></tr></thead>
           <tbody>
-            <tr><td data-i18n="pg.aff.row.monthly">Pro monthly</td><td>${MONTHLY} <span data-i18n="pg.aff.row.per_month">/ month</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes">${COMMISSION_MONTHLY}</td></tr>
-            <tr><td data-i18n="pg.aff.row.yearly">Pro yearly</td><td>${YEARLY} <span data-i18n="pg.aff.row.per_year">/ year</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes">${COMMISSION_YEARLY}</td></tr>
+            <tr><td data-i18n="pg.aff.row.monthly">Pro monthly</td><td>${MONTHLY} <span data-i18n="pg.aff.row.per_month">/ month</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes" data-i18n="pg.aff.row.earn_v">Agreed with you</td></tr>
+            <tr><td data-i18n="pg.aff.row.yearly">Pro yearly</td><td>${YEARLY} <span data-i18n="pg.aff.row.per_year">/ year</span></td><td data-i18n="pg.aff.row.discount">Discount on the first payment</td><td class="yes" data-i18n="pg.aff.row.earn_v">Agreed with you</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fp-note" data-i18n="pg.aff.comm_note">One yearly subscriber reaches the ${MIN_PAYOUT} payout minimum. Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.</p>
+      <p class="lead" data-i18n-html="pg.aff.comm_contact">Want to talk about your rate? Email <a href={MAIL_HREF}>{MAIL}</a> and tell us about your audience.</p>
+      <p class="fp-note" data-i18n="pg.aff.comm_note">Renewals do not earn commission. Your balance, codes and payout requests are on the My Earnings page in the app.</p>
     </section>
 
     <section class="fp-sec reveal">

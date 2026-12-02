@@ -111,11 +111,11 @@ const META = {
   '/affiliate': {
     tr: {
       title: "Ortaklık Programı: Her Yeni Abonede Kazan | Wawe Journal",
-      description: "Wawe Journal partner programına katıl: kitlene Pro için indirim sun, aylık abone başına $2.40, yıllık abone başına $20 kazan. Ödeme BTC veya LTC ile.",
+      description: "Wawe Journal partner programına katıl: kitlene Pro için indirim sun, her yeni abonede komisyon kazan. Oran seninle belirlenir, ödeme BTC veya LTC ile.",
     },
     de: {
       title: "Partnerprogramm: Verdiene an jedem neuen Abo | Wawe Journal",
-      description: "Werde Wawe Journal Partner: Gib deiner Community Rabatt auf Pro und verdiene $2.40 pro Monats- oder $20 pro Jahresabonnent, ausgezahlt in BTC oder LTC.",
+      description: "Werde Wawe Journal Partner: Gib deiner Community Rabatt auf Pro und verdiene an jedem neuen Abo. Satz individuell vereinbart, Auszahlung in BTC oder LTC.",
     },
   },
 };
