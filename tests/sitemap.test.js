@@ -50,3 +50,22 @@ test('lastmod yoksa yazılmaz, alternatif yoksa xhtml ad alanı eklenmez, & kaç
   assert.doesNotMatch(xml, /lastmod|xmlns:xhtml/);
   assert.match(xml, /a\?b=1&amp;c=2/);
 });
+
+import { contentHash, resolveDates } from '../scripts/sitemap.mjs';
+
+test('contentHash: footer, script ve öznitelik değişimi özeti değiştirmez; <main> metni değiştirir', () => {
+  const page = (main, foot = 'f', v = '1') =>
+    `<html><head><title>T</title><meta name="description" content="D"><link href="/a.css?v=${v}"></head><body><nav>n</nav><main class="x"><h1>${main}</h1><script>var b=${v}</script></main><footer>${foot}</footer></body></html>`;
+  const a = contentHash(page('Merhaba'));
+  assert.equal(contentHash(page('Merhaba', 'yeni footer linki', '2')), a);
+  assert.notEqual(contentHash(page('Merhaba dünya')), a);
+  assert.notEqual(contentHash(page('Merhaba').replace('content="D"', 'content="E"')), a);
+});
+
+test('resolveDates: aynı özet eski tarihi korur, değişen/yeni adres bugünü (ya da seed) alır', () => {
+  const prev = { '/a': { h: '1', d: '2026-11-01' }, '/b': { h: '2', d: '2026-11-02' }, '/gone': { h: '9', d: '2026-10-01' } };
+  const r = resolveDates([{ loc: '/a', h: '1' }, { loc: '/b', h: '3' }, { loc: '/new', h: '4' }, { loc: '/seeded', h: '5' }], prev, '2026-12-03', (l) => (l === '/seeded' ? '2026-11-20' : null));
+  assert.deepEqual(r.dates, { '/a': '2026-11-01', '/b': '2026-12-03', '/new': '2026-12-03', '/seeded': '2026-11-20' });
+  assert.deepEqual(r.changed, ['/b', '/new', '/seeded']);
+  assert.ok(!('/gone' in r.next));
+});
