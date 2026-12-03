@@ -71,7 +71,9 @@
     var minDays = status.trading_days && status.trading_days.min_required != null ? status.trading_days.min_required : 0;
     var maxDays = status.trading_days && status.trading_days.max_allowed != null ? status.trading_days.max_allowed : null;
     var cons = status.consistency && status.consistency.enabled ? Number(status.consistency.max_allowed_pct) : null;
-    var consBasis = (status.consistency && status.consistency.basis === 'net_profit') ? 'net_profit' : 'positive_days';
+    var consBasis = status.consistency && (status.consistency.basis === 'net_profit' || status.consistency.basis === 'profit_target')
+      ? status.consistency.basis : 'positive_days';
+    var lockLevel = status.max_loss && status.max_loss.trail_lock_level != null ? Number(status.max_loss.trail_lock_level) : start;
 
     // where the challenge stands now
     var history = status.daily_history || [];
@@ -88,6 +90,10 @@
 
     function consMet(balNow, bestDay, posSum) {
       if (cons === null) return true;
+      if (consBasis === 'profit_target') {
+        // best day over cons% of the target raises the target to bestDay / cons%
+        return target === null || !(bestDay > 0) || bestDay <= target * cons / 100 + 0.0001 || balNow - start >= bestDay / (cons / 100) - 0.0001;
+      }
       var denom = consBasis === 'net_profit' ? (balNow - start) : posSum;
       if (!(denom > 0) || !(bestDay > 0)) return true;
       return bestDay / denom * 100 <= cons + 0.0001;
@@ -106,7 +112,7 @@
           if (intradayTrailing) {
             if (bal > peak) peak = bal;
             var icand = peak - trailDist;
-            if (trailLock === 'at_starting_balance' && icand > start) icand = start;
+            if (trailLock === 'at_starting_balance' && icand > lockLevel) icand = lockLevel;
             if (icand > stop) stop = icand;
           }
           if (bal < stop - 0.0001) return { r: 'fail', why: 'max', days: d + 1 };
@@ -120,7 +126,7 @@
         if (bal > peak) peak = bal;
         if (trailing || intradayTrailing) {
           var cand = peak - trailDist;
-          if (trailLock === 'at_starting_balance' && cand > start) cand = start;
+          if (trailLock === 'at_starting_balance' && cand > lockLevel) cand = lockLevel;
           if (cand > stop) stop = cand;
           if (bal < stop - 0.0001) return { r: 'fail', why: 'max', days: d + 1 };
         }

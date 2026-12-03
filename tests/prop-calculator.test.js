@@ -62,123 +62,154 @@ const {
 } = browserWindow.PropCalculator;
 
 describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
-  it('34 doğrulanmış şablon mevcut olmalı, kategorileri ve logoları eksiksiz olmalıdır', () => {
+  // 2026-12-03'te resmi sayfalarla yeniden kontrol edildi (yarınyapılacaklar.md "3 Aralık: prop firma şablonları")
+  const EXPECTED_KEYS = [
+    'ftmo-2step', 'ftmo-1step',
+    'fundednext-stellar-2step', 'fundednext-stellar-1step', 'fundednext-stellar-lite',
+    'fundingpips-2step-standard', 'fundingpips-2step-pro',
+    'bem-classic-2step', 'bem-one-1step', 'bem-one-only-1step',
+    'the5ers-high-stakes-2step', 'the5ers-bootcamp-3step',
+    'alpha-pro-8-2step', 'alpha-pro-10-2step', 'alpha-one-1step',
+    'e8-classic-1step', 'e8-one-1step',
+    'brightfunded-2step', 'brightfunded-1step',
+    'blueberry-prime-2step', 'blueberry-1step',
+    'maven-2step', 'maven-1step',
+    'fxify-2step', 'fxify-1step',
+    'gft-2step', 'gft-1step',
+    'topstep-combine', 'apex-eod', 'apex-intraday', 'myfundedfutures-pro', 'takeprofittrader-test', 'tradeify-growth',
+    'custom'
+  ];
+
+  it('33 firma şablonu + özel şablon; kategoriler ve logolar eksiksiz', () => {
     const templates = getPropTemplates();
     assert.equal(templates.length, 34);
-
-    const expectedKeys = [
-      'ftmo-2step',
-      'ftmo-1step',
-      'fundednext-stellar-2step',
-      'fundednext-stellar-1step',
-      'fundednext-stellar-lite',
-      'fundingpips-2step-standard',
-      'fundingpips-2step-pro',
-      'fundingpips-1step',
-      'bem-classic-2step',
-      'bem-one-1step',
-      'bem-one-only-1step',
-      'the5ers-high-stakes-2step',
-      'the5ers-bootcamp-3step',
-      'alpha-pro-2step',
-      'alpha-one-1step',
-      'e8-classic-2step',
-      'e8-one-1step',
-      'brightfunded-2step',
-      'brightfunded-1step',
-      'blueberry-2step',
-      'blueberry-1step',
-      'maven-2step',
-      'maven-1step',
-      'fxify-2step',
-      'fxify-1step',
-      'gft-2step',
-      'gft-1step',
-      'topstep-combine',
-      'apex-eod',
-      'apex-intraday',
-      'myfundedfutures-core',
-      'takeprofittrader-test',
-      'tradeify-growth',
-      'custom'
-    ];
-
-    const actualKeys = Object.keys(PROP_TEMPLATES).sort();
-    assert.deepEqual(actualKeys, [...expectedKeys].sort());
-
-    for (const key of expectedKeys) {
+    assert.equal(Object.keys(PROP_TEMPLATES).sort().join(','), [...EXPECTED_KEYS].sort().join(','));
+    for (const key of EXPECTED_KEYS) {
       const tmpl = PROP_TEMPLATES[key];
-      assert.ok(tmpl, `Şablon eksik: ${key}`);
       assert.equal(tmpl.key, key);
       assert.equal(tmpl.last_verified, '2026-12-03');
-      assert.ok(typeof tmpl.notes === 'string');
+      assert.ok(typeof tmpl.notes === 'string' && tmpl.notes.length > 0);
       assert.ok(Array.isArray(tmpl.estimated_rules));
       assert.ok(['forex', 'futures', 'custom'].includes(tmpl.category), `Geçersiz kategori: ${key}`);
       if (key !== 'custom') {
         const info = getPropFirmInfo(key);
         assert.ok(info && info.logo, `Logo tanımı eksik: ${key}`);
-        const logoRel = info.logo.replace(/^\//, '');
-        assert.ok(fs.existsSync(path.resolve('public', logoRel)), `Logo dosyası yok: ${logoRel}`);
+        assert.ok(fs.existsSync(path.resolve('public', info.logo.replace(/^\//, ''))), `Logo dosyası yok: ${info.logo}`);
       }
     }
-
-    assert.equal(PROP_TEMPLATES['fundingpips-3step'], undefined);
-    assert.equal(PROP_TEMPLATES['ftmo_aggressive_2step'], undefined);
-    assert.equal(PROP_TEMPLATES['fundednext_express'], undefined);
-    assert.equal(PROP_TEMPLATES['tft_standard'], undefined);
+    // 17 firma (pazarlama metni bu sayıyı kullanır)
+    assert.equal(new Set(templates.filter((t) => t.key !== 'custom').map((t) => t.firm)).size, 17);
   });
 
-  it('ftmo-1step: max_loss_type=eod_trailing, trail_lock=none, consistency=%50, verified=true', () => {
+  it('pazarlama/SSS metnindeki şablon ve firma sayıları şablonlarla aynı (EN/TR/DE + sayfa)', () => {
+    const list = getPropTemplates().filter((t) => t.key !== 'custom');
+    const n = list.length, firms = new Set(list.map((t) => t.firm)).size;
+    const i18n = fs.readFileSync('public/index-i18n.js', 'utf8'), page = fs.readFileSync('src/pages/prop-firm-tracker.astro', 'utf8');
+    assert.equal((i18n.match(new RegExp(`${n} ready (rule )?presets across ${firms} `, 'g')) || []).length, 2, 'EN');
+    assert.equal((i18n.match(new RegExp(`${firms} Forex.{0,40}${n} hazır`, 'g')) || []).length, 2, 'TR');
+    assert.equal((i18n.match(new RegExp(`${n} fertige (Regel-)?Presets für ${firms} `, 'g')) || []).length, 2, 'DE');
+    assert.equal((page.match(new RegExp(`${n} ready (rule )?presets across ${firms} `, 'g')) || []).length, 2, 'prop-firm-tracker.astro');
+  });
+
+  it('satılmayan ürünler kaldırıldı', () => {
+    for (const k of ['fundingpips-1step', 'e8-classic-2step', 'blueberry-2step', 'myfundedfutures-core', 'alpha-pro-2step']) {
+      assert.equal(PROP_TEMPLATES[k], undefined, k);
+    }
+  });
+
+  it('verified yalnızca açıkça yazılırsa true; doğrulanamayan firmalar false', () => {
+    // makePhase varsayılanı false olmalı: her faz verified alanını açıkça taşır ya da doğrulanmamış sayılır
+    const src = fs.readFileSync('public/src/core/prop-templates.js', 'utf8');
+    assert.match(src, /function makePhase[\s\S]*?verified: false,/);
+    for (const key of ['fundingpips-2step-standard', 'fundingpips-2step-pro', 'bem-classic-2step', 'bem-one-1step', 'bem-one-only-1step',
+      'apex-eod', 'apex-intraday', 'brightfunded-2step', 'brightfunded-1step', 'tradeify-growth', 'takeprofittrader-test', 'e8-one-1step', 'maven-1step', 'fxify-1step']) {
+      for (const p of PROP_TEMPLATES[key].phases) assert.equal(getDefaultRules(key, p.phase_index).verified, false, key + ' ' + p.phase_name);
+    }
+    for (const key of ['ftmo-2step', 'ftmo-1step', 'fundednext-stellar-lite', 'the5ers-high-stakes-2step', 'alpha-pro-8-2step', 'topstep-combine', 'custom']) {
+      for (const p of PROP_TEMPLATES[key].phases) assert.equal(getDefaultRules(key, p.phase_index).verified, true, key + ' ' + p.phase_name);
+    }
+    assert.equal(getDefaultRules('myfundedfutures-pro', 0).verified, true);
+    assert.equal(getDefaultRules('myfundedfutures-pro', 1).verified, false);   // kilit "ilk ödemeden sonra": yaklaşık
+  });
+
+  it('ftmo-1step: EOD trailing kilitsiz, tutarlılık toplam kârın %50si, 5K yok', () => {
     const rules = getDefaultRules('ftmo-1step', 0);
-    assert.ok(rules);
     assert.equal(rules.max_loss_type, 'eod_trailing');
     assert.equal(rules.max_loss_trail_lock, 'none');
     assert.equal(rules.daily_loss_amount_base, 'initial_balance');
     assert.equal(rules.consistency_rule.enabled, true);
     assert.equal(rules.consistency_rule.max_single_day_profit_pct, 50);
-    assert.equal(rules.verified, true);
+    assert.equal(rules.consistency_rule.basis, 'net_profit');
     assert.equal(rules.source_url, 'https://ftmo.com/en/1-step-challenge/');
-    assert.deepEqual([...rules.estimated_rules], ['daily_loss']);
+    assert.equal(PROP_TEMPLATES['ftmo-1step'].starting_balances.includes(5000), false);
   });
 
-  it('fundednext-stellar-1step: max_loss_type=static (%6), consistency YOK, reset_tz=null', () => {
-    const rules = getDefaultRules('fundednext-stellar-1step', 0);
-    assert.ok(rules);
-    assert.equal(rules.max_loss_type, 'static');
-    assert.equal(rules.max_loss_limit_pct, 6);
-    assert.equal(rules.daily_loss_amount_base, 'initial_balance');
-    assert.equal(rules.consistency_rule.enabled, false);
-    assert.equal(rules.reset_tz, null);
-    assert.equal(rules.reset_tz_required, true);
-    assert.equal(rules.source_url, 'https://fundednext.com/cfds/stellar-1-step');
-    assert.deepEqual([...rules.estimated_rules], ['daily_loss']);
+  it('FundedNext: sunucu saati seçimi zorunlu, Lite min 2 gün, Stellar 6K/15K boyutları', () => {
+    const one = getDefaultRules('fundednext-stellar-1step', 0);
+    assert.equal(one.max_loss_type, 'static');
+    assert.equal(one.max_loss_limit_pct, 6);
+    assert.equal(one.consistency_rule.enabled, false);
+    assert.equal(one.reset_tz, null);
+    assert.equal(one.reset_tz_required, true);
+    assert.equal(PROP_TEMPLATES['fundednext-stellar-2step'].starting_balances.join(','), '6000,15000,25000,50000,100000,200000');
+    assert.equal(getDefaultRules('fundednext-stellar-lite', 0).min_trading_days, 2);
+    assert.equal(getDefaultRules('fundednext-stellar-lite', 1).min_trading_days, 2);
   });
 
-  it('fundednext-stellar-lite ve fundingpips-2step-pro kuralları ve size_overrides doğru uygulanmalıdır', () => {
-    const lite = getDefaultRules('fundednext-stellar-lite', 0);
-    assert.equal(lite.daily_loss_type, 'equity_based');
-    assert.equal(lite.daily_loss_amount_base, 'initial_balance');
-    assert.equal(lite.verified, true);
-
-    const fpPro = getDefaultRules('fundingpips-2step-pro', 0);
-    assert.equal(fpPro.verified, true);
-    assert.equal(fpPro.profit_target_pct, 6);
-    assert.equal(fpPro.daily_loss_limit_pct, 3);
-    assert.equal(fpPro.max_loss_limit_pct, 6);
-
+  it('düzeltilen değerler: FXIFY, GFT, The5ers, Alpha Pro, Blueberry, Maven', () => {
+    assert.equal(getDefaultRules('fxify-2step', 0).profit_target_pct, 5);
+    assert.equal(getDefaultRules('fxify-2step', 1).profit_target_pct, 10);
+    assert.equal(getDefaultRules('fxify-2step', 0).min_trading_days, 4);
+    assert.equal(getDefaultRules('fxify-1step', 0).min_trading_days, 5);
+    assert.equal(getDefaultRules('gft-2step', 1).profit_target_pct, 6);
+    for (const k of ['gft-2step', 'gft-1step', 'maven-2step', 'blueberry-prime-2step', 'blueberry-1step', 'the5ers-high-stakes-2step']) {
+      assert.equal(getDefaultRules(k, 0).min_day_profit_pct, 0.5, k);
+      assert.equal(getDefaultRules(k, 0).min_trading_days, 3, k);
+    }
+    assert.equal(getDefaultRules('brightfunded-2step', 0).min_day_profit_pct, null);   // 60 sn kuralı, kâr eşiği yok
+    assert.equal(getDefaultRules('the5ers-high-stakes-2step', 0).profit_target_pct, 10);
+    const a8 = getDefaultRules('alpha-pro-8-2step', 0), a10 = getDefaultRules('alpha-pro-10-2step', 0);
+    assert.deepEqual([a8.profit_target_pct, a8.daily_loss_limit_pct, a8.max_loss_limit_pct], [8, 4, 8]);
+    assert.deepEqual([a10.profit_target_pct, a10.daily_loss_limit_pct, a10.max_loss_limit_pct], [10, 5, 10]);
+    const prime = getDefaultRules('blueberry-prime-2step', 1);
+    assert.deepEqual([prime.profit_target_pct, prime.daily_loss_limit_pct, prime.max_loss_limit_pct], [6, 4, 10]);
+    assert.equal(PROP_TEMPLATES['maven-2step'].starting_balances.join(','), '2000,5000,10000,20000,50000,100000');
     const bem = getDefaultRules('bem-classic-2step', 0);
     assert.equal(bem.reset_tz, 'Etc/GMT-2');
     assert.equal(bem.min_day_profit_pct, 0.5);
+  });
 
-    const apex50 = getDefaultRules('apex-eod', 0, 50000);
-    const apex150 = getDefaultRules('apex-eod', 0, 150000);
-    assert.notEqual(apex50.max_loss_limit_pct, apex150.max_loss_limit_pct);
-    assert.equal(apex150.max_loss_limit_pct, 3.33);
+  it('17:00 / 18:00 New York gün sınırı ve UTC+2/+3 sunucu saati', () => {
+    for (const k of ['fxify-2step', 'gft-2step', 'blueberry-1step']) {
+      const r = getDefaultRules(k, 0);
+      assert.equal(r.reset_tz, 'America/New_York', k); assert.equal(r.reset_hour, 17, k);
+    }
+    assert.equal(getDefaultRules('apex-eod', 0).reset_hour, 18);
+    assert.equal(getDefaultRules('topstep-combine', 0).reset_tz, 'America/Chicago');
+    assert.equal(getDefaultRules('topstep-combine', 0).reset_hour, 17);
+    assert.equal(getDefaultRules('e8-one-1step', 0).reset_tz, 'Europe/Athens');
+    assert.equal(getDefaultRules('ftmo-2step', 0).reset_hour, 0);
+  });
 
-    const ts50 = getDefaultRules('topstep-combine', 0, 50000);
-    const ts150 = getDefaultRules('topstep-combine', 0, 150000);
-    assert.equal(ts50.max_loss_limit_pct, 4);
-    assert.equal(ts150.max_loss_limit_pct, 3);
+  it('futures: hesap büyüklüğüne göre dolar limitleri, Topstep hedefe göre tutarlılık, +$100 kilit', () => {
+    const amt = (key, ph, size, f) => Math.round(size * getDefaultRules(key, ph, size)[f] / 100);
+    assert.deepEqual([25000, 50000, 100000, 150000].map((s) => amt('apex-eod', 0, s, 'max_loss_limit_pct')), [1000, 2000, 3000, 4000]);
+    assert.deepEqual([25000, 50000, 100000, 150000].map((s) => amt('apex-eod', 0, s, 'daily_loss_limit_pct')), [500, 1000, 1500, 2000]);
+    assert.equal(getDefaultRules('apex-eod', 0).daily_loss_action, 'pause');
+    assert.equal(getDefaultRules('apex-eod', 1).max_loss_trail_lock_offset, 100);
+    assert.equal(getDefaultRules('apex-eod', 1).consistency_rule.max_single_day_profit_pct, 50);
+    assert.deepEqual([50000, 100000, 150000].map((s) => amt('topstep-combine', 0, s, 'max_loss_limit_pct')), [2000, 3000, 4500]);
+    const ts = getDefaultRules('topstep-combine', 0);
+    assert.equal(ts.daily_loss_limit_pct, null);
+    assert.equal(ts.min_trading_days, 2);
+    assert.equal(ts.consistency_rule.basis, 'profit_target');
+    assert.equal(ts.consistency_rule.max_single_day_profit_pct, 55);
+    assert.deepEqual([25000, 50000, 100000, 150000].map((s) => amt('tradeify-growth', 0, s, 'max_loss_limit_pct')), [1000, 2000, 3500, 5000]);
+    assert.equal(getDefaultRules('tradeify-growth', 0).max_loss_trail_lock, 'none');
+    assert.equal(getDefaultRules('tradeify-growth', 0).consistency_rule.enabled, false);
+    assert.equal(PROP_TEMPLATES['takeprofittrader-test'].starting_balances.join(','), '25000,50000,150000');
+    assert.equal(amt('takeprofittrader-test', 0, 25000, 'max_loss_limit_pct'), 1000);
+    assert.equal(getDefaultRules('takeprofittrader-test', 0).min_trading_days, 3);
   });
 });
 
@@ -1010,6 +1041,54 @@ describe('11. 2026.2 Motor Güncellemeleri (Opsiyonel Günlük Limit, Pause, Int
     });
     assert.equal(res.overall_status, 'failed');
     assert.equal(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'), true);
+  });
+
+  it('tutarlılık basis profit_target (Topstep): en iyi gün hedefin %55ini geçerse hedef en_iyi_gün/0,55 olur', () => {
+    const acc = {
+      starting_balance: 50000, start_date: '2026-05-01', reset_tz: 'America/Chicago',
+      rules: { profit_target_pct: 6, max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 2,
+        consistency_rule: { enabled: true, max_single_day_profit_pct: 55, basis: 'profit_target' } }
+    };
+    // hedef $3.000; en iyi gün $2.000 > $1.650 → yeni hedef $2.000 / 0,55 = $3.636,36
+    const t = (d, pnl) => ({ trade_date: d + ' 15:00:00', pnl });
+    let res = calculatePropStatus({ account: acc, trades: [t('2026-05-04', 2000), t('2026-05-05', 1100)], currentDate: '2026-05-05' });
+    assert.equal(res.consistency.basis, 'profit_target');
+    assert.equal(res.consistency.best_day_profit_pct, 66.67);
+    assert.equal(res.consistency.is_met, false);
+    assert.equal(res.consistency.required_additional_profit, 536.36);
+    assert.equal(res.overall_status, 'in_progress');
+    res = calculatePropStatus({ account: acc, trades: [t('2026-05-04', 2000), t('2026-05-05', 1100), t('2026-05-06', 600)], currentDate: '2026-05-06' });
+    assert.equal(res.consistency.is_met, true);
+    assert.equal(res.overall_status, 'passed');
+    // en iyi gün $1.600 < $1.650: hedefte geçer
+    res = calculatePropStatus({ account: acc, trades: [t('2026-05-04', 1600), t('2026-05-05', 1500)], currentDate: '2026-05-05' });
+    assert.equal(res.overall_status, 'passed');
+  });
+
+  it('reset_hour: gün reset_tz saatinde 18:00de başlar (futures), bugün de aynı kuralla bulunur', () => {
+    const acc = { starting_balance: 50000, start_date: '2026-05-01', reset_tz: 'America/New_York',
+      rules: { profit_target_pct: 6, daily_loss_limit_pct: 2, daily_loss_action: 'breach', max_loss_limit_pct: 4, reset_hour: 18 } };
+    // 2026-05-04 17:59 ET (21:59Z) → 4 Mayıs; 18:01 ET (22:01Z) → 5 Mayıs
+    const trades = [{ trade_date: '2026-05-04T21:59:00Z', pnl: -600 }, { trade_date: '2026-05-04T22:01:00Z', pnl: -600 }];
+    const res = calculatePropStatus({ account: acc, trades, currentDate: new Date('2026-05-04T22:30:00Z') });
+    assert.equal(res.daily_history.map((d) => d.date).join(','), '2026-05-04,2026-05-05');
+    assert.equal(res.daily_loss.today_pnl, -600);           // "bugün" 18:00 ET'den sonra 5 Mayıs
+    assert.equal(res.overall_status, 'in_progress');        // iki ayrı gün: -$1.000 limiti hiçbir günde aşılmadı
+    const midnight = calculatePropStatus({ account: { ...acc, rules: { ...acc.rules, reset_hour: 0 } }, trades, currentDate: new Date('2026-05-04T22:30:00Z') });
+    assert.equal(midnight.overall_status, 'failed');        // gece yarısı sınırında ikisi aynı gün: -$1.200
+  });
+
+  it('max_loss_trail_lock_offset: trailing stop başlangıç + $100 seviyesinde kilitlenir', () => {
+    const base = { starting_balance: 50000, start_date: '2026-05-01', reset_tz: 'UTC',
+      rules: { profit_target_pct: null, max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance' } };
+    const trades = [{ trade_date: '2026-05-04 10:00:00', pnl: 3000 }];
+    const plain = calculatePropStatus({ account: base, trades, currentDate: '2026-05-04' });
+    assert.equal(plain.max_loss.hard_stop_level, 50000);
+    const off = calculatePropStatus({ account: { ...base, rules: { ...base.rules, max_loss_trail_lock_offset: 100 } }, trades, currentDate: '2026-05-04' });
+    assert.equal(off.max_loss.hard_stop_level, 50100);
+    assert.equal(off.max_loss.trail_lock_level, 50100);
+    const intra = calculatePropStatus({ account: { ...base, rules: { ...base.rules, max_loss_type: 'trailing_equity', max_loss_trail_lock_offset: 100 } }, trades, currentDate: '2026-05-04' });
+    assert.equal(intra.max_loss.hard_stop_level, 50100);
   });
 
   it('max_trading_days min_day_profit varken de işlem yapılan her günü sayar', () => {

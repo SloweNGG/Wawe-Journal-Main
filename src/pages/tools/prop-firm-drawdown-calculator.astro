@@ -214,7 +214,7 @@ const schema = [
                   {bySize(t, p, 'max_loss_limit_pct')
                     ? <td><span>{bySize(t, p, 'max_loss_limit_pct')}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>
                     : <td><span data-i18n={pctKey(p.max_loss_limit_pct)}>{pct(p.max_loss_limit_pct)}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>}
-                  <td data-i18n={t.reset_tz ? undefined : 'pg.dd.tbl.server_time'}>{fmtTz(t.reset_tz)}</td>
+                  <td data-i18n={t.reset_tz ? undefined : 'pg.dd.tbl.server_time'}>{t.reset_tz && t.reset_hour ? `${t.reset_hour}:00 ` : ''}{fmtTz(t.reset_tz)}</td>
                 </tr>
               )))}
             </tbody>

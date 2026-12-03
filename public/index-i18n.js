@@ -510,7 +510,8 @@
             "10": "10%",
             "12": "12%",
             "15": "15%",
-            "20": "20%"
+            "20": "20%",
+            "4_5": "4.5%"
           },
           "tm_note": "Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.",
           "faq_h": "Drawdown calculator questions",
@@ -676,7 +677,28 @@
             "funded": "Funded",
             "phase_1_student": "Phase 1 (Student)",
             "phase_2_practitioner": "Phase 2 (Practitioner)",
-            "funded_master": "Funded (Master)"
+            "funded_master": "Funded (Master)",
+            "phase_1_bem_one": "Phase 1 (BEM One)",
+            "phase_1_one_only": "Phase 1 (One-Only)",
+            "step_1": "Step 1",
+            "step_2": "Step 2",
+            "step_3": "Step 3",
+            "funded_pro": "Funded (Pro)",
+            "funded_qualified": "Funded (Qualified)",
+            "phase_1_alpha_one": "Phase 1 (Alpha One)",
+            "phase_1_e8_one": "Phase 1 (E8 One)",
+            "phase_1_1_step": "Phase 1 (1-Step)",
+            "phase_1_one_phase": "Phase 1 (One Phase)",
+            "trading_combine": "Trading Combine",
+            "express_funded_xfa": "Express Funded (XFA)",
+            "evaluation_eod": "Evaluation (EOD)",
+            "performance_account_pa": "Performance Account (PA)",
+            "evaluation_intraday": "Evaluation (Intraday)",
+            "evaluation": "Evaluation",
+            "sim_funded": "Sim Funded",
+            "test": "Test",
+            "pro_account": "PRO Account",
+            "growth_evaluation": "Growth Evaluation"
           }
         },
         "pricing": {
@@ -2196,7 +2218,8 @@
             "10": "%10",
             "12": "%12",
             "15": "%15",
-            "20": "%20"
+            "20": "%20",
+            "4_5": "%4,5"
           },
           "tm_note": "Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.",
           "faq_h": "Drawdown hesaplayıcı hakkında sorular",
@@ -2362,7 +2385,28 @@
             "funded": "Fonlu hesap",
             "phase_1_student": "Faz 1 (Student)",
             "phase_2_practitioner": "Faz 2 (Practitioner)",
-            "funded_master": "Fonlu hesap (Master)"
+            "funded_master": "Fonlu hesap (Master)",
+            "phase_1_bem_one": "Faz 1 (BEM One)",
+            "phase_1_one_only": "Faz 1 (One-Only)",
+            "step_1": "Adım 1",
+            "step_2": "Adım 2",
+            "step_3": "Adım 3",
+            "funded_pro": "Fonlu hesap (Pro)",
+            "funded_qualified": "Fonlu hesap (Qualified)",
+            "phase_1_alpha_one": "Faz 1 (Alpha One)",
+            "phase_1_e8_one": "Faz 1 (E8 One)",
+            "phase_1_1_step": "Faz 1 (1-Step)",
+            "phase_1_one_phase": "Faz 1 (Tek Faz)",
+            "trading_combine": "Trading Combine",
+            "express_funded_xfa": "Express Funded (XFA)",
+            "evaluation_eod": "Değerlendirme (EOD)",
+            "performance_account_pa": "Performance Account (PA)",
+            "evaluation_intraday": "Değerlendirme (gün içi)",
+            "evaluation": "Değerlendirme",
+            "sim_funded": "Sim Funded",
+            "test": "Test",
+            "pro_account": "PRO hesabı",
+            "growth_evaluation": "Growth değerlendirmesi"
           }
         },
         "pricing": {
@@ -3877,7 +3921,8 @@
             "10": "10 %",
             "12": "12 %",
             "15": "15 %",
-            "20": "20 %"
+            "20": "20 %",
+            "4_5": "4,5 %"
           },
           "tm_note": "Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt.",
           "faq_h": "Fragen zum Drawdown-Rechner",
@@ -4043,7 +4088,28 @@
             "funded": "Funded-Konto",
             "phase_1_student": "Phase 1 (Student)",
             "phase_2_practitioner": "Phase 2 (Practitioner)",
-            "funded_master": "Funded-Konto (Master)"
+            "funded_master": "Funded-Konto (Master)",
+            "phase_1_bem_one": "Phase 1 (BEM One)",
+            "phase_1_one_only": "Phase 1 (One-Only)",
+            "step_1": "Stufe 1",
+            "step_2": "Stufe 2",
+            "step_3": "Stufe 3",
+            "funded_pro": "Funded-Konto (Pro)",
+            "funded_qualified": "Funded-Konto (Qualified)",
+            "phase_1_alpha_one": "Phase 1 (Alpha One)",
+            "phase_1_e8_one": "Phase 1 (E8 One)",
+            "phase_1_1_step": "Phase 1 (1-Step)",
+            "phase_1_one_phase": "Phase 1 (einphasig)",
+            "trading_combine": "Trading Combine",
+            "express_funded_xfa": "Express Funded (XFA)",
+            "evaluation_eod": "Evaluation (EOD)",
+            "performance_account_pa": "Performance Account (PA)",
+            "evaluation_intraday": "Evaluation (Intraday)",
+            "evaluation": "Evaluation",
+            "sim_funded": "Sim Funded",
+            "test": "Test",
+            "pro_account": "PRO-Konto",
+            "growth_evaluation": "Growth-Evaluation"
           }
         },
         "pricing": {

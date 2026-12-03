@@ -27,6 +27,7 @@ export interface PropTemplate {
   category?: 'forex' | 'futures' | 'custom';
   last_verified?: string;
   reset_tz?: string | null;
+  reset_hour?: number;   // gün bu saatte başlar (reset_tz'de), 0/yok = gece yarısı
   starting_balances?: number[];
   phases: PropPhase[];
 }
@@ -59,5 +60,7 @@ export function fmtTz(tz: string | null | undefined): string {
   const m = /^Etc\/GMT([+-])(\d{1,2})$/.exec(tz);
   // Etc/GMT-3 = UTC+3 (IANA işaretleri ters)
   if (m) return 'UTC' + (m[1] === '-' ? '+' : '-') + m[2];
+  // MT5 sunucu saati (UTC+2 kış / UTC+3 yaz) şablonlarda Europe/Athens ile tutulur
+  if (tz === 'Europe/Athens') return 'UTC+2/UTC+3';
   return tz;
 }

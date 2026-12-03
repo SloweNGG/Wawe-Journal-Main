@@ -125,7 +125,7 @@ const groups = [
     phase: function (n) { return 'Phase ' + n; }, funded: 'Funded', single: '(Single Phase)',
     serverTime: 'your platform’s server time',
     pct: function (v) { return v + '%'; },
-    note: function (name, date, tz) { return name + (date ? ' preset, last checked ' + date : '') + '. Daily reset: midnight, ' + tz + '. Every value is editable. Rules change; confirm the numbers with your firm.'; },
+    note: function (name, date, tz, hour) { return name + (date ? ' preset, last checked ' + date : '') + '. Daily reset: ' + (hour ? hour + ':00' : 'midnight') + ', ' + tz + '. Every value is editable. Rules change; confirm the numbers with your firm.'; },
     target: 'target ', daily: 'daily ', max: 'max ', trailing: 'trailing', trailingIntraday: 'trailing (intraday)', stat: 'static',
     groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Custom' }
   };
@@ -136,7 +136,7 @@ const groups = [
       phase: function (n) { return 'Faz ' + n; }, funded: 'Fonlu hesap', single: '(Tek Faz)',
       serverTime: 'platformunun sunucu saati',
       pct: function (v) { return '%' + dec(v); },
-      note: function (name, date, tz) { return name + (date ? ' ön ayarı, son kontrol: ' + date : '') + '. Günlük sıfırlama: gece yarısı, ' + tz + '. Tüm değerleri değiştirebilirsin. Kurallar değişebilir; rakamları firmanla teyit et.'; },
+      note: function (name, date, tz, hour) { return name + (date ? ' ön ayarı, son kontrol: ' + date : '') + '. Günlük sıfırlama: ' + (hour ? hour + ':00' : 'gece yarısı') + ', ' + tz + '. Tüm değerleri değiştirebilirsin. Kurallar değişebilir; rakamları firmanla teyit et.'; },
       target: 'hedef ', daily: 'günlük ', max: 'max ', trailing: 'trailing', trailingIntraday: 'trailing (gün içi)', stat: 'statik',
       groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Özel' }
     },
@@ -145,7 +145,7 @@ const groups = [
       phase: function (n) { return 'Phase ' + n; }, funded: 'Funded-Konto', single: '(einphasig)',
       serverTime: 'Serverzeit deiner Plattform',
       pct: function (v) { return dec(v) + ' %'; },
-      note: function (name, date, tz) { return name + (date ? ' Preset, zuletzt geprüft am ' + date : '') + '. Täglicher Reset: Mitternacht, ' + tz + '. Alle Werte kannst du anpassen. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.'; },
+      note: function (name, date, tz, hour) { return name + (date ? ' Preset, zuletzt geprüft am ' + date : '') + '. Täglicher Reset: ' + (hour ? hour + ':00 Uhr' : 'Mitternacht') + ', ' + tz + '. Alle Werte kannst du anpassen. Regeln können sich ändern – gleiche die Zahlen mit deiner Firma ab.'; },
       target: 'Ziel ', daily: 'täglich ', max: 'max. ', trailing: 'trailing', trailingIntraday: 'trailing (intraday)', stat: 'statisch',
       groups: { forex: 'Forex / CFD', futures: 'Futures', custom: 'Eigene' }
     }
@@ -182,6 +182,7 @@ const groups = [
     if (!tz) return S.serverTime;
     var m = /^Etc\/GMT([+-])(\d{1,2})$/.exec(tz);
     if (m) return 'UTC' + (m[1] === '-' ? '+' : '-') + m[2];
+    if (tz === 'Europe/Athens') return 'UTC+2/UTC+3';
     return tz;
   }
   function setVal(el, v) { if (el) el.value = v === null || v === undefined ? '' : String(v); }
@@ -298,7 +299,7 @@ const groups = [
       if (note) {
         var t = tpl();
         var name = t ? (t.key === 'custom' ? S.custom : t.name) : S.custom;
-        note.textContent = S.note(name, t && t.key !== 'custom' && preset.last_verified ? preset.last_verified : '', tzLabel(preset.reset_tz));
+        note.textContent = S.note(name, t && t.key !== 'custom' && preset.last_verified ? preset.last_verified : '', tzLabel(preset.reset_tz), Number(preset.reset_hour) > 0 ? Number(preset.reset_hour) : 0);
       }
     }
 
@@ -342,11 +343,13 @@ const groups = [
       if (!sum) return;
       var a = account(), r = a.rules;
       var parts = [];
-      if (r.profit_target_pct) parts.push(S.target + S.pct(r.profit_target_pct));
-      if (r.daily_loss_limit_pct) parts.push(S.daily + S.pct(r.daily_loss_limit_pct));
+      // Özet yalnızca gösterim: 2.6666667 (150K'da $4.000) gibi kesirler 2 basamağa yuvarlanır, alanlardaki değer aynen kalır
+      var p2 = function (v) { return S.pct(Math.round(Number(v) * 100) / 100); };
+      if (r.profit_target_pct) parts.push(S.target + p2(r.profit_target_pct));
+      if (r.daily_loss_limit_pct) parts.push(S.daily + p2(r.daily_loss_limit_pct));
       if (r.max_loss_limit_pct) {
         var typeLbl = r.max_loss_type === 'trailing_equity' ? S.trailingIntraday : (r.max_loss_type === 'eod_trailing' ? S.trailing : S.stat);
-        parts.push(S.max + S.pct(r.max_loss_limit_pct) + ' ' + typeLbl);
+        parts.push(S.max + p2(r.max_loss_limit_pct) + ' ' + typeLbl);
       }
       sum.textContent = parts.join(' · ');
     }

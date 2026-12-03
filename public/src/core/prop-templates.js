@@ -1,8 +1,8 @@
 // ============================================================
 // WAWE JOURNAL - PROP FIRM TEMPLATES
 // File: public/src/core/prop-templates.js
-// Description: Predefined templates for verified prop firm models
-//              (Forex/CFD & Futures firms tracked on PropFirmMatch).
+// Description: Preset rule templates for Forex/CFD and Futures prop firms. Values re-checked against the firms'
+//              official pages/help centers on 2026-12-03; phases the check could not confirm have verified: false.
 // Format: Pure Vanilla JS / UMD (Loads via classic <script> in browser and vm in tests)
 // Last Verified: 2026-12-03
 // ============================================================
@@ -27,7 +27,9 @@
     return Object.assign({
       phase_index: 0,
       phase_name: 'Phase 1',
-      verified: true,
+      // Bir faz yalnızca açıkça verified: true yazılırsa doğrulanmış sayılır; emin olunmayan fazlarda
+      // "bu fazın kuralları doğrulanmadı" uyarısı çıkar.
+      verified: false,
       profit_target_pct: null,
       daily_loss_limit_pct: 5,
       daily_loss_amount_base: 'initial_balance',
@@ -56,18 +58,18 @@
       name: 'FTMO (2-Step)',
       firm: 'FTMO',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://ftmo.com/en/how-to-pass-ftmo-challenge/',
-      notes: 'CE(S)T midnight reset (Europe/Prague). Günlük limit tutarı başlangıç bakiyesine göre sabittir (100K için 5.000$). Referans noktası gün başı bakiyesidir. Maksimum kayıp %10 sabit (static) zeminlidir.',
+      source_url: 'https://ftmo.com/en/trading-objectives/',
+      notes: 'Gece yarısı CE(S)T (Europe/Prague). Günlük limit başlangıç bakiyesinin %5\'i (sabit tutar), önceki gece yarısı bakiyesinden ölçülür, equity ile kontrol edilir. Max kayıp %10 statik. Hesaplar 10K–200K.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Europe/Prague',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [10000, 25000, 50000, 100000, 200000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Challenge)', profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Verification)', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded (FTMO Trader)', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Prague' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Challenge)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Verification)', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded (FTMO Trader)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Prague' })
       ]
     },
 
@@ -76,17 +78,17 @@
       name: 'FTMO (1-Step)',
       firm: 'FTMO',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://ftmo.com/en/1-step-challenge/',
-      notes: 'CE(S)T midnight reset (Europe/Prague). Günlük limit tutarı başlangıç bakiyesine göredir (100K için 3.000$). EOD trailing %10; Consistency: en iyi gün <= pozitif günlerin kâr toplamının %50\'si.',
+      notes: 'Gece yarısı CE(S)T. Günlük %3 (başlangıç bakiyesine göre sabit). Max kayıp %10, gün sonu bakiyesinin zirvesini izler, kilitlenmez. Tutarlılık: en iyi gün toplam kârın en çok %50\'si (12 Ekim 2026 ve sonrası hesaplar; daha eskiler pozitif günlerin kârına göre). Aşmak ihlal değildir.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Europe/Prague',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [10000, 25000, 50000, 100000, 200000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: null, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'positive_days' }, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded (FTMO Trader)', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'positive_days' }, reset_tz: 'Europe/Prague' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded (FTMO Trader)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, reset_tz: 'Europe/Prague' })
       ]
     },
 
@@ -95,18 +97,18 @@
       name: 'FundedNext (Stellar 2-Step)',
       firm: 'FundedNext',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fundednext.com/cfds/stellar-2-step',
-      notes: 'FundedNext günü server saatine göre bitirir; MT5\'inin server saatini seç, ör. Europe/Athens. Günlük tutar başlangıç bakiyesine göredir (100K için 5.000$).',
+      source_url: 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+      notes: 'FundedNext günü MT5 sunucu saatinde (GMT+2 kış / GMT+3 yaz) bitirir; sunucu saatini seç, ör. Europe/Athens. Günlük limit başlangıç bakiyesine göre sabit tutardır, gün başı bakiyesinden ölçülür; gün içi kâr payı büyütür. Hesaplar 6K, 15K, 25K–200K.',
       estimated_rules: ['daily_loss'],
       reset_tz: null,
       reset_tz_required: true,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [6000, 15000, 25000, 50000, 100000, 200000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
       ]
     },
 
@@ -115,17 +117,17 @@
       name: 'FundedNext (Stellar 1-Step)',
       firm: 'FundedNext',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fundednext.com/cfds/stellar-1-step',
-      notes: 'FundedNext günü server saatine göre bitirir; MT5\'inin server saatini seç, ör. Europe/Athens. Max %6 STATIC; consistency YOK. Günlük tutar başlangıç bakiyesine göredir.',
+      source_url: 'https://help.fundednext.com/en/articles/17252927-stellar-1-step-account',
+      notes: 'FundedNext günü MT5 sunucu saatinde (GMT+2 kış / GMT+3 yaz) bitirir; sunucu saatini seç, ör. Europe/Athens. Günlük limit başlangıç bakiyesine göre sabit tutardır, gün başı bakiyesinden ölçülür; gün içi kâr payı büyütür. Hesaplar 6K, 15K, 25K–200K.',
       estimated_rules: ['daily_loss'],
       reset_tz: null,
       reset_tz_required: true,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [6000, 15000, 25000, 50000, 100000, 200000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 2, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 2, reset_tz: null, reset_tz_required: true }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
       ]
     },
 
@@ -134,18 +136,18 @@
       name: 'FundedNext (Stellar Lite)',
       firm: 'FundedNext',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fundednext.com/cfds/stellar-lite',
-      notes: 'FundedNext günü server saatine göre bitirir; MT5\'inin server saatini seç, ör. Europe/Athens. Min 5 gün, günlük %4, maksimum %8 static.',
+      source_url: 'https://help.fundednext.com/en/articles/17253939-stellar-lite-account',
+      notes: 'FundedNext günü MT5 sunucu saatinde (GMT+2 kış / GMT+3 yaz) bitirir; sunucu saatini seç, ör. Europe/Athens. Günlük limit başlangıç bakiyesine göre sabit tutardır, gün başı bakiyesinden ölçülür; gün içi kâr payı büyütür. Min 2 işlem günü 12 Ekim 2026 ve sonrası alınan/sıfırlanan hesaplar için; daha eskilerde 5 gün.',
       estimated_rules: ['daily_loss'],
       reset_tz: null,
       reset_tz_required: true,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 4, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 2, reset_tz: null, reset_tz_required: true }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 4, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 2, reset_tz: null, reset_tz_required: true }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
       ]
     },
 
@@ -154,18 +156,18 @@
       name: 'FundingPips (2-Step Standard)',
       firm: 'FundingPips',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fundingpips.com/2-step-standard',
-      notes: 'Günlük limit tutarı GÜN BAŞI BAKİYESİNE dayanır (107K açılışta %5 × 107K = 5.350$). reset_tz Etc/GMT-3 (UTC+3).',
+      source_url: 'https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard',
+      notes: 'Platform saati gece yarısı (UTC+3 yaz / UTC+2 kış). Günlük limit gün başındaki bakiye ve equity\'den yüksek olanın %5\'i. %3 günlük seçeneğinde min işlem günü yok. Hesaplar 5K–100K. Firma sitesi otomatik erişimi engelledi; değerleri firmanla kontrol et.',
       estimated_rules: ['daily_loss'],
-      reset_tz: 'Etc/GMT-3',
+      reset_tz: 'Europe/Athens',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [5000, 10000, 25000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Student)', profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-3' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Practitioner)', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-3' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded (Master)', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-3' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Student)', verified: false, profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Practitioner)', verified: false, profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded (Master)', verified: false, profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' })
       ]
     },
 
@@ -174,58 +176,38 @@
       name: 'FundingPips (2-Step Pro)',
       firm: 'FundingPips',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fundingpips.com/',
-      notes: '6% / 6% hedef, %3 günlük (gün başı bakiyesi), %6 static max kayıp, min işlem günü şartı yok. reset_tz Etc/GMT-3 (UTC+3).',
+      source_url: 'https://help.fundingpips.com/hc/en-us/articles/34502027344017-2-Step-Pro-Model',
+      notes: 'Platform saati gece yarısı (UTC+3 yaz / UTC+2 kış). Günlük %3 (gün başı bakiye/equity hangisi yüksekse). Min işlem günü yok (26 Ağustos 2026 ve sonrası hesaplar). Master\'da %35 tutarlılık yalnızca istek üzerine ödemede. Firma sitesi otomatik erişimi engelledi; değerleri firmanla kontrol et.',
       estimated_rules: ['daily_loss'],
-      reset_tz: 'Etc/GMT-3',
+      reset_tz: 'Europe/Athens',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Student)', profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-3' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Practitioner)', profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-3' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded (Master)', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-3' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Student)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2 (Practitioner)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded (Master)', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' })
       ]
     },
 
-    'fundingpips-1step': {
-      key: 'fundingpips-1step',
-      name: 'FundingPips (1-Step)',
-      firm: 'FundingPips',
-      category: 'forex',
-      version: '2026.2',
-      last_verified: '2026-12-03',
-      source_url: 'https://fundingpips.com/',
-      notes: 'Tek faz %10 kâr hedefi, %4 günlük kayıp (gün başı bakiyesi), %6 static max kayıp, min 3 işlem günü. reset_tz Etc/GMT-3 (UTC+3).',
-      estimated_rules: ['daily_loss'],
-      reset_tz: 'Etc/GMT-3',
-      reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
-      phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-3' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded (Master)', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-3' })
-      ]
-    },
-
-    // ─── BEM FUNDING ───────────────────────────────────────────
     'bem-classic-2step': {
       key: 'bem-classic-2step',
       name: 'BEM Funding (Classic 2-Step)',
       firm: 'BEM Funding',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://bemfunding.com/',
-      notes: 'Günlük reset 22:00 UTC (Etc/GMT-2). Faz 1 %9, Faz 2 %4.5 hedef; %4.5 günlük (başlangıç bakiyesi tabanlı), %9 static max kayıp. Her fazda >= %0.5 kârlı en az 3 gün.',
+      notes: 'Günlük reset 22:00 UTC (GMT+2; yaz saati bilgisi yok). Firma sitesi otomatik erişimi engelledi, değerler üçüncü taraf kaynaklardan; firmanla kontrol et. Sayılan işlem günü en az %0,5 kâr ister.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Etc/GMT-2',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [5000, 10000, 25000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 9, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 4.5, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: false, profit_target_pct: 9, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: false, profit_target_pct: 4.5, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 4.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 9, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
       ]
     },
 
@@ -234,17 +216,17 @@
       name: 'BEM Funding (BEM One 1-Step)',
       firm: 'BEM Funding',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://bemfunding.com/',
-      notes: 'Günlük reset 22:00 UTC (Etc/GMT-2). %9 hedef, %3 günlük kayıp, %6 gün içi trailing (başlangıç bakiyesinde kilitlenir), min gün şartı yok.',
+      notes: 'Günlük reset 22:00 UTC (GMT+2; yaz saati bilgisi yok). Firma sitesi otomatik erişimi engelledi, değerler üçüncü taraf kaynaklardan; firmanla kontrol et. Max kayıp %6, bakiyeyi izler ve başlangıç bakiyesinde kilitlenir. Funded: en iyi gün toplam kârın en çok %35\'i (ödeme şartı, ihlal değil).',
       estimated_rules: ['daily_loss', 'max_loss'],
       reset_tz: 'Etc/GMT-2',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [5000, 10000, 25000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (BEM One)', profit_target_pct: 9, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (BEM One)', verified: false, profit_target_pct: 9, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 35, basis: 'net_profit' }, reset_tz: 'Etc/GMT-2' })
       ]
     },
 
@@ -253,38 +235,37 @@
       name: 'BEM Funding (One-Only 1-Step)',
       firm: 'BEM Funding',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://bemfunding.com/',
-      notes: 'Günlük reset 22:00 UTC (Etc/GMT-2). %6 hedef, %3 günlük kayıp, %6 gün içi trailing (başlangıçta kilitlenir), %30 net kâr tutarlılık kuralı.',
+      notes: 'Günlük reset 22:00 UTC (GMT+2; yaz saati bilgisi yok). Firma sitesi otomatik erişimi engelledi, değerler üçüncü taraf kaynaklardan; firmanla kontrol et. Max kayıp %6 trailing (kilit seviyesi doğrulanmadı). Funded: en iyi gün toplam kârın en çok %30\'u (ödeme şartı).',
       estimated_rules: ['daily_loss', 'max_loss'],
       reset_tz: 'Etc/GMT-2',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (One-Only)', profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' }, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' }, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (One-Only)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' }, reset_tz: 'Etc/GMT-2' })
       ]
     },
 
-    // ─── THE5ERS ───────────────────────────────────────────────
     'the5ers-high-stakes-2step': {
       key: 'the5ers-high-stakes-2step',
       name: 'The5ers (High Stakes 2-Step)',
       firm: 'The5ers',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://the5ers.com/high-stakes/',
-      notes: 'MT5 sunucu saatinde sıfırlanır (genelde Europe/Athens). Faz 1 %8, Faz 2 %5 hedef; %5 günlük (gün başı bakiye/equity), %10 static max kayıp. Her fazda >= %0.5 kârlı en az 3 gün.',
+      notes: 'MT5 sunucu saatinde gece yarısı (GMT+2 kış / GMT+3 yaz). Günlük %5, önceki gün kapanış bakiyesi ve equity\'den yüksek olana göre. Max %10 statik. En az 3 kârlı gün (her biri başlangıç bakiyesinin %0,5\'i). Hesaplar 2.5K–100K.',
       estimated_rules: ['daily_loss'],
-      reset_tz: null,
-      reset_tz_required: true,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      reset_tz: 'Europe/Athens',
+      reset_tz_required: false,
+      starting_balances: [2500, 5000, 10000, 25000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Step 1', profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 1, phase_name: 'Step 2', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
+        makePhase({ phase_index: 0, phase_name: 'Step 1', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Step 2', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' })
       ]
     },
 
@@ -293,160 +274,176 @@
       name: 'The5ers (Bootcamp 3-Step)',
       firm: 'The5ers',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://the5ers.com/bootcamp/',
-      notes: '3 değerlendirme aşaması (%6 hedef, günlük limit YOK, %5 static max kayıp). Funded aşamada %4 static max kayıp ve %3 günlük pause (hesabı yakmaz, o gün işlemi durdurur).',
+      notes: '3 değerlendirme adımı (%6 hedef, günlük limit yok, %5 statik max kayıp; adım bakiyeleri firmada küçük başlar). Funded: %3 günlük duraklatma (gece yarısı bakiye/equity hangisi yüksekse; hesap kapanmaz), %4 max kayıp. Sunucu saati GMT+2/+3.',
       estimated_rules: [],
-      reset_tz: null,
-      reset_tz_required: true,
+      reset_tz: 'Europe/Athens',
+      reset_tz_required: false,
       starting_balances: [20000, 100000, 250000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Step 1', profit_target_pct: 6, daily_loss_limit_pct: null, max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 1, phase_name: 'Step 2', profit_target_pct: 6, daily_loss_limit_pct: null, max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 2, phase_name: 'Step 3', profit_target_pct: 6, daily_loss_limit_pct: null, max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true }),
-        makePhase({ phase_index: 3, phase_name: 'Funded (Pro)', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', daily_loss_action: 'pause', max_loss_limit_pct: 4, max_loss_type: 'static', min_trading_days: 0, reset_tz: null, reset_tz_required: true })
+        makePhase({ phase_index: 0, phase_name: 'Step 1', verified: true, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Step 2', verified: true, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 2, phase_name: 'Step 3', verified: true, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 5, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 3, phase_name: 'Funded (Pro)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 4, max_loss_type: 'static', daily_loss_action: 'pause', min_trading_days: 0, reset_tz: 'Europe/Athens' })
       ]
     },
 
-    // ─── ALPHA CAPITAL GROUP ───────────────────────────────────
-    'alpha-pro-2step': {
-      key: 'alpha-pro-2step',
-      name: 'Alpha Capital (Alpha Pro 2-Step)',
+    'alpha-pro-8-2step': {
+      key: 'alpha-pro-8-2step',
+      name: 'Alpha Capital (Alpha Pro 8%)',
       firm: 'Alpha Capital',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://alphacapitalgroup.uk/',
-      notes: '00:00 GMT+2 (Etc/GMT-2) reset. Faz 1 %8, Faz 2 %5 hedef; %5 günlük (gün başı bakiyesi), %10 static max kayıp, min 3 gün. Funded fazda %40 net kâr tutarlılık kuralı.',
+      source_url: 'https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10',
+      notes: 'Günlük reset 00:00 GMT+2 (broker saati; yaz saati belirtilmemiş). Günlük %4, gün başı BAKİYESİNE göre (equity sayılmaz). Max %8 statik. %40 en iyi gün kuralı yalnızca istek üzerine ödemede.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Etc/GMT-2',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded (Qualified)', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 40, basis: 'net_profit' }, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded (Qualified)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+      ]
+    },
+
+    'alpha-pro-10-2step': {
+      key: 'alpha-pro-10-2step',
+      name: 'Alpha Capital (Alpha Pro 10%)',
+      firm: 'Alpha Capital',
+      category: 'forex',
+      version: '2026.3',
+      last_verified: '2026-12-03',
+      source_url: 'https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10',
+      notes: 'Günlük reset 00:00 GMT+2 (broker saati; yaz saati belirtilmemiş). Günlük %5, gün başı BAKİYESİNE göre (equity sayılmaz). Max %10 statik. %40 en iyi gün kuralı yalnızca istek üzerine ödemede.',
+      estimated_rules: ['daily_loss'],
+      reset_tz: 'Etc/GMT-2',
+      reset_tz_required: false,
+      starting_balances: DEFAULT_STARTING_BALANCES,
+      phases: [
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded (Qualified)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
       ]
     },
 
     'alpha-one-1step': {
       key: 'alpha-one-1step',
-      name: 'Alpha Capital (Alpha One 1-Step)',
+      name: 'Alpha Capital (Alpha One 10%)',
       firm: 'Alpha Capital',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://alphacapitalgroup.uk/',
-      notes: '00:00 GMT+2 (Etc/GMT-2) reset. %10 hedef, %4 günlük (gün başı bakiyesi), %6 EOD trailing (başlangıçta kilitlenir), min 1 gün.',
+      source_url: 'https://help.alphacapitalgroup.uk/en/articles/10097421-alpha-one-6-10-12',
+      notes: 'Günlük reset 00:00 GMT+2 (broker saati; yaz saati belirtilmemiş). Günlük %4 (gün başı bakiye/equity hangisi yüksekse). Max %6, en yüksek bakiyeyi izler, başlangıç bakiyesinde kilitlenir (gün sonu mu anlık mı belirtilmemiş). Min 1 işlem günü.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Etc/GMT-2',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Alpha One)', profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 1, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded (Qualified)', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Alpha One)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 1, reset_tz: 'Etc/GMT-2' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded (Qualified)', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
       ]
     },
 
-    // ─── E8 MARKETS ────────────────────────────────────────────
-    'e8-classic-2step': {
-      key: 'e8-classic-2step',
-      name: 'E8 Markets (2-Step)',
+    'e8-classic-1step': {
+      key: 'e8-classic-1step',
+      name: 'E8 Markets (E8 Classic)',
       firm: 'E8 Markets',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://e8markets.com/',
-      notes: 'UTC reset. Faz 1 %8, Faz 2 %5 hedef; %4 günlük (gün başı bakiye/equity), %8 static max kayıp, min gün şartı yok.',
+      source_url: 'https://intercom.help/e8/en/articles/18310577-e8-classic-v-2',
+      notes: 'Gece yarısı sunucu saati (resmi ofset yayınlanmamış; genelde GMT+2/+3). Günlük limit başlangıç bakiyesinin yüzdesi olarak sabit tutardır, gün başı bakiyesinden ölçülür. Tek faz: %8 hedef, %2 günlük (satın alırken günlük limitsiz seçenek de var), %4 statik max kayıp. Hesaplar 2K–50K.',
       estimated_rules: ['daily_loss'],
-      reset_tz: 'UTC',
+      reset_tz: 'Europe/Athens',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [2000, 5000, 10000, 25000, 50000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded (E8 Trader)', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (Single Phase)', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 2, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 2, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Athens' })
       ]
     },
 
     'e8-one-1step': {
       key: 'e8-one-1step',
-      name: 'E8 Markets (E8 One 1-Step)',
+      name: 'E8 Markets (E8 One)',
       firm: 'E8 Markets',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://e8markets.com/',
-      notes: 'UTC reset. %9 hedef, %3 günlük (gün başı bakiye/equity), %6 EOD trailing (başlangıçta kilitlenir), min gün şartı yok.',
-      estimated_rules: ['daily_loss'],
-      reset_tz: 'UTC',
+      source_url: 'https://intercom.help/e8/en/articles/11775980-e8-one',
+      notes: 'Gece yarısı sunucu saati (resmi ofset yayınlanmamış; genelde GMT+2/+3). Günlük limit başlangıç bakiyesinin yüzdesi olarak sabit tutardır, gün başı bakiyesinden ölçülür. Drawdown satın alırken seçilir (hedef ona göre değişir); varsayılan %6 hedef, %3 günlük, %4 dinamik drawdown: kapanmış en yüksek bakiyeyi izler, başlangıç bakiyesinde kilitlenir. Funded: en iyi gün toplam kârın en çok %40\'ı (ödeme şartı). Kendi seçtiğin değerleri gir.',
+      estimated_rules: ['daily_loss', 'max_loss'],
+      reset_tz: 'Europe/Athens',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (E8 One)', profit_target_pct: 9, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded (E8 Trader)', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (E8 One)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Europe/Athens' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 40, basis: 'net_profit' }, reset_tz: 'Europe/Athens' })
       ]
     },
 
-    // ─── BRIGHTFUNDED ──────────────────────────────────────────
     'brightfunded-2step': {
       key: 'brightfunded-2step',
-      name: 'BrightFunded (2-Step)',
+      name: 'BrightFunded (2-Step Bright)',
       firm: 'BrightFunded',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://brightfunded.com/',
-      notes: 'CE(S)T midnight reset (Europe/Prague). Faz 1 %8, Faz 2 %5 hedef; %4 günlük (gün başı bakiye/equity), %8 static max kayıp, min 5 işlem günü.',
+      source_url: 'https://brightfunded.com/2-step-bright',
+      notes: 'Gün sonu 23:30–23:59 CET (Europe/Prague). Günlük limit başlangıç bakiyesinin yüzdesi (sabit tutar), gün sonu bakiye/equity hangisi yüksekse ondan ölçülür. İşlem günü: en az 60 sn açık kalan bir işlem. Firma sitesi otomatik erişimi engelledi; firmanla kontrol et.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'Europe/Prague',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Prague' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: false, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: false, profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 5, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Europe/Prague' })
       ]
     },
 
     'brightfunded-1step': {
       key: 'brightfunded-1step',
-      name: 'BrightFunded (1-Step Daily)',
+      name: 'BrightFunded (1-Step)',
       firm: 'BrightFunded',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://brightfunded.com/',
-      notes: 'CE(S)T midnight reset (Europe/Prague). %10 hedef, %3 günlük (gün başı bakiye/equity), %6 gün içi trailing (başlangıçta kilitlenir).',
+      source_url: 'https://brightfunded.com/1-step',
+      notes: 'Gün sonu 23:30–23:59 CET (Europe/Prague). Günlük limit başlangıç bakiyesinin yüzdesi (sabit tutar), gün sonu bakiye/equity hangisi yüksekse ondan ölçülür. İşlem günü: en az 60 sn açık kalan bir işlem. Firma sitesi otomatik erişimi engelledi; firmanla kontrol et. Max kayıp %6, anlık equity zirvesini izler, başlangıç bakiyesinde kilitlenir.',
       estimated_rules: ['daily_loss', 'max_loss'],
       reset_tz: 'Europe/Prague',
       reset_tz_required: false,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Europe/Prague' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Europe/Prague' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', verified: false, profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 5, reset_tz: 'Europe/Prague' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'Europe/Prague' })
       ]
     },
 
-    // ─── BLUEBERRY FUNDED ──────────────────────────────────────
-    'blueberry-2step': {
-      key: 'blueberry-2step',
-      name: 'Blueberry Funded (2-Step)',
+    'blueberry-prime-2step': {
+      key: 'blueberry-prime-2step',
+      name: 'Blueberry Funded (Prime 2-Step)',
       firm: 'Blueberry Funded',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://blueberryfunded.com/',
-      notes: 'GMT+2 (Etc/GMT-2) rollover. Faz 1 %10, Faz 2 %5 hedef; %5 günlük (başlangıç bakiyesi tabanlı), %10 static max kayıp, min 3 işlem günü.',
+      source_url: 'https://help.blueberryfunded.com/en/articles/12136509-what-is-the-prime-challenge',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük limit başlangıç bakiyesinin %4\'ü (sabit tutar), gün başı bakiye/equity hangisi yüksekse ondan ölçülür. Aktif gün: başlangıç bakiyesinin en az %0,5\'i kadar kapanmış kâr. Min 3 aktif gün 17 Ağustos 2026 ve sonrası hesaplar için (öncekilerde 5). Hesaplar 2.5K–200K.',
       estimated_rules: ['daily_loss'],
-      reset_tz: 'Etc/GMT-2',
+      reset_tz: 'America/New_York',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      reset_hour: 17,
+      starting_balances: [2500, 5000, 10000, 25000, 50000, 100000, 200000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 10, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 6, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
@@ -455,38 +452,38 @@
       name: 'Blueberry Funded (1-Step)',
       firm: 'Blueberry Funded',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://blueberryfunded.com/',
-      notes: 'GMT+2 (Etc/GMT-2) rollover. %10 hedef, %4 günlük (başlangıç bakiyesi tabanlı), %6 static max kayıp, min 3 işlem günü.',
+      source_url: 'https://help.blueberryfunded.com/en/articles/12076313-overview-of-the-1-step-plan',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük limit başlangıç bakiyesinin %4\'ü (sabit tutar), gün başı bakiye/equity hangisi yüksekse ondan ölçülür. Aktif gün: başlangıç bakiyesinin en az %0,5\'i kadar kapanmış kâr. Max %6 statik.',
       estimated_rules: ['daily_loss'],
-      reset_tz: 'Etc/GMT-2',
+      reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'Etc/GMT-2' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'Etc/GMT-2' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
-    // ─── MAVEN TRADING ─────────────────────────────────────────
     'maven-2step': {
       key: 'maven-2step',
       name: 'Maven Trading (2-Step)',
       firm: 'Maven Trading',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://maventrading.com/',
-      notes: '00:00 UTC reset. Faz 1 %8, Faz 2 %5 hedef; %4 günlük (gün başı bakiye), %8 static max kayıp, min gün şartı yok.',
+      source_url: 'https://maventrading.com/challenges/2-step',
+      notes: 'Reset 00:00 UTC. Günlük %4, resetteki bakiye/equity hangisi yüksekse onun yüzdesi. Max %8 statik. En az 3 kârlı gün (her biri başlangıç bakiyesinin %0,5\'i). Hesaplar 2K–100K.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'UTC',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [2000, 5000, 10000, 20000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'UTC' }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'UTC' }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 8, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'UTC' })
       ]
     },
 
@@ -495,78 +492,79 @@
       name: 'Maven Trading (1-Step)',
       firm: 'Maven Trading',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://maventrading.com/',
-      notes: '00:00 UTC reset. %8 hedef, %3 günlük (gün başı bakiye), %5 gün içi trailing (başlangıçta kilitlenir), min gün şartı yok.',
+      source_url: 'https://maventrading.com/challenges/1-step',
+      notes: 'Reset 00:00 UTC. Günlük %3 (resetteki bakiye/equity hangisi yüksekse). Max %5, anlık equity zirvesini izler; kilit seviyesi resmi sayfada belirtilmemiş (burada başlangıç bakiyesi varsayıldı). Hesaplar 2K–100K.',
       estimated_rules: ['daily_loss', 'max_loss'],
       reset_tz: 'UTC',
       reset_tz_required: false,
-      starting_balances: DEFAULT_STARTING_BALANCES,
+      starting_balances: [2000, 5000, 10000, 20000, 50000, 100000],
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', profit_target_pct: 8, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 5, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 5, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', verified: false, profit_target_pct: 8, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 5, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 5, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'UTC' })
       ]
     },
 
-    // ─── FXIFY ─────────────────────────────────────────────────
     'fxify-2step': {
       key: 'fxify-2step',
-      name: 'FXIFY (2-Step Classic)',
+      name: 'FXIFY (2-Phase Classic)',
       firm: 'FXIFY',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fxify.com/',
-      notes: 'ABD Doğu Saati rollover (America/New_York). Faz 1 %10, Faz 2 %5 hedef; %4 günlük (gün başı bakiyesi), %10 static max kayıp, min gün şartı yok.',
+      source_url: 'https://intercom.help/fxify/en/articles/14834680-the-2-phase-classic-account',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük %4, önceki günün 17:00 bakiyesine göre. Max %10 statik. Faz 1 hedefi %5, Faz 2 %10. Funded: en iyi gün toplam kârın en çok %25\'i (ödeme şartı).',
       estimated_rules: ['daily_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 4, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 25, basis: 'net_profit' }, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
     'fxify-1step': {
       key: 'fxify-1step',
-      name: 'FXIFY (1-Step)',
+      name: 'FXIFY (1-Phase)',
       firm: 'FXIFY',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://fxify.com/',
-      notes: 'America/New_York rollover. %10 hedef, %3 günlük (gün başı bakiyesi), %6 gün içi trailing (başlangıçta kilitlenir).',
+      source_url: 'https://intercom.help/fxify/en/articles/14834059-the-1-phase-account',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük %3, önceki günün 17:00 bakiyesine göre. Max %6, en yüksek bakiyeyi izler; değerlendirmede kilitlenmez (başlangıç bakiyesinde kilit ilk ödeme isteğinde).',
       estimated_rules: ['daily_loss', 'max_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (One Phase)', profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, reset_tz: 'America/New_York' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (One Phase)', verified: false, profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 0, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
-    // ─── GOAT FUNDED TRADER ────────────────────────────────────
     'gft-2step': {
       key: 'gft-2step',
-      name: 'Goat Funded Trader (2-Step)',
+      name: 'Goat Funded Trader (2 Step GOAT)',
       firm: 'Goat Funded Trader',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://goatfundedtrader.com/',
-      notes: 'America/New_York rollover. Faz 1 %8, Faz 2 %5 hedef; %4 günlük (gün başı bakiye/equity), %10 static max kayıp, min 3 işlem günü.',
+      source_url: 'https://help.goatfundedtrader.com/2-step-goat.html',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük limit o anki bakiye/equity hangisi yüksekse onun yüzdesi. Kârlı gün: en az bir kapanmış işlem ve başlangıç bakiyesinin %0,5\'i kadar net kâr. Max %10 statik.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1', profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 1, phase_name: 'Phase 2', profit_target_pct: 5, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 2, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1', verified: true, profit_target_pct: 8, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Phase 2', verified: true, profit_target_pct: 6, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 2, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 4, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 10, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
@@ -575,61 +573,38 @@
       name: 'Goat Funded Trader (1-Step)',
       firm: 'Goat Funded Trader',
       category: 'forex',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://goatfundedtrader.com/',
-      notes: 'America/New_York rollover. %10 hedef, %3 günlük (gün başı bakiye/equity), %6 static max kayıp, min 3 işlem günü.',
+      source_url: 'https://help.goatfundedtrader.com/1-step.html',
+      notes: 'Gün 17:00 New York saatinde biter. Günlük limit o anki bakiye/equity hangisi yüksekse onun yüzdesi. Kârlı gün: en az bir kapanmış işlem ve başlangıç bakiyesinin %0,5\'i kadar net kâr. Günlük %3 (satın alırken %2 seçeneği var), max %6 statik.',
       estimated_rules: ['daily_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: DEFAULT_STARTING_BALANCES,
       phases: [
-        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 3, reset_tz: 'America/New_York' }),
-        makePhase({ phase_index: 1, phase_name: 'Funded', profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York' })
+        makePhase({ phase_index: 0, phase_name: 'Phase 1 (1-Step)', verified: true, profit_target_pct: 10, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 3, min_day_profit_pct: 0.5, reset_tz: 'America/New_York', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Funded', verified: true, profit_target_pct: null, daily_loss_limit_pct: 3, daily_loss_amount_base: 'day_start_balance', max_loss_limit_pct: 6, max_loss_type: 'static', min_trading_days: 0, reset_tz: 'America/New_York', reset_hour: 17 })
       ]
     },
 
-    // ─── FUTURES PROP FIRMS ────────────────────────────────────
     'topstep-combine': {
       key: 'topstep-combine',
       name: 'Topstep (Trading Combine)',
       firm: 'Topstep',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://www.topstep.com/',
-      notes: 'Futures (America/Chicago). %6 hedef, zorunlu günlük kayıp limiti yok, EOD trailing (başlangıçta kilitlenir; 50K %4, 100K/150K %3), %50 net kâr tutarlılık. Express Funded (XFA): ödeme için en az 5 kazanan gün (+$150).',
+      source_url: 'https://help.topstep.com/en/articles/8284197-trading-combine-parameters',
+      notes: 'İşlem günü 17:00 CT\'de başlar. Max Loss Limit 50K $2.000, 100K $3.000, 150K $4.500; gün sonu bakiyesini izler (anlık uygulanır), başlangıç bakiyesinde kilitlenir. Günlük limit isteğe bağlı ek (%2: $1.000/$2.000/$3.000; ihlal değil, günü durdurur). Tutarlılık: en iyi gün kâr hedefinin %55\'inden az olmalı; aşılırsa hedef yükselir.',
       estimated_rules: [],
       reset_tz: 'America/Chicago',
       reset_tz_required: false,
+      reset_hour: 17,
       starting_balances: [50000, 100000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Trading Combine',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' },
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'Express Funded (XFA)',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 5,
-          min_day_profit_amount: 150,
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Trading Combine', verified: true, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 2, consistency_rule: { enabled: true, max_single_day_profit_pct: 55, basis: 'profit_target' }, size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/Chicago', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Express Funded (XFA)', verified: true, profit_target_pct: null, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/Chicago', reset_hour: 17 })
       ]
     },
 
@@ -638,40 +613,18 @@
       name: 'Apex Trader Funding (EOD)',
       firm: 'Apex Trader Funding',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://apextraderfunding.com/',
-      notes: 'Futures (America/New_York). Günlük kayıp limiti yok, EOD trailing (başlangıçta kilitlenir; 25K %6, 50K %5, 100K %3, 150K %3.33). PA aşamasında %30 tutarlılık ve 5 gün.',
+      source_url: 'https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/',
+      notes: 'Firma sitesi otomatik erişimi engelledi, değerler resmi sayfaların arama özetlerinden (Apex 4.0); firmanla kontrol et. İşlem günü 18:00 ET\'de başlar. Drawdown 25K $1.000, 50K $2.000, 100K $3.000, 150K $4.000. Değerlendirme: gün sonu trailing (hedef seviyesine gelince kilitlenir, yani geçişte), günlük limit $500/$1.000/$1.500/$2.000 duraklatır, 30 takvim günü. PA: başlangıç + $100\'da kilitlenir; en iyi gün son ödemeden beri toplam kârın %50\'sinden az (ödeme şartı); kademeli günlük limit burada yok.',
       estimated_rules: [],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 18,
       starting_balances: [25000, 50000, 100000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Evaluation (EOD)',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 5,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 5 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3.33 } },
-          reset_tz: 'America/New_York'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'Performance Account (PA)',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 5,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 5,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' },
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 5 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3.33 } },
-          reset_tz: 'America/New_York'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Evaluation (EOD)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 2, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', daily_loss_action: 'pause', max_loss_trail_lock: 'none', min_trading_days: 0, max_calendar_days: 30, size_overrides: { '25000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2 }, '50000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2 }, '100000': { max_loss_limit_pct: 3, daily_loss_limit_pct: 1.5 }, '150000': { max_loss_limit_pct: 2.6666667, daily_loss_limit_pct: 1.3333333 } }, reset_tz: 'America/New_York', reset_hour: 18 }),
+        makePhase({ phase_index: 1, phase_name: 'Performance Account (PA)', verified: false, profit_target_pct: null, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', max_loss_trail_lock_offset: 100, min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, size_overrides: { '25000': { max_loss_limit_pct: 4 }, '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 2.6666667 } }, reset_tz: 'America/New_York', reset_hour: 18 })
       ]
     },
 
@@ -680,124 +633,58 @@
       name: 'Apex Trader Funding (Intraday)',
       firm: 'Apex Trader Funding',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://apextraderfunding.com/',
-      notes: 'Futures (America/New_York). Günlük kayıp limiti yok, gün içi trailing (başlangıçta kilitlenir; 25K %6, 50K %5, 100K %3, 150K %3.33). PA aşamasında %30 tutarlılık ve 5 gün.',
+      source_url: 'https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/',
+      notes: 'Firma sitesi otomatik erişimi engelledi, değerler resmi sayfaların arama özetlerinden (Apex 4.0); firmanla kontrol et. İşlem günü 18:00 ET\'de başlar. Drawdown 25K $1.000, 50K $2.000, 100K $3.000, 150K $4.000. Drawdown anlık (gerçekleşmemiş kâr dahil) zirveyi izler. Değerlendirmede günlük limit yok. PA: başlangıç + $100\'da kilitlenir; en iyi gün toplam kârın %50\'sinden az (ödeme şartı).',
       estimated_rules: ['max_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 18,
       starting_balances: [25000, 50000, 100000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Evaluation (Intraday)',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 5,
-          max_loss_type: 'trailing_equity',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 5 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3.33 } },
-          reset_tz: 'America/New_York'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'Performance Account (PA)',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 5,
-          max_loss_type: 'trailing_equity',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 5,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' },
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 5 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3.33 } },
-          reset_tz: 'America/New_York'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Evaluation (Intraday)', verified: false, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'none', min_trading_days: 0, size_overrides: { '25000': { max_loss_limit_pct: 4 }, '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 2.6666667 } }, reset_tz: 'America/New_York', reset_hour: 18 }),
+        makePhase({ phase_index: 1, phase_name: 'Performance Account (PA)', verified: false, profit_target_pct: null, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', max_loss_trail_lock_offset: 100, min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, size_overrides: { '25000': { max_loss_limit_pct: 4 }, '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 2.6666667 } }, reset_tz: 'America/New_York', reset_hour: 18 })
       ]
     },
 
-    'myfundedfutures-core': {
-      key: 'myfundedfutures-core',
-      name: 'MyFundedFutures (Core)',
+    'myfundedfutures-pro': {
+      key: 'myfundedfutures-pro',
+      name: 'MyFundedFutures (Pro)',
       firm: 'MyFundedFutures',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://myfundedfutures.com/',
-      notes: 'Futures (America/Chicago). %6 hedef, günlük limit yok, EOD trailing (başlangıçta kilitlenir; 50K %4, 100K/150K %3), %50 net kâr tutarlılık kuralı.',
+      source_url: 'https://myfundedfutures.com/plans/pro',
+      notes: 'İşlem günü 18:00 ET\'de başlar. Max kayıp 50K $2.000, 100K $3.000, 150K $4.500; gün sonu zirvesini izler. Günlük limit yok. Değerlendirmede en iyi gün toplam kârın %50\'sinden az; min 2 gün. Sim Funded: ilk onaylı ödemeden sonra başlangıç + $100\'da kalıcı kilitlenir (ödemeden önce izlemeye devam eder).',
       estimated_rules: [],
-      reset_tz: 'America/Chicago',
+      reset_tz: 'America/New_York',
       reset_tz_required: false,
+      reset_hour: 18,
       starting_balances: [50000, 100000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Evaluation',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' },
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'Sim-Funded',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Evaluation', verified: true, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 2, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/New_York', reset_hour: 18 }),
+        makePhase({ phase_index: 1, phase_name: 'Sim Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'none', min_trading_days: 0, size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/New_York', reset_hour: 18 })
       ]
     },
 
     'takeprofittrader-test': {
       key: 'takeprofittrader-test',
-      name: 'Take Profit Trader',
+      name: 'Take Profit Trader (Classic)',
       firm: 'Take Profit Trader',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
       source_url: 'https://takeprofittrader.com/',
-      notes: 'Futures (America/New_York). Test fazı: %6 hedef, EOD trailing, min 5 gün, %50 tutarlılık. PRO fazı: gün içi trailing (başlangıçta kilitlenir).',
+      notes: 'Classic plan: Test\'te gün sonu trailing, PRO\'da anlık trailing; ikisi de başlangıç bakiyesinde kilitlenir. Drawdown 25K $1.000, 50K $2.000, 150K $4.500. Günlük limit yok. Min 3 gün; Test\'te %50 tutarlılık (aşmak ihlal değil; resmi kaynaklar toplam kâr mı hedef mi konusunda çelişiyor). Reset saati doğrulanmadı (18:00 ET varsayıldı). Yardım merkezi otomatik erişimi engelledi; firmanla kontrol et.',
       estimated_rules: ['max_loss'],
       reset_tz: 'America/New_York',
       reset_tz_required: false,
-      starting_balances: [25000, 50000, 75000, 100000, 150000],
+      reset_hour: 18,
+      starting_balances: [25000, 50000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Test',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 5,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' },
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 4 }, '75000': { max_loss_limit_pct: 3.33 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/New_York'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'PRO Account',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'trailing_equity',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          size_overrides: { '25000': { max_loss_limit_pct: 6 }, '50000': { max_loss_limit_pct: 4 }, '75000': { max_loss_limit_pct: 3.33 }, '100000': { max_loss_limit_pct: 3 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/New_York'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Test', verified: false, profit_target_pct: 6, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 3, consistency_rule: { enabled: true, max_single_day_profit_pct: 50, basis: 'net_profit' }, size_overrides: { '25000': { max_loss_limit_pct: 4 }, '50000': { max_loss_limit_pct: 4 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/New_York', reset_hour: 18 }),
+        makePhase({ phase_index: 1, phase_name: 'PRO Account', verified: false, profit_target_pct: null, daily_loss_limit_pct: null, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'trailing_equity', max_loss_trail_lock: 'at_starting_balance', min_trading_days: 0, size_overrides: { '25000': { max_loss_limit_pct: 4 }, '50000': { max_loss_limit_pct: 4 }, '150000': { max_loss_limit_pct: 3 } }, reset_tz: 'America/New_York', reset_hour: 18 })
       ]
     },
 
@@ -806,40 +693,18 @@
       name: 'Tradeify (Growth)',
       firm: 'Tradeify',
       category: 'futures',
-      version: '2026.2',
+      version: '2026.3',
       last_verified: '2026-12-03',
-      source_url: 'https://tradeify.co/',
-      notes: 'Futures (America/Chicago). %6 hedef, günlük limit yok, EOD trailing (başlangıçta kilitlenir; 50K %4, 100K %3.5, 150K %3), %30 net kâr tutarlılık kuralı.',
+      source_url: 'https://help.tradeify.co/en/articles/10495915-growth-evaluation-accounts',
+      notes: 'İşlem günü 17:00 CT (18:00 ET) başlar. Drawdown 25K $1.000, 50K $2.000, 100K $3.500, 150K $5.000; gün sonu trailing. Günlük limit $600/$1.250/$2.500/$3.750 günü durdurur (ihlal değil). Değerlendirmede kilit ve tutarlılık yok. Funded: başlangıç + $100\'da kilitlenir, en iyi gün toplam kârın en çok %35\'i (ödeme şartı). Yardım merkezi otomatik erişimi engelledi; firmanla kontrol et.',
       estimated_rules: [],
       reset_tz: 'America/Chicago',
       reset_tz_required: false,
-      starting_balances: [50000, 100000, 150000],
+      reset_hour: 17,
+      starting_balances: [25000, 50000, 100000, 150000],
       phases: [
-        makePhase({
-          phase_index: 0,
-          phase_name: 'Growth Evaluation',
-          profit_target_pct: 6,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          consistency_rule: { enabled: true, max_single_day_profit_pct: 30, basis: 'net_profit' },
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3.5 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        }),
-        makePhase({
-          phase_index: 1,
-          phase_name: 'Sim-Funded',
-          profit_target_pct: null,
-          daily_loss_limit_pct: null,
-          max_loss_limit_pct: 4,
-          max_loss_type: 'eod_trailing',
-          max_loss_trail_lock: 'at_starting_balance',
-          min_trading_days: 0,
-          size_overrides: { '50000': { max_loss_limit_pct: 4 }, '100000': { max_loss_limit_pct: 3.5 }, '150000': { max_loss_limit_pct: 3 } },
-          reset_tz: 'America/Chicago'
-        })
+        makePhase({ phase_index: 0, phase_name: 'Growth Evaluation', verified: false, profit_target_pct: 6, daily_loss_limit_pct: 2.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', daily_loss_action: 'pause', max_loss_trail_lock: 'none', min_trading_days: 0, size_overrides: { '25000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2.4 }, '50000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2.5 }, '100000': { max_loss_limit_pct: 3.5, daily_loss_limit_pct: 2.5 }, '150000': { max_loss_limit_pct: 3.3333333, daily_loss_limit_pct: 2.5 } }, reset_tz: 'America/Chicago', reset_hour: 17 }),
+        makePhase({ phase_index: 1, phase_name: 'Sim Funded', verified: false, profit_target_pct: null, daily_loss_limit_pct: 2.5, daily_loss_amount_base: 'initial_balance', max_loss_limit_pct: 4, max_loss_type: 'eod_trailing', daily_loss_action: 'pause', max_loss_trail_lock: 'at_starting_balance', max_loss_trail_lock_offset: 100, min_trading_days: 0, consistency_rule: { enabled: true, max_single_day_profit_pct: 35, basis: 'net_profit' }, size_overrides: { '25000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2.4 }, '50000': { max_loss_limit_pct: 4, daily_loss_limit_pct: 2.5 }, '100000': { max_loss_limit_pct: 3.5, daily_loss_limit_pct: 2.5 }, '150000': { max_loss_limit_pct: 3.3333333, daily_loss_limit_pct: 2.5 } }, reset_tz: 'America/Chicago', reset_hour: 17 })
       ]
     },
 
@@ -860,6 +725,7 @@
         makePhase({
           phase_index: 0,
           phase_name: 'Phase 1',
+          verified: true,            // kullanıcının kendi kuralları: "doğrulanmadı" uyarısı gerekmez
           profit_target_pct: 10,
           daily_loss_limit_pct: 5,
           daily_loss_amount_base: 'initial_balance',
@@ -926,6 +792,7 @@
       max_loss_limit_pct: phase.max_loss_limit_pct,
       max_loss_type: phase.max_loss_type || 'static',
       max_loss_trail_lock: phase.max_loss_trail_lock || 'none',
+      max_loss_trail_lock_offset: Number(phase.max_loss_trail_lock_offset) > 0 ? Number(phase.max_loss_trail_lock_offset) : 0,
       min_trading_days: phase.min_trading_days,
       min_day_profit_pct: phase.min_day_profit_pct !== undefined ? phase.min_day_profit_pct : null,
       min_day_profit_amount: phase.min_day_profit_amount !== undefined ? phase.min_day_profit_amount : null,
@@ -933,6 +800,7 @@
       max_calendar_days: phase.max_calendar_days !== undefined ? phase.max_calendar_days : null,
       consistency_rule: Object.assign({ enabled: false, max_single_day_profit_pct: null, basis: 'positive_days' }, phase.consistency_rule || {}),
       default_time_shift_hours: phase.default_time_shift_hours || 0,
+      reset_hour: Number(phase.reset_hour) > 0 ? Number(phase.reset_hour) : 0,
       allow_custom: phase.allow_custom !== undefined ? phase.allow_custom : true
     };
   }

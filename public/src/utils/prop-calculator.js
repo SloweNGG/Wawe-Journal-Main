@@ -219,6 +219,10 @@
     var parsedShift = parseFloat(rawShift);
     if (isNaN(parsedShift)) parsedShift = 0;
     var timeShiftHours = Math.min(14, Math.max(-14, parsedShift));
+    // reset_hour: işlem günü reset_tz'de bu saatte başlar (ör. futures 18:00 New York, forex 17:00 New York).
+    // 18:00'den sonraki işlem ertesi güne yazılır; "bugün" de aynı kuralla bulunur. 0/boş = gece yarısı.
+    var resetHour = Number(rules.reset_hour);
+    var dayShiftHours = (isFinite(resetHour) && resetHour > 0 && resetHour < 24) ? 24 - resetHour : 0;
 
     // Rule parameters
     var dailyLossAmountBase = rules.daily_loss_amount_base || 'initial_balance';
@@ -227,6 +231,9 @@
     var isIntradayTrailing = (maxLossType === 'trailing_equity' || maxLossType === 'intraday_trailing');
     var isEodTrailing = (maxLossType === 'eod_trailing' || maxLossType === 'trailing_eod');
     var trailLock = rules.max_loss_trail_lock || rules.trail_lock || 'none';
+    // Kilit seviyesi: başlangıç bakiyesi + sabit tutar (ör. Apex PA, Tradeify funded: başlangıç + $100). Varsayılan 0.
+    var trailLockOffset = Number(rules.max_loss_trail_lock_offset);
+    if (!isFinite(trailLockOffset) || trailLockOffset < 0) trailLockOffset = 0;
     // Boş string/NaN "limit yok" demektir (Number('') === 0 olduğu için eskiden ilk işlemde MAX_TRADING_DAYS_EXCEEDED çıkıyordu)
     var maxTradingDays = null;
     if (rules.max_trading_days !== undefined && rules.max_trading_days !== null && rules.max_trading_days !== '') {
@@ -251,7 +258,7 @@
     for (var i = 0; i < trades.length; i++) {
       var trade = trades[i];
       if (!trade) continue;
-      var propDate = getPropTradeDate(trade, timeShiftHours, resetTz);
+      var propDate = getPropTradeDate(trade, timeShiftHours + dayShiftHours, resetTz);
       if (!propDate) continue;
       if (propDate >= rawStartDate) {
         var rawD = trade.close_time || trade.trade_date || trade.open_time;
@@ -354,8 +361,8 @@
               peakIntradayBalance = runningIntradayBalance;
             }
             var intradayCand = Math.round((peakIntradayBalance - trailDistance) * 100) / 100;
-            if (trailLock === 'at_starting_balance' && intradayCand > startingBalance) {
-              intradayCand = startingBalance;
+            if (trailLock === 'at_starting_balance' && intradayCand > startingBalance + trailLockOffset) {
+              intradayCand = startingBalance + trailLockOffset;
             }
             if (intradayCand > stopLevel) {
               stopLevel = intradayCand;
@@ -410,8 +417,8 @@
           peakIntradayBalance = runningBalance;
         }
         var eodIntradayCand = Math.round((peakIntradayBalance - trailDistance) * 100) / 100;
-        if (trailLock === 'at_starting_balance' && eodIntradayCand > startingBalance) {
-          eodIntradayCand = startingBalance;
+        if (trailLock === 'at_starting_balance' && eodIntradayCand > startingBalance + trailLockOffset) {
+          eodIntradayCand = startingBalance + trailLockOffset;
         }
         stopLevel = Math.max(stopLevel, eodIntradayCand);
         if (runningBalance < stopLevel - 0.0001) {
@@ -420,8 +427,8 @@
       } else if (isEodTrailing) {
         var candidateStop = Math.round((peakEodBalance - trailDistance) * 100) / 100;
 
-        if (trailLock === 'at_starting_balance' && candidateStop > startingBalance) {
-          candidateStop = startingBalance;
+        if (trailLock === 'at_starting_balance' && candidateStop > startingBalance + trailLockOffset) {
+          candidateStop = startingBalance + trailLockOffset;
         }
         stopLevel = Math.max(stopLevel, candidateStop);
 
@@ -492,7 +499,7 @@
       todayStr = params.currentDate;
     } else {
       var cDate = params.currentDate ? new Date(params.currentDate) : new Date();
-      todayStr = formatYMDInTz(cDate.getTime(), resetTz);
+      todayStr = formatYMDInTz(cDate.getTime() + dayShiftHours * 3600 * 1000, resetTz);
     }
 
     var calendarDaysElapsed = 0;
@@ -543,10 +550,13 @@
     // 8. Consistency Rule Check
     // Formula:
     //   - basis === 'positive_days' (default, e.g. FTMO 1-Step): en_iyi_gün_kâr / (pozitif günlerin kâr toplamı)
-    //   - basis === 'net_profit' (e.g. Topstep, Apex, Alpha Capital): en_iyi_gün_kâr / net_toplam_kâr
+    //   - basis === 'net_profit' (e.g. FTMO 1-Step, Apex, Alpha Capital): en_iyi_gün_kâr / net_toplam_kâr
+    //   - basis === 'profit_target' (e.g. Topstep): en_iyi_gün_kâr / kâr_hedefi. Aşılırsa hedef fiilen en_iyi_gün / oran
+    //     olur: toplam kâr o tutara ulaşınca kural sağlanmış sayılır.
     // CRITICAL SPEC: Exceeding ratio is NOT a failure!
     var consistencyRuleExceeded = false;
-    var consistencyBasis = (consistencyRule && consistencyRule.basis === 'net_profit') ? 'net_profit' : 'positive_days';
+    var consistencyBasis = (consistencyRule && (consistencyRule.basis === 'net_profit' || consistencyRule.basis === 'profit_target'))
+      ? consistencyRule.basis : 'positive_days';
     var bestDayProfit = 0;
     var positiveDaysProfitSum = 0;
     var bestDayProfitPct = 0;
@@ -564,8 +574,18 @@
         }
       }
 
-      var consDenominator = consistencyBasis === 'net_profit' ? totalPnl : positiveDaysProfitSum;
-      if (consDenominator > 0 && bestDayProfit > 0) {
+      var consDenominator = consistencyBasis === 'net_profit' ? totalPnl
+        : consistencyBasis === 'profit_target' ? (targetAmount || 0) : positiveDaysProfitSum;
+      if (consistencyBasis === 'profit_target') {
+        if (consDenominator > 0 && bestDayProfit > 0 && maxAllowedPct > 0) {
+          bestDayProfitPct = Math.round((bestDayProfit / consDenominator) * 10000) / 100;
+          var raisedTarget = Math.round((bestDayProfit / (maxAllowedPct / 100)) * 100) / 100;
+          if (bestDayProfitPct > maxAllowedPct + 0.0001 && totalPnl < raisedTarget - 0.0001) {
+            consistencyRuleExceeded = true;
+            requiredAdditionalProfit = Math.max(0, Math.round((raisedTarget - totalPnl) * 100) / 100);
+          }
+        }
+      } else if (consDenominator > 0 && bestDayProfit > 0) {
         bestDayProfitPct = Math.round((bestDayProfit / consDenominator) * 10000) / 100;
         if (bestDayProfitPct > maxAllowedPct + 0.0001) {
           consistencyRuleExceeded = true;
@@ -686,6 +706,7 @@
       max_loss: {
         type: maxLossType,
         trail_lock: trailLock,
+        trail_lock_level: trailLock === 'at_starting_balance' ? startingBalance + trailLockOffset : null,
         limit_pct: maxLossLimitPct,
         hard_stop_level: stopLevel,
         distance_to_stop: distanceToStop,
