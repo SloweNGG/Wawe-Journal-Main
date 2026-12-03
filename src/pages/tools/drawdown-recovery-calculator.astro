@@ -1,0 +1,357 @@
+---
+// Ücretsiz araç: drawdown'dan geri dönüş hesaplayıcı. İçerik İngilizce ve sunucuda hazır; hesap tarayıcıda.
+// Hesap:
+//   geri dönmek için gereken kazanç = K ÷ (1 − K)   (K: kayıp oranı, ondalık)
+//   art arda kazanç sayısı = tavan( ln(1 ÷ (1 − K)) ÷ ln(1 + risk × R) )   (her kazanç bakiyeyi 1 + risk × R ile çarpar)
+//   kazanma oranı p ile TAHMİN: işlem başına ortalama (geometrik) büyüme g = (1 + risk × R)^p × (1 − risk)^(1 − p);
+//   sonuçlar tam p oranında gelirse (sıra önemsiz) işlem sayısı = tavan( ln(1 ÷ (1 − K)) ÷ ln g ). g ≤ 1 ise ortalamada dönülmez.
+// Tablodaki sayılar bu dosyada hesaplanır; çevirileri scripts ile aynı formülden üretildi.
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/tools/drawdown-recovery-calculator';
+
+const LOSSES = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90];
+const winsNeeded = (lossPct, riskPct, r) => Math.ceil(Math.log(1 / (1 - lossPct / 100)) / Math.log(1 + (riskPct / 100) * r) - 1e-9);
+const f2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rows = LOSSES.map((l, i) => ({
+  i,
+  loss: l + '%',
+  gain: f2((l / (100 - l)) * 100) + '%',
+  w1: winsNeeded(l, 1, 2),
+  w2: winsNeeded(l, 2, 2),
+}));
+
+const faq = [
+  {
+    q: 'How do you calculate drawdown recovery?',
+    a: 'Gain needed = loss ÷ (1 − loss), with the loss as a decimal. A 25% drawdown needs 0.25 ÷ 0.75 = 33.33% to get back to breakeven, because the gain is earned on the smaller balance that is left.',
+  },
+  {
+    q: 'How much do I need to gain after a 50% loss?',
+    a: '100%. Half the account is gone, so what is left has to double. A $10,000 account down to $5,000 needs $5,000 of profit, which is 100% of $5,000.',
+  },
+  {
+    q: 'How many winning trades does it take to recover?',
+    a: 'If each win adds the same percentage of the balance, wins needed = ln(1 ÷ (1 − loss)) ÷ ln(1 + risk × R), rounded up. At 1% risk and 2 R, a 10% drawdown takes 6 wins in a row, a 20% drawdown 12 and a 30% drawdown 19. Every loss along the way adds more trades.',
+  },
+  {
+    q: 'Should I raise my risk to recover a drawdown faster?',
+    a: 'Higher risk shortens the way back, but it also makes the next losing streak deeper. At 2% risk and 2 R a 20% drawdown takes 6 wins instead of 12, while five losses in a row at 2% take another 9.6% off the account. Many traders lower their risk during a drawdown instead.',
+  },
+  {
+    q: 'Does this apply to prop firm drawdown limits?',
+    a: 'The percentages do, but prop firms measure their limits from the starting balance or from a trailing high, not as a share of what is left. Use the prop firm drawdown calculator to see how much room you have before a limit is hit.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    '@id': URL_SELF + '#app',
+    name: 'Drawdown Recovery Calculator',
+    url: URL_SELF,
+    description: 'Free drawdown recovery calculator: the gain needed to get back to breakeven after a loss and the number of winning trades it takes at a given risk and reward.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Drawdown Recovery Calculator | Wawe Journal"
+  description="Free drawdown recovery calculator: the gain you need to get back to breakeven after a loss, and how many winning trades it takes at your risk and reward."
+  crumb="Drawdown recovery calculator"
+  crumbParent={{ name: 'Tools', href: '/tools' }}
+  schema={schema}
+>
+  <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.ddr.crumb">Drawdown recovery calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.ddr.h1">Drawdown recovery calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.ddr.lead">Enter how far your account is down. See the gain it takes to get back to where you started and how many winning trades that is at your risk per trade and reward.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="tl-calc anim" style="--d:.3s">
+      <form class="tl-panel" id="dr-form" novalidate onsubmit="return false">
+        <h2 data-i18n="pg.ddr.form.h">Your drawdown</h2>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.ddr.form.loss_legend">The loss</legend>
+          <div class="tl-grid">
+            <label class="tl-f"><span data-i18n="pg.ddr.form.loss">Drawdown (%)</span>
+              <input id="dr-loss" type="number" inputmode="decimal" step="any" min="0" max="99.99" value="20" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.ddr.form.bal">Balance before the loss</span>
+              <input id="dr-bal" type="number" inputmode="decimal" step="any" min="0" value="10000" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.ddr.form.bal_hint">The balance is optional. Leave it empty to work in percentages only.</p>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.ddr.form.trades_legend">Your trades</legend>
+          <div class="tl-grid">
+            <label class="tl-f"><span data-i18n="pg.ddr.form.risk">Risk per trade (%)</span>
+              <input id="dr-risk" type="number" inputmode="decimal" step="any" min="0" value="1" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.ddr.form.rr">Reward per win (R)</span>
+              <input id="dr-rr" type="number" inputmode="decimal" step="any" min="0" value="2" />
+            </label>
+            <label class="tl-f tl-span2"><span data-i18n="pg.ddr.form.wr">Win rate (%), for the estimate</span>
+              <input id="dr-wr" type="number" inputmode="decimal" step="any" min="0" max="100" value="50" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.ddr.form.rr_hint">2 R means a win pays twice what you risk: with 1% risk, a win adds 2% to the balance and a loss takes 1% off.</p>
+        </fieldset>
+      </form>
+
+      <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
+        <div class="tl-kpi">
+          <div class="tl-kpi-label" data-i18n="pg.ddr.out.kpi">Gain needed to recover</div>
+          <div class="tl-kpi-val" id="dr-gain">—</div>
+          <div class="tl-kpi-sub" id="dr-gain-sub" data-i18n="pg.ddr.out.sub">Fill in your drawdown to see the gain needed.</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.ddr.out.wins_h">Winning trades in a row</h3><span class="tl-badge" id="dr-each-badge">—</span></div>
+          <div class="tl-big" id="dr-wins">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.ddr.out.left">Balance after the loss</span><b id="dr-left">—</b>
+            <span data-i18n="pg.ddr.out.need">Needed to get back</span><b id="dr-need">—</b>
+            <span data-i18n="pg.ddr.out.after">Balance after those wins</span><b id="dr-after">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.ddr.out.est_h">At your win rate</h3><span class="tl-badge" data-i18n="pg.ddr.out.est_badge">Estimate</span></div>
+          <div class="tl-big" id="dr-est">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.ddr.out.growth">Average growth per trade</span><b id="dr-growth">—</b>
+          </div>
+          <p class="tl-hint" id="dr-est-note">—</p>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.ddr.out.risk_h">Wins in a row at other risk levels</h3></div>
+          <table class="tl-risk" aria-label="Wins needed at other risk levels">
+            <thead><tr><th data-i18n="pg.ddr.out.th_risk">Risk per trade</th><th data-i18n="pg.ddr.out.th_each">Each win</th><th data-i18n="pg.ddr.out.th_wins">Wins</th></tr></thead>
+            <tbody id="dr-table"></tbody>
+          </table>
+        </div>
+        <div class="tl-msg" id="dr-msg" hidden></div>
+        <p class="tl-disc" data-i18n="pg.ddr.out.disc">A planning number, not investment advice. Assumes each win and loss is a fixed share of the current balance, with no costs. Prop firm drawdown limits are measured differently; check your rules.</p>
+      </section>
+    </div>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.ddr.how_h">Losses and gains <span class="dim">are not the same size.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.ddr.steps.0.t">A loss shrinks the base</h3><p data-i18n="pg.ddr.steps.0.d">A 20% loss takes $10,000 to $8,000. Every gain after that is a percentage of $8,000, not of $10,000.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.ddr.steps.1.t">Divide the loss by what is left</h3><p data-i18n="pg.ddr.steps.1.d">Gain needed = loss ÷ (1 − loss). For 20%: 0.20 ÷ 0.80 = 25%, and $8,000 × 1.25 = $10,000.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.ddr.steps.2.t">Count the wins</h3><p data-i18n="pg.ddr.steps.2.d">At 1% risk and 2 R each win adds 2%, so the balance grows by 1.02 per win. ln(1.25) ÷ ln(1.02) = 11.27, so it takes 12 winning trades in a row.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.ddr.tbl.h">Drawdown recovery table <span class="dim">from 5% to 90%.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th data-i18n="pg.ddr.tbl.th_loss">Drawdown</th><th data-i18n="pg.ddr.tbl.th_gain">Gain needed</th><th data-i18n="pg.ddr.tbl.th_w1">Wins in a row, 1% risk, 2 R</th><th data-i18n="pg.ddr.tbl.th_w2">Wins in a row, 2% risk, 2 R</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr><td data-i18n={`pg.ddr.tbl.r${r.i}.loss`}>{r.loss}</td><td data-i18n={`pg.ddr.tbl.r${r.i}.gain`}>{r.gain}</td><td>{r.w1}</td><td>{r.w2}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note" data-i18n="pg.ddr.tbl.note">Wins in a row assume no losing trades in between. Every loss along the way adds to the count.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.ddr.why.h">Small drawdowns <span class="dim">are cheap to fix.</span></h2>
+      <p class="lead" data-i18n="pg.ddr.why.p0">A 10% drawdown needs 11.11% to recover, close to the loss itself. At 50% the gain needed is 100%, and at 75% it is 300%. The curve gets steep fast, which is why most risk plans cap the loss per trade and per day long before an account gets that deep.</p>
+      <p class="lead" data-i18n="pg.ddr.why.p1">Lower risk also means a slower climb: at 0.5% risk and 2 R, getting back from 20% takes 23 wins in a row instead of 12. Cutting risk keeps the hole small; it does not make the way out shorter.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n="pg.ddr.faq_h">Drawdown recovery questions</h2>
+      <div class="fp-faq">
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.ddr.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.ddr.faq.${i}.a`}>{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.ddr.rel.ror">Risk of ruin calculator →</a>
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.ddr.rel.dd">Prop firm drawdown calculator →</a>
+        <a href="/tools/position-size-calculator" class="btn btn-line" data-i18n="pg.ddr.rel.ps">Position size calculator →</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2 data-i18n="pg.ddr.cta_h">See a drawdown building, early.</h2>
+      <p data-i18n="pg.ddr.cta_p">Wawe Journal tracks your max drawdown, win rate and expectancy from every trade you log or sync, so you can see a drawdown forming before it gets deep. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.ddr.cta_btn">Start for free</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  // Drawdown'dan geri dönüş hesabı. Her kazanç/kayıp mevcut bakiyenin sabit yüzdesi.
+  (function () {
+    'use strict';
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      ariaResults: 'Results', ariaTable: 'Wins needed at other risk levels',
+      fill: 'Fill in your drawdown to see the gain needed.',
+      errLoss: 'Enter a drawdown between 0 and 100%.',
+      errBal: 'Enter a balance above zero, or leave it empty.',
+      errRisk: 'Enter a risk per trade between 0 and 100%.',
+      errRr: 'Enter a reward above zero.',
+      errWr: 'Enter a win rate between 0 and 100%, or leave it empty.',
+      subPct: 'A {l} drawdown leaves {left} of the account, so what is left has to grow by this much.',
+      subBal: '{b0} fell to {b1}. You need {need} back, {g} of what is left.',
+      eachBadge: 'Each win +{v}',
+      win1: '1 win', winsN: '{n} wins',
+      ofStart: '{v} of the start',
+      est: 'about {n} trades',
+      estNote: 'If exactly {w} of your trades win, in any order, the balance grows by {g} per trade on average. Real results swing around this, so treat it as a rough guide.',
+      estNone: 'At this win rate and reward the balance shrinks on average, so it does not recover without a change.',
+      estEmpty: 'Enter a win rate to see the estimate.'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        ariaResults: 'Sonuçlar', ariaTable: 'Diğer risk seviyelerinde gereken kazanç',
+        fill: 'Gereken kazancı görmek için drawdown’ını gir.',
+        errLoss: '%0 ile %100 arasında bir drawdown gir.',
+        errBal: 'Sıfırdan büyük bir bakiye gir ya da boş bırak.',
+        errRisk: '%0 ile %100 arasında bir işlem başı risk gir.',
+        errRr: 'Sıfırdan büyük bir ödül gir.',
+        errWr: '%0 ile %100 arasında bir kazanma oranı gir ya da boş bırak.',
+        subPct: '{l} drawdown hesabın {left} kadarını bırakır, kalanın bu kadar büyümesi gerekir.',
+        subBal: '{b0} bakiye {b1} oldu. Geri dönmek için {need} gerekiyor, kalanın {g} kadarı.',
+        eachBadge: 'Her kazanç +{v}',
+        win1: '1 kazanç', winsN: '{n} kazanç',
+        ofStart: 'başlangıcın {v} kadarı',
+        est: 'yaklaşık {n} işlem',
+        estNote: 'İşlemlerinin tam {w} kadarı kazanırsa, sıra ne olursa olsun bakiye işlem başına ortalama {g} büyür. Gerçek sonuçlar bunun etrafında dalgalanır; kaba bir yol gösterici olarak kullan.',
+        estNone: 'Bu kazanma oranı ve ödülle bakiye ortalamada küçülür; bir şey değişmeden geri dönmez.',
+        estEmpty: 'Tahmini görmek için kazanma oranını gir.'
+      },
+      de: {
+        ariaResults: 'Ergebnisse', ariaTable: 'Nötige Gewinne bei anderen Risikostufen',
+        fill: 'Gib deinen Drawdown ein, um den nötigen Gewinn zu sehen.',
+        errLoss: 'Gib einen Drawdown zwischen 0 und 100 % ein.',
+        errBal: 'Gib einen Kontostand über null ein oder lass das Feld leer.',
+        errRisk: 'Gib ein Risiko pro Trade zwischen 0 und 100 % ein.',
+        errRr: 'Gib ein Chance-Risiko-Verhältnis über null ein.',
+        errWr: 'Gib eine Trefferquote zwischen 0 und 100 % ein oder lass das Feld leer.',
+        subPct: 'Ein Drawdown von {l} lässt {left} des Kontos übrig, und der Rest muss um so viel wachsen.',
+        subBal: 'Aus {b0} wurden {b1}. Dir fehlen {need}, also {g} vom Rest.',
+        eachBadge: 'Jeder Gewinn +{v}',
+        win1: '1 Gewinntrade', winsN: '{n} Gewinntrades',
+        ofStart: '{v} des Startwerts',
+        est: 'etwa {n} Trades',
+        estNote: 'Wenn genau {w} deiner Trades gewinnen, egal in welcher Reihenfolge, wächst das Konto im Schnitt um {g} pro Trade. Echte Ergebnisse schwanken darum herum, nimm es als grobe Orientierung.',
+        estNone: 'Mit dieser Trefferquote und diesem CRV schrumpft das Konto im Schnitt, es erholt sich also nicht, ohne dass sich etwas ändert.',
+        estEmpty: 'Gib eine Trefferquote ein, um die Schätzung zu sehen.'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    function fmt(v, d) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function pct(v, d) { var s = fmt(v, d === undefined ? 2 : d); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
+    // Girilen yüzdeyi gereksiz sıfır olmadan göster (1 → 1%, 0.5 → 0.5%)
+    function pctIn(v) { var s = Number(v).toLocaleString(LOC, { maximumFractionDigits: 3 }); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
+    function money(n) {
+      if (!isFinite(n)) return '—';
+      var body = fmt(Math.abs(n), 2);
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
+    }
+    function $(id) { return document.getElementById(id); }
+    function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+    function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+    function msg(text) { var el = $('dr-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
+    function winsTxt(n) { return n === 1 ? S.win1 : tpl(S.winsN, { n: fmt(n, 0) }); }
+    // Art arda kazanç: her kazanç bakiyeyi (1 + e) ile çarpar; hedef çarpan 1 ÷ (1 − K)
+    function winsFor(target, e) { return Math.max(1, Math.ceil(Math.log(target) / Math.log(1 + e) - 1e-9)); }
+
+    function blank(text) {
+      ['dr-gain', 'dr-wins', 'dr-left', 'dr-need', 'dr-after', 'dr-est', 'dr-growth', 'dr-est-note'].forEach(function (id) { setText(id, '—'); });
+      setText('dr-gain-sub', S.fill);
+      badge('dr-each-badge', '—', '');
+      $('dr-table').innerHTML = '';
+      msg(text);
+    }
+
+    function run() {
+      var L = num($('dr-loss').value), balRaw = $('dr-bal').value, bal = num(balRaw);
+      var risk = num($('dr-risk').value), R = num($('dr-rr').value);
+      var wrRaw = $('dr-wr').value, wr = num(wrRaw);
+      if (!(L > 0 && L < 100)) return blank(S.errLoss);
+      if (String(balRaw).trim() !== '' && !(bal > 0)) return blank(S.errBal);
+      if (!(risk > 0 && risk < 100)) return blank(S.errRisk);
+      if (!(R > 0)) return blank(S.errRr);
+      if (String(wrRaw).trim() !== '' && !(wr >= 0 && wr <= 100)) return blank(S.errWr);
+      var hasBal = bal > 0;
+      var l = L / 100, gain = l / (1 - l), target = 1 / (1 - l);
+      var r = risk / 100, e = r * R;
+
+      setText('dr-gain', pct(gain * 100));
+      if (hasBal) {
+        var b1 = bal * (1 - l);
+        setText('dr-gain-sub', tpl(S.subBal, { b0: money(bal), b1: money(b1), need: money(bal - b1), g: pct(gain * 100) }));
+        setText('dr-left', money(b1)); setText('dr-need', money(bal - b1));
+      } else {
+        setText('dr-gain-sub', tpl(S.subPct, { l: pctIn(L), left: pctIn(100 - L) }));
+        setText('dr-left', pct(100 - L)); setText('dr-need', pct(L));
+      }
+
+      var n = winsFor(target, e);
+      var afterMult = (1 - l) * Math.pow(1 + e, n);
+      badge('dr-each-badge', tpl(S.eachBadge, { v: pctIn(e * 100) }), 'ok');
+      setText('dr-wins', winsTxt(n));
+      setText('dr-after', hasBal ? money(bal * afterMult) : tpl(S.ofStart, { v: pct(afterMult * 100) }));
+
+      // Kazanma oranıyla tahmin (geometrik ortalama büyüme)
+      if (String(wrRaw).trim() === '') { setText('dr-est', '—'); setText('dr-growth', '—'); setText('dr-est-note', S.estEmpty); }
+      else {
+        var p = wr / 100;
+        var lnG = p * Math.log(1 + e) + (1 - p) * Math.log(1 - r);
+        setText('dr-growth', (lnG >= 0 ? '+' : '−') + pct(Math.abs(Math.expm1(lnG)) * 100, 3));
+        if (!(lnG > 1e-12)) { setText('dr-est', '—'); setText('dr-est-note', S.estNone); }
+        else {
+          var N = Math.ceil(Math.log(target) / lnG - 1e-9);
+          setText('dr-est', tpl(S.est, { n: fmt(N, 0) }));
+          setText('dr-est-note', tpl(S.estNote, { w: pctIn(wr), g: pct(Math.expm1(lnG) * 100, 3) }));
+        }
+      }
+
+      // Diğer risk seviyeleri (aynı R)
+      var levels = [0.5, 1, 2, 3];
+      if (levels.indexOf(risk) < 0) { levels.push(risk); levels.sort(function (a, b) { return a - b; }); }
+      $('dr-table').innerHTML = levels.map(function (rk) {
+        var ee = rk / 100 * R;
+        return '<tr' + (rk === risk ? ' class="cur"' : '') + '><td>' + pctIn(rk) + '</td><td>+' + pctIn(Math.round(ee * 1e7) / 1e5) + '</td><td>' + fmt(winsFor(target, ee), 0) + '</td></tr>';
+      }).join('');
+      msg('');
+    }
+
+    function boot() {
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      var tblEl = document.querySelector('.tl-risk'); if (tblEl) tblEl.setAttribute('aria-label', S.ariaTable);
+      ['dr-loss', 'dr-bal', 'dr-risk', 'dr-rr', 'dr-wr'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
+      run();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+</PageLayout>

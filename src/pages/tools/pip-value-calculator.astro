@@ -1,0 +1,452 @@
+---
+// Ücretsiz araç: pip değeri ve kâr/zarar hesaplayıcı. İçerik İngilizce ve sunucuda hazır; hesap tarayıcıda.
+// Hesap (hesap birimi USD):
+//   pip büyüklüğü = 0.0001 (JPY kotasyonunda 0.01); metallerde bu sayfada 1 pip = $0.01 (aracılar farklı adlandırır)
+//   1 lotun pip değeri = pip büyüklüğü × sözleşme × kotasyon biriminin USD değeri
+//   kotasyon USD → 1; baz USD (USD/JPY) → 1 ÷ fiyat; çapraz → kotasyonun USD kuru ayrıca sorulur (USD/JPY, GBP/USD, AUD/USD, USD/CHF)
+//   kâr/zarar = (çıkış − giriş) × yön × lot × sözleşme × kotasyonun USD değeri; baz USD ise çıkış fiyatından çevrilir (kapanıştaki gibi)
+// Sözleşme: forex 100.000, altın 100 ons, gümüş 5.000 ons. Varsayılan fiyat ve kurlar örnektir (leverage-calculator ile aynı).
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/tools/pip-value-calculator';
+
+const instruments = [
+  { g: 'Major pairs', items: [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDJPY', 'USD/JPY'], ['USDCHF', 'USD/CHF'], ['USDCAD', 'USD/CAD']] },
+  { g: 'Crosses', items: [['EURJPY', 'EUR/JPY'], ['GBPJPY', 'GBP/JPY'], ['EURGBP', 'EUR/GBP'], ['AUDJPY', 'AUD/JPY'], ['EURAUD', 'EUR/AUD'], ['GBPAUD', 'GBP/AUD'], ['EURCHF', 'EUR/CHF'], ['CADJPY', 'CAD/JPY']] },
+  { g: 'Metals', items: [['XAUUSD', 'XAU/USD (gold, 100 oz)'], ['XAGUSD', 'XAG/USD (silver, 5,000 oz)']] },
+];
+const SYM_KEY = { XAUUSD: 'gold', XAGUSD: 'silver' };
+
+// Tablo: örnek kurlarla 1 standart lotun pip değeri (sayılar scripts ile kontrol edildi)
+const table = [
+  { k: 0, inst: 'EUR/USD, GBP/USD, AUD/USD, NZD/USD', pip: '0.0001', val: '$10.00', rate: 'None needed' },
+  { k: 1, inst: 'USD/JPY', pip: '0.01', val: '$6.67', rate: 'USD/JPY 150.00' },
+  { k: 2, inst: 'USD/CHF', pip: '0.0001', val: '$12.50', rate: 'USD/CHF 0.8000' },
+  { k: 3, inst: 'USD/CAD', pip: '0.0001', val: '$7.14', rate: 'USD/CAD 1.4000' },
+  { k: 4, inst: 'EUR/JPY, GBP/JPY, AUD/JPY, CAD/JPY', pip: '0.01', val: '$6.67', rate: 'USD/JPY 150.00' },
+  { k: 5, inst: 'EUR/GBP', pip: '0.0001', val: '$13.30', rate: 'GBP/USD 1.3300' },
+  { k: 6, inst: 'EUR/AUD, GBP/AUD', pip: '0.0001', val: '$6.50', rate: 'AUD/USD 0.6500' },
+  { k: 7, inst: 'EUR/CHF', pip: '0.0001', val: '$12.50', rate: 'USD/CHF 0.8000' },
+  { k: 8, inst: 'XAU/USD (gold, 100 oz)', pip: '$0.01', val: '$1.00', rate: 'None needed' },
+  { k: 9, inst: 'XAG/USD (silver, 5,000 oz)', pip: '$0.01', val: '$50.00', rate: 'None needed' },
+];
+// Yalnızca çiftlerden oluşan hücreler her dilde aynı → çevrilmez
+const PLAIN_INST = new Set([0, 1, 2, 3, 4, 5, 6, 7]);
+
+const faq = [
+  {
+    q: 'How do you calculate pip value?',
+    a: 'Pip value = pip size × units per lot × lots, in the quote currency, then converted to your account currency. For EUR/USD: 0.0001 × 100,000 = $10 per standard lot, so 0.50 lots is $5 per pip. For USD/JPY at 150.00: 0.01 × 100,000 = 1,000 yen, which is $6.67 per lot.',
+  },
+  {
+    q: 'What is the pip value of 1 lot of EUR/USD?',
+    a: '$10 per pip for a standard lot of 100,000 euros, $1 for a mini lot (0.10) and $0.10 for a micro lot (0.01). The same holds for every pair quoted in USD, such as GBP/USD, AUD/USD and NZD/USD, as long as your account is in USD.',
+  },
+  {
+    q: 'What is the pip value of XAU/USD?',
+    a: 'With 100 ounces per lot, a $0.01 move is worth $1 per lot, a $0.10 move $10 and a $1.00 move $100. Whether your broker calls $0.01 or $0.10 a pip depends on the broker, so compare the dollar move rather than the pip count.',
+  },
+  {
+    q: 'How do I calculate profit on a forex trade?',
+    a: 'Count the pips between entry and exit and multiply by the pip value of your position. A 40-pip win on 0.30 lots of GBP/USD is 40 × $3 = $120. On a short trade you make money when the exit is below the entry. Spreads, commissions and swaps come on top.',
+  },
+  {
+    q: 'Why does pip value change on some pairs?',
+    a: 'When the quote currency is not your account currency, each pip is paid in that currency and converted at the current rate. A pip on USD/JPY is always 1,000 yen per lot, but it is $6.67 at 150.00 and $7.14 at 140.00. On pairs quoted in USD the pip value stays fixed.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    '@id': URL_SELF + '#app',
+    name: 'Pip Value Calculator',
+    url: URL_SELF,
+    description: 'Free pip value and profit calculator for forex pairs, gold and silver: pip value per lot and for your lot size, and the profit or loss of a trade in USD.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Pip Value Calculator (Forex, Gold, Silver) | Wawe Journal"
+  description="Free pip value calculator for forex pairs, gold and silver: pip value per lot and for your lot size, plus the profit or loss in USD from entry and exit."
+  crumb="Pip value calculator"
+  crumbParent={{ name: 'Tools', href: '/tools' }}
+  schema={schema}
+>
+  <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.pip.crumb">Pip value calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.pip.h1">Pip value calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.pip.lead">Pick a pair, gold or silver and enter your lot size. See what one pip is worth in USD for your position and for standard, mini and micro lots, then work out the profit or loss of a trade from its entry and exit.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="tl-calc anim" style="--d:.3s">
+      <form class="tl-panel" id="pv-form" novalidate onsubmit="return false">
+        <h2 data-i18n="pg.pip.form.h">Your position</h2>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.pip.form.instr_legend">Instrument and size</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.pip.form.instr">Instrument</span>
+              <select id="pv-sym">
+                {instruments.map((grp) => (
+                  <optgroup label={grp.g}>
+                    {grp.items.map(([v, l]) => <option value={v} selected={v === 'EURUSD'} data-i18n={SYM_KEY[v] && `pg.pip.sym.${SYM_KEY[v]}`}>{l}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label class="tl-f tl-span2"><span data-i18n="pg.pip.form.lots">Lot size</span>
+              <input id="pv-lots" type="number" inputmode="decimal" step="any" min="0" value="0.5" />
+            </label>
+            <label class="tl-f tl-span2" id="pv-price-wrap" hidden><span id="pv-price-label" data-i18n="pg.pip.form.price">Current price</span>
+              <input id="pv-price" type="number" inputmode="decimal" step="any" min="0" />
+              <small data-i18n="pg.pip.form.price_hint">The pip is paid in the second currency, so its USD value depends on this price.</small>
+            </label>
+            <label class="tl-f tl-span2" id="pv-rate-wrap" hidden><span id="pv-rate-label" data-i18n="pg.pip.form.rate">Exchange rate</span>
+              <input id="pv-rate" type="number" inputmode="decimal" step="any" min="0" />
+              <small data-i18n="pg.pip.form.rate_hint">Converts the second currency of the pair to USD.</small>
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.pip.form.hint">Account currency: USD. Prices and rates filled in are examples; enter the current ones for an exact pip value.</p>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.pip.form.pl_legend">Profit or loss of a trade</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.pip.form.dir">Direction</span>
+              <select id="pv-dir">
+                <option value="1" selected data-i18n="pg.pip.form.buy">Buy (long)</option>
+                <option value="-1" data-i18n="pg.pip.form.sell">Sell (short)</option>
+              </select>
+            </label>
+            <label class="tl-f"><span data-i18n="pg.pip.form.entry">Entry price</span>
+              <input id="pv-entry" type="number" inputmode="decimal" step="any" min="0" value="1.16" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.pip.form.exit">Exit price</span>
+              <input id="pv-exit" type="number" inputmode="decimal" step="any" min="0" value="1.165" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.pip.form.pl_hint">Uses the instrument and lot size above. On USD/JPY, USD/CHF and USD/CAD the result is converted to USD at the exit price, as it is when the trade closes.</p>
+        </fieldset>
+      </form>
+
+      <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
+        <div class="tl-kpi">
+          <div class="tl-kpi-label" data-i18n="pg.pip.out.kpi">Pip value of your position</div>
+          <div class="tl-kpi-val" id="pv-val">—</div>
+          <div class="tl-kpi-sub" id="pv-val-sub" data-i18n="pg.pip.out.sub">Fill in your numbers to see the pip value.</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.pip.out.lots_h">Pip value per lot size</h3><span class="tl-badge" id="pv-size-badge">—</span></div>
+          <div class="tl-rows">
+            <span data-i18n="pg.pip.out.l1">Standard lot (1.00)</span><b id="pv-l1">—</b>
+            <span data-i18n="pg.pip.out.l01">Mini lot (0.10)</span><b id="pv-l01">—</b>
+            <span data-i18n="pg.pip.out.l001">Micro lot (0.01)</span><b id="pv-l001">—</b>
+            <span data-i18n="pg.pip.out.units">Units per lot</span><b id="pv-units">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.pip.out.moves_h">Bigger moves</h3></div>
+          <table class="tl-risk" aria-label="Value of bigger price moves">
+            <thead><tr><th data-i18n="pg.pip.out.th_move">Move</th><th data-i18n="pg.pip.out.th_pos">Your position</th><th data-i18n="pg.pip.out.th_lot">1 lot</th></tr></thead>
+            <tbody id="pv-moves"></tbody>
+          </table>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.pip.out.pl_h">Profit or loss</h3><span class="tl-badge" id="pv-pl-badge">—</span></div>
+          <div class="tl-big" id="pv-pl">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.pip.out.move">Price move</span><b id="pv-move">—</b>
+            <span data-i18n="pg.pip.out.pips">Pips moved</span><b id="pv-pips">—</b>
+            <span data-i18n="pg.pip.out.pv_used">Pip value used</span><b id="pv-pv-used">—</b>
+          </div>
+        </div>
+        <div class="tl-msg" id="pv-msg" hidden></div>
+        <p class="tl-disc" data-i18n="pg.pip.out.disc">A planning number, not investment advice. Assumes a USD account and standard contract sizes (100,000 units, 100 oz of gold, 5,000 oz of silver). Spreads, commissions and swaps are not included; check your broker’s contract specification.</p>
+      </section>
+    </div>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.pip.how_h">One pip, three cases. <span class="dim">The quote currency decides.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.pip.steps.0.t">Quote currency is USD</h3><p data-i18n="pg.pip.steps.0.d">On EUR/USD, GBP/USD, AUD/USD and NZD/USD one pip (0.0001) of a 100,000-unit lot is 10 US dollars. The pip value stays $10 per lot whatever the price.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.pip.steps.1.t">Base currency is USD</h3><p data-i18n="pg.pip.steps.1.d">On USD/JPY one pip (0.01) is 1,000 yen per lot. Divide by the price: at 150.00 that is $6.67. On USD/CHF at 0.8000 a pip is 10 francs, $12.50; on USD/CAD at 1.4000 it is $7.14.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.pip.steps.2.t">Cross pairs</h3><p data-i18n="pg.pip.steps.2.d">Neither currency is USD, so the quote currency is converted. On EUR/GBP a pip is £10 per lot; with GBP/USD at 1.3300 that is $13.30. On EUR/JPY or GBP/JPY it is 1,000 yen, $6.67 with USD/JPY at 150.00.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.pip.tbl.h">Pip value per standard lot <span class="dim">in a USD account.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th data-i18n="pg.pip.tbl.th_inst">Instrument</th><th data-i18n="pg.pip.tbl.th_pip">1 pip</th><th data-i18n="pg.pip.tbl.th_val">Per lot</th><th data-i18n="pg.pip.tbl.th_rate">Rate used</th></tr></thead>
+          <tbody>
+            {table.map((r) => (
+              <tr>
+                {PLAIN_INST.has(r.k) ? <td>{r.inst}</td> : <td data-i18n={`pg.pip.tbl.r${r.k}.inst`}>{r.inst}</td>}
+                <td data-i18n={`pg.pip.tbl.r${r.k}.pip`}>{r.pip}</td>
+                <td data-i18n={`pg.pip.tbl.r${r.k}.val`}>{r.val}</td>
+                <td data-i18n={`pg.pip.tbl.r${r.k}.rate`}>{r.rate}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note" data-i18n="pg.pip.tbl.note">The rates above are examples. Pip values on pairs that do not end in USD move with the exchange rate, so enter today’s rate in the calculator.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.pip.gold.h">XAU/USD pip value: <span class="dim">which move is a pip?</span></h2>
+      <p class="lead" data-i18n="pg.pip.gold.p0">One lot of gold is 100 ounces at most brokers, so every $1.00 the price moves is worth $100 per lot. Gold is quoted with two decimals, and the smallest step, $0.01, is worth $1 per lot.</p>
+      <p class="lead" data-i18n="pg.pip.gold.p1">Brokers and traders do not agree on what a gold pip is. Some call $0.01 a pip ($1 per lot), many call $0.10 a pip ($10 per lot) and a few call $1.00 a pip. This calculator counts $0.01 as one pip and always shows the $0.10 and $1.00 values next to it, so you can match your platform.</p>
+      <p class="lead" data-i18n="pg.pip.gold.p2">Silver works the same way with 5,000 ounces per lot: $0.01 is worth $50 per lot and $1.00 is worth $5,000. Some brokers use other contract sizes for metals, so check the contract specification before you size a trade.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.pip.pl.h">Profit and loss <span class="dim">from entry and exit.</span></h2>
+      <p class="lead" data-i18n="pg.pip.pl.p0">Profit = price move × units × the USD value of the quote currency. Buy 0.50 lots of EUR/USD at 1.1600 and sell at 1.1650: the move is 50 pips, each worth $5.00 on 0.50 lots, so the profit is $250. On a short trade the same move is a $250 loss.</p>
+      <p class="lead" data-i18n="pg.pip.pl.p1">On gold, buy 0.50 lots at 4,000.00 and close at 4,010.00: the $10.00 move on 50 ounces is $500. On USD/JPY the yen profit is converted at the exit price: 0.50 lots from 150.00 to 150.50 makes 25,000 yen, which is $166.11 at 150.50.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n="pg.pip.faq_h">Pip value questions</h2>
+      <div class="fp-faq">
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.pip.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.pip.faq.${i}.a`}>{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tools/position-size-calculator" class="btn btn-line" data-i18n="pg.pip.rel.ps">Position size calculator →</a>
+        <a href="/tools/leverage-calculator" class="btn btn-line" data-i18n="pg.pip.rel.lev">Leverage and margin calculator →</a>
+        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.pip.rel.ror">Risk of ruin calculator →</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2 data-i18n="pg.pip.cta_h">Every trade, measured for you.</h2>
+      <p data-i18n="pg.pip.cta_p">Wawe Journal syncs your trades from cTrader and MetaTrader 4/5 or imports your statements, then shows your win rate, profit factor, expectancy and P&amp;L calendar. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.pip.cta_btn">Start for free</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  // Pip değeri ve kâr/zarar hesabı. Hesap birimi USD.
+  (function () {
+    'use strict';
+    // Dil: /tr/ ve /de/ kopyalarında <html lang> o dildir (scripts/localize.mjs). Script'in yazdığı her metin S'den gelir.
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      groups: ['Major pairs', 'Crosses', 'Metals'],
+      ariaResults: 'Results', ariaTable: 'Value of bigger price moves',
+      price: '{pair} price', rate: '{pair} rate',
+      fill: 'Fill in your numbers to see the pip value.',
+      errLots: 'Enter a lot size above zero.', errPrice: 'Enter the current price.', errRate: 'Enter the current exchange rate.',
+      plFill: 'Enter an entry and an exit price to see the profit or loss.',
+      sub: '{lots} lots of {pair}. 1 pip = {size}.',
+      subMetal: '{lots} lots of {pair}. 1 pip = {size} on this page; some brokers use $0.10.',
+      badge: '1 pip = {size}',
+      units: '{v} {cur}', oz: '{v} oz',
+      mPips: '{v} pips', mPip1: '1 pip',
+      mMetal1: '{v} · 1 pip here', mGold10: '{v} · a pip at some brokers',
+      pips: '{v} pips',
+      profit: 'Profit', loss: 'Loss', flat: 'Break-even',
+      perPos: '{v} per pip'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        groups: ['Majör pariteler', 'Çapraz pariteler', 'Metaller'],
+        ariaResults: 'Sonuçlar', ariaTable: 'Daha büyük fiyat hareketlerinin değeri',
+        price: '{pair} fiyatı', rate: '{pair} kuru',
+        fill: 'Pip değerini görmek için rakamlarını gir.',
+        errLots: 'Sıfırdan büyük bir lot gir.', errPrice: 'Güncel fiyatı gir.', errRate: 'Güncel döviz kurunu gir.',
+        plFill: 'Kâr ya da zararı görmek için giriş ve çıkış fiyatını gir.',
+        sub: '{lots} lot {pair}. 1 pip = {size}.',
+        subMetal: '{lots} lot {pair}. Bu sayfada 1 pip = {size}; bazı aracı kurumlar $0,10 kullanır.',
+        badge: '1 pip = {size}',
+        units: '{v} {cur}', oz: '{v} ons',
+        mPips: '{v} pip', mPip1: '1 pip',
+        mMetal1: '{v} · burada 1 pip', mGold10: '{v} · bazı kurumlarda 1 pip',
+        pips: '{v} pip',
+        profit: 'Kâr', loss: 'Zarar', flat: 'Başa baş',
+        perPos: 'pip başına {v}'
+      },
+      de: {
+        groups: ['Majors', 'Crosses', 'Metalle'],
+        ariaResults: 'Ergebnisse', ariaTable: 'Wert größerer Kursbewegungen',
+        price: '{pair}-Kurs', rate: '{pair}-Kurs',
+        fill: 'Gib deine Zahlen ein, um den Pipwert zu sehen.',
+        errLots: 'Gib eine Lotgröße über null ein.', errPrice: 'Gib den aktuellen Kurs ein.', errRate: 'Gib den aktuellen Wechselkurs ein.',
+        plFill: 'Gib Einstiegs- und Ausstiegskurs ein, um Gewinn oder Verlust zu sehen.',
+        sub: '{lots} Lots {pair}. 1 Pip = {size}.',
+        subMetal: '{lots} Lots {pair}. 1 Pip = {size} auf dieser Seite; manche Broker nehmen 0,10 $.',
+        badge: '1 Pip = {size}',
+        units: '{v} {cur}', oz: '{v} oz',
+        mPips: '{v} Pips', mPip1: '1 Pip',
+        mMetal1: '{v} · hier 1 Pip', mGold10: '{v} · bei manchen Brokern 1 Pip',
+        pips: '{v} Pips',
+        profit: 'Gewinn', loss: 'Verlust', flat: 'Break-even',
+        perPos: '{v} pro Pip'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    function fmt(v, d) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function money(n, d) {
+      if (!isFinite(n)) return '—';
+      var body = fmt(Math.abs(n), d === undefined ? 2 : d);
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
+    }
+    function signed(n, s) { return (n > 0 ? '+' : n < 0 ? '−' : '') + s; }
+    // Küçük tutarlarda (mikro lot) sent altını göstermek için 3-4 hane
+    function moneyAuto(n) { var a = Math.abs(n), d = 2; if (a > 0 && a < 1 && Math.abs(a * 100 - Math.round(a * 100)) > 1e-6) d = a < 0.1 ? 4 : 3; return money(n, d); }
+    // b: baz, q: kotasyon, def: örnek fiyat; metallerde c: ons/lot
+    var SPEC = {
+      EURUSD: { b: 'EUR', q: 'USD', def: 1.16 }, GBPUSD: { b: 'GBP', q: 'USD', def: 1.33 }, AUDUSD: { b: 'AUD', q: 'USD', def: 0.65 }, NZDUSD: { b: 'NZD', q: 'USD', def: 0.58 },
+      USDJPY: { b: 'USD', q: 'JPY', def: 150 }, USDCHF: { b: 'USD', q: 'CHF', def: 0.8 }, USDCAD: { b: 'USD', q: 'CAD', def: 1.4 },
+      EURJPY: { b: 'EUR', q: 'JPY', def: 174 }, GBPJPY: { b: 'GBP', q: 'JPY', def: 200 }, EURGBP: { b: 'EUR', q: 'GBP', def: 0.87 },
+      AUDJPY: { b: 'AUD', q: 'JPY', def: 97.5 }, EURAUD: { b: 'EUR', q: 'AUD', def: 1.78 }, GBPAUD: { b: 'GBP', q: 'AUD', def: 2.05 },
+      EURCHF: { b: 'EUR', q: 'CHF', def: 0.93 }, CADJPY: { b: 'CAD', q: 'JPY', def: 107 },
+      XAUUSD: { b: 'XAU', q: 'USD', c: 100, metal: true, def: 4000, gold: true }, XAGUSD: { b: 'XAG', q: 'USD', c: 5000, metal: true, def: 50 }
+    };
+    // Çapraz paritelerde kotasyon para biriminin USD değeri. Varsayılanlar örnek.
+    var QUOTE = {
+      JPY: { pair: 'USD/JPY', def: 150, usd: function (r) { return 1 / r; } },
+      GBP: { pair: 'GBP/USD', def: 1.33, usd: function (r) { return r; } },
+      AUD: { pair: 'AUD/USD', def: 0.65, usd: function (r) { return r; } },
+      CHF: { pair: 'USD/CHF', def: 0.8, usd: function (r) { return 1 / r; } }
+    };
+    function $(id) { return document.getElementById(id); }
+    function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+    function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+    function msg(text) { var el = $('pv-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
+    function pairName(sym) { return sym.slice(0, 3) + '/' + sym.slice(3); }
+    function isCross(sp) { return !sp.metal && sp.b !== 'USD' && sp.q !== 'USD'; }
+    function pipSize(sp) { return sp.metal ? 0.01 : sp.q === 'JPY' ? 0.01 : 0.0001; }
+    function priceDec(sp) { return sp.metal ? 2 : sp.q === 'JPY' ? 3 : 5; }
+
+    var lastSym = null, lastQuote = null;
+    function syncFields() {
+      var sym = $('pv-sym').value, sp = SPEC[sym] || {};
+      var cross = isCross(sp), usdBase = sp.b === 'USD';
+      $('pv-rate-wrap').hidden = !cross;
+      $('pv-price-wrap').hidden = !usdBase;
+      if (cross) {
+        var Q = QUOTE[sp.q];
+        setText('pv-rate-label', tpl(S.rate, { pair: Q.pair }));
+        if (lastQuote !== sp.q) { $('pv-rate').value = Q.def; lastQuote = sp.q; }
+      }
+      if (usdBase) setText('pv-price-label', tpl(S.price, { pair: pairName(sym) }));
+      if (lastSym !== sym) {
+        $('pv-price').value = sp.def;
+        // Örnek işlem: giriş = örnek fiyat, çıkış = 50 pip yukarı (altında $10, gümüşte $0.50)
+        if (lastSym !== null) {
+          var up = sp.gold ? 10 : sp.metal ? 0.5 : 50 * pipSize(sp);
+          $('pv-entry').value = sp.def;
+          $('pv-exit').value = Number((sp.def + up).toFixed(priceDec(sp)));
+        }
+        lastSym = sym;
+      }
+    }
+
+    function blankPl() {
+      ['pv-pl', 'pv-move', 'pv-pips', 'pv-pv-used'].forEach(function (id) { setText(id, '—'); });
+      badge('pv-pl-badge', '—', '');
+    }
+    function blank(text) {
+      ['pv-val', 'pv-l1', 'pv-l01', 'pv-l001', 'pv-units'].forEach(function (id) { setText(id, '—'); });
+      setText('pv-val-sub', S.fill);
+      badge('pv-size-badge', '—', '');
+      $('pv-moves').innerHTML = '';
+      blankPl();
+      msg(text);
+    }
+
+    function run() {
+      syncFields();
+      var sym = $('pv-sym').value, sp = SPEC[sym] || {};
+      var lots = num($('pv-lots').value);
+      if (!(lots > 0)) return blank(S.errLots);
+      var quoteUsd;
+      if (sp.q === 'USD') quoteUsd = 1;
+      else if (sp.b === 'USD') { var p = num($('pv-price').value); if (!(p > 0)) return blank(S.errPrice); quoteUsd = 1 / p; }
+      else { var r = num($('pv-rate').value); if (!(r > 0)) return blank(S.errRate); quoteUsd = QUOTE[sp.q].usd(r); }
+
+      var size = pipSize(sp), contract = sp.metal ? sp.c : 100000;
+      var perLot = size * contract * quoteUsd;   // 1 lotun pip değeri (USD)
+      var perPos = perLot * lots;
+      var sizeTxt = sp.metal ? money(size) : fmt(size, size < 0.001 ? 4 : 2);
+      var lotsTxt = fmt(lots, 2);
+
+      setText('pv-val', moneyAuto(perPos));
+      setText('pv-val-sub', tpl(sp.metal ? S.subMetal : S.sub, { lots: lotsTxt, pair: pairName(sym), size: sizeTxt }));
+      badge('pv-size-badge', tpl(S.badge, { size: sizeTxt }), 'ok');
+      setText('pv-l1', moneyAuto(perLot));
+      setText('pv-l01', moneyAuto(perLot * 0.1));
+      setText('pv-l001', moneyAuto(perLot * 0.01));
+      setText('pv-units', sp.metal ? tpl(S.oz, { v: fmt(contract, 0) }) : tpl(S.units, { v: fmt(contract, 0), cur: sp.b }));
+
+      // Daha büyük hareketler: forex'te pip sayısı, metallerde dolar hareketi
+      var rows;
+      if (sp.metal) {
+        rows = [0.01, 0.1, 1, 10].map(function (m) {
+          var lbl = money(m);
+          if (m === 0.01) lbl = tpl(S.mMetal1, { v: lbl });
+          else if (m === 0.1 && sp.gold) lbl = tpl(S.mGold10, { v: lbl });
+          return [lbl, m / size];
+        });
+      } else {
+        rows = [1, 10, 20, 50, 100].map(function (n) { return [n === 1 ? S.mPip1 : tpl(S.mPips, { v: fmt(n, 0) }), n]; });
+      }
+      $('pv-moves').innerHTML = rows.map(function (row) {
+        return '<tr><td>' + row[0] + '</td><td>' + moneyAuto(perPos * row[1]) + '</td><td>' + moneyAuto(perLot * row[1]) + '</td></tr>';
+      }).join('');
+      msg('');
+
+      // Kâr / zarar
+      var dir = Number($('pv-dir').value) || 1;
+      var entry = num($('pv-entry').value), exit = num($('pv-exit').value);
+      if (!(entry > 0) || !(exit > 0)) { blankPl(); msg(S.plFill); return; }
+      var diff = (exit - entry) * dir;                    // yön dahil fiyat farkı
+      var pips = Math.round(diff / size * 1e6) / 1e6;
+      var plQuoteUsd = sp.b === 'USD' ? 1 / exit : quoteUsd; // baz USD: kapanış fiyatından çevrilir
+      var pl = diff * lots * contract * plQuoteUsd;
+      var usedPip = size * contract * plQuoteUsd * lots;
+      var rawMove = exit - entry;
+      setText('pv-pl', signed(pl, money(Math.abs(pl))));
+      badge('pv-pl-badge', Math.abs(pl) < 0.005 ? S.flat : pl > 0 ? S.profit : S.loss, Math.abs(pl) < 0.005 ? '' : pl > 0 ? 'ok' : 'warn');
+      setText('pv-move', sp.metal ? signed(rawMove, money(Math.abs(rawMove))) : signed(rawMove, fmt(Math.abs(rawMove), priceDec(sp))));
+      setText('pv-pips', signed(pips, tpl(S.pips, { v: fmt(Math.abs(pips), 1) })));
+      setText('pv-pv-used', tpl(S.perPos, { v: moneyAuto(usedPip) }));
+    }
+
+    function boot() {
+      // HTML özniteliklerini localize.mjs çeviremez: optgroup etiketleri ve aria-label'lar burada dile göre
+      var groups = document.querySelectorAll('#pv-sym optgroup');
+      for (var gi = 0; gi < groups.length; gi++) if (S.groups[gi]) groups[gi].label = S.groups[gi];
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      var tblEl = document.querySelector('.tl-risk'); if (tblEl) tblEl.setAttribute('aria-label', S.ariaTable);
+      ['pv-lots', 'pv-price', 'pv-rate', 'pv-entry', 'pv-exit'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
+      ['pv-sym', 'pv-dir'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', run); });
+      run();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+</PageLayout>

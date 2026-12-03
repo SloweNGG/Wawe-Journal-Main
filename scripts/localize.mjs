@@ -42,6 +42,9 @@ export const PAGES = [
   { file: 'tools/prop-firm-drawdown-calculator.html', path: '/tools/prop-firm-drawdown-calculator', ns: 'dd' },
   { file: 'tools/prop-firm-pass-probability.html', path: '/tools/prop-firm-pass-probability', ns: 'pp' },
   { file: 'tools/consistency-rule-calculator.html', path: '/tools/consistency-rule-calculator', ns: 'cons' },
+  { file: 'tools/pip-value-calculator.html', path: '/tools/pip-value-calculator', ns: 'pip' },
+  { file: 'tools/drawdown-recovery-calculator.html', path: '/tools/drawdown-recovery-calculator', ns: 'ddr' },
+  { file: 'tools/compounding-calculator.html', path: '/tools/compounding-calculator', ns: 'comp' },
 ];
 
 const META = {
@@ -83,6 +86,36 @@ const META = {
     "de": {
       "title": "Konsistenzregel-Rechner für Prop Firms | Wawe Journal",
       "description": "Kostenloser Konsistenzregel-Rechner: Prüfe, ob dein bester Tag eine 15–50-%-Regel bricht, wie viel Gewinn noch fehlt und wie groß dein nächster Tag sein darf."
+    }
+  },
+  "/tools/pip-value-calculator": {
+    "tr": {
+      "title": "Pip Değeri Hesaplama (Forex, Altın, Gümüş) | Wawe Journal",
+      "description": "Ücretsiz pip değeri hesaplama: forex pariteleri, altın ve gümüşte lot başına ve kendi lotun için pip değeri; giriş ve çıkıştan USD kâr/zarar hesapla."
+    },
+    "de": {
+      "title": "Pipwert-Rechner (Forex, Gold, Silber) | Wawe Journal",
+      "description": "Kostenloser Pipwert-Rechner für Forex, Gold und Silber: Pipwert pro Lot und für deine Lotgröße, dazu Gewinn oder Verlust in USD aus Einstieg und Ausstieg."
+    }
+  },
+  "/tools/drawdown-recovery-calculator": {
+    "tr": {
+      "title": "Drawdown Geri Dönüş Hesaplama | Wawe Journal",
+      "description": "Ücretsiz drawdown hesaplama: bir kayıptan sonra başa baş için gereken kazancı ve işlem başı risk ve R ile bunun kaç kazançlı işlem sürdüğünü gör."
+    },
+    "de": {
+      "title": "Drawdown-Recovery-Rechner | Wawe Journal",
+      "description": "Kostenloser Drawdown-Rechner: Welchen Gewinn brauchst du nach einem Verlust bis zum Break-even, und wie viele Gewinntrades sind das bei deinem Risiko und CRV?"
+    }
+  },
+  "/tools/compounding-calculator": {
+    "tr": {
+      "title": "Bileşik Getiri Hesaplama (Trader'lar için) | Wawe Journal",
+      "description": "Ücretsiz bileşik getiri hesaplama: başlangıç bakiyesi, günlük, haftalık, aylık ya da yıllık getiri ve para ekleme ile son bakiye, kâr ve dönem tablosu."
+    },
+    "de": {
+      "title": "Zinseszinsrechner für Trader | Wawe Journal",
+      "description": "Kostenloser Zinseszinsrechner: Endstand, Gesamtgewinn und Tabelle pro Periode aus Startbetrag, täglicher, wöchentlicher, monatlicher oder jährlicher Rendite."
     }
   },
   "/tools/risk-of-ruin-calculator": {

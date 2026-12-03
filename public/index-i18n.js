@@ -49,6 +49,21 @@
               "name": "Consistency rule calculator",
               "desc": "Check whether your best day breaks your prop firm’s consistency rule, from 15% to 50%. See how much more profit evens it out and the biggest day you can take without going over.",
               "cta": "Open the consistency rule calculator →"
+            },
+            "7": {
+              "name": "Pip value calculator",
+              "desc": "See what one pip is worth for forex pairs, gold and silver, per standard, mini and micro lot and for your lot size, and work out the profit or loss of a trade in USD from its entry and exit.",
+              "cta": "Open the pip value calculator →"
+            },
+            "8": {
+              "name": "Drawdown recovery calculator",
+              "desc": "See the gain you need to get back to breakeven after a drawdown and how many winning trades in a row that takes at your risk per trade and reward, with a table from 5% to 90%.",
+              "cta": "Open the drawdown recovery calculator →"
+            },
+            "9": {
+              "name": "Compounding calculator",
+              "desc": "Grow a starting balance at a daily, weekly, monthly or yearly return, with optional deposits or withdrawals. See the final balance, total profit and a table for every period or year.",
+              "cta": "Open the compounding calculator →"
             }
           },
           "note": "Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
@@ -177,7 +192,8 @@
             "ror": "Risk of ruin calculator →",
             "dd": "Prop firm drawdown calculator →",
             "rr": "Risk-reward ratio explained →",
-            "lev": "Leverage and margin calculator →"
+            "lev": "Leverage and margin calculator →",
+            "pip": "Pip value calculator →"
           },
           "cta_h": "Size it right, then see if it worked.",
           "cta_p": "Wawe Journal shows your average win, average loss and max drawdown from every trade you log or sync, so you can see whether your sizing keeps your losses even. Free to start.",
@@ -407,6 +423,429 @@
           "cta_p": "Wawe Journal’s prop firm tracker checks the consistency rule against every trade you log or sync and warns you when one day carries too much of your profit. Free to start.",
           "cta_btn": "Start for free"
         },
+        "pip": {
+          "crumb": "Pip value calculator",
+          "h1": "Pip value calculator",
+          "lead": "Pick a pair, gold or silver and enter your lot size. See what one pip is worth in USD for your position and for standard, mini and micro lots, then work out the profit or loss of a trade from its entry and exit.",
+          "app_name": "Pip Value Calculator",
+          "app_desc": "Free pip value and profit calculator for forex pairs, gold and silver: pip value per lot and for your lot size, and the profit or loss of a trade in USD.",
+          "form": {
+            "h": "Your position",
+            "instr_legend": "Instrument and size",
+            "instr": "Instrument",
+            "lots": "Lot size",
+            "price": "Current price",
+            "price_hint": "The pip is paid in the second currency, so its USD value depends on this price.",
+            "rate": "Exchange rate",
+            "rate_hint": "Converts the second currency of the pair to USD.",
+            "hint": "Account currency: USD. Prices and rates filled in are examples; enter the current ones for an exact pip value.",
+            "pl_legend": "Profit or loss of a trade",
+            "dir": "Direction",
+            "buy": "Buy (long)",
+            "sell": "Sell (short)",
+            "entry": "Entry price",
+            "exit": "Exit price",
+            "pl_hint": "Uses the instrument and lot size above. On USD/JPY, USD/CHF and USD/CAD the result is converted to USD at the exit price, as it is when the trade closes."
+          },
+          "sym": {
+            "gold": "XAU/USD (gold, 100 oz)",
+            "silver": "XAG/USD (silver, 5,000 oz)"
+          },
+          "out": {
+            "kpi": "Pip value of your position",
+            "sub": "Fill in your numbers to see the pip value.",
+            "lots_h": "Pip value per lot size",
+            "l1": "Standard lot (1.00)",
+            "l01": "Mini lot (0.10)",
+            "l001": "Micro lot (0.01)",
+            "units": "Units per lot",
+            "moves_h": "Bigger moves",
+            "th_move": "Move",
+            "th_pos": "Your position",
+            "th_lot": "1 lot",
+            "pl_h": "Profit or loss",
+            "move": "Price move",
+            "pips": "Pips moved",
+            "pv_used": "Pip value used",
+            "disc": "A planning number, not investment advice. Assumes a USD account and standard contract sizes (100,000 units, 100 oz of gold, 5,000 oz of silver). Spreads, commissions and swaps are not included; check your broker’s contract specification."
+          },
+          "how_h": "One pip, three cases. <span class=\"dim\">The quote currency decides.</span>",
+          "steps": {
+            "0": {
+              "t": "Quote currency is USD",
+              "d": "On EUR/USD, GBP/USD, AUD/USD and NZD/USD one pip (0.0001) of a 100,000-unit lot is 10 US dollars. The pip value stays $10 per lot whatever the price."
+            },
+            "1": {
+              "t": "Base currency is USD",
+              "d": "On USD/JPY one pip (0.01) is 1,000 yen per lot. Divide by the price: at 150.00 that is $6.67. On USD/CHF at 0.8000 a pip is 10 francs, $12.50; on USD/CAD at 1.4000 it is $7.14."
+            },
+            "2": {
+              "t": "Cross pairs",
+              "d": "Neither currency is USD, so the quote currency is converted. On EUR/GBP a pip is £10 per lot; with GBP/USD at 1.3300 that is $13.30. On EUR/JPY or GBP/JPY it is 1,000 yen, $6.67 with USD/JPY at 150.00."
+            }
+          },
+          "tbl": {
+            "h": "Pip value per standard lot <span class=\"dim\">in a USD account.</span>",
+            "th_inst": "Instrument",
+            "th_pip": "1 pip",
+            "th_val": "Per lot",
+            "th_rate": "Rate used",
+            "r0": {
+              "pip": "0.0001",
+              "val": "$10.00",
+              "rate": "None needed"
+            },
+            "r1": {
+              "pip": "0.01",
+              "val": "$6.67",
+              "rate": "USD/JPY 150.00"
+            },
+            "r2": {
+              "pip": "0.0001",
+              "val": "$12.50",
+              "rate": "USD/CHF 0.8000"
+            },
+            "r3": {
+              "pip": "0.0001",
+              "val": "$7.14",
+              "rate": "USD/CAD 1.4000"
+            },
+            "r4": {
+              "pip": "0.01",
+              "val": "$6.67",
+              "rate": "USD/JPY 150.00"
+            },
+            "r5": {
+              "pip": "0.0001",
+              "val": "$13.30",
+              "rate": "GBP/USD 1.3300"
+            },
+            "r6": {
+              "pip": "0.0001",
+              "val": "$6.50",
+              "rate": "AUD/USD 0.6500"
+            },
+            "r7": {
+              "pip": "0.0001",
+              "val": "$12.50",
+              "rate": "USD/CHF 0.8000"
+            },
+            "r8": {
+              "inst": "XAU/USD (gold, 100 oz)",
+              "pip": "$0.01",
+              "val": "$1.00",
+              "rate": "None needed"
+            },
+            "r9": {
+              "inst": "XAG/USD (silver, 5,000 oz)",
+              "pip": "$0.01",
+              "val": "$50.00",
+              "rate": "None needed"
+            },
+            "note": "The rates above are examples. Pip values on pairs that do not end in USD move with the exchange rate, so enter today’s rate in the calculator."
+          },
+          "gold": {
+            "h": "XAU/USD pip value: <span class=\"dim\">which move is a pip?</span>",
+            "p0": "One lot of gold is 100 ounces at most brokers, so every $1.00 the price moves is worth $100 per lot. Gold is quoted with two decimals, and the smallest step, $0.01, is worth $1 per lot.",
+            "p1": "Brokers and traders do not agree on what a gold pip is. Some call $0.01 a pip ($1 per lot), many call $0.10 a pip ($10 per lot) and a few call $1.00 a pip. This calculator counts $0.01 as one pip and always shows the $0.10 and $1.00 values next to it, so you can match your platform.",
+            "p2": "Silver works the same way with 5,000 ounces per lot: $0.01 is worth $50 per lot and $1.00 is worth $5,000. Some brokers use other contract sizes for metals, so check the contract specification before you size a trade."
+          },
+          "pl": {
+            "h": "Profit and loss <span class=\"dim\">from entry and exit.</span>",
+            "p0": "Profit = price move × units × the USD value of the quote currency. Buy 0.50 lots of EUR/USD at 1.1600 and sell at 1.1650: the move is 50 pips, each worth $5.00 on 0.50 lots, so the profit is $250. On a short trade the same move is a $250 loss.",
+            "p1": "On gold, buy 0.50 lots at 4,000.00 and close at 4,010.00: the $10.00 move on 50 ounces is $500. On USD/JPY the yen profit is converted at the exit price: 0.50 lots from 150.00 to 150.50 makes 25,000 yen, which is $166.11 at 150.50."
+          },
+          "faq_h": "Pip value questions",
+          "faq": {
+            "0": {
+              "q": "How do you calculate pip value?",
+              "a": "Pip value = pip size × units per lot × lots, in the quote currency, then converted to your account currency. For EUR/USD: 0.0001 × 100,000 = $10 per standard lot, so 0.50 lots is $5 per pip. For USD/JPY at 150.00: 0.01 × 100,000 = 1,000 yen, which is $6.67 per lot."
+            },
+            "1": {
+              "q": "What is the pip value of 1 lot of EUR/USD?",
+              "a": "$10 per pip for a standard lot of 100,000 euros, $1 for a mini lot (0.10) and $0.10 for a micro lot (0.01). The same holds for every pair quoted in USD, such as GBP/USD, AUD/USD and NZD/USD, as long as your account is in USD."
+            },
+            "2": {
+              "q": "What is the pip value of XAU/USD?",
+              "a": "With 100 ounces per lot, a $0.01 move is worth $1 per lot, a $0.10 move $10 and a $1.00 move $100. Whether your broker calls $0.01 or $0.10 a pip depends on the broker, so compare the dollar move rather than the pip count."
+            },
+            "3": {
+              "q": "How do I calculate profit on a forex trade?",
+              "a": "Count the pips between entry and exit and multiply by the pip value of your position. A 40-pip win on 0.30 lots of GBP/USD is 40 × $3 = $120. On a short trade you make money when the exit is below the entry. Spreads, commissions and swaps come on top."
+            },
+            "4": {
+              "q": "Why does pip value change on some pairs?",
+              "a": "When the quote currency is not your account currency, each pip is paid in that currency and converted at the current rate. A pip on USD/JPY is always 1,000 yen per lot, but it is $6.67 at 150.00 and $7.14 at 140.00. On pairs quoted in USD the pip value stays fixed."
+            }
+          },
+          "rel": {
+            "ps": "Position size calculator →",
+            "lev": "Leverage and margin calculator →",
+            "ror": "Risk of ruin calculator →"
+          },
+          "cta_h": "Every trade, measured for you.",
+          "cta_p": "Wawe Journal syncs your trades from cTrader and MetaTrader 4/5 or imports your statements, then shows your win rate, profit factor, expectancy and P&L calendar. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "ddr": {
+          "crumb": "Drawdown recovery calculator",
+          "h1": "Drawdown recovery calculator",
+          "lead": "Enter how far your account is down. See the gain it takes to get back to where you started and how many winning trades that is at your risk per trade and reward.",
+          "app_name": "Drawdown Recovery Calculator",
+          "app_desc": "Free drawdown recovery calculator: the gain needed to get back to breakeven after a loss and the number of winning trades it takes at a given risk and reward.",
+          "form": {
+            "h": "Your drawdown",
+            "loss_legend": "The loss",
+            "loss": "Drawdown (%)",
+            "bal": "Balance before the loss",
+            "bal_hint": "The balance is optional. Leave it empty to work in percentages only.",
+            "trades_legend": "Your trades",
+            "risk": "Risk per trade (%)",
+            "rr": "Reward per win (R)",
+            "wr": "Win rate (%), for the estimate",
+            "rr_hint": "2 R means a win pays twice what you risk: with 1% risk, a win adds 2% to the balance and a loss takes 1% off."
+          },
+          "out": {
+            "kpi": "Gain needed to recover",
+            "sub": "Fill in your drawdown to see the gain needed.",
+            "wins_h": "Winning trades in a row",
+            "left": "Balance after the loss",
+            "need": "Needed to get back",
+            "after": "Balance after those wins",
+            "est_h": "At your win rate",
+            "est_badge": "Estimate",
+            "growth": "Average growth per trade",
+            "risk_h": "Wins in a row at other risk levels",
+            "th_risk": "Risk per trade",
+            "th_each": "Each win",
+            "th_wins": "Wins",
+            "disc": "A planning number, not investment advice. Assumes each win and loss is a fixed share of the current balance, with no costs. Prop firm drawdown limits are measured differently; check your rules."
+          },
+          "how_h": "Losses and gains <span class=\"dim\">are not the same size.</span>",
+          "steps": {
+            "0": {
+              "t": "A loss shrinks the base",
+              "d": "A 20% loss takes $10,000 to $8,000. Every gain after that is a percentage of $8,000, not of $10,000."
+            },
+            "1": {
+              "t": "Divide the loss by what is left",
+              "d": "Gain needed = loss ÷ (1 − loss). For 20%: 0.20 ÷ 0.80 = 25%, and $8,000 × 1.25 = $10,000."
+            },
+            "2": {
+              "t": "Count the wins",
+              "d": "At 1% risk and 2 R each win adds 2%, so the balance grows by 1.02 per win. ln(1.25) ÷ ln(1.02) = 11.27, so it takes 12 winning trades in a row."
+            }
+          },
+          "tbl": {
+            "h": "Drawdown recovery table <span class=\"dim\">from 5% to 90%.</span>",
+            "th_loss": "Drawdown",
+            "th_gain": "Gain needed",
+            "th_w1": "Wins in a row, 1% risk, 2 R",
+            "th_w2": "Wins in a row, 2% risk, 2 R",
+            "r0": {
+              "loss": "5%",
+              "gain": "5.26%"
+            },
+            "r1": {
+              "loss": "10%",
+              "gain": "11.11%"
+            },
+            "r2": {
+              "loss": "15%",
+              "gain": "17.65%"
+            },
+            "r3": {
+              "loss": "20%",
+              "gain": "25.00%"
+            },
+            "r4": {
+              "loss": "25%",
+              "gain": "33.33%"
+            },
+            "r5": {
+              "loss": "30%",
+              "gain": "42.86%"
+            },
+            "r6": {
+              "loss": "40%",
+              "gain": "66.67%"
+            },
+            "r7": {
+              "loss": "50%",
+              "gain": "100.00%"
+            },
+            "r8": {
+              "loss": "60%",
+              "gain": "150.00%"
+            },
+            "r9": {
+              "loss": "75%",
+              "gain": "300.00%"
+            },
+            "r10": {
+              "loss": "90%",
+              "gain": "900.00%"
+            },
+            "note": "Wins in a row assume no losing trades in between. Every loss along the way adds to the count."
+          },
+          "why": {
+            "h": "Small drawdowns <span class=\"dim\">are cheap to fix.</span>",
+            "p0": "A 10% drawdown needs 11.11% to recover, close to the loss itself. At 50% the gain needed is 100%, and at 75% it is 300%. The curve gets steep fast, which is why most risk plans cap the loss per trade and per day long before an account gets that deep.",
+            "p1": "Lower risk also means a slower climb: at 0.5% risk and 2 R, getting back from 20% takes 23 wins in a row instead of 12. Cutting risk keeps the hole small; it does not make the way out shorter."
+          },
+          "faq_h": "Drawdown recovery questions",
+          "faq": {
+            "0": {
+              "q": "How do you calculate drawdown recovery?",
+              "a": "Gain needed = loss ÷ (1 − loss), with the loss as a decimal. A 25% drawdown needs 0.25 ÷ 0.75 = 33.33% to get back to breakeven, because the gain is earned on the smaller balance that is left."
+            },
+            "1": {
+              "q": "How much do I need to gain after a 50% loss?",
+              "a": "100%. Half the account is gone, so what is left has to double. A $10,000 account down to $5,000 needs $5,000 of profit, which is 100% of $5,000."
+            },
+            "2": {
+              "q": "How many winning trades does it take to recover?",
+              "a": "If each win adds the same percentage of the balance, wins needed = ln(1 ÷ (1 − loss)) ÷ ln(1 + risk × R), rounded up. At 1% risk and 2 R, a 10% drawdown takes 6 wins in a row, a 20% drawdown 12 and a 30% drawdown 19. Every loss along the way adds more trades."
+            },
+            "3": {
+              "q": "Should I raise my risk to recover a drawdown faster?",
+              "a": "Higher risk shortens the way back, but it also makes the next losing streak deeper. At 2% risk and 2 R a 20% drawdown takes 6 wins instead of 12, while five losses in a row at 2% take another 9.6% off the account. Many traders lower their risk during a drawdown instead."
+            },
+            "4": {
+              "q": "Does this apply to prop firm drawdown limits?",
+              "a": "The percentages do, but prop firms measure their limits from the starting balance or from a trailing high, not as a share of what is left. Use the prop firm drawdown calculator to see how much room you have before a limit is hit."
+            }
+          },
+          "rel": {
+            "ror": "Risk of ruin calculator →",
+            "dd": "Prop firm drawdown calculator →",
+            "ps": "Position size calculator →"
+          },
+          "cta_h": "See a drawdown building, early.",
+          "cta_p": "Wawe Journal tracks your max drawdown, win rate and expectancy from every trade you log or sync, so you can see a drawdown forming before it gets deep. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "comp": {
+          "crumb": "Compounding calculator",
+          "h1": "Compounding calculator",
+          "lead": "Enter a starting balance, a return per period and how long it runs. See the final balance, the profit and every period in a table, with optional deposits or withdrawals.",
+          "app_name": "Compounding Calculator for Traders",
+          "app_desc": "Free compounding calculator: final balance, total profit and a period-by-period table from a starting balance, a return per period and optional deposits or withdrawals.",
+          "form": {
+            "h": "Your plan",
+            "growth_legend": "Balance and return",
+            "start": "Starting balance",
+            "rate": "Return per period (%)",
+            "period": "Period",
+            "p_d": "Daily",
+            "p_w": "Weekly",
+            "p_m": "Monthly",
+            "p_y": "Yearly",
+            "n": "Number of periods",
+            "rate_hint": "A negative return works too. A year counts as 252 trading days, 52 weeks or 12 months.",
+            "dep_legend": "Deposits and withdrawals",
+            "dep": "Added each period",
+            "dep_hint": "Use a minus sign for a withdrawal. It is applied at the end of each period, after that period’s return."
+          },
+          "out": {
+            "kpi": "Final balance",
+            "sub": "Fill in your plan to see the final balance.",
+            "growth_h": "Total profit",
+            "start": "Starting balance",
+            "deps": "Deposits and withdrawals",
+            "in": "Total put in",
+            "yr": "Same return per year",
+            "tbl_h": "Period by period",
+            "th_p": "Period",
+            "th_dep": "Added",
+            "th_profit": "Profit",
+            "th_bal": "Balance",
+            "disc": "A planning number, not investment advice. Assumes the same return every period, with no losing periods, costs or taxes. Real trading results do not arrive this way."
+          },
+          "how_h": "Compounding, <span class=\"dim\">step by step.</span>",
+          "steps": {
+            "0": {
+              "t": "Grow the balance",
+              "d": "Each period the balance is multiplied by 1 + the return. $10,000 at 3% becomes $10,300 after one month and $10,609 after two, because the second 3% is earned on $10,300."
+            },
+            "1": {
+              "t": "Add or take out",
+              "d": "A deposit or withdrawal is applied at the end of each period, after the return. From the next period on, the return is earned on the new balance."
+            },
+            "2": {
+              "t": "Repeat for every period",
+              "d": "Without deposits, final balance = start × (1 + r)ⁿ. $10,000 × 1.03²⁴ = $20,327.94, a profit of $10,327.94 in two years."
+            }
+          },
+          "tbl": {
+            "h": "$10,000 compounded monthly <span class=\"dim\">at different returns.</span>",
+            "th_rate": "Return per month",
+            "th_12": "After 12 months",
+            "th_24": "After 24 months",
+            "th_36": "After 36 months",
+            "r0": {
+              "rate": "1%",
+              "c0": "$11,268.25",
+              "c1": "$12,697.35",
+              "c2": "$14,307.69"
+            },
+            "r1": {
+              "rate": "2%",
+              "c0": "$12,682.42",
+              "c1": "$16,084.37",
+              "c2": "$20,398.87"
+            },
+            "r2": {
+              "rate": "3%",
+              "c0": "$14,257.61",
+              "c1": "$20,327.94",
+              "c2": "$28,982.78"
+            },
+            "r3": {
+              "rate": "5%",
+              "c0": "$17,958.56",
+              "c1": "$32,251.00",
+              "c2": "$57,918.16"
+            },
+            "note": "No deposits and no losing months. Each cell is $10,000 × (1 + r)ⁿ."
+          },
+          "real": {
+            "h": "Steady returns <span class=\"dim\">are not how trading works.</span>",
+            "p0": "Real trading results arrive unevenly: winning months, losing months and flat ones. Making 3% every single month with no losing month is very rare, and one 20% drawdown needs a 25% gain just to get back to where it was.",
+            "p1": "Use the table to see what a target means in money, not as a forecast. A month at −10% followed by a month at +10% leaves you 1% down, not flat: the size and timing of losses matter as much as the average return."
+          },
+          "faq_h": "Compounding questions",
+          "faq": {
+            "0": {
+              "q": "How do you calculate compounding on a trading account?",
+              "a": "Final balance = start × (1 + r)ⁿ, with r the return per period and n the number of periods. $10,000 at 2% a month for 12 months is $10,000 × 1.02¹² = $12,682.42."
+            },
+            "1": {
+              "q": "What does 1% a day compound to?",
+              "a": "Over 252 trading days, 1% a day turns $1,000 into about $12,274, more than 12 times the start. Numbers like this show why daily return targets get out of hand quickly; very few traders come close to them over a full year."
+            },
+            "2": {
+              "q": "Is the deposit added before or after the return?",
+              "a": "After. Each period first earns its return on the balance, then the deposit or withdrawal is applied. The amount you add starts compounding in the next period."
+            },
+            "3": {
+              "q": "How much is 3% a month per year?",
+              "a": "42.58%, not 36%. Compounded, 1.03¹² = 1.4258, so each month’s gain also earns in the months after it. The calculator shows this as the same return per year."
+            },
+            "4": {
+              "q": "Can I use this for withdrawals or payouts?",
+              "a": "Yes. Enter the amount you plan to take out each period with a minus sign. The table shows whether the balance still grows or runs down, and the calculator tells you in which period it would run out."
+            }
+          },
+          "rel": {
+            "ddr": "Drawdown recovery calculator →",
+            "ror": "Risk of ruin calculator →",
+            "ps": "Position size calculator →"
+          },
+          "cta_h": "Measure the returns you really make.",
+          "cta_p": "Wawe Journal turns the trades you log, import or sync into a P&L calendar, win rate, profit factor and max drawdown, so you can compare your plan with what happened. Free to start.",
+          "cta_btn": "Start for free"
+        },
         "ror": {
           "crumb": "Risk of ruin calculator",
           "h1": "Risk of ruin calculator",
@@ -525,7 +964,8 @@
             "0": "Position size calculator →",
             "1": "Prop firm pass probability →",
             "2": "Expectancy explained →",
-            "3": "Leverage and margin calculator →"
+            "3": "Leverage and margin calculator →",
+            "4": "Drawdown recovery calculator →"
           },
           "cta": {
             "h": "Run it on your real numbers.",
@@ -1875,6 +2315,21 @@
               "name": "Tutarlılık kuralı hesaplayıcı",
               "desc": "En iyi gününün prop firmanın %15 ile %50 arasındaki tutarlılık kuralını aşıp aşmadığını kontrol et. Dengelemek için ne kadar daha kâr gerektiğini ve sınırı aşmadan tek günde en fazla ne yapabileceğini gör.",
               "cta": "Tutarlılık kuralı hesaplayıcıyı aç →"
+            },
+            "7": {
+              "name": "Pip değeri hesaplayıcı",
+              "desc": "Forex pariteleri, altın ve gümüşte bir pipin standart, mini ve mikro lotta ve kendi lot büyüklüğünde kaç dolar ettiğini gör; giriş ve çıkış fiyatından işlemin USD cinsinden kâr ya da zararını hesapla.",
+              "cta": "Pip değeri hesaplayıcıyı aç →"
+            },
+            "8": {
+              "name": "Drawdown geri dönüş hesaplayıcı",
+              "desc": "Bir drawdown'dan sonra başa baş noktasına dönmek için gereken kazancı ve bunun işlem başı risk ve ödülünle art arda kaç kazanç sürdüğünü gör; %5'ten %90'a tablo dahil.",
+              "cta": "Drawdown geri dönüş hesaplayıcıyı aç →"
+            },
+            "9": {
+              "name": "Bileşik getiri hesaplayıcı",
+              "desc": "Başlangıç bakiyeni günlük, haftalık, aylık ya da yıllık getiriyle büyüt; istersen düzenli para ekle ya da çek. Son bakiyeyi, toplam kârı ve her dönem ya da yıl için tabloyu gör.",
+              "cta": "Bileşik getiri hesaplayıcıyı aç →"
             }
           },
           "note": "Planlama için tahminlerdir, yatırım tavsiyesi değildir. Prop firma hesaplayıcıları, Wawe Journal prop takipçisiyle aynı kural motorunu kullanır. Firma adları sahiplerinin ticari markalarıdır; Wawe Journal bu firmalarla bağlantılı değildir ve onlar tarafından desteklenmez. Kurallar değişebilir; rakamları firmanla teyit et.",
@@ -2003,7 +2458,8 @@
             "ror": "Risk of ruin hesaplayıcı →",
             "dd": "Prop firma drawdown hesaplayıcı →",
             "rr": "Risk/ödül oranı nedir? →",
-            "lev": "Kaldıraç ve marjin hesaplayıcı →"
+            "lev": "Kaldıraç ve marjin hesaplayıcı →",
+            "pip": "Pip değeri hesaplayıcı →"
           },
           "cta_h": "Doğru boyutlandır, sonra işe yarayıp yaramadığını gör.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kazancını, ortalama kaybını ve max drawdown'unu gösterir; böylece lot büyüklüğünün kayıplarını dengede tutup tutmadığını görürsün. Başlamak ücretsiz.",
@@ -2233,6 +2689,429 @@
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemle tutarlılık kuralını kontrol eder ve kârının fazlası tek bir güne yığıldığında seni uyarır. Başlamak ücretsiz.",
           "cta_btn": "Ücretsiz başla"
         },
+        "pip": {
+          "crumb": "Pip değeri hesaplayıcı",
+          "h1": "Pip değeri hesaplayıcı",
+          "lead": "Bir parite, altın ya da gümüş seç ve lot büyüklüğünü gir. Pozisyonunda ve standart, mini ve mikro lotta bir pipin kaç dolar ettiğini gör, sonra giriş ve çıkış fiyatından işlemin kâr ya da zararını hesapla.",
+          "app_name": "Pip Değeri Hesaplayıcı",
+          "app_desc": "Forex pariteleri, altın ve gümüş için ücretsiz pip değeri ve kâr hesaplayıcı: lot başına ve kendi lot büyüklüğün için pip değeri, işlemin USD cinsinden kâr ya da zararı.",
+          "form": {
+            "h": "Pozisyonun",
+            "instr_legend": "Enstrüman ve büyüklük",
+            "instr": "Enstrüman",
+            "lots": "Lot büyüklüğü",
+            "price": "Güncel fiyat",
+            "price_hint": "Pip ikinci para biriminde ödenir; bu yüzden USD değeri bu fiyata bağlıdır.",
+            "rate": "Döviz kuru",
+            "rate_hint": "Paritenin ikinci para birimini USD'ye çevirir.",
+            "hint": "Hesap para birimi: USD. Doldurulan fiyat ve kurlar örnektir; kesin pip değeri için güncel olanları gir.",
+            "pl_legend": "Bir işlemin kâr ya da zararı",
+            "dir": "Yön",
+            "buy": "Alış (long)",
+            "sell": "Satış (short)",
+            "entry": "Giriş fiyatı",
+            "exit": "Çıkış fiyatı",
+            "pl_hint": "Yukarıdaki enstrümanı ve lot büyüklüğünü kullanır. USD/JPY, USD/CHF ve USD/CAD'de sonuç, işlem kapanırken olduğu gibi çıkış fiyatından USD'ye çevrilir."
+          },
+          "sym": {
+            "gold": "XAU/USD (altın, 100 ons)",
+            "silver": "XAG/USD (gümüş, 5.000 ons)"
+          },
+          "out": {
+            "kpi": "Pozisyonunun pip değeri",
+            "sub": "Pip değerini görmek için rakamlarını gir.",
+            "lots_h": "Lot büyüklüğüne göre pip değeri",
+            "l1": "Standart lot (1,00)",
+            "l01": "Mini lot (0,10)",
+            "l001": "Mikro lot (0,01)",
+            "units": "Lot başına birim",
+            "moves_h": "Daha büyük hareketler",
+            "th_move": "Hareket",
+            "th_pos": "Pozisyonun",
+            "th_lot": "1 lot için",
+            "pl_h": "Kâr ya da zarar",
+            "move": "Fiyat hareketi",
+            "pips": "Pip farkı",
+            "pv_used": "Kullanılan pip değeri",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. USD hesap ve standart sözleşme büyüklükleri (100.000 birim, 100 ons altın, 5.000 ons gümüş) varsayılır. Spread, komisyon ve swap dahil değildir; aracı kurumunun sözleşme şartnamesine bak."
+          },
+          "how_h": "Bir pip, üç durum. <span class=\"dim\">Kotasyon para birimi belirler.</span>",
+          "steps": {
+            "0": {
+              "t": "Kotasyon para birimi USD",
+              "d": "EUR/USD, GBP/USD, AUD/USD ve NZD/USD'de 100.000 birimlik bir lotta bir pip (0,0001) 10 ABD dolarıdır. Pip değeri, fiyat ne olursa olsun lot başına $10'da kalır."
+            },
+            "1": {
+              "t": "Baz para birimi USD",
+              "d": "USD/JPY'de bir pip (0,01) lot başına 1.000 yendir. Fiyata böl: 150,00'de bu $6,67 eder. USD/CHF 0,8000 iken bir pip 10 frank, yani $12,50; USD/CAD 1,4000 iken $7,14."
+            },
+            "2": {
+              "t": "Çapraz pariteler",
+              "d": "İki para birimi de USD değil, bu yüzden kotasyon para birimi çevrilir. EUR/GBP'de bir pip lot başına £10'dur; GBP/USD 1,3300 iken bu $13,30 eder. EUR/JPY ya da GBP/JPY'de 1.000 yendir, USD/JPY 150,00 iken $6,67."
+            }
+          },
+          "tbl": {
+            "h": "Standart lot başına pip değeri <span class=\"dim\">USD hesapta.</span>",
+            "th_inst": "Enstrüman",
+            "th_pip": "Pip büyüklüğü",
+            "th_val": "Lot başına",
+            "th_rate": "Kullanılan kur",
+            "r8": {
+              "inst": "XAU/USD (altın, 100 ons)",
+              "pip": "$0,01",
+              "val": "$1,00",
+              "rate": "Gerekmez"
+            },
+            "r9": {
+              "inst": "XAG/USD (gümüş, 5.000 ons)",
+              "pip": "$0,01",
+              "val": "$50,00",
+              "rate": "Gerekmez"
+            },
+            "note": "Yukarıdaki kurlar örnektir. USD ile bitmeyen paritelerde pip değeri kurla birlikte değişir; hesaplayıcıya bugünkü kuru gir.",
+            "r0": {
+              "pip": "0,0001",
+              "val": "$10,00",
+              "rate": "Gerekmez"
+            },
+            "r1": {
+              "pip": "0,01",
+              "val": "$6,67",
+              "rate": "USD/JPY 150,00"
+            },
+            "r2": {
+              "pip": "0,0001",
+              "val": "$12,50",
+              "rate": "USD/CHF 0,8000"
+            },
+            "r3": {
+              "pip": "0,0001",
+              "val": "$7,14",
+              "rate": "USD/CAD 1,4000"
+            },
+            "r4": {
+              "pip": "0,01",
+              "val": "$6,67",
+              "rate": "USD/JPY 150,00"
+            },
+            "r5": {
+              "pip": "0,0001",
+              "val": "$13,30",
+              "rate": "GBP/USD 1,3300"
+            },
+            "r6": {
+              "pip": "0,0001",
+              "val": "$6,50",
+              "rate": "AUD/USD 0,6500"
+            },
+            "r7": {
+              "pip": "0,0001",
+              "val": "$12,50",
+              "rate": "USD/CHF 0,8000"
+            }
+          },
+          "gold": {
+            "h": "XAU/USD pip değeri: <span class=\"dim\">hangi hareket bir pip?</span>",
+            "p0": "Çoğu aracı kurumda 1 lot altın 100 onstur; fiyatın her $1,00'lık hareketi lot başına $100 eder. Altın iki ondalıkla fiyatlanır ve en küçük adım olan $0,01 lot başına $1 eder.",
+            "p1": "Aracı kurumlar ve trader'lar altında pipin ne olduğu konusunda anlaşamaz. Kimi $0,01'e pip der (lot başına $1), birçoğu $0,10'a (lot başına $10), birkaçı da $1,00'a. Bu hesaplayıcı $0,01'i bir pip sayar ve $0,10 ile $1,00 değerlerini hep yanında gösterir; böylece platformunla eşleştirebilirsin.",
+            "p2": "Gümüş de lot başına 5.000 onsla aynı şekilde çalışır: $0,01 lot başına $50, $1,00 ise $5.000 eder. Bazı kurumlar metallerde başka sözleşme büyüklükleri kullanır; işlemi boyutlandırmadan önce sözleşme şartnamesine bak."
+          },
+          "pl": {
+            "h": "Giriş ve çıkıştan <span class=\"dim\">kâr ve zarar.</span>",
+            "p0": "Kâr = fiyat hareketi × birim × kotasyon para biriminin USD değeri. 1,1600'dan 0,50 lot EUR/USD al ve 1,1650'den sat: hareket 50 pip, 0,50 lotta her biri $5,00, yani kâr $250. Short işlemde aynı hareket $250 zarardır.",
+            "p1": "Altında 4.000,00'dan 0,50 lot al ve 4.010,00'dan kapat: 50 onsta $10,00'lık hareket $500 eder. USD/JPY'de yen kârı çıkış fiyatından çevrilir: 150,00'dan 150,50'ye 0,50 lot 25.000 yen kazandırır, bu da 150,50'den $166,11 eder."
+          },
+          "faq_h": "Pip değeri hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Pip değeri nasıl hesaplanır?",
+              "a": "Pip değeri = pip büyüklüğü × lot başına birim × lot; önce kotasyon para biriminde hesaplanır, sonra hesap para birimine çevrilir. EUR/USD için: 0,0001 × 100.000 = standart lot başına $10, yani 0,50 lot pip başına $5'tır. USD/JPY 150,00 iken: 0,01 × 100.000 = 1.000 yen, lot başına $6,67."
+            },
+            "1": {
+              "q": "1 lot EUR/USD'nin pip değeri nedir?",
+              "a": "100.000 euroluk standart lotta pip başına $10, mini lotta (0,10) $1, mikro lotta (0,01) $0,10. Hesabın USD olduğu sürece GBP/USD, AUD/USD ve NZD/USD gibi USD ile fiyatlanan her paritede aynıdır."
+            },
+            "2": {
+              "q": "XAU/USD'nin pip değeri nedir?",
+              "a": "Lot başına 100 onsla $0,01'lik hareket lot başına $1, $0,10'luk hareket $10, $1,00'lık hareket $100 eder. Aracı kurumunun $0,01'e mi $0,10'a mı pip dediği kuruma göre değişir; bu yüzden pip sayısını değil dolar hareketini karşılaştır."
+            },
+            "3": {
+              "q": "Forex işleminde kâr nasıl hesaplanır?",
+              "a": "Giriş ile çıkış arasındaki pipleri say ve pozisyonunun pip değeriyle çarp. 0,30 lot GBP/USD'de 40 pip kazanç 40 × $3 = $120 eder. Short işlemde çıkış girişin altındaysa kazanırsın. Spread, komisyon ve swap bunun üstüne eklenir."
+            },
+            "4": {
+              "q": "Bazı paritelerde pip değeri neden değişir?",
+              "a": "Kotasyon para birimi hesap para biriminden farklıysa her pip o para biriminde ödenir ve güncel kurdan çevrilir. USD/JPY'de bir pip lot başına hep 1.000 yendir, ama 150,00'de $6,67, 140,00'de $7,14 eder. USD ile fiyatlanan paritelerde pip değeri sabit kalır."
+            }
+          },
+          "rel": {
+            "ps": "Pozisyon büyüklüğü hesaplayıcı →",
+            "lev": "Kaldıraç ve marjin hesaplayıcı →",
+            "ror": "Risk of ruin hesaplayıcı →"
+          },
+          "cta_h": "Her işlemini Wawe Journal ölçsün.",
+          "cta_p": "Wawe Journal işlemlerini cTrader ve MetaTrader 4/5'ten senkronlar ya da ekstrelerini içe aktarır; ardından kazanma oranını, profit factor'ü, beklentiyi ve kâr/zarar takvimini gösterir. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "ddr": {
+          "crumb": "Drawdown geri dönüş hesaplayıcı",
+          "h1": "Drawdown geri dönüş hesaplayıcı",
+          "lead": "Hesabının ne kadar düştüğünü gir. Başladığın yere dönmek için ne kadar kazanç gerektiğini ve bunun, işlem başına riskin ve ödülünle kaç kazançlı işlem ettiğini gör.",
+          "app_name": "Drawdown Geri Dönüş Hesaplayıcı",
+          "app_desc": "Ücretsiz drawdown geri dönüş hesaplayıcı: bir kayıptan sonra başa baş noktasına dönmek için gereken kazanç ve belirli bir risk ve ödülle bunun kaç kazançlı işlem sürdüğü.",
+          "form": {
+            "h": "Drawdown'ın",
+            "loss_legend": "Kayıp",
+            "loss": "Drawdown oranı (%)",
+            "bal": "Kayıptan önceki bakiye",
+            "bal_hint": "Bakiye isteğe bağlı. Yalnızca yüzdelerle çalışmak için boş bırak.",
+            "trades_legend": "İşlemlerin",
+            "risk": "İşlem başına risk (%)",
+            "rr": "Kazanç başına ödül (R)",
+            "wr": "Kazanma oranı (%), tahmin için",
+            "rr_hint": "2 R, bir kazancın riskin iki katını getirmesi demek: %1 riskle her kazanç bakiyeye %2 ekler, her kayıp %1 götürür."
+          },
+          "out": {
+            "kpi": "Geri dönmek için gereken kazanç",
+            "sub": "Gereken kazancı görmek için drawdown'ını gir.",
+            "wins_h": "Art arda kazançlı işlem",
+            "left": "Kayıptan sonraki bakiye",
+            "need": "Geri dönmek için gereken",
+            "after": "Bu kazançlardan sonraki bakiye",
+            "est_h": "Kendi kazanma oranınla",
+            "est_badge": "Tahmin",
+            "growth": "İşlem başına ortalama büyüme",
+            "risk_h": "Diğer risk seviyelerinde art arda kazanç",
+            "th_risk": "İşlem başı risk",
+            "th_each": "Kazanç başına",
+            "th_wins": "Kazanç sayısı",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. Her kazanç ve kaybın güncel bakiyenin sabit bir yüzdesi olduğu ve maliyet olmadığı varsayılır. Prop firma drawdown limitleri farklı ölçülür; kurallarını kontrol et."
+          },
+          "how_h": "Kayıp ve kazanç <span class=\"dim\">aynı büyüklükte değildir.</span>",
+          "steps": {
+            "0": {
+              "t": "Kayıp tabanı küçültür",
+              "d": "%20 kayıp $10.000'ı $8.000'a indirir. Bundan sonraki her kazanç $10.000'ın değil, $8.000'ın yüzdesidir."
+            },
+            "1": {
+              "t": "Kaybı kalana böl",
+              "d": "Gereken kazanç = kayıp ÷ (1 − kayıp). %20 için: 0,20 ÷ 0,80 = %25 ve $8.000 × 1,25 = $10.000."
+            },
+            "2": {
+              "t": "Kazançları say",
+              "d": "%1 risk ve 2 R ile her kazanç %2 ekler, yani bakiye her kazançta 1,02 ile çarpılır. ln(1,25) ÷ ln(1,02) = 11,27; bu da art arda 12 kazançlı işlem demek."
+            }
+          },
+          "tbl": {
+            "h": "Drawdown geri dönüş tablosu <span class=\"dim\">%5'ten %90'a.</span>",
+            "th_loss": "Drawdown oranı",
+            "th_gain": "Gereken kazanç",
+            "th_w1": "Art arda kazanç, %1 risk, 2 R",
+            "th_w2": "Art arda kazanç, %2 risk, 2 R",
+            "note": "Art arda kazançlar arada kayıp olmadığını varsayar. Yoldaki her kayıp bu sayıyı artırır.",
+            "r0": {
+              "loss": "%5",
+              "gain": "%5,26"
+            },
+            "r1": {
+              "loss": "%10",
+              "gain": "%11,11"
+            },
+            "r2": {
+              "loss": "%15",
+              "gain": "%17,65"
+            },
+            "r3": {
+              "loss": "%20",
+              "gain": "%25,00"
+            },
+            "r4": {
+              "loss": "%25",
+              "gain": "%33,33"
+            },
+            "r5": {
+              "loss": "%30",
+              "gain": "%42,86"
+            },
+            "r6": {
+              "loss": "%40",
+              "gain": "%66,67"
+            },
+            "r7": {
+              "loss": "%50",
+              "gain": "%100,00"
+            },
+            "r8": {
+              "loss": "%60",
+              "gain": "%150,00"
+            },
+            "r9": {
+              "loss": "%75",
+              "gain": "%300,00"
+            },
+            "r10": {
+              "loss": "%90",
+              "gain": "%900,00"
+            }
+          },
+          "why": {
+            "h": "Küçük drawdown'ları <span class=\"dim\">kapatmak ucuzdur.</span>",
+            "p0": "%10'luk drawdown'dan dönmek için %11,11 gerekir, kaybın kendisine yakın. %50'de gereken kazanç %100, %75'te ise %300'dür. Eğri hızla dikleşir; bu yüzden çoğu risk planı, hesap o kadar derine inmeden çok önce işlem başına ve günlük kaybı sınırlar.",
+            "p1": "Düşük risk tırmanışı da yavaşlatır: %0,5 risk ve 2 R ile %20'den dönmek 12 yerine art arda 23 kazanç ister. Riski azaltmak çukuru küçük tutar; çıkış yolunu kısaltmaz."
+          },
+          "faq_h": "Drawdown geri dönüşü hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Drawdown'dan geri dönüş nasıl hesaplanır?",
+              "a": "Gereken kazanç = kayıp ÷ (1 − kayıp); kayıp ondalık olarak yazılır. %25'lik drawdown'dan başa baş noktasına dönmek için 0,25 ÷ 0,75 = %33,33 gerekir, çünkü kazanç geriye kalan daha küçük bakiye üzerinden elde edilir."
+            },
+            "1": {
+              "q": "%50 kayıptan sonra ne kadar kazanmam gerekir?",
+              "a": "%100. Hesabın yarısı gitti, yani kalanın ikiye katlanması gerekir. $5.000'a düşen $10.000'lık bir hesabın $5.000 kâra ihtiyacı var; bu da $5.000'ın %100'ü."
+            },
+            "2": {
+              "q": "Geri dönmek kaç kazançlı işlem sürer?",
+              "a": "Her kazanç bakiyenin aynı yüzdesini ekliyorsa gereken kazanç sayısı = ln(1 ÷ (1 − kayıp)) ÷ ln(1 + risk × R), yukarı yuvarlanır. %1 risk ve 2 R ile %10'luk drawdown art arda 6, %20'lik 12, %30'luk 19 kazanç ister. Yoldaki her kayıp işlem sayısını artırır."
+            },
+            "3": {
+              "q": "Drawdown'dan daha hızlı dönmek için riski artırmalı mıyım?",
+              "a": "Daha yüksek risk dönüş yolunu kısaltır, ama bir sonraki kayıp serisini de derinleştirir. %2 risk ve 2 R ile %20'lik drawdown 12 yerine 6 kazanç ister; ama %2 riskle art arda beş kayıp hesaptan %9,6 daha götürür. Birçok trader drawdown sırasında riskini artırmak yerine düşürür."
+            },
+            "4": {
+              "q": "Bu, prop firma drawdown limitleri için de geçerli mi?",
+              "a": "Yüzdeler geçerli, ama prop firmalar limitlerini kalan bakiyenin payı olarak değil, başlangıç bakiyesinden ya da trailing bir zirveden ölçer. Bir limite ne kadar alanın kaldığını görmek için prop firma drawdown hesaplayıcısını kullan."
+            }
+          },
+          "rel": {
+            "ror": "Risk of ruin hesaplayıcı →",
+            "dd": "Prop firma drawdown hesaplayıcı →",
+            "ps": "Pozisyon büyüklüğü hesaplayıcı →"
+          },
+          "cta_h": "Drawdown'ı erkenden fark et.",
+          "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden max drawdown'unu, kazanma oranını ve beklentini takip eder; böylece bir drawdown derinleşmeden oluştuğunu görürsün. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "comp": {
+          "crumb": "Bileşik getiri hesaplayıcı",
+          "h1": "Bileşik getiri hesaplayıcı",
+          "lead": "Başlangıç bakiyeni, dönem başına getiriyi ve kaç dönem süreceğini gir. Son bakiyeyi, kârı ve her dönemi bir tabloda gör; istersen düzenli para ekleme ya da çekme de ekle.",
+          "app_name": "Trader'lar için Bileşik Getiri Hesaplayıcı",
+          "app_desc": "Ücretsiz bileşik getiri hesaplayıcı: başlangıç bakiyesi, dönem başına getiri ve isteğe bağlı para ekleme ya da çekmeyle son bakiye, toplam kâr ve dönem dönem tablo.",
+          "form": {
+            "h": "Planın",
+            "growth_legend": "Bakiye ve getiri",
+            "start": "Başlangıç bakiyesi",
+            "rate": "Dönem başına getiri (%)",
+            "period": "Dönem",
+            "p_d": "Günlük",
+            "p_w": "Haftalık",
+            "p_m": "Aylık",
+            "p_y": "Yıllık",
+            "n": "Dönem sayısı",
+            "rate_hint": "Negatif getiri de girebilirsin. Bir yıl 252 işlem günü, 52 hafta ya da 12 ay sayılır.",
+            "dep_legend": "Para ekleme ve çekme",
+            "dep": "Her dönem eklenen",
+            "dep_hint": "Para çekmek için eksi işareti kullan. Tutar her dönemin sonunda, o dönemin getirisinden sonra uygulanır."
+          },
+          "out": {
+            "kpi": "Son bakiye",
+            "sub": "Son bakiyeyi görmek için planını gir.",
+            "growth_h": "Toplam kâr",
+            "start": "Başlangıç bakiyesi",
+            "deps": "Eklenen ve çekilen",
+            "in": "Toplam yatırılan",
+            "yr": "Yıllık karşılığı",
+            "tbl_h": "Dönem dönem",
+            "th_p": "Dönem",
+            "th_dep": "Eklenen",
+            "th_profit": "Kâr",
+            "th_bal": "Bakiye",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. Her dönem aynı getiri olduğu; zararlı dönem, maliyet ve vergi olmadığı varsayılır. Gerçek trading sonuçları böyle gelmez."
+          },
+          "how_h": "Bileşik getiri, <span class=\"dim\">adım adım.</span>",
+          "steps": {
+            "0": {
+              "t": "Bakiyeyi büyüt",
+              "d": "%3 ile $10.000 bir ay sonra $10.300, iki ay sonra $10.609 olur, çünkü her dönem bakiye 1 + getiri ile çarpılır ve ikinci %3 $10.300 üzerinden kazanılır."
+            },
+            "1": {
+              "t": "Ekle ya da çek",
+              "d": "Para ekleme ya da çekme her dönemin sonunda, getiriden sonra uygulanır. Sonraki dönemden itibaren getiri yeni bakiye üzerinden kazanılır."
+            },
+            "2": {
+              "t": "Her dönem için tekrarla",
+              "d": "Para eklemeden son bakiye = başlangıç × (1 + r)ⁿ. $10.000 × 1,03²⁴ = $20.327,94; iki yılda $10.327,94 kâr."
+            }
+          },
+          "tbl": {
+            "h": "Aylık bileşik $10.000 <span class=\"dim\">farklı getirilerle.</span>",
+            "th_rate": "Aylık getiri",
+            "th_12": "12 ay sonra",
+            "th_24": "24 ay sonra",
+            "th_36": "36 ay sonra",
+            "note": "Para ekleme yok, zararlı ay yok. Her hücre $10.000 × (1 + r)ⁿ.",
+            "r0": {
+              "rate": "%1",
+              "c0": "$11.268,25",
+              "c1": "$12.697,35",
+              "c2": "$14.307,69"
+            },
+            "r1": {
+              "rate": "%2",
+              "c0": "$12.682,42",
+              "c1": "$16.084,37",
+              "c2": "$20.398,87"
+            },
+            "r2": {
+              "rate": "%3",
+              "c0": "$14.257,61",
+              "c1": "$20.327,94",
+              "c2": "$28.982,78"
+            },
+            "r3": {
+              "rate": "%5",
+              "c0": "$17.958,56",
+              "c1": "$32.251,00",
+              "c2": "$57.918,16"
+            }
+          },
+          "real": {
+            "h": "Sabit getiri <span class=\"dim\">trading'in işleyişi değildir.</span>",
+            "p0": "Gerçek trading sonuçları düzensiz gelir: kârlı aylar, zararlı aylar ve yatay geçenler. Hiç zararlı ay olmadan her ay %3 yapmak çok nadirdir ve tek bir %20'lik drawdown, yalnızca eski yerine dönmek için %25 kazanç ister.",
+            "p1": "Tabloyu bir tahmin olarak değil, bir hedefin parada ne anlama geldiğini görmek için kullan. −%10'luk bir aydan sonra gelen +%10'luk bir ay seni başa baş değil, %1 ekside bırakır: kayıpların büyüklüğü ve zamanlaması ortalama getiri kadar önemlidir."
+          },
+          "faq_h": "Bileşik getiri hakkında sorular",
+          "faq": {
+            "0": {
+              "q": "Trading hesabında bileşik getiri nasıl hesaplanır?",
+              "a": "Son bakiye = başlangıç × (1 + r)ⁿ; r dönem başına getiri, n dönem sayısıdır. Ayda %2 ile 12 ay boyunca $10.000, $10.000 × 1,02¹² = $12.682,42 olur."
+            },
+            "1": {
+              "q": "Günde %1 bileşik olarak neye ulaşır?",
+              "a": "252 işlem gününde günde %1, $1.000'ı yaklaşık $12.274'e çıkarır; başlangıcın 12 katından fazla. Bu tür rakamlar, günlük getiri hedeflerinin neden hızla gerçeklikten koptuğunu gösterir; tam bir yıl boyunca bunlara yaklaşabilen trader çok azdır."
+            },
+            "2": {
+              "q": "Eklenen para getiriden önce mi sonra mı eklenir?",
+              "a": "Sonra. Her dönem önce bakiye üzerinden getirisini kazanır, ardından para ekleme ya da çekme uygulanır. Eklediğin tutar bir sonraki dönemden itibaren bileşik büyümeye başlar."
+            },
+            "3": {
+              "q": "Ayda %3 yılda ne kadar eder?",
+              "a": "%36 değil, %42,58. Bileşik olarak 1,03¹² = 1,4258; yani her ayın kazancı sonraki aylarda da getiri kazanır. Hesaplayıcı bunu yıllık karşılığı olarak gösterir."
+            },
+            "4": {
+              "q": "Para çekme ya da payout için kullanabilir miyim?",
+              "a": "Evet. Her dönem çekmeyi planladığın tutarı eksi işaretiyle gir. Tablo bakiyenin hâlâ büyüyüp büyümediğini ya da eridiğini gösterir; hesaplayıcı da paranın hangi dönemde biteceğini söyler."
+            }
+          },
+          "rel": {
+            "ddr": "Drawdown geri dönüş hesaplayıcı →",
+            "ror": "Risk of ruin hesaplayıcı →",
+            "ps": "Pozisyon büyüklüğü hesaplayıcı →"
+          },
+          "cta_h": "Gerçekte yaptığın getiriyi ölç.",
+          "cta_p": "Wawe Journal kaydettiğin, içe aktardığın ya da senkronladığın işlemleri kâr/zarar takvimine, kazanma oranına, profit factor'e ve max drawdown'a dönüştürür; böylece planını gerçekte olanla karşılaştırabilirsin. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
         "ror": {
           "crumb": "İflas riski hesaplayıcı",
           "h1": "İflas riski hesaplama (risk of ruin)",
@@ -2351,7 +3230,8 @@
             "0": "Pozisyon büyüklüğü hesaplayıcı →",
             "1": "Prop firma geçme olasılığı →",
             "2": "Expectancy (beklenti) nedir →",
-            "3": "Kaldıraç ve marjin hesaplayıcı →"
+            "3": "Kaldıraç ve marjin hesaplayıcı →",
+            "4": "Drawdown geri dönüş hesaplayıcı →"
           },
           "cta": {
             "h": "Gerçek rakamlarınla dene.",
@@ -3696,6 +4576,21 @@
               "name": "Konsistenzregel-Rechner",
               "desc": "Prüfe, ob dein bester Tag die Konsistenzregel deiner Prop Firm zwischen 15 % und 50 % bricht. Sieh, wie viel Gewinn zum Ausgleich fehlt und wie groß dein nächster Tag sein darf.",
               "cta": "Konsistenzregel-Rechner öffnen →"
+            },
+            "7": {
+              "name": "Pipwert-Rechner",
+              "desc": "Sieh, was ein Pip bei Forex-Paaren, Gold und Silber wert ist, pro Standard-, Mini- und Mikrolot und für deine Lotgröße, und berechne Gewinn oder Verlust eines Trades in USD aus Einstieg und Ausstieg.",
+              "cta": "Pipwert-Rechner öffnen →"
+            },
+            "8": {
+              "name": "Drawdown-Recovery-Rechner",
+              "desc": "Sieh, welchen Gewinn du nach einem Drawdown bis zum Break-even brauchst und wie viele Gewinntrades in Folge das bei deinem Risiko und CRV sind, mit einer Tabelle von 5 % bis 90 %.",
+              "cta": "Drawdown-Recovery-Rechner öffnen →"
+            },
+            "9": {
+              "name": "Zinseszinsrechner",
+              "desc": "Lass einen Startbetrag mit täglicher, wöchentlicher, monatlicher oder jährlicher Rendite wachsen, optional mit Einzahlungen oder Entnahmen. Sieh Endstand, Gesamtgewinn und eine Tabelle pro Periode oder Jahr.",
+              "cta": "Zinseszinsrechner öffnen →"
             }
           },
           "note": "Schätzungen zur Planung, keine Anlageberatung. Die Prop-Firm-Rechner nutzen dieselbe Regel-Engine wie der Prop-Tracker von Wawe Journal. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln ändern sich; prüf die Zahlen bei deiner Firm nach.",
@@ -3824,7 +4719,8 @@
             "ror": "Risk-of-Ruin-Rechner →",
             "dd": "Prop-Firm-Drawdown-Rechner →",
             "rr": "Chance-Risiko-Verhältnis (CRV) erklärt →",
-            "lev": "Hebel- und Margin-Rechner →"
+            "lev": "Hebel- und Margin-Rechner →",
+            "pip": "Pipwert-Rechner →"
           },
           "cta_h": "Richtig dimensionieren, dann prüfen, ob es funktioniert hat.",
           "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsgewinn, Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, ob deine Positionsgrößen deine Verluste gleichmäßig halten. Der Einstieg ist kostenlos.",
@@ -4054,6 +4950,429 @@
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal prüft die Konsistenzregel bei jedem Trade, den du erfasst oder synchronisierst, und warnt dich, wenn ein Tag zu viel deines Gewinns trägt. Kostenlos starten.",
           "cta_btn": "Kostenlos starten"
         },
+        "pip": {
+          "crumb": "Pipwert-Rechner",
+          "h1": "Pipwert-Rechner",
+          "lead": "Wähle ein Währungspaar, Gold oder Silber und gib deine Lotgröße ein. Sieh, was ein Pip für deine Position und für Standard-, Mini- und Mikrolots in USD wert ist, und berechne dann Gewinn oder Verlust eines Trades aus Einstieg und Ausstieg.",
+          "app_name": "Pipwert-Rechner",
+          "app_desc": "Kostenloser Pipwert- und Gewinnrechner für Forex-Paare, Gold und Silber: Pipwert pro Lot und für deine Lotgröße sowie Gewinn oder Verlust eines Trades in USD.",
+          "form": {
+            "h": "Deine Position",
+            "instr_legend": "Instrument und Größe",
+            "instr": "Handelsinstrument",
+            "lots": "Lotgröße",
+            "price": "Aktueller Kurs",
+            "price_hint": "Der Pip wird in der zweiten Währung bezahlt, sein USD-Wert hängt also von diesem Kurs ab.",
+            "rate": "Wechselkurs",
+            "rate_hint": "Rechnet die zweite Währung des Paares in USD um.",
+            "hint": "Kontowährung: USD. Die eingetragenen Kurse sind Beispiele; gib die aktuellen ein, um den genauen Pipwert zu bekommen.",
+            "pl_legend": "Gewinn oder Verlust eines Trades",
+            "dir": "Richtung",
+            "buy": "Kauf (long)",
+            "sell": "Verkauf (short)",
+            "entry": "Einstiegskurs",
+            "exit": "Ausstiegskurs",
+            "pl_hint": "Nutzt Instrument und Lotgröße von oben. Bei USD/JPY, USD/CHF und USD/CAD wird das Ergebnis zum Ausstiegskurs in USD umgerechnet, so wie beim Schließen des Trades."
+          },
+          "sym": {
+            "gold": "XAU/USD (Gold, 100 oz)",
+            "silver": "XAG/USD (Silber, 5.000 oz)"
+          },
+          "out": {
+            "kpi": "Pipwert deiner Position",
+            "sub": "Gib deine Zahlen ein, um den Pipwert zu sehen.",
+            "lots_h": "Pipwert nach Lotgröße",
+            "l1": "Standardlot (1,00)",
+            "l01": "Minilot (0,10)",
+            "l001": "Mikrolot (0,01)",
+            "units": "Einheiten pro Lot",
+            "moves_h": "Größere Bewegungen",
+            "th_move": "Bewegung",
+            "th_pos": "Deine Position",
+            "th_lot": "Pro Lot",
+            "pl_h": "Gewinn oder Verlust",
+            "move": "Kursbewegung",
+            "pips": "Bewegte Pips",
+            "pv_used": "Verwendeter Pipwert",
+            "disc": "Ein Planungswert, keine Anlageberatung. Angenommen werden ein USD-Konto und Standard-Kontraktgrößen (100.000 Einheiten, 100 oz Gold, 5.000 oz Silber). Spreads, Kommissionen und Swaps sind nicht enthalten; prüfe die Kontraktspezifikation deines Brokers."
+          },
+          "how_h": "Ein Pip, drei Fälle. <span class=\"dim\">Die Kurswährung entscheidet.</span>",
+          "steps": {
+            "0": {
+              "t": "Kurswährung ist USD",
+              "d": "Bei EUR/USD, GBP/USD, AUD/USD und NZD/USD ist ein Pip (0,0001) eines Lots mit 100.000 Einheiten 10 US-Dollar wert. Der Pipwert bleibt bei 10 $ pro Lot, egal wo der Kurs steht."
+            },
+            "1": {
+              "t": "Basiswährung ist USD",
+              "d": "Bei USD/JPY ist ein Pip (0,01) 1.000 Yen pro Lot. Teile durch den Kurs: Bei 150,00 sind das 6,67 $. Bei USD/CHF zu 0,8000 ist ein Pip 10 Franken, also 12,50 $; bei USD/CAD zu 1,4000 sind es 7,14 $."
+            },
+            "2": {
+              "t": "Cross-Paare",
+              "d": "Keine der beiden Währungen ist USD, also wird die Kurswährung umgerechnet. Bei EUR/GBP ist ein Pip 10 £ pro Lot; mit GBP/USD bei 1,3300 sind das 13,30 $. Bei EUR/JPY oder GBP/JPY sind es 1.000 Yen, also 6,67 $ bei USD/JPY 150,00."
+            }
+          },
+          "tbl": {
+            "h": "Pipwert pro Standardlot <span class=\"dim\">auf einem USD-Konto.</span>",
+            "th_inst": "Markt",
+            "th_pip": "1 Pip",
+            "th_val": "Pro Lot",
+            "th_rate": "Verwendeter Kurs",
+            "r8": {
+              "inst": "XAU/USD (Gold, 100 oz)",
+              "pip": "0,01 $",
+              "val": "1,00 $",
+              "rate": "Nicht nötig"
+            },
+            "r9": {
+              "inst": "XAG/USD (Silber, 5.000 oz)",
+              "pip": "0,01 $",
+              "val": "50,00 $",
+              "rate": "Nicht nötig"
+            },
+            "note": "Die Kurse oben sind Beispiele. Bei Paaren, die nicht auf USD enden, ändert sich der Pipwert mit dem Wechselkurs; gib im Rechner den heutigen Kurs ein.",
+            "r0": {
+              "pip": "0,0001",
+              "val": "10,00 $",
+              "rate": "Nicht nötig"
+            },
+            "r1": {
+              "pip": "0,01",
+              "val": "6,67 $",
+              "rate": "USD/JPY 150,00"
+            },
+            "r2": {
+              "pip": "0,0001",
+              "val": "12,50 $",
+              "rate": "USD/CHF 0,8000"
+            },
+            "r3": {
+              "pip": "0,0001",
+              "val": "7,14 $",
+              "rate": "USD/CAD 1,4000"
+            },
+            "r4": {
+              "pip": "0,01",
+              "val": "6,67 $",
+              "rate": "USD/JPY 150,00"
+            },
+            "r5": {
+              "pip": "0,0001",
+              "val": "13,30 $",
+              "rate": "GBP/USD 1,3300"
+            },
+            "r6": {
+              "pip": "0,0001",
+              "val": "6,50 $",
+              "rate": "AUD/USD 0,6500"
+            },
+            "r7": {
+              "pip": "0,0001",
+              "val": "12,50 $",
+              "rate": "USD/CHF 0,8000"
+            }
+          },
+          "gold": {
+            "h": "XAU/USD Pipwert: <span class=\"dim\">Welche Bewegung ist ein Pip?</span>",
+            "p0": "Ein Lot Gold sind bei den meisten Brokern 100 Unzen, jede Kursbewegung um 1,00 $ ist also 100 $ pro Lot wert. Gold wird mit zwei Nachkommastellen notiert, und der kleinste Schritt, 0,01 $, ist 1 $ pro Lot wert.",
+            "p1": "Broker und Trader sind sich nicht einig, was ein Gold-Pip ist. Manche nennen 0,01 $ einen Pip (1 $ pro Lot), viele 0,10 $ (10 $ pro Lot) und einige 1,00 $. Dieser Rechner zählt 0,01 $ als einen Pip und zeigt die Werte für 0,10 $ und 1,00 $ immer daneben, damit du sie mit deiner Plattform abgleichen kannst.",
+            "p2": "Silber funktioniert genauso, mit 5.000 Unzen pro Lot: 0,01 $ sind 50 $ pro Lot wert, 1,00 $ sind 5.000 $. Manche Broker nutzen bei Metallen andere Kontraktgrößen; prüfe also die Kontraktspezifikation, bevor du einen Trade dimensionierst."
+          },
+          "pl": {
+            "h": "Gewinn und Verlust <span class=\"dim\">aus Einstieg und Ausstieg.</span>",
+            "p0": "Gewinn = Kursbewegung × Einheiten × USD-Wert der Kurswährung. Kaufe 0,50 Lots EUR/USD bei 1,1600 und verkaufe bei 1,1650: Die Bewegung beträgt 50 Pips, jeder 5,00 $ wert bei 0,50 Lots, der Gewinn ist also 250 $. Bei einem Short-Trade ist dieselbe Bewegung ein Verlust von 250 $.",
+            "p1": "Bei Gold: Kaufe 0,50 Lots bei 4.000,00 und schließe bei 4.010,00. Die Bewegung um 10,00 $ auf 50 Unzen ergibt 500 $. Bei USD/JPY wird der Yen-Gewinn zum Ausstiegskurs umgerechnet: 0,50 Lots von 150,00 auf 150,50 bringen 25.000 Yen, das sind 166,11 $ bei 150,50."
+          },
+          "faq_h": "Fragen zum Pipwert",
+          "faq": {
+            "0": {
+              "q": "Wie berechnet man den Pipwert?",
+              "a": "Pipwert = Pipgröße × Einheiten pro Lot × Lots, in der Kurswährung, danach umgerechnet in deine Kontowährung. Für EUR/USD: 0,0001 × 100.000 = 10 $ pro Standardlot, 0,50 Lots sind also 5 $ pro Pip. Für USD/JPY bei 150,00: 0,01 × 100.000 = 1.000 Yen, das sind 6,67 $ pro Lot."
+            },
+            "1": {
+              "q": "Wie viel ist ein Pip bei 1 Lot EUR/USD wert?",
+              "a": "10 $ pro Pip bei einem Standardlot von 100.000 Euro, 1 $ bei einem Minilot (0,10) und 0,10 $ bei einem Mikrolot (0,01). Das gilt für jedes Paar mit USD als Kurswährung, etwa GBP/USD, AUD/USD und NZD/USD, solange dein Konto in USD geführt wird."
+            },
+            "2": {
+              "q": "Wie hoch ist der Pipwert von XAU/USD?",
+              "a": "Bei 100 Unzen pro Lot ist eine Bewegung um 0,01 $ 1 $ pro Lot wert, um 0,10 $ 10 $ und um 1,00 $ 100 $. Ob dein Broker 0,01 $ oder 0,10 $ einen Pip nennt, hängt vom Broker ab; vergleiche deshalb die Dollarbewegung statt der Pipzahl."
+            },
+            "3": {
+              "q": "Wie berechne ich den Gewinn eines Forex-Trades?",
+              "a": "Zähle die Pips zwischen Einstieg und Ausstieg und multipliziere sie mit dem Pipwert deiner Position. 40 Pips Gewinn mit 0,30 Lots GBP/USD sind 40 × 3 $ = 120 $. Bei einem Short-Trade verdienst du, wenn der Ausstieg unter dem Einstieg liegt. Spreads, Kommissionen und Swaps kommen noch dazu."
+            },
+            "4": {
+              "q": "Warum ändert sich der Pipwert bei manchen Paaren?",
+              "a": "Ist die Kurswährung nicht deine Kontowährung, wird jeder Pip in dieser Währung bezahlt und zum aktuellen Kurs umgerechnet. Ein Pip bei USD/JPY ist immer 1.000 Yen pro Lot, aber 6,67 $ bei 150,00 und 7,14 $ bei 140,00. Bei Paaren mit USD als Kurswährung bleibt der Pipwert fest."
+            }
+          },
+          "rel": {
+            "ps": "Positionsgrößenrechner →",
+            "lev": "Hebel- und Margin-Rechner →",
+            "ror": "Risk-of-Ruin-Rechner →"
+          },
+          "cta_h": "Jeder Trade, für dich ausgewertet.",
+          "cta_p": "Wawe Journal synchronisiert deine Trades aus cTrader und MetaTrader 4/5 oder importiert deine Kontoauszüge und zeigt dir Trefferquote, Profit-Faktor, Erwartungswert und P&L-Kalender. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "ddr": {
+          "crumb": "Drawdown-Recovery-Rechner",
+          "h1": "Drawdown-Recovery-Rechner",
+          "lead": "Gib ein, wie weit dein Konto im Minus ist. Sieh, welchen Gewinn du brauchst, um wieder an deinen Startpunkt zu kommen, und wie viele Gewinntrades das bei deinem Risiko pro Trade und deinem CRV sind.",
+          "app_name": "Drawdown-Recovery-Rechner",
+          "app_desc": "Kostenloser Drawdown-Recovery-Rechner: der Gewinn, den du nach einem Verlust bis zum Break-even brauchst, und wie viele Gewinntrades das bei gegebenem Risiko und CRV dauert.",
+          "form": {
+            "h": "Dein Drawdown",
+            "loss_legend": "Der Verlust",
+            "loss": "Drawdown in %",
+            "bal": "Kontostand vor dem Verlust",
+            "bal_hint": "Der Kontostand ist optional. Lass das Feld leer, um nur mit Prozenten zu rechnen.",
+            "trades_legend": "Deine Trades",
+            "risk": "Risiko pro Trade (%)",
+            "rr": "Gewinn pro Treffer (R)",
+            "wr": "Trefferquote (%), für die Schätzung",
+            "rr_hint": "2 R heißt, ein Gewinn bringt das Doppelte deines Risikos: Bei 1 % Risiko bringt ein Gewinn 2 % auf den Kontostand, ein Verlust kostet 1 %."
+          },
+          "out": {
+            "kpi": "Nötiger Gewinn bis Break-even",
+            "sub": "Gib deinen Drawdown ein, um den nötigen Gewinn zu sehen.",
+            "wins_h": "Gewinntrades in Folge",
+            "left": "Kontostand nach dem Verlust",
+            "need": "Fehlt bis zum Startwert",
+            "after": "Kontostand nach diesen Gewinnen",
+            "est_h": "Mit deiner Trefferquote",
+            "est_badge": "Schätzung",
+            "growth": "Durchschnittliches Wachstum pro Trade",
+            "risk_h": "Gewinne in Folge bei anderem Risiko",
+            "th_risk": "Risiko pro Trade",
+            "th_each": "Pro Gewinn",
+            "th_wins": "Gewinne",
+            "disc": "Ein Planungswert, keine Anlageberatung. Angenommen wird, dass jeder Gewinn und Verlust ein fester Anteil des aktuellen Kontostands ist, ohne Kosten. Prop-Firm-Drawdown-Limits werden anders gemessen; prüfe deine Regeln."
+          },
+          "how_h": "Verluste und Gewinne <span class=\"dim\">sind nicht gleich groß.</span>",
+          "steps": {
+            "0": {
+              "t": "Ein Verlust verkleinert die Basis",
+              "d": "Ein Verlust von 20 % macht aus 10.000 $ 8.000 $. Jeder spätere Gewinn ist ein Prozentsatz von 8.000 $, nicht von 10.000 $."
+            },
+            "1": {
+              "t": "Teile den Verlust durch den Rest",
+              "d": "Nötiger Gewinn = Verlust ÷ (1 − Verlust). Bei 20 %: 0,20 ÷ 0,80 = 25 %, und 8.000 $ × 1,25 = 10.000 $."
+            },
+            "2": {
+              "t": "Zähle die Gewinne",
+              "d": "Bei 1 % Risiko und 2 R bringt jeder Gewinn 2 %, das Konto wächst also pro Gewinn um den Faktor 1,02. ln(1,25) ÷ ln(1,02) = 11,27, es braucht also 12 Gewinntrades in Folge."
+            }
+          },
+          "tbl": {
+            "h": "Drawdown-Recovery-Tabelle <span class=\"dim\">von 5 % bis 90 %.</span>",
+            "th_loss": "Verlust",
+            "th_gain": "Nötiger Gewinn",
+            "th_w1": "Gewinne in Folge, 1 % Risiko, 2 R",
+            "th_w2": "Gewinne in Folge, 2 % Risiko, 2 R",
+            "note": "Gewinne in Folge setzen voraus, dass dazwischen keine Verlusttrades liegen. Jeder Verlust unterwegs erhöht die Zahl.",
+            "r0": {
+              "loss": "5 %",
+              "gain": "5,26 %"
+            },
+            "r1": {
+              "loss": "10 %",
+              "gain": "11,11 %"
+            },
+            "r2": {
+              "loss": "15 %",
+              "gain": "17,65 %"
+            },
+            "r3": {
+              "loss": "20 %",
+              "gain": "25,00 %"
+            },
+            "r4": {
+              "loss": "25 %",
+              "gain": "33,33 %"
+            },
+            "r5": {
+              "loss": "30 %",
+              "gain": "42,86 %"
+            },
+            "r6": {
+              "loss": "40 %",
+              "gain": "66,67 %"
+            },
+            "r7": {
+              "loss": "50 %",
+              "gain": "100,00 %"
+            },
+            "r8": {
+              "loss": "60 %",
+              "gain": "150,00 %"
+            },
+            "r9": {
+              "loss": "75 %",
+              "gain": "300,00 %"
+            },
+            "r10": {
+              "loss": "90 %",
+              "gain": "900,00 %"
+            }
+          },
+          "why": {
+            "h": "Kleine Drawdowns <span class=\"dim\">sind schnell repariert.</span>",
+            "p0": "Ein Drawdown von 10 % braucht 11,11 % zur Erholung, kaum mehr als der Verlust selbst. Bei 50 % sind es 100 %, bei 75 % schon 300 %. Die Kurve wird schnell steil; deshalb begrenzen die meisten Risikopläne den Verlust pro Trade und pro Tag, lange bevor ein Konto so tief fällt.",
+            "p1": "Weniger Risiko heißt auch langsamerer Aufstieg: Bei 0,5 % Risiko und 2 R braucht der Weg zurück aus 20 % 23 Gewinne in Folge statt 12. Weniger Risiko hält das Loch klein, verkürzt aber nicht den Weg heraus."
+          },
+          "faq_h": "Fragen zur Drawdown-Recovery",
+          "faq": {
+            "0": {
+              "q": "Wie berechnet man die Erholung nach einem Drawdown?",
+              "a": "Nötiger Gewinn = Verlust ÷ (1 − Verlust), mit dem Verlust als Dezimalzahl. Ein Drawdown von 25 % braucht 0,25 ÷ 0,75 = 33,33 % bis zum Break-even, weil der Gewinn auf dem kleineren Restkontostand entsteht."
+            },
+            "1": {
+              "q": "Wie viel muss ich nach 50 % Verlust gewinnen?",
+              "a": "100 %. Die Hälfte des Kontos ist weg, der Rest muss sich also verdoppeln. Ein Konto mit 10.000 $, das auf 5.000 $ gefallen ist, braucht 5.000 $ Gewinn, und das sind 100 % von 5.000 $."
+            },
+            "2": {
+              "q": "Wie viele Gewinntrades braucht es zur Erholung?",
+              "a": "Wenn jeder Gewinn denselben Prozentsatz des Kontostands bringt: nötige Gewinne = ln(1 ÷ (1 − Verlust)) ÷ ln(1 + Risiko × R), aufgerundet. Bei 1 % Risiko und 2 R braucht ein Drawdown von 10 % 6 Gewinne in Folge, einer von 20 % 12 und einer von 30 % 19. Jeder Verlust unterwegs kostet weitere Trades."
+            },
+            "3": {
+              "q": "Sollte ich mein Risiko erhöhen, um einen Drawdown schneller aufzuholen?",
+              "a": "Mehr Risiko verkürzt den Weg zurück, macht aber auch die nächste Verlustserie tiefer. Bei 2 % Risiko und 2 R braucht ein Drawdown von 20 % 6 Gewinne statt 12, aber fünf Verluste in Folge mit 2 % nehmen dem Konto weitere 9,6 %. Viele Trader senken ihr Risiko im Drawdown stattdessen."
+            },
+            "4": {
+              "q": "Gilt das auch für Drawdown-Limits von Prop Firms?",
+              "a": "Die Prozentrechnung schon, aber Prop Firms messen ihre Limits vom Startkapital oder von einem nachlaufenden Hoch aus, nicht als Anteil am Rest. Mit dem Prop-Firm-Drawdown-Rechner siehst du, wie viel Spielraum du bis zu einem Limit hast."
+            }
+          },
+          "rel": {
+            "ror": "Risk-of-Ruin-Rechner →",
+            "dd": "Prop-Firm-Drawdown-Rechner →",
+            "ps": "Positionsgrößenrechner →"
+          },
+          "cta_h": "Erkenne einen Drawdown früh.",
+          "cta_p": "Wawe Journal verfolgt deinen Max Drawdown, deine Trefferquote und deinen Erwartungswert aus jedem Trade, den du erfasst oder synchronisierst – so siehst du einen Drawdown entstehen, bevor er tief wird. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "comp": {
+          "crumb": "Zinseszinsrechner",
+          "h1": "Zinseszinsrechner",
+          "lead": "Gib einen Startbetrag, eine Rendite pro Periode und die Laufzeit ein. Sieh den Endstand, den Gewinn und jede Periode in einer Tabelle, optional mit Einzahlungen oder Entnahmen.",
+          "app_name": "Zinseszinsrechner für Trader",
+          "app_desc": "Kostenloser Zinseszinsrechner: Endstand, Gesamtgewinn und eine Tabelle Periode für Periode aus Startbetrag, Rendite pro Periode und optionalen Einzahlungen oder Entnahmen.",
+          "form": {
+            "h": "Dein Plan",
+            "growth_legend": "Kontostand und Rendite",
+            "start": "Startbetrag",
+            "rate": "Rendite pro Periode (%)",
+            "period": "Zeitraum",
+            "p_d": "Täglich",
+            "p_w": "Wöchentlich",
+            "p_m": "Monatlich",
+            "p_y": "Jährlich",
+            "n": "Anzahl der Perioden",
+            "rate_hint": "Eine negative Rendite geht auch. Ein Jahr zählt als 252 Handelstage, 52 Wochen oder 12 Monate.",
+            "dep_legend": "Einzahlungen und Entnahmen",
+            "dep": "Pro Periode dazu",
+            "dep_hint": "Nutze ein Minuszeichen für eine Entnahme. Der Betrag wird am Ende jeder Periode gebucht, nach der Rendite dieser Periode."
+          },
+          "out": {
+            "kpi": "Endstand",
+            "sub": "Gib deinen Plan ein, um den Endstand zu sehen.",
+            "growth_h": "Gesamtgewinn",
+            "start": "Startbetrag",
+            "deps": "Einzahlungen und Entnahmen",
+            "in": "Insgesamt eingezahlt",
+            "yr": "Gleiche Rendite pro Jahr",
+            "tbl_h": "Periode für Periode",
+            "th_p": "Periode",
+            "th_dep": "Dazu",
+            "th_profit": "Gewinn",
+            "th_bal": "Kontostand",
+            "disc": "Ein Planungswert, keine Anlageberatung. Angenommen wird jede Periode dieselbe Rendite, ohne Verlustperioden, Kosten oder Steuern. Echte Trading-Ergebnisse kommen so nicht zustande."
+          },
+          "how_h": "Zinseszins, <span class=\"dim\">Schritt für Schritt.</span>",
+          "steps": {
+            "0": {
+              "t": "Kontostand wachsen lassen",
+              "d": "Jede Periode wird der Kontostand mit 1 + Rendite multipliziert. 10.000 $ mit 3 % werden nach einem Monat zu 10.300 $ und nach zwei zu 10.609 $, weil die zweiten 3 % auf 10.300 $ verdient werden."
+            },
+            "1": {
+              "t": "Einzahlen oder entnehmen",
+              "d": "Eine Einzahlung oder Entnahme wird am Ende jeder Periode gebucht, nach der Rendite. Ab der nächsten Periode wird die Rendite auf den neuen Kontostand verdient."
+            },
+            "2": {
+              "t": "Für jede Periode wiederholen",
+              "d": "Ohne Einzahlungen gilt: Endstand = Start × (1 + r)ⁿ. 10.000 $ × 1,03²⁴ = 20.327,94 $, ein Gewinn von 10.327,94 $ in zwei Jahren."
+            }
+          },
+          "tbl": {
+            "h": "10.000 $ mit monatlichem Zinseszins <span class=\"dim\">bei verschiedenen Renditen.</span>",
+            "th_rate": "Rendite pro Monat",
+            "th_12": "Nach 12 Monaten",
+            "th_24": "Nach 24 Monaten",
+            "th_36": "Nach 36 Monaten",
+            "note": "Keine Einzahlungen und keine Verlustmonate. Jede Zelle ist 10.000 $ × (1 + r)ⁿ.",
+            "r0": {
+              "rate": "1 %",
+              "c0": "11.268,25 $",
+              "c1": "12.697,35 $",
+              "c2": "14.307,69 $"
+            },
+            "r1": {
+              "rate": "2 %",
+              "c0": "12.682,42 $",
+              "c1": "16.084,37 $",
+              "c2": "20.398,87 $"
+            },
+            "r2": {
+              "rate": "3 %",
+              "c0": "14.257,61 $",
+              "c1": "20.327,94 $",
+              "c2": "28.982,78 $"
+            },
+            "r3": {
+              "rate": "5 %",
+              "c0": "17.958,56 $",
+              "c1": "32.251,00 $",
+              "c2": "57.918,16 $"
+            }
+          },
+          "real": {
+            "h": "Gleichmäßige Renditen <span class=\"dim\">gibt es im Trading nicht.</span>",
+            "p0": "Echte Trading-Ergebnisse kommen ungleichmäßig: Gewinnmonate, Verlustmonate und flache Monate. Jeden einzelnen Monat 3 % ohne einen Verlustmonat zu machen, ist sehr selten, und ein einziger Drawdown von 20 % braucht 25 % Gewinn, nur um wieder am alten Stand zu sein.",
+            "p1": "Nutze die Tabelle, um zu sehen, was ein Ziel in Geld bedeutet, nicht als Prognose. Ein Monat mit −10 % und danach einer mit +10 % lassen dich 1 % im Minus, nicht bei null: Größe und Zeitpunkt der Verluste zählen so viel wie die Durchschnittsrendite."
+          },
+          "faq_h": "Fragen zum Zinseszins",
+          "faq": {
+            "0": {
+              "q": "Wie berechnet man den Zinseszins auf einem Trading-Konto?",
+              "a": "Endstand = Start × (1 + r)ⁿ, mit r als Rendite pro Periode und n als Anzahl der Perioden. 10.000 $ mit 2 % pro Monat über 12 Monate ergeben 10.000 $ × 1,02¹² = 12.682,42 $."
+            },
+            "1": {
+              "q": "Was ergibt 1 % pro Tag mit Zinseszins?",
+              "a": "Über 252 Handelstage macht 1 % pro Tag aus 1.000 $ etwa 12.274 $, mehr als das Zwölffache. Solche Zahlen zeigen, warum tägliche Renditeziele schnell aus dem Ruder laufen; kaum ein Trader kommt über ein ganzes Jahr auch nur in ihre Nähe."
+            },
+            "2": {
+              "q": "Wird die Einzahlung vor oder nach der Rendite gebucht?",
+              "a": "Danach. Jede Periode verdient zuerst ihre Rendite auf den Kontostand, dann wird die Einzahlung oder Entnahme gebucht. Der eingezahlte Betrag verzinst sich ab der nächsten Periode mit."
+            },
+            "3": {
+              "q": "Wie viel sind 3 % pro Monat aufs Jahr gerechnet?",
+              "a": "42,58 %, nicht 36 %. Mit Zinseszins ist 1,03¹² = 1,4258, denn der Gewinn jedes Monats verdient in den folgenden Monaten mit. Der Rechner zeigt das als gleiche Rendite pro Jahr."
+            },
+            "4": {
+              "q": "Kann ich damit Entnahmen oder Auszahlungen planen?",
+              "a": "Ja. Gib den Betrag, den du pro Periode entnehmen willst, mit Minuszeichen ein. Die Tabelle zeigt, ob der Kontostand noch wächst oder schrumpft, und der Rechner sagt dir, in welcher Periode das Konto leer wäre."
+            }
+          },
+          "rel": {
+            "ddr": "Drawdown-Recovery-Rechner →",
+            "ror": "Risk-of-Ruin-Rechner →",
+            "ps": "Positionsgrößenrechner →"
+          },
+          "cta_h": "Miss die Renditen, die du wirklich machst.",
+          "cta_p": "Wawe Journal macht aus den Trades, die du erfasst, importierst oder synchronisierst, einen P&L-Kalender, Trefferquote, Profit-Faktor und Max Drawdown – so vergleichst du deinen Plan mit dem, was wirklich passiert ist. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
         "ror": {
           "crumb": "Risk-of-Ruin-Rechner",
           "h1": "Risk-of-Ruin-Rechner",
@@ -4172,7 +5491,8 @@
             "0": "Positionsgrößenrechner →",
             "1": "Prop-Firm-Bestehenswahrscheinlichkeit →",
             "2": "Expectancy erklärt →",
-            "3": "Hebel- und Margin-Rechner →"
+            "3": "Hebel- und Margin-Rechner →",
+            "4": "Drawdown-Recovery-Rechner →"
           },
           "cta": {
             "h": "Teste es mit deinen echten Zahlen.",

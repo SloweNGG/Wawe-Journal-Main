@@ -1,0 +1,336 @@
+---
+// Ücretsiz araç: bileşik getiri hesaplayıcı. İçerik İngilizce ve sunucuda hazır; hesap tarayıcıda.
+// Hesap: her dönem bakiye = bakiye × (1 + r) + ekleme (ekleme/çekim dönem SONUNDA, getiriden sonra).
+//   Eklemesiz: son bakiye = başlangıç × (1 + r)^n. Yıllık eşdeğer = (1 + r)^(yıldaki dönem) − 1 (günlük: 252 işlem günü).
+//   Uzun planlarda (60 dönemden fazla) tablo yıl yıl gösterilir. Çekimle bakiye sıfıra inerse hesap orada durur.
+// Örnek tablo bu dosyada hesaplanır; çevirileri scripts ile aynı formülden üretildi.
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/tools/compounding-calculator';
+
+const RATES = [1, 2, 3, 5];
+const MONTHS = [12, 24, 36];
+const usd = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rows = RATES.map((r, i) => ({ i, rate: r + '%', cells: MONTHS.map((m) => usd(10000 * Math.pow(1 + r / 100, m))) }));
+
+const faq = [
+  {
+    q: 'How do you calculate compounding on a trading account?',
+    a: 'Final balance = start × (1 + r)ⁿ, with r the return per period and n the number of periods. $10,000 at 2% a month for 12 months is $10,000 × 1.02¹² = $12,682.42.',
+  },
+  {
+    q: 'What does 1% a day compound to?',
+    a: 'Over 252 trading days, 1% a day turns $1,000 into about $12,274, more than 12 times the start. Numbers like this show why daily return targets get out of hand quickly; very few traders come close to them over a full year.',
+  },
+  {
+    q: 'Is the deposit added before or after the return?',
+    a: 'After. Each period first earns its return on the balance, then the deposit or withdrawal is applied. The amount you add starts compounding in the next period.',
+  },
+  {
+    q: 'How much is 3% a month per year?',
+    a: '42.58%, not 36%. Compounded, 1.03¹² = 1.4258, so each month’s gain also earns in the months after it. The calculator shows this as the same return per year.',
+  },
+  {
+    q: 'Can I use this for withdrawals or payouts?',
+    a: 'Yes. Enter the amount you plan to take out each period with a minus sign. The table shows whether the balance still grows or runs down, and the calculator tells you in which period it would run out.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    '@id': URL_SELF + '#app',
+    name: 'Compounding Calculator for Traders',
+    url: URL_SELF,
+    description: 'Free compounding calculator: final balance, total profit and a period-by-period table from a starting balance, a return per period and optional deposits or withdrawals.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Compounding Calculator for Traders | Wawe Journal"
+  description="Free compounding calculator: final balance, total profit and a period-by-period table from your balance, a daily, weekly, monthly or yearly return and deposits."
+  crumb="Compounding calculator"
+  crumbParent={{ name: 'Tools', href: '/tools' }}
+  schema={schema}
+>
+  <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.comp.crumb">Compounding calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.comp.h1">Compounding calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.comp.lead">Enter a starting balance, a return per period and how long it runs. See the final balance, the profit and every period in a table, with optional deposits or withdrawals.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="tl-calc anim" style="--d:.3s">
+      <form class="tl-panel" id="cp-form" novalidate onsubmit="return false">
+        <h2 data-i18n="pg.comp.form.h">Your plan</h2>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.comp.form.growth_legend">Balance and return</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.comp.form.start">Starting balance</span>
+              <input id="cp-start" type="number" inputmode="decimal" step="any" min="0" value="10000" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.comp.form.rate">Return per period (%)</span>
+              <input id="cp-rate" type="number" inputmode="decimal" step="any" value="3" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.comp.form.period">Period</span>
+              <select id="cp-period">
+                <option value="d" data-i18n="pg.comp.form.p_d">Daily</option>
+                <option value="w" data-i18n="pg.comp.form.p_w">Weekly</option>
+                <option value="m" selected data-i18n="pg.comp.form.p_m">Monthly</option>
+                <option value="y" data-i18n="pg.comp.form.p_y">Yearly</option>
+              </select>
+            </label>
+            <label class="tl-f tl-span2"><span data-i18n="pg.comp.form.n">Number of periods</span>
+              <input id="cp-n" type="number" inputmode="numeric" step="1" min="1" value="24" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.comp.form.rate_hint">A negative return works too. A year counts as 252 trading days, 52 weeks or 12 months.</p>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.comp.form.dep_legend">Deposits and withdrawals</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.comp.form.dep">Added each period</span>
+              <input id="cp-dep" type="number" inputmode="decimal" step="any" value="0" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.comp.form.dep_hint">Use a minus sign for a withdrawal. It is applied at the end of each period, after that period’s return.</p>
+        </fieldset>
+      </form>
+
+      <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
+        <div class="tl-kpi">
+          <div class="tl-kpi-label" data-i18n="pg.comp.out.kpi">Final balance</div>
+          <div class="tl-kpi-val" id="cp-final">—</div>
+          <div class="tl-kpi-sub" id="cp-final-sub" data-i18n="pg.comp.out.sub">Fill in your plan to see the final balance.</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.comp.out.growth_h">Total profit</h3><span class="tl-badge" id="cp-mult">—</span></div>
+          <div class="tl-big" id="cp-profit">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.comp.out.start">Starting balance</span><b id="cp-o-start">—</b>
+            <span data-i18n="pg.comp.out.deps">Deposits and withdrawals</span><b id="cp-o-deps">—</b>
+            <span data-i18n="pg.comp.out.in">Total put in</span><b id="cp-o-in">—</b>
+            <span data-i18n="pg.comp.out.yr">Same return per year</span><b id="cp-o-yr">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 id="cp-tbl-h" data-i18n="pg.comp.out.tbl_h">Period by period</h3></div>
+          <table class="tl-risk" aria-label="Balance by period">
+            <thead><tr><th id="cp-th0" data-i18n="pg.comp.out.th_p">Period</th><th data-i18n="pg.comp.out.th_dep">Added</th><th data-i18n="pg.comp.out.th_profit">Profit</th><th data-i18n="pg.comp.out.th_bal">Balance</th></tr></thead>
+            <tbody id="cp-table"></tbody>
+          </table>
+        </div>
+        <div class="tl-msg" id="cp-msg" hidden></div>
+        <p class="tl-disc" data-i18n="pg.comp.out.disc">A planning number, not investment advice. Assumes the same return every period, with no losing periods, costs or taxes. Real trading results do not arrive this way.</p>
+      </section>
+    </div>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.comp.how_h">Compounding, <span class="dim">step by step.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.comp.steps.0.t">Grow the balance</h3><p data-i18n="pg.comp.steps.0.d">Each period the balance is multiplied by 1 + the return. $10,000 at 3% becomes $10,300 after one month and $10,609 after two, because the second 3% is earned on $10,300.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.comp.steps.1.t">Add or take out</h3><p data-i18n="pg.comp.steps.1.d">A deposit or withdrawal is applied at the end of each period, after the return. From the next period on, the return is earned on the new balance.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.comp.steps.2.t">Repeat for every period</h3><p data-i18n="pg.comp.steps.2.d">Without deposits, final balance = start × (1 + r)ⁿ. $10,000 × 1.03²⁴ = $20,327.94, a profit of $10,327.94 in two years.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.comp.tbl.h">$10,000 compounded monthly <span class="dim">at different returns.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th data-i18n="pg.comp.tbl.th_rate">Return per month</th><th data-i18n="pg.comp.tbl.th_12">After 12 months</th><th data-i18n="pg.comp.tbl.th_24">After 24 months</th><th data-i18n="pg.comp.tbl.th_36">After 36 months</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr><td data-i18n={`pg.comp.tbl.r${r.i}.rate`}>{r.rate}</td>{r.cells.map((c, j) => <td data-i18n={`pg.comp.tbl.r${r.i}.c${j}`}>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note" data-i18n="pg.comp.tbl.note">No deposits and no losing months. Each cell is $10,000 × (1 + r)ⁿ.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.comp.real.h">Steady returns <span class="dim">are not how trading works.</span></h2>
+      <p class="lead" data-i18n="pg.comp.real.p0">Real trading results arrive unevenly: winning months, losing months and flat ones. Making 3% every single month with no losing month is very rare, and one 20% drawdown needs a 25% gain just to get back to where it was.</p>
+      <p class="lead" data-i18n="pg.comp.real.p1">Use the table to see what a target means in money, not as a forecast. A month at −10% followed by a month at +10% leaves you 1% down, not flat: the size and timing of losses matter as much as the average return.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n="pg.comp.faq_h">Compounding questions</h2>
+      <div class="fp-faq">
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.comp.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.comp.faq.${i}.a`}>{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tools/drawdown-recovery-calculator" class="btn btn-line" data-i18n="pg.comp.rel.ddr">Drawdown recovery calculator →</a>
+        <a href="/tools/risk-of-ruin-calculator" class="btn btn-line" data-i18n="pg.comp.rel.ror">Risk of ruin calculator →</a>
+        <a href="/tools/position-size-calculator" class="btn btn-line" data-i18n="pg.comp.rel.ps">Position size calculator →</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2 data-i18n="pg.comp.cta_h">Measure the returns you really make.</h2>
+      <p data-i18n="pg.comp.cta_p">Wawe Journal turns the trades you log, import or sync into a P&amp;L calendar, win rate, profit factor and max drawdown, so you can compare your plan with what happened. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.comp.cta_btn">Start for free</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  // Bileşik getiri hesabı. Ekleme/çekim dönem sonunda, getiriden sonra.
+  (function () {
+    'use strict';
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      ariaResults: 'Results', ariaTable: 'Balance by period',
+      fill: 'Fill in your plan to see the final balance.',
+      errStart: 'Enter a starting balance above zero.',
+      errRate: 'Enter a return above −100%.',
+      errN: 'Enter a whole number of periods from 1 to 5,000.',
+      errDep: 'Enter the amount added each period, or 0.',
+      errBig: 'The result is too large to show. Try a lower return or fewer periods.',
+      sub: 'After {n} at {r} per {p}.',
+      unit: { d: ['day', 'days'], w: ['week', 'weeks'], m: ['month', 'months'], y: ['year', 'years'] },
+      per: { d: 'day', w: 'week', m: 'month', y: 'year' },
+      tblP: 'Period by period', tblY: 'Year by year', thP: 'Period', thY: 'Year',
+      mult: '{v}×',
+      ranOut: 'With these withdrawals the balance runs out in period {k}.',
+      lossNote: 'The balance shrinks over the plan.'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        ariaResults: 'Sonuçlar', ariaTable: 'Dönem dönem bakiye',
+        fill: 'Son bakiyeyi görmek için planını gir.',
+        errStart: 'Sıfırdan büyük bir başlangıç bakiyesi gir.',
+        errRate: '−%100’ün üstünde bir getiri gir.',
+        errN: '1 ile 5.000 arasında tam sayı bir dönem sayısı gir.',
+        errDep: 'Her dönem eklenecek tutarı ya da 0 gir.',
+        errBig: 'Sonuç gösterilemeyecek kadar büyük. Daha düşük bir getiri ya da daha az dönem dene.',
+        sub: '{p} {r} getiriyle {n} sonra.',
+        unit: { d: ['gün', 'gün'], w: ['hafta', 'hafta'], m: ['ay', 'ay'], y: ['yıl', 'yıl'] },
+        per: { d: 'Günlük', w: 'Haftalık', m: 'Aylık', y: 'Yıllık' },
+        tblP: 'Dönem dönem', tblY: 'Yıl yıl', thP: 'Dönem', thY: 'Yıl',
+        mult: '{v}×',
+        ranOut: 'Bu çekimlerle bakiye {k}. dönemde biter.',
+        lossNote: 'Bakiye plan boyunca küçülüyor.'
+      },
+      de: {
+        ariaResults: 'Ergebnisse', ariaTable: 'Kontostand pro Periode',
+        fill: 'Gib deinen Plan ein, um den Endstand zu sehen.',
+        errStart: 'Gib einen Startbetrag über null ein.',
+        errRate: 'Gib eine Rendite über −100 % ein.',
+        errN: 'Gib eine ganze Zahl an Perioden von 1 bis 5.000 ein.',
+        errDep: 'Gib den Betrag pro Periode ein oder 0.',
+        errBig: 'Das Ergebnis ist zu groß für die Anzeige. Versuch eine niedrigere Rendite oder weniger Perioden.',
+        sub: 'Nach {n} mit {r} pro {p}.',
+        unit: { d: ['Tag', 'Tagen'], w: ['Woche', 'Wochen'], m: ['Monat', 'Monaten'], y: ['Jahr', 'Jahren'] },
+        per: { d: 'Tag', w: 'Woche', m: 'Monat', y: 'Jahr' },
+        tblP: 'Periode für Periode', tblY: 'Jahr für Jahr', thP: 'Periode', thY: 'Jahr',
+        mult: '{v}×',
+        ranOut: 'Mit diesen Entnahmen ist das Konto in Periode {k} leer.',
+        lossNote: 'Der Kontostand schrumpft über den Plan.'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    var PPY = { d: 252, w: 52, m: 12, y: 1 };
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    function fmt(v, d) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function pct(v, d) { var s = fmt(v, d === undefined ? 2 : d); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
+    function pctIn(v) { var a = Math.abs(v), s = a.toLocaleString(LOC, { maximumFractionDigits: 3 }); s = LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; return (v < 0 ? '−' : '') + s; }
+    function money(n) {
+      if (!isFinite(n)) return '—';
+      var body = fmt(Math.abs(n), 2);
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
+    }
+    function $(id) { return document.getElementById(id); }
+    function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, '').replace(/[−–]/g, '-'); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+    function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+    function msg(text, info) { var el = $('cp-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; el.className = 'tl-msg' + (info ? ' info' : ''); }
+
+    function blank(text) {
+      ['cp-final', 'cp-profit', 'cp-o-start', 'cp-o-deps', 'cp-o-in', 'cp-o-yr'].forEach(function (id) { setText(id, '—'); });
+      setText('cp-final-sub', S.fill);
+      badge('cp-mult', '—', '');
+      $('cp-table').innerHTML = '';
+      msg(text);
+    }
+
+    function run() {
+      var start = num($('cp-start').value), rate = num($('cp-rate').value), per = $('cp-period').value;
+      var n = num($('cp-n').value), depRaw = $('cp-dep').value, dep = String(depRaw).trim() === '' ? 0 : num(depRaw);
+      if (!(start > 0)) return blank(S.errStart);
+      if (!(rate > -100)) return blank(S.errRate);
+      if (!(n >= 1 && n <= 5000 && Math.floor(n) === n)) return blank(S.errN);
+      if (!isFinite(dep)) return blank(S.errDep);
+      var r = rate / 100, ppy = PPY[per] || 12;
+      var tableTitle = $('cp-tbl-h'), th0 = $('cp-th0');
+
+      // Dönem dönem; uzun planlarda yıllık gruplanır
+      var byYear = n > 60 && per !== 'y';
+      var bal = start, deps = 0, rows = [], grp = { dep: 0, profit: 0 }, ranOut = 0;
+      for (var k = 1; k <= n; k++) {
+        var profit = bal * r;
+        bal += profit;
+        var add = dep;
+        if (bal + add <= 0) { add = -bal; ranOut = k; }
+        bal += add; deps += add;
+        grp.dep += add; grp.profit += profit;
+        var endOfGroup = !byYear || k % ppy === 0 || k === n || ranOut;
+        if (endOfGroup) {
+          rows.push({ label: byYear ? Math.ceil(k / ppy) : k, dep: grp.dep, profit: grp.profit, bal: bal });
+          grp = { dep: 0, profit: 0 };
+        }
+        if (ranOut) break;
+      }
+      if (!isFinite(bal) || bal > 1e15) return blank(S.errBig);
+
+      var putIn = start + deps, totalProfit = bal - putIn;
+      var u = S.unit[per] || S.unit.m;
+      setText('cp-final', money(bal));
+      setText('cp-final-sub', tpl(S.sub, { n: fmt(n, 0) + ' ' + (n === 1 ? u[0] : u[1]), r: pctIn(rate), p: S.per[per] || S.per.m }));
+      setText('cp-profit', (totalProfit > 0 ? '+' : '') + money(totalProfit));
+      badge('cp-mult', putIn > 0 ? tpl(S.mult, { v: fmt(bal / putIn, 2) }) : '—', totalProfit >= 0 ? 'ok' : 'warn');
+      setText('cp-o-start', money(start));
+      setText('cp-o-deps', (deps > 0 ? '+' : '') + money(deps));
+      setText('cp-o-in', money(putIn));
+      var yr = Math.pow(1 + r, ppy) - 1;
+      setText('cp-o-yr', per === 'y' ? pctIn(rate) : (isFinite(yr) && yr < 1e9 ? (yr < 0 ? '−' : '') + pct(Math.abs(yr) * 100) : '—'));
+      if (tableTitle) tableTitle.textContent = byYear ? S.tblY : S.tblP;
+      if (th0) th0.textContent = byYear ? S.thY : S.thP;
+      $('cp-table').innerHTML = rows.map(function (row) {
+        return '<tr><td>' + fmt(row.label, 0) + '</td><td>' + (row.dep > 0 ? '+' : '') + money(row.dep) + '</td><td>' + (row.profit > 0 ? '+' : '') + money(row.profit) + '</td><td>' + money(row.bal) + '</td></tr>';
+      }).join('');
+      if (ranOut) msg(tpl(S.ranOut, { k: fmt(ranOut, 0) }));
+      else if (totalProfit < 0) msg(S.lossNote, true);
+      else msg('');
+    }
+
+    function boot() {
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      var tblEl = document.querySelector('.tl-risk'); if (tblEl) tblEl.setAttribute('aria-label', S.ariaTable);
+      ['cp-start', 'cp-rate', 'cp-n', 'cp-dep'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
+      var p = $('cp-period'); if (p) p.addEventListener('change', run);
+      run();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+</PageLayout>
