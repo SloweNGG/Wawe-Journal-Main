@@ -649,9 +649,13 @@
     // 1. Daily Loss Warning @80% (bugün-only)
     var dailyLimit = status.daily_loss ? Number(status.daily_loss.limit_amount) || 0 : 0;
     var todayPnl = status.daily_loss ? Number(status.daily_loss.today_pnl) || 0 : 0;
-    var isTodayDailyViolated = Boolean(status.daily_loss && (status.daily_loss.today_violated || (dailyLimit > 0 && todayPnl < -dailyLimit - 0.0001)));
+    var isTodayOverLimit = Boolean(status.daily_loss && (status.daily_loss.today_violated || (dailyLimit > 0 && todayPnl < -dailyLimit - 0.0001)));
+    // daily_loss_action 'pause' (yumuşak limit): limiti geçmek hesabı bozmaz, yalnızca o gün durdurur. "Limit aşıldı"
+    // ihlal bildirimi gitmez; kart DAILY_PAUSE_TRIGGERED uyarısını zaten gösterir.
+    var isDailyPause = Boolean(status.daily_loss && status.daily_loss.action === 'pause');
+    var isTodayDailyViolated = isTodayOverLimit && !isDailyPause;
 
-    if (dailyLimit > 0 && todayPnl < 0 && !isTodayDailyViolated) {
+    if (dailyLimit > 0 && todayPnl < 0 && !isTodayOverLimit) {
       var currentLoss = Math.abs(todayPnl);
       if (currentLoss >= (dailyLimit * 0.8) - 0.0001) {
         var notifKey80 = 'ww_prop_notif_' + accId + '_' + todayStr + '_daily_80';

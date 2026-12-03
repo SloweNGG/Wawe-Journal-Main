@@ -72,6 +72,13 @@ describe('prop pass probability', () => {
     assert.equal(noDaily.fail_daily_pct, 0);
     assert.ok(noDaily.pass_pct + noDaily.fail_max_pct + (noDaily.open_pct || 0) + (noDaily.fail_time_pct || 0) > 99);
   });
+  it('daily_loss_action pause: the soft limit stops the day instead of failing the run', () => {
+    const t = []; for (let i = 0; i < 90; i++) t.push({ trade_date: new Date(Date.UTC(2026, 8, 1) + Math.floor(i / 3) * 864e5 + (i % 3) * 3600e3).toISOString(), pnl: (i * 7919 % 100) < 55 ? 400 : -300, exit_price: 1 });
+    const hard = run(ACC, t), soft = run({ ...ACC, rules: { ...ACC.rules, daily_loss_action: 'pause' } }, t);
+    assert.ok(hard.fail_daily_pct > 0);
+    assert.equal(soft.fail_daily_pct, 0);
+    assert.ok(soft.pass_pct > hard.pass_pct + 10, hard.pass_pct + ' vs ' + soft.pass_pct);
+  });
   it('funded account without a target: survival; too few trades / passed / failed are reported as such', () => {
     const t = history(60, 0.5, 200, -100);
     const funded = run({ ...ACC, rules: { daily_loss_limit_pct: 5, max_loss_limit_pct: 10 } }, t);

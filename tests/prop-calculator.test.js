@@ -1011,4 +1011,48 @@ describe('11. 2026.2 Motor Güncellemeleri (Opsiyonel Günlük Limit, Pause, Int
     assert.equal(res.overall_status, 'failed');
     assert.equal(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'), true);
   });
+
+  it('max_trading_days min_day_profit varken de işlem yapılan her günü sayar', () => {
+    const acc = {
+      starting_balance: 100000, start_date: '2026-05-01', reset_tz: 'UTC',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 5, max_loss_limit_pct: 10, max_trading_days: 3, min_trading_days: 3, min_day_profit_pct: 0.5 }
+    };
+    const trades = ['2026-05-04', '2026-05-05', '2026-05-06', '2026-05-07'].map((d) => ({ trade_date: d + ' 10:00:00', pnl: 100 }));
+    const res = calculatePropStatus({ account: acc, trades, currentDate: '2026-05-07' });
+    assert.equal(res.trading_days.count, 0);               // hiçbiri %0,5 kârlı değil: min gün şartı için sayılmaz
+    assert.ok(res.fail_reasons.includes('MAX_TRADING_DAYS_EXCEEDED'));   // ama 4 işlem günü > 3
+  });
+
+  it('max_calendar_days: hedef süre içinde tutturulduysa süre geçince de ihlal sayılmaz', () => {
+    const acc = {
+      starting_balance: 100000, start_date: '2026-05-01', reset_tz: 'UTC',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 5, max_loss_limit_pct: 10, max_calendar_days: 30, min_trading_days: 2 }
+    };
+    const trades = [{ trade_date: '2026-05-10 10:00:00', pnl: 5000 }, { trade_date: '2026-05-20 10:00:00', pnl: 3500 }];
+    const res = calculatePropStatus({ account: acc, trades, currentDate: '2026-06-20' });
+    assert.equal(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'), false);
+    assert.equal(res.overall_status, 'passed');
+  });
+
+  it('max_calendar_days: min işlem günü süre bittikten sonra tamamlandıysa yine ihlaldir', () => {
+    const acc = {
+      starting_balance: 100000, start_date: '2026-05-01', reset_tz: 'UTC',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 5, max_loss_limit_pct: 10, max_calendar_days: 30, min_trading_days: 2 }
+    };
+    const trades = [{ trade_date: '2026-05-10 10:00:00', pnl: 8500 }, { trade_date: '2026-06-03 10:00:00', pnl: 100 }];
+    const res = calculatePropStatus({ account: acc, trades, currentDate: '2026-06-05' });
+    assert.equal(res.overall_status, 'failed');
+    assert.ok(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'));
+  });
+
+  it('max_calendar_days: hedefe ulaşıp sonra altına düşen hesap süre geçince ihlaldir', () => {
+    const acc = {
+      starting_balance: 100000, start_date: '2026-05-01', reset_tz: 'UTC',
+      rules: { profit_target_pct: 8, daily_loss_limit_pct: 5, max_loss_limit_pct: 10, max_calendar_days: 30 }
+    };
+    const trades = [{ trade_date: '2026-05-10 10:00:00', pnl: 8500 }, { trade_date: '2026-05-12 10:00:00', pnl: -1000 }];
+    const res = calculatePropStatus({ account: acc, trades, currentDate: '2026-06-05' });
+    assert.equal(res.overall_status, 'failed');
+    assert.ok(res.fail_reasons.includes('MAX_CALENDAR_DAYS_EXCEEDED'));
+  });
 });

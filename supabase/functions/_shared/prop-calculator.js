@@ -482,7 +482,9 @@
       : dailyHistory.length;
     var minTradingDaysReached = minTradingDays === null || tradingDaysCount >= minTradingDays;
     var tradingDaysRemaining = minTradingDays !== null ? Math.max(0, minTradingDays - tradingDaysCount) : 0;
-    var maxTradingDaysExceeded = maxTradingDays !== null && tradingDaysCount > maxTradingDays;
+    // Üst sınır işlem yapılan HER günü sayar; min_day_profit yalnızca min gün şartı için nitelikli günü belirler
+    // (aksi halde düşük kârlı/zararlı günler max işlem günü sınırını hiç doldurmazdı).
+    var maxTradingDaysExceeded = maxTradingDays !== null && dailyHistory.length > maxTradingDays;
 
     // 7. Today's Daily Loss Status (Bugünün marj hesabı)
     var todayStr;
@@ -501,6 +503,21 @@
       var todayUtc = Date.UTC(+tp[0], +tp[1] - 1, +tp[2]);
       calendarDaysElapsed = Math.max(0, Math.round((todayUtc - startUtc) / 86400000));
       maxCalendarDaysExceeded = calendarDaysElapsed > maxCalendarDays;
+      // Hedef süre bitmeden tutturulduysa (hedef bakiye + min işlem günü, ikisi de son günde ya da önce) takvim
+      // limiti ihlal değildir: faz o gün geçilmiştir. Hedefe süre bittikten sonra ulaşmak ise yine ihlaldir.
+      if (maxCalendarDaysExceeded && targetBalance !== null && profitTargetReached && minTradingDaysReached) {
+        var deadlineUtc = startUtc + maxCalendarDays * 86400000;
+        var qualDays = 0;
+        for (var cd = 0; cd < dailyHistory.length; cd++) {
+          var ch = dailyHistory[cd], chp = ch.date.split('-');
+          if (Date.UTC(+chp[0], +chp[1] - 1, +chp[2]) > deadlineUtc) break;
+          if (minDayThreshold === null || ch.pnl >= minDayThreshold - 0.0001) qualDays++;
+          if (ch.balance_eod >= targetBalance - 0.0001 && (minTradingDays === null || qualDays >= minTradingDays)) {
+            maxCalendarDaysExceeded = false;
+            break;
+          }
+        }
+      }
     }
 
     var todayRecord = dailyHistory.find(function (d) { return d.date === todayStr; });

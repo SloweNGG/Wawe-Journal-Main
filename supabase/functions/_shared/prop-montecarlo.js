@@ -56,9 +56,11 @@
     var dayCounts = Object.keys(perDay).map(function (k) { return perDay[k]; });
 
     var rawDailyPct = rules.daily_loss_limit_pct;
-    var hasDaily = !(rawDailyPct === null || rawDailyPct === '' || rules.daily_loss_action === 'pause');
+    var hasDaily = !(rawDailyPct === null || rawDailyPct === undefined || rawDailyPct === '');
     var dailyPct = hasDaily ? num(rawDailyPct, 5) : null;
     if (hasDaily && !(dailyPct > 0)) hasDaily = false;
+    // 'pause' (soft limit, e.g. The5ers funded, futures firms): reaching it ends the trading DAY, not the challenge
+    var dailyPause = hasDaily && rules.daily_loss_action === 'pause';
     var maxPct = num(rules.max_loss_limit_pct, 10);
     var dailyBase = rules.daily_loss_amount_base || 'initial_balance';
     var maxType = rules.max_loss_type || 'static';
@@ -107,8 +109,11 @@
             if (trailLock === 'at_starting_balance' && icand > start) icand = start;
             if (icand > stop) stop = icand;
           }
-          if (hasDaily && dayPnl < -dayLimit - 0.0001) return { r: 'fail', why: 'daily', days: d + 1 };
           if (bal < stop - 0.0001) return { r: 'fail', why: 'max', days: d + 1 };
+          if (hasDaily && dayPnl < -dayLimit - 0.0001) {
+            if (!dailyPause) return { r: 'fail', why: 'daily', days: d + 1 };
+            break;                                  // paused: no more trades today
+          }
         }
         days++;
         if (dayPnl > 0) { pos += dayPnl; if (dayPnl > best) best = dayPnl; }

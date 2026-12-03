@@ -408,6 +408,19 @@ describe('prop challenge context', () => {
     const ins = pickInsights({ totals: { trades: 5, win_rate: 20 }, prop_accounts: [p] });
     assert.equal(ins[0].id, 'prop_daily_limit'); assert.deepEqual(ins[0].params, { journal: 'FTMO 10k', room: 100, losses: 0 });
   });
+  it('no daily loss limit: no "losses until the daily limit" count, so no daily-room warning', () => {
+    const noDaily = { ...acc, rules: { ...acc.rules, daily_loss_limit_pct: null } };
+    const rows = [
+      { trade_date: '2026-10-02T09:00:00Z', pnl: -200, exit_price: 1 }, { trade_date: '2026-10-03T09:00:00Z', pnl: -200, exit_price: 1 },
+      { trade_date: '2026-10-06T09:00:00Z', pnl: -200, exit_price: 1 },
+    ];
+    const p = propContext(noDaily, 'X', rows, { currentDate: '2026-10-06' });
+    assert.equal(p.status, 'in_progress');
+    assert.equal(p.daily_loss.room_left_today, null);
+    assert.equal(p.avg_losses_until_daily_limit, null);
+    assert.equal(p.avg_losses_until_max_loss, 2);
+    assert.ok(!pickInsights({ totals: { trades: 3, win_rate: 0 }, prop_accounts: [p] }).some((i) => i.id === 'prop_daily_limit'));
+  });
   it('a broken rule is reported; bad rules do not throw', () => {
     const rows = [{ trade_date: '2026-10-02T09:00:00Z', pnl: -600, exit_price: 1 }];
     const p = propContext(acc, 'X', rows, { currentDate: '2026-10-06' });

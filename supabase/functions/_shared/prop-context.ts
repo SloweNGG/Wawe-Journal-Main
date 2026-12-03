@@ -41,7 +41,13 @@ export function propContext(acc: PropAccountRow, journalName: string | null, row
   const start = String(acc.start_date || '').slice(0, 10);
   const phaseLosses = trades.filter((t) => String(t.trade_date).slice(0, 10) >= start && t.pnl < 0).map((t) => -t.pnl);
   const avgLoss = phaseLosses.length >= 3 ? phaseLosses.reduce((s, x) => s + x, 0) / phaseLosses.length : NaN;
-  const fit = (room: number) => (Number.isFinite(avgLoss) && avgLoss > 0 && Number.isFinite(room) ? Math.max(0, Math.floor(room / avgLoss)) : null);
+  // room null/undefined = that rule does not exist (e.g. no daily loss limit): null, never 0 (Number(null) would be 0 and the coach
+  // would warn "1 loss left before the daily limit" on every red day)
+  const fit = (room: unknown) => {
+    if (room === null || room === undefined || room === '') return null;
+    const n = Number(room);
+    return Number.isFinite(avgLoss) && avgLoss > 0 && Number.isFinite(n) ? Math.max(0, Math.floor(n / avgLoss)) : null;
+  };
   const dl = st.daily_loss || {}, ml = st.max_loss || {}, pt = st.profit_target || {}, td = st.trading_days || {}, cs = st.consistency || {};
   return {
     ...base,
@@ -59,8 +65,8 @@ export function propContext(acc: PropAccountRow, journalName: string | null, row
     phase_trades: st.stats ? { trades: st.stats.trades_count, wins: st.stats.wins, losses: st.stats.losses, win_rate: st.stats.win_rate_pct } : null,
     avg_loss_in_phase: Number.isFinite(avgLoss) ? r2(avgLoss) : null,
     // how many typical losses fit before a rule breaks (null when the phase has fewer than 3 losses)
-    avg_losses_until_daily_limit: fit(Number(dl.remaining_margin)),
-    avg_losses_until_max_loss: fit(Number(ml.distance_to_stop)),
+    avg_losses_until_daily_limit: fit(dl.remaining_margin),
+    avg_losses_until_max_loss: fit(ml.distance_to_stop),
     pass_probability: passProbability(acc, st, trades, opts.runs),
   };
 }

@@ -32,6 +32,21 @@ const maxTypeKey = (p: { max_loss_type?: string; max_loss_trail_lock?: string })
 };
 const dailyBaseKey = (p: { daily_loss_amount_base?: string }) => (p.daily_loss_amount_base === 'day_start_balance' ? 'pg.dd.tbl.of_day_start' : 'pg.dd.tbl.of_start');
 const phaseKey = (name: string) => 'pg.propf.ph.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+// Hesap büyüklüğüne göre değişen limit (size_overrides, ör. futures firmalarının dolar limitleri): tek yüzde yanlış olur
+// (Topstep 100K'da %4 yazıyordu), bu yüzden her büyüklük için dolar tutarı yazılır: "50K $2,000 · 100K $3,000". Dil bağımsız.
+type SizedPhase = { size_overrides?: Record<string, Record<string, number | null>> } & Record<string, unknown>;
+const sizeLabel = (s: number) => (s >= 1000 && s % 1000 === 0 ? s / 1000 + 'K' : String(s));
+const bySize = (t: { starting_balances?: number[] }, p: SizedPhase, field: string) => {
+  const ov = p.size_overrides;
+  if (!ov || !Object.values(ov).some((o) => o && o[field] !== undefined)) return null;
+  const sizes = (t.starting_balances && t.starting_balances.length ? t.starting_balances : Object.keys(ov).map(Number)).slice().sort((a, b) => a - b);
+  const parts = sizes.map((s) => {
+    const o = ov[String(s)];
+    const v = o && o[field] !== undefined ? o[field] : (p[field] as number | null | undefined);
+    return v === null || v === undefined ? null : sizeLabel(s) + ' $' + Math.round((s * v) / 100).toLocaleString('en-US');
+  }).filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+};
 
 const faq = [
   {
@@ -191,10 +206,14 @@ const schema = [
                   <td>{presetLabel(t)}</td>
                   <td data-i18n={phaseKey(p.phase_name)}>{p.phase_name}</td>
                   <td data-i18n={pctKey(p.profit_target_pct)}>{pct(p.profit_target_pct)}</td>
-                  {p.daily_loss_limit_pct == null
-                    ? <td data-i18n="pg.dd.tbl.none">None</td>
-                    : <td><span data-i18n={pctKey(p.daily_loss_limit_pct)}>{pct(p.daily_loss_limit_pct)}</span> <span data-i18n={dailyBaseKey(p)}>{dailyBase(p)}</span></td>}
-                  <td><span data-i18n={pctKey(p.max_loss_limit_pct)}>{pct(p.max_loss_limit_pct)}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>
+                  {bySize(t, p, 'daily_loss_limit_pct')
+                    ? <td><span>{bySize(t, p, 'daily_loss_limit_pct')}</span> <span data-i18n={dailyBaseKey(p)}>{dailyBase(p)}</span></td>
+                    : p.daily_loss_limit_pct == null
+                      ? <td data-i18n="pg.dd.tbl.none">None</td>
+                      : <td><span data-i18n={pctKey(p.daily_loss_limit_pct)}>{pct(p.daily_loss_limit_pct)}</span> <span data-i18n={dailyBaseKey(p)}>{dailyBase(p)}</span></td>}
+                  {bySize(t, p, 'max_loss_limit_pct')
+                    ? <td><span>{bySize(t, p, 'max_loss_limit_pct')}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>
+                    : <td><span data-i18n={pctKey(p.max_loss_limit_pct)}>{pct(p.max_loss_limit_pct)}</span> <span data-i18n={maxTypeKey(p)}>{maxType(p)}</span></td>}
                   <td data-i18n={t.reset_tz ? undefined : 'pg.dd.tbl.server_time'}>{fmtTz(t.reset_tz)}</td>
                 </tr>
               )))}

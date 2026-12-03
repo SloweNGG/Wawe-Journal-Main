@@ -716,5 +716,22 @@ describe('PropService API & Methods', () => {
     assert.equal(triggered.includes('prop_daily_breach'), false);
     assert.equal(triggered.includes('prop_daily_warning'), false);
   });
+
+  it('daily_loss_action pause: limit geçilince "günlük limit ihlal edildi" bildirimi gitmez', () => {
+    const status = {
+      current_balance: 98500,
+      daily_loss: { action: 'pause', limit_amount: 1000, today_pnl: -1500, remaining_margin: 0, is_violated: false, today_violated: false },
+      max_loss: { is_violated: false, distance_to_stop: 2500 },
+      profit_target: { target_pct: 6, is_reached: false },
+      warnings: ['DAILY_PAUSE_TRIGGERED']
+    };
+    const triggered = PropService.checkAndNotifyPropAccount({ id: 'acc-pause', reset_tz: 'UTC' }, status);
+    assert.equal(triggered.includes('prop_daily_breach'), false);
+    assert.equal(triggered.includes('prop_daily_warning'), false);
+
+    // Aynı rakamlar normal (breach) hesapta bildirim üretir
+    const breach = { ...status, daily_loss: { ...status.daily_loss, action: 'breach', is_violated: true, today_violated: true } };
+    assert.ok(PropService.checkAndNotifyPropAccount({ id: 'acc-breach', reset_tz: 'UTC' }, breach).includes('prop_daily_breach'));
+  });
 });
 
