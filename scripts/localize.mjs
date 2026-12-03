@@ -335,6 +335,13 @@ function setMeta(html, { lang, title, description, url }) {
   if (url) {
     h = h.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`);
     h = h.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`);
+    // Dile özel paylaşım görseli (scripts/make-og.py → public/og/tr/..., public/og/de/...)
+    const ogPath = '/og' + new URL(url).pathname.replace(/\/$/, '') + '.jpg';
+    if (ogPath !== '/og.jpg' && fs.existsSync(path.join(process.cwd(), 'public', ogPath))) {
+      const ogUrl = 'https://wawejournal.com' + ogPath;
+      h = h.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${ogUrl}$2`);
+      h = h.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${ogUrl}$2`);
+    }
   }
   if (lang !== 'en') {
     const locale = { tr: 'tr_TR', de: 'de_DE' }[lang];

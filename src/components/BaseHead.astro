@@ -3,6 +3,8 @@
 // Her sayfada tekrar eden ortak <head> içeriği burada.
 // Sayfaya özel CSS/script'ler sayfanın kendi <head> slot'unda kalır.
 import themeEngine from '../scripts/theme-engine-inline.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export interface Props {
   title: string;
@@ -17,10 +19,15 @@ const {
   title,
   description = 'Log your trades, visualize your performance, and discover the strategies that actually work.',
   canonical,
-  ogImage = 'https://wawejournal.com/og-image.jpg',
+  ogImage: ogImageProp,
   noIndex = false,
   isAppPage = true,
 } = Astro.props;
+// Sayfaya özel paylaşım görseli: public/og/<adres>.jpg (scripts/make-og.py üretir). Yoksa markalı genel görsel.
+// TR/DE kopyalarında aynı değişimi scripts/localize.mjs yapar.
+const ogPath = '/og' + Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') + '.jpg';
+const ogImage = ogImageProp
+  || (!noIndex && ogPath !== '/og.jpg' && fs.existsSync(path.join(process.cwd(), 'public', ogPath)) ? 'https://wawejournal.com' + ogPath : 'https://wawejournal.com/og-image.jpg');
 ---
 
 <!-- www → ana alan adı: oturum (localStorage), giriş yönlendirmeleri ve Edge Function CORS listeleri
