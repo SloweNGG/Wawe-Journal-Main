@@ -99,7 +99,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Profit factor says nothing about how deep the losing streaks were: read it with max drawdown.',
     ],
     inWawe: { text: 'Wawe Journal calculates profit factor from your closed trades after commission and swap, for the whole account and for each strategy, and compares it with the previous period.', href: '/#analytics', label: 'See the analytics' },
-    related: ['expectancy', 'win-rate', 'max-drawdown'],
+    related: ['expectancy', 'sharpe-ratio', 'max-drawdown'],
     faq: [
       { q: 'What is a good profit factor for day trading?', a: 'Around 1.5 or higher over at least 50–100 trades is a healthy edge after costs. Above 2 is excellent if the sample is large.' },
       { q: 'How is profit factor different from payoff ratio?', a: 'Profit factor uses totals (all wins against all losses), so it includes your win rate. Payoff ratio uses averages (average win against average loss) and ignores how often you win.' },
@@ -162,7 +162,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Equity drawdown (open trades included) can be deeper than drawdown measured on closed trades.',
     ],
     inWawe: { text: 'Wawe Journal draws your cumulative P&L curve with its drawdowns and tracks prop firm drawdown rules, static or end-of-day trailing, in real time.', href: '/prop-firm-tracker', label: 'Prop firm drawdown tracking' },
-    related: ['profit-factor', 'expectancy', 'r-multiple'],
+    related: ['profit-factor', 'sharpe-ratio', 'r-multiple'],
     faq: [
       { q: 'Is max drawdown the same as a prop firm’s max loss rule?', a: 'Not exactly. A prop firm usually measures from your starting balance (static) or from your highest end-of-day balance (trailing), and often also has a daily loss limit. Use the free drawdown calculator to check your room against a specific firm.' },
       { q: 'What is a recovery factor?', a: 'Net profit divided by max drawdown. A recovery factor of 3 means you made three times your worst drawdown.' },

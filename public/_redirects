@@ -14,3 +14,12 @@
 /wawesocial / 301
 /promo.html / 301
 /promo / 301
+
+# Eski iç sayfalar (bileşen/test sayfaları, 2026-11-26 temizliğinde ve daha önce silindi). Search Console'da "Bulunamadı (404)" olarak
+# görünüyordu (2026-12-03 raporu); hiçbir yerden link yok, yine de bilinen adresler 404 yerine ilgili sayfaya gitsin.
+/notification-bell.html / 301
+/notification-bell / 301
+/quick-add-modal.html /add-trade 301
+/quick-add-modal /add-trade 301
+/notebooks.html /journals 301
+/notebooks /journals 301

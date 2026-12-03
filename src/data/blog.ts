@@ -62,6 +62,32 @@ export function allPosts(lang: BlogLang = 'en'): BlogPost[] {
     .sort((a, b) => (a.fm.date < b.fm.date ? 1 : a.fm.date > b.fm.date ? -1 : a.fm.slug.localeCompare(b.fm.slug)));
 }
 
+/**
+ * Yazının altındaki "Diğer rehberler": konu olarak yakın 3 yazı (çeviri anahtarıyla).
+ * Dengeli tutulur: her yazı başka TAM 3 yazıdan link alır (test: tests/blog-related.test.js). Eskiden hep en yeni 3 yazı
+ * gösteriliyordu, eski yazılar neredeyse hiç iç link almıyordu ve Search Console'da "keşfedildi/tarandı – dizine eklenmedi"de kaldı.
+ * Yeni yazı eklenince buraya da girer; listede olmayan yazının yerine sıradaki yazılar gösterilir.
+ */
+export const RELATED: Record<string, string[]> = {
+  'how-to-keep-a-trading-journal': ['how-to-stop-revenge-trading', 'what-is-a-good-profit-factor', 'how-to-backtest-a-trading-strategy'],
+  'how-to-pass-ftmo-challenge': ['how-to-calculate-position-size', 'trading-the-news-economic-calendar', 'how-to-stop-revenge-trading'],
+  'how-to-backtest-a-trading-strategy': ['win-rate-vs-risk-reward', 'what-is-a-good-profit-factor', 'forex-trading-sessions'],
+  'how-to-calculate-position-size': ['how-to-pass-ftmo-challenge', 'win-rate-vs-risk-reward', 'how-to-stop-revenge-trading'],
+  'win-rate-vs-risk-reward': ['what-is-a-good-profit-factor', 'how-to-calculate-position-size', 'how-to-backtest-a-trading-strategy'],
+  'how-to-stop-revenge-trading': ['how-to-keep-a-trading-journal', 'how-to-pass-ftmo-challenge', 'trading-the-news-economic-calendar'],
+  'forex-trading-sessions': ['trading-the-news-economic-calendar', 'how-to-backtest-a-trading-strategy', 'how-to-keep-a-trading-journal'],
+  'what-is-a-good-profit-factor': ['win-rate-vs-risk-reward', 'how-to-keep-a-trading-journal', 'forex-trading-sessions'],
+  'trading-the-news-economic-calendar': ['forex-trading-sessions', 'how-to-pass-ftmo-challenge', 'how-to-calculate-position-size'],
+};
+
+export function relatedPosts(post: BlogPost, n = 3): BlogPost[] {
+  const pool = allPosts(post.lang).filter((p) => p.key !== post.key);
+  const picked = (RELATED[post.key] || []).map((k) => pool.find((p) => p.key === k)).filter(Boolean) as BlogPost[];
+  // Eşlemede olmayan ya da bu dilde çevirisi olmayan yazı: sırayla tamamla
+  for (const p of pool) if (picked.length < n && !picked.includes(p)) picked.push(p);
+  return picked.slice(0, n);
+}
+
 /** Bu dilde yayınlanmış yazı var mı (liste sayfası ve hreflang için) */
 export const hasBlog = (lang: BlogLang) => allPosts(lang).length > 0;
 

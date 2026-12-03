@@ -410,7 +410,8 @@
           "rel": {
             "0": "Position size calculator →",
             "1": "Prop firm pass probability →",
-            "2": "Expectancy explained →"
+            "2": "Expectancy explained →",
+            "3": "Leverage and margin calculator →"
           },
           "cta": {
             "h": "Run it on your real numbers.",
@@ -540,7 +541,8 @@
           "rel": {
             "pp": "Pass probability calculator →",
             "tracker": "Prop firm rule tracker →",
-            "pricing": "Plans and pricing →"
+            "pricing": "Plans and pricing →",
+            "news": "Prop firm news trading rules →"
           },
           "cta_h": "Let the journal do this math.",
           "cta_p": "Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.",
@@ -907,7 +909,8 @@
             "0": "Drawdown calculator →",
             "1": "Pass probability calculator →",
             "2": "Practice with backtest replay →",
-            "3": "Compare plans →"
+            "3": "Compare plans →",
+            "4": "Prop firm news trading rules →"
           },
           "cta_title": "Protect your funded account.",
           "cta_text": "Create a free Wawe Journal account and add your first challenge in a minute.",
@@ -2118,7 +2121,8 @@
           "rel": {
             "0": "Pozisyon büyüklüğü hesaplayıcı →",
             "1": "Prop firma geçme olasılığı →",
-            "2": "Expectancy (beklenti) nedir →"
+            "2": "Expectancy (beklenti) nedir →",
+            "3": "Kaldıraç ve marjin hesaplayıcı →"
           },
           "cta": {
             "h": "Gerçek rakamlarınla dene.",
@@ -2248,7 +2252,8 @@
           "rel": {
             "pp": "Challenge geçme olasılığı hesaplayıcı →",
             "tracker": "Prop firma kural takipçisi →",
-            "pricing": "Planlar ve fiyatlar →"
+            "pricing": "Planlar ve fiyatlar →",
+            "news": "Prop firma haber işlem kuralları (EN) →"
           },
           "cta_h": "Bu hesabı günlüğüne bırak.",
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemden günlük kaybını ve drawdown’ını yeniden hesaplar. Başlamak ücretsiz.",
@@ -2615,7 +2620,8 @@
             "0": "Düşüş hesaplayıcı →",
             "1": "Geçme olasılığı hesaplayıcı →",
             "2": "Backtest replay ile pratik yap →",
-            "3": "Planları karşılaştır →"
+            "3": "Planları karşılaştır →",
+            "4": "Prop firma haber işlem kuralları (EN) →"
           },
           "cta_title": "Fonlu hesabını koru.",
           "cta_text": "Ücretsiz bir Wawe Journal hesabı aç ve ilk challenge’ını bir dakikada ekle.",
@@ -3821,7 +3827,8 @@
           "rel": {
             "0": "Positionsgrößenrechner →",
             "1": "Prop-Firm-Bestehenswahrscheinlichkeit →",
-            "2": "Expectancy erklärt →"
+            "2": "Expectancy erklärt →",
+            "3": "Hebel- und Margin-Rechner →"
           },
           "cta": {
             "h": "Teste es mit deinen echten Zahlen.",
@@ -3951,7 +3958,8 @@
           "rel": {
             "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
             "tracker": "Prop-Firm-Tracker →",
-            "pricing": "Pläne und Preise →"
+            "pricing": "Pläne und Preise →",
+            "news": "Prop-Firm-Regeln für News-Trading (EN) →"
           },
           "cta_h": "Lass das Journal rechnen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal berechnet Tagesverlust und Drawdown aus jedem Trade neu, den du erfasst oder synchronisierst. Der Einstieg ist kostenlos.",
@@ -4318,7 +4326,8 @@
             "0": "Drawdown-Rechner →",
             "1": "Bestehenswahrscheinlichkeits-Rechner →",
             "2": "Mit Backtest-Replay üben →",
-            "3": "Pläne vergleichen →"
+            "3": "Pläne vergleichen →",
+            "4": "Prop-Firm-Regeln für News-Trading (EN) →"
           },
           "cta_title": "Schütze dein Funded-Konto.",
           "cta_text": "Erstelle ein kostenloses Wawe Journal-Konto und füge in einer Minute deine erste Challenge hinzu.",

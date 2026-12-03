@@ -2,14 +2,14 @@
 // Blog yazısı sayfası (her dil). Route'lar: src/pages/blog/[slug].astro (EN), src/pages/[lang]/blog/[slug].astro (TR/DE)
 import PageLayout from '../../layouts/PageLayout.astro';
 import LogoStrip from './LogoStrip.astro';
-import { allPosts, fmtDate, postPath, blogHome, siteHome, postAlternates, BLOG_UI, SITE, type BlogPost } from '../../data/blog';
+import { relatedPosts, fmtDate, postPath, blogHome, siteHome, postAlternates, BLOG_UI, SITE, type BlogPost } from '../../data/blog';
 
 interface Props { post: BlogPost }
 const { post } = Astro.props;
 const { fm, Content, minutes, lang } = post;
 const ui = BLOG_UI[lang];
 const url = SITE + postPath(post);
-const others = allPosts(lang).filter((p) => p.key !== post.key).slice(0, 3);
+const others = relatedPosts(post);
 const schema = [
   {
     '@type': 'BlogPosting',
