@@ -1,0 +1,138 @@
+---
+// Entegrasyon sayfası (TR): MetaTrader 4/5 otomatik senkron (WaweSync EA) ve dosya içe aktarma.
+// İngilizce sayfanın (src/pages/integrations/metatrader.astro) çevirisi: iddialar ve kaynak dosyalar orada.
+// Bir dilde içerik değişirse diğeri de güncellenmeli. Arama odağı: "MT5 işlem günlüğü".
+// Uygulama içi adlar Türkçe arayüzdeki gibi (Hesaplarım, İşlem Ekle, CSV İçe Aktar, Ayarlar, "MetaTrader 4 / 5 bağla");
+// MetaTrader menü adları İngilizce bırakıldı (terminalin dili kullanıcıya göre değişir).
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'MetaTrader 5 için ücretsiz bir işlem günlüğü uygulaması var mı?',
+    a: 'Evet. Wawe Journal, ücretsiz Starter planında MT5 işlem günlüğü olarak çalışır: MetaTrader 4 ve 5 otomatik senkronizasyonu, dosya içe aktarma, temel analizler, bir prop firma takipçisi ve AI koç süre sınırı olmadan ve kart istemeden dahil. Masaüstünde ve telefonda tarayıcıda çalışır; WaweSync eklentisi ise masaüstündeki ya da VPS’teki MetaTrader’ında çalışır.',
+  },
+  {
+    q: 'Hem MT4 hem MT5 geçmişini içe aktarabilir miyim?',
+    a: 'Evet. Wawe Journal, MetaTrader 4 düzenini (Ticket, Open Time, Type, Size, Item, Price, S/L, T/P, Close Time, Price, Commission, Swap, Profit) ve MetaTrader 5 pozisyon düzenini (Time, Position, Symbol, Type, Volume, Price, S/L, T/P, Time, Price, Commission, Swap, Profit) tanır; Open Price ve Close Price sütunlarını kullanan dosyalar da buna dahil.',
+  },
+  {
+    q: 'Wawe Journal MetaTrader ile otomatik senkronize oluyor mu?',
+    a: 'Evet. Ücretsiz WaweSync eklentisini bir bilgisayardaki ya da VPS’teki MT4 veya MT5’e ekle, Tools → Options → Expert Advisors altında web adresine bir kez izin ver, eklentiyi bir grafiğe sürükle ve gösterdiği 6 haneli kodu Hesaplarım sayfasına gir. Son 90 günde kapanan işlemler içe aktarılır, sonra MetaTrader açık olduğu sürece kapattığın her işlem kendiliğinden gelir. İstersen yine dosya içe aktarabilirsin.',
+  },
+  {
+    q: 'MetaTrader şifremi ya da yatırımcı şifremi vermem gerekiyor mu?',
+    a: 'Hayır. Ne WaweSync ne de dosya içe aktarma MetaTrader giriş bilgilerini veya yatırımcı şifreni ister. WaweSync yalnızca işlem geçmişini okur; Wawe Journal hesabında işlem açamaz ya da kapatamaz.',
+  },
+  {
+    q: 'İçe aktardığım işlemlerin saatleri neden birkaç saat kayık?',
+    a: 'MetaTrader sunucu saatini gösterir ve çoğu MT4/MT5 brokerı GMT+2 veya GMT+3 kullanır. Dosyalarındaki saatlerin hangi saat diliminde olduğunu Ayarlar’dan Wawe Journal’a söyle: kendi saat dilimin, UTC ya da sabit bir saat farkı.',
+  },
+  {
+    q: 'MetaTrader’da yürüttüğüm bir prop firma challenge’ını günlüğe kaydedebilir miyim?',
+    a: 'Evet. Challenge hesabını kendi günlüğüne aktar ve firmanın günlük kayıp, drawdown ve kâr hedefi kurallarıyla bir prop firma kural takipçisi ekle. Hazır şablonlar FTMO, FundedNext ve FundingPips’i kapsar; diğer firmalar için kuralları özel bir şablona girersin ve her değer düzenlenebilir kalır.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/metatrader#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="MT5 İşlem Günlüğü: MT4 & MT5 Otomatik Senkron | Wawe Journal"
+  description="Ücretsiz MT5 işlem günlüğü: MetaTrader 5 veya 4’ü salt okunur WaweSync eklentisiyle senkronla ya da geçmişini aktar. Kazanma oranı, drawdown, prop kuralları."
+  lang="tr"
+  localePage
+  crumb="MetaTrader günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('metatrader')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>MetaTrader günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">MT5 işlem günlüğü: otomatik senkronlu, MT4 için de</h1>
+      <p class="page-lead anim" style="--d:.2s">MetaTrader her pozisyonun kaydını tutar ama hangi setup’ların kazandırdığını, hangi seansların zarar ettirdiğini ya da bir prop firma limitine ne kadar yaklaştığını söylemez. MT4 veya MT5’i ücretsiz WaweSync eklentisiyle bağla ya da geçmişini içe aktar, bu soruların cevabını kendi işlemlerinden al.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">MetaTrader’ı ücretsiz bağla</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>WaweSync ile otomatik senkron. <span class="dim">Bir kez kur, yeter.</span></h2>
+      <p class="lead">WaweSync, kendi MetaTrader’ında çalışan ve kapanan işlemleri günlüğüne gönderen ücretsiz, salt okunur bir eklentidir. MetaTrader şifren asla sorulmaz.</p>
+      <div class="fp-grid two">
+        <div class="fp-item"><span class="num">01</span><h3>WaweSync’i MetaTrader’a ekle</h3><p>Hesaplarım sayfasında “MetaTrader 4 / 5 bağla”yı seç ve WaweSync’i indir. MetaTrader’da File → Open Data Folder → MQL5 (veya MQL4) → Experts klasörünü aç, dosyayı oraya kopyala ve Navigator’ı yenile.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Bağlantıya bir kez izin ver</h3><p>Tools → Options → Expert Advisors bölümünde “Allow WebRequest for listed URL” kutusunu işaretle ve bağlantı penceresinde gösterilen adresi ekle.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Bir grafiğe sürükle</h3><p>WaweSync’i herhangi bir grafiğe sürükle ve OK’a bas. Grafikte 6 haneli bir kod belirir. Kod 15 dakika geçerlidir; süresi dolunca yenisi kendiliğinden çıkar.</p></div>
+        <div class="fp-item"><span class="num">04</span><h3>Kodu gir</h3><p>Kodu bağlantı penceresine yaz. Son 90 günde kapanan işlemler içe aktarılır ve o andan itibaren kapattığın her işlem saniyeler içinde gelir.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Dosya mı tercih edersin? <span class="dim">Üç adımda içe aktar.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Geçmişini kaydet</h3><p>MetaTrader’da hesap geçmişini aç, istediğin dönemi seç ve kapanan pozisyonları Excel, HTML veya CSV dosyası olarak kaydet.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Olduğu gibi yükle</h3><p>Düzenlemene gerek yok: Wawe Journal, raporun en üstündeki hesap bilgilerinin altındaki pozisyon tablosunu bulur ve emirler (orders) ya da işlemler (deals) gibi bir sonraki bölümde durur.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Wawe Journal’a bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. MT4 veya MT5 düzeni algılanır, önizlemeyi kontrol edersin ve işlemler günlüğüne eklenir.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Her MetaTrader pozisyonundan <span class="dim">gelen bilgiler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>İşlemin kendisi</h3><p>Sembol, alış ya da satış, lot, açılış ve kapanış fiyatı; işlem tarihi olarak da kapanış zamanı. MetaTrader’daki tekrarlanan Price ve Time sütunları sırayla okunur: ilki açılış, ikincisi kapanış.</p></div>
+        <div class="fp-item"><h3>Stop loss ve take profit</h3><p>Dosyanda varsa S/L ve T/P seviyeleri de içe aktarılır; böylece planladığın risk ve ödül her işlemin yanında kalır.</p></div>
+        <div class="fp-item"><h3>Maliyetler ve sonuç</h3><p>Kâr doğrudan dosyadan alınır. MT5 dosyasından komisyon, swap ve pozisyon numarası da her işlemle birlikte saklanır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Gerçek geçmişin üzerinde analiz</h3><p>MetaTrader işlemlerinden kazanma oranı, profit factor, expectancy ve drawdown; ayrıca sonuçlarını hangi gün ve haftaların taşıdığını gösteren bir K/Z takvimi. Strateji karşılaştırma ve gelişmiş analizler <a href="/tr/pricing">Pro</a>’da.</p></div>
+        <div class="fp-item"><h3>Günlüğünü okuyan bir AI koç</h3><p>Altın işlemlerinin neden cuma günleri kaybettirdiğini ya da bir kayıptan sonra lotu büyütüp büyütmediğini sor. <a href="/tr/#coach">AI koç</a> kendi işlemlerinden, notlarından ve stratejilerinden yanıt verir.</p></div>
+        <div class="fp-item"><h3>Prop firma kural takibi</h3><p>MT4 veya MT5’te challenge mı yürütüyorsun? <a href="/tr/prop-firm-tracker">Prop firma takipçisi</a>, içe aktardığın işlemleri günlük kayıp, maksimum drawdown, kâr hedefi ve işlem günü kurallarına göre kontrol eder.</p></div>
+        <div class="fp-item"><h3>İşleme almadan önce backtest et</h3><p>Bir setup’ı <a href="/tr/backtesting">backtest replay</a> ile mum mum çalış, sonra canlı MetaTrader işlemlerinin gerçekte ne yaptığıyla karşılaştır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Otomatik senkron için MetaTrader açık olmalı</h3><p>WaweSync telefon uygulamasında değil, bir bilgisayardaki ya da VPS’teki MetaTrader’da çalışır. MetaTrader kapalıyken kapanan işlemler, tekrar açıldığında gönderilir. Bir dosyayı yeniden içe aktarmak da güvenli: günlükte zaten olan işlemler atlanır.</p></div>
+        <div class="fp-item"><h3>Yalnızca kapanan pozisyonlar</h3><p>Her satırda bir açılış ve bir kapanış fiyatı olmalı, bu yüzden açık pozisyonlar içe aktarılmaz. Bakiye, para yatırma ve çekme satırlarında sembol olmadığı için bunlar atlanır.</p></div>
+        <div class="fp-item"><h3>Dosya başına bir tablo</h3><p>Excel dosyasından ilk sayfa, HTML raporundan en büyük tablo okunur. Sunucu saatlerinin doğru güne düşmesi için saat dilimi ayarını kontrol et.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>MetaTrader günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/xtb" class="btn btn-line">XTB günlüğü →</a>
+        <a href="/tr/integrations/oanda" class="btn btn-line">OANDA günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">MetaTrader, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>MetaTrader geçmişini cevaplara dönüştür.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve birkaç dakikada MT4 veya MT5’i bağla ya da ilk dosyanı içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

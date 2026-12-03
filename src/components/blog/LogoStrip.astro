@@ -25,6 +25,9 @@ const platforms = [
   { name: 'CSV / Excel', src: '/images/platforms/excel.svg', href: '/integrations/csv-excel' },
 ];
 
+// Entegrasyon rehberlerinin Türkçe sürümü var (src/pages/tr/integrations); diğer diller İngilizce sayfaya gider
+const intHref = (href: string) => (lang === 'tr' && href.startsWith('/integrations') ? `/tr${href}` : href);
+
 const firms = [
   { name: 'FTMO', src: '/images/props/real-ftmo.png' },
   { name: 'FundedNext', src: '/images/props/real-fundednext.png' },
@@ -36,7 +39,7 @@ const firms = [
   <p class="lead">{ui.logosP}</p>
   <ul class="bl-chips">
     {platforms.map((p) => (
-      <li><a class="bl-chip" href={p.href}><img src={p.src} alt="" width="28" height="28" loading="lazy" decoding="async" /><span>{p.name}</span></a></li>
+      <li><a class="bl-chip" href={intHref(p.href)}><img src={p.src} alt="" width="28" height="28" loading="lazy" decoding="async" /><span>{p.name}</span></a></li>
     ))}
   </ul>
   {props && (

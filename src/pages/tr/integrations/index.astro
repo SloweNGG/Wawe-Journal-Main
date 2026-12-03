@@ -1,0 +1,158 @@
+---
+// Entegrasyonlar merkezi (TR): /tr/integrations. İngilizce sayfanın (src/pages/integrations/index.astro) çevirisi:
+// iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// Türkçe sürümü olmayan sayfalara (cTrader günlüğü, /register) İngilizce adresle link verilir.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const imports = [
+  { href: '/tr/integrations/metatrader', logo: '/images/platforms/mt5.png', name: 'MetaTrader 4 & 5', text: 'Forex, altın ve endeks CFD trader’ları: MT4 veya MT5 işlem geçmişini stop loss, take profit ve kârıyla içe aktar.' },
+  { href: '/tr/integrations/tradovate', logo: '/images/platforms/tradovate_icon.png', name: 'Tradovate', text: 'Prop hesaplar dahil vadeli işlem trader’ları: Performance raporunu ya da Orders dökümünü kontrat puan değerleriyle, komisyonları da Cash History’den alarak içe aktar.' },
+  { href: '/tr/integrations/tradingview', logo: '/images/platforms/tradingview.svg', name: 'TradingView', text: 'Strategy Tester işlem listesini günlüğüne getir ve test ettiğin bir fikri canlı sonuçlarınla karşılaştır.' },
+  { href: '/tr/integrations/binance', logo: '/images/platforms/binance.svg', name: 'Binance', text: 'Kripto trader’ları: işlem geçmişini yükle, Wawe Journal alış ve satış dolumlarını kapanmış işlemlere eşleştirsin.' },
+  { href: '/tr/integrations/bybit', logo: '/images/platforms/bybit_icon.png', name: 'Bybit', text: 'Türev trader’ları: her satırda bir kapanmış pozisyon olan Closed P&L dökümünü ya da spot işlem geçmişini içe aktar.' },
+  { href: '/tr/integrations/interactive-brokers', logo: '/images/platforms/ibkr_icon.png', name: 'Interactive Brokers', text: 'Hisse, ETF ve opsiyon trader’ları: IBKR’deki kapanmış işlemlerini giriş ve çıkış fiyatları olan bir dosyayla içe aktar.' },
+  { href: '/tr/integrations/xtb', logo: '/images/platforms/xtb_icon.png', name: 'XTB', text: 'CFD ve forex trader’ları: kapanmış pozisyonlarını açılış ve kapanış fiyatı, hacim ve kârla içe aktar.' },
+  { href: '/tr/integrations/oanda', logo: '/images/platforms/oanda_icon.png', name: 'OANDA', text: 'Forex trader’ları: kapanmış işlemlerini enstrüman ve unit bazında içe aktar; gerçekleşen K/Z’n raporlandığı gibi kalır.' },
+  { href: '/tr/integrations/csv-excel', logo: '/images/platforms/excel.svg', name: 'CSV ve Excel', text: 'Her broker, her borsa: her satırda bir kapanmış işlem olan bir CSV veya Excel dosyası yükle.' },
+];
+
+const faq = [
+  {
+    q: 'Wawe Journal hangi broker ve platformlarla çalışıyor?',
+    a: 'cTrader, MetaTrader 4 ve MetaTrader 5 doğrudan bağlanır ve otomatik senkronize olur. Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA ve diğer tüm platformlar için dışa aktardığın işlem geçmişini CSV, Excel (.xlsx veya .xls) ya da HTML dosyası olarak yüklersin.',
+  },
+  {
+    q: 'İşlem içe aktarma ücretsiz mi?',
+    a: 'Evet. Dosya içe aktarma ile cTrader ve MetaTrader otomatik senkronizasyonu, sınırsız işlem kaydıyla birlikte ücretsiz Starter planında var. Pro; daha fazla günlük, daha fazla prop firma takipçisi, gelişmiş analizler ve daha fazla AI koç mesajı ekler.',
+  },
+  {
+    q: 'Aynı dosyayı iki kez yüklersem ne olur?',
+    a: 'Günlükte zaten olan işlemler atlanır. Wawe Journal sembolü, yönü, giriş ve çıkış fiyatını, büyüklüğü ve tarihi karşılaştırır; kaç yeni işlem eklendiğini ve kaç mükerrer işlemin dışarıda bırakıldığını sana söyler.',
+  },
+  {
+    q: 'MetaTrader otomatik senkronizasyonu var mı?',
+    a: 'Evet. Ücretsiz WaweSync expert advisor’ını MT4 veya MT5’te bir grafiğe ekle ve gösterdiği 6 haneli kodu Hesaplarım sayfasına gir. MetaTrader şifren asla sorulmaz ve bağlantı salt okunurdur. Son 90 günde kapanan işlemler içe aktarılır, sonra terminal açık olduğu sürece yenileri kendiliğinden gelir. İstersen yine de ekstre dosyası içe aktarabilirsin.',
+  },
+  {
+    q: 'Wawe Journal hesabımda işlem açabilir mi?',
+    a: 'Hayır. Wawe Journal bir broker değildir ve gerçek hesaplarında asla emir vermez. Dosya içe aktarma yalnızca yüklediğin dosyayı okur; cTrader ve MetaTrader bağlantıları da salt okunurdur.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'ItemList',
+    '@id': 'https://wawejournal.com/tr/integrations#list',
+    name: 'Wawe Journal entegrasyonları',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'cTrader', url: 'https://wawejournal.com/ctrader-trading-journal' },
+      ...imports.map((p, i) => ({ '@type': 'ListItem', position: i + 2, name: p.name, url: 'https://wawejournal.com' + p.href })),
+    ],
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="İşlem Günlüğü Entegrasyonları: cTrader, MT5 ve Dahası"
+  description="cTrader veya MetaTrader 4/5’i bağla, işlemlerin otomatik gelsin; ya da Tradovate, TradingView, Binance, Bybit, IBKR, XTB, OANDA ve CSV/Excel’den aktar."
+  lang="tr"
+  localePage
+  crumb="Entegrasyonlar"
+  alternates={integrationAlternates()}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><span>Entegrasyonlar</span></nav>
+      <h1 class="anim wide" style="--d:.1s">İşlem günlüğü entegrasyonları</h1>
+      <p class="page-lead anim" style="--d:.2s">İşlemlerini Wawe Journal’a platformunun izin verdiği şekilde getir: cTrader ve MetaTrader 4/5 için otomatik, salt okunur bir bağlantı; TradingView, kripto borsaları ve brokerlar için ekstre ve CSV içe aktarma. Her seçenek ücretsiz planda var.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Günlüğünü ücretsiz başlat</a>
+        <a href="/tr/pricing" class="btn btn-line btn-lg">Planları gör</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>Otomatik senkron. <span class="dim">Bir kez bağla, işlemler kendiliğinden gelsin.</span></h2>
+      <div class="fp-grid two">
+        <div class="fp-item">
+          <span class="num">AKTİF</span>
+          <h3 class="int-h"><img class="int-logo" src="/images/platforms/ctrader_icon.png" alt="" width="24" height="24" loading="lazy" decoding="async" />cTrader</h3>
+          <p>cTrader ekranında Wawe Journal’a yetki ver ve bir hesabı bir günlüğe bağla. Geçmiş işlemleri içe aktarılır; otomatik senkron açıkken siteyi her açtığında, son senkronun üzerinden 30 dakikadan fazla geçtiyse yeni kapanan işlemler çekilir. Bağlantı salt okunurdur.</p>
+          <p><a href="/ctrader-trading-journal">cTrader işlem günlüğü →</a></p>
+        </div>
+        <div class="fp-item">
+          <span class="num">AKTİF</span>
+          <h3 class="int-h"><img class="int-logo" src="/images/platforms/mt5.png" alt="" width="24" height="24" loading="lazy" decoding="async" />MetaTrader 4 &amp; 5</h3>
+          <p>Ücretsiz WaweSync expert advisor’ını bir grafiğe ekle ve gösterdiği 6 haneli kodu Hesaplarım sayfasına gir. MetaTrader şifren asla sorulmaz. Son 90 günde kapanan işlemler içe aktarılır, sonra terminal açık olduğu sürece her yeni kapanan işlem kendiliğinden gelir. Bağlantı salt okunurdur.</p>
+          <p><a href="/tr/integrations/metatrader">MetaTrader 4 &amp; 5 rehberi →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Ekstre ve CSV içe aktarma. <span class="dim">Dosyayı dışa aktar, içeri bırak.</span></h2>
+      <p class="lead">Wawe Journal bu platformların sütun düzenlerini otomatik tanır. Her rehber hangi dışa aktarmayı kullanacağını ve neyin içe aktarıldığını anlatır.</p>
+      <div class="fp-grid">
+        {imports.map((p) => (
+          <div class="fp-item">
+            <h3 class="int-h"><img class="int-logo" src={p.logo} alt="" width="24" height="24" loading="lazy" decoding="async" />{p.name}</h3>
+            <p>{p.text}</p>
+            <p><a href={p.href}>{p.name} rehberi →</a></p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Otomatik senkrona <span class="dim">yakında gelecekler.</span></h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><span class="num">YAKINDA</span><h3>NinjaTrader</h3><p>NinjaTrader otomatik senkronizasyonu planlanıyor. Ancak hatasız çalıştığında eklenecek, çünkü trading’de yanlış rakama yer yok.</p></div>
+        <div class="fp-item"><span class="num">NEDEN BEKLİYORUZ?</span><h3>Önce doğru rakamlar</h3><p>Otomatik bir bağlantı ancak brokerınla aynı rakamları verdiğinde yayına alınır. O zamana kadar dosya içe aktarma giriş, çıkış, büyüklük ve K/Z’yi zaten getiriyor.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Dosya içe aktarma nasıl çalışır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Geçmişini dışa aktar</h3><p>Kapanmış işlemlerini platformundan CSV, Excel (.xlsx, .xls) ya da HTML rapor olarak kaydet. Metin dosyaları (.txt) da kabul edilir.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Wawe Journal’a bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı seç ya da sürükle. Format otomatik algılanır ve önce işlemlerin önizlemesini görürsün.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>İçe aktar ve gözden geçir</h3><p>Onayla, işlemler aktif günlüğüne eklensin. Zaten orada olan işlemler atlanır, bu yüzden daha uzun bir geçmişi yeniden yüklemek güvenli.</p></div>
+      </div>
+      <p class="fp-note">Dosyandaki saatler kendi saat diliminde, UTC’de ya da sabit bir saat farkıyla okunabilir. Bunu Ayarlar’dan bir kez ayarla.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Entegrasyon soruları</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/backtesting" class="btn btn-line">Backtest →</a>
+        <a href="/tr/prop-firm-tracker" class="btn btn-line">Prop firma takipçisi →</a>
+        <a href="/tr/#coach" class="btn btn-line">AI trading koçu →</a>
+      </div>
+      <p class="fp-note">cTrader, MetaTrader, Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA ve NinjaTrader, ilgili sahiplerinin ticari markalarıdır. Wawe Journal bu şirketlerle bağlantılı değildir ve onlar tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>İşlemlerini getir. Avantajını bul.</h2>
+      <p>Ücretsiz bir hesap aç, geçmişini içe aktar ve gerçek rakamlarını dakikalar içinde gör.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .int-h { display: flex; align-items: center; gap: 10px; }
+  .int-logo { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; flex-shrink: 0; }
+</style>

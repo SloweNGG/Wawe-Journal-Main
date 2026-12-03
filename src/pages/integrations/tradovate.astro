@@ -13,6 +13,7 @@
 //  - Mükerrer atlama; daha önce komisyonsuz yüklenmiş işlemlere komisyon ekleme: quick-add.js executeCsvImport
 // Tradovate API bağlantısı / otomatik senkron YOK: burada vaat edilmez.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -54,6 +55,7 @@ const schema = [
   description="Import your Tradovate Performance or Orders export into Wawe Journal, with commissions from Cash History. Point values for ES, NQ, MES, MNQ and more. Free."
   crumb="Tradovate journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('tradovate')}
   schema={schema}
 >
   <section class="page-hero">

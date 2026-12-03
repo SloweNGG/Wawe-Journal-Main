@@ -8,6 +8,7 @@
 //  - "Yakında" listesi landing SSS'si ile aynı olmalı (src/pages/index.astro: NinjaTrader)
 // Logolar public/images/platforms/ altında; ana sayfa şeridi ve blog LogoStrip ile aynı dosyalar.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const imports = [
   { href: '/integrations/metatrader', logo: '/images/platforms/mt5.png', name: 'MetaTrader 4 & 5', text: 'Forex, gold and index CFD traders: import your MT4 or MT5 trade history with stop loss, take profit and profit.' },
@@ -65,6 +66,7 @@ const schema = [
   title="Trading Journal Integrations: cTrader, MT5 & More"
   description="Connect cTrader or MetaTrader 4/5 for automatic sync, or import trades from Tradovate, TradingView, Binance, Bybit, IBKR, XTB, OANDA or any CSV and Excel file. Free to start."
   crumb="Integrations"
+  alternates={integrationAlternates()}
   schema={schema}
 >
   <section class="page-hero">

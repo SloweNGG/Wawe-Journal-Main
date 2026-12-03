@@ -1,0 +1,121 @@
+---
+// Entegrasyon sayfası (TR): Binance işlem geçmişi içe aktarma. İngilizce sayfanın (src/pages/integrations/binance.astro)
+// çevirisi: iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// Binance sütun adları (Date, Pair, Side, ...) dosyada göründüğü gibi İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Wawe Journal hangi Binance dosyasını içe aktarıyor?',
+    a: 'Her satırda bir gerçekleşen dolum olan işlem geçmişi dökümünü: Date, Pair, Side, Price, Executed, Amount ve Fee. Wawe Journal bu düzeni otomatik tanır ve dolumları kapanmış işlemlere çevirir.',
+  },
+  {
+    q: 'Binance vadeli short işlemlerimi günlüğe kaydedebilir miyim?',
+    a: 'Evet, dosya aynı sütunları kullandığı sürece. Bir satış, onu kapatan alıştan önce geliyorsa bu çift short işlem olarak içe aktarılır. Dökümün parite sütununa Pair dışında bir ad veriyorsa, yüklemeden önce o başlığı Pair olarak değiştir.',
+  },
+  {
+    q: 'Binance API anahtarı oluşturmam gerekiyor mu?',
+    a: 'Hayır. Wawe Journal Binance’e bağlanmaz ve asla API anahtarı istemez. Geçmişini Binance’ten indirip dosyayı yüklersin; böylece hiçbir şey hesabında işlem yapamaz ya da para çekemez.',
+  },
+  {
+    q: 'İşlem komisyonları nasıl ele alınıyor?',
+    a: 'Fee sütunu her işlemin K/Z’sinden düşülür; bir dolum parça parça eşleşirse komisyon orantılı bölünür. Tutar dosyada yazdığı gibi kullanılır, yani BNB ile ya da aldığın coin ile ödenen komisyon o sayı olarak düşülür.',
+  },
+  {
+    q: 'Birkaç ayı tek seferde içe aktarabilir miyim?',
+    a: 'Evet. Uzun bir döküm ya da arka arkaya birkaç dosya yükle. Günlükte zaten olan işlemler atlanır, bu yüzden çakışan tarih aralıkları mükerrer kayıt oluşturmaz.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/binance#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Binance İşlem Günlüğü: Geçmişini İçe Aktar | Wawe Journal"
+  description="Binance işlem geçmişini Wawe Journal’a aktar. Alış ve satış dolumları komisyonlarıyla kapanmış long ve short işlemlere eşleşir, analize hazır. Ücretsiz."
+  lang="tr"
+  localePage
+  crumb="Binance günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('binance')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>Binance günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Binance işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">Binance sana uzun bir dolum listesi verir. Bir günlüğün ihtiyacı ise işlemlerdir: ne zaman girdin, ne zaman çıktın ve komisyonlardan sonra ne kazandın. Wawe Journal, Binance işlem geçmişini kapanmış işlemlere çevirir ve kripto trading’inin gerçekte ne yaptığını gösterir.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Binance işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>Binance işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>İşlem geçmişini dışa aktar</h3><p>İşlem geçmişini Binance’ten CSV veya Excel dosyası olarak indir. Binance’in sütun adlarını koru: Date, Pair, Side, Price, Executed, Amount ve Fee.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Satır sırası fark etmez</h3><p>Alışlar ve satışlar eşleştirilmeden önce dolumlar zamana göre sıralanır; böylece en yeniden eskiye sıralı bir dökümde bile her alış, onu gerçekten kapatan satışla buluşur.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Wawe Journal’a bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. Binance formatı algılanır, dolumlar eşleştirilir ve içe aktarmadan önce önizlemeyi kontrol edersin.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Dolumlardan işlemlere: <span class="dim">ilk giren ilk çıkar.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Long ve short</h3><p>Alışın ardından gelen satış bir long işlem olur. Satışın ardından gelen alış ise, vadeli işlem trader’larının pozisyon açıp kapattığı gibi, bir short olur.</p></div>
+        <div class="fp-item"><h3>Kısmi dolumlar</h3><p>Birkaç dolumla pozisyona kademeli girmek ya da çıkmak sorun değil: eşleşen her parça, girişten ve komisyonlardan kendi payını alarak ayrı bir kapanmış işlem olur.</p></div>
+        <div class="fp-item"><h3>Komisyonlar dahil</h3><p>K/Z, fiyat farkı çarpı miktardan Fee sütunundaki komisyonların düşülmesiyle bulunur; para birimi paritenin kotasyon birimidir, örneğin USDT.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Komisyonu hesaba katan kripto analizi</h3><p>Binance işlemlerinde kazanma oranı, profit factor, expectancy ve drawdown; en iyi ve en kötü günlerini gösteren bir K/Z takvimi. <a href="/tr/pricing">Pro</a> gelişmiş analizler ve strateji karşılaştırma ekler.</p></div>
+        <div class="fp-item"><h3>7/24 piyasalar için bir AI koç</h3><p>Kripto hiç kapanmaz, aşırı işlem de. <a href="/tr/#coach">AI koç</a> günlüğünü okur ve seni kayıp serilerine ve bir kayıptan sonra büyüyen pozisyonlara karşı uyarır.</p></div>
+        <div class="fp-item"><h3>Bitcoin ve Ethereum’da pratik yap</h3><p><a href="/tr/backtesting">Backtest replay</a>’de sentetik veriyle Bitcoin ve Ethereum da var; böylece bir setup’ı Binance’te riske atmadan önce çalışabilirsin.</p></div>
+        <div class="fp-item"><h3>Fonlu kripto hesapları için kurallar</h3><p>Challenge mı yapıyorsun? <a href="/tr/prop-firm-tracker">Prop firma takipçisinde</a> firmanın günlük kayıp ve drawdown limitleriyle özel bir kural seti oluştur.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>API bağlantısı yok</h3><p>Binance içe aktarma dosya tabanlıdır. Otomatik senkron yok; günlüğünü güncellemek istediğinde yeni bir döküm yükle.</p></div>
+        <div class="fp-item"><h3>Açık pozisyonlar dışarıda kalır</h3><p>Dosyanın sonunda hâlâ elinde olan coinlerin kapanış dolumu yoktur, bu yüzden işlem olarak içe aktarılmazlar. Para yatırma, transfer ve dönüştürmeler de işlem sayılmaz.</p></div>
+        <div class="fp-item"><h3>K/Z yeniden hesaplanır</h3><p>İşlemler dolumlardan yeniden kurulduğu için Realized Profit sütunu kullanılmaz. Onaylamadan önce önizlemeyi Binance ile karşılaştır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Binance günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/bybit" class="btn btn-line">Bybit günlüğü →</a>
+        <a href="/tr/integrations/tradingview" class="btn btn-line">TradingView günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">Binance, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Dolumların, sonunda işlem olarak.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve Binance geçmişini bir dakikada içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

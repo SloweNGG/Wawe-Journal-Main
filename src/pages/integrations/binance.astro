@@ -7,6 +7,7 @@
 //  - Kripto çarpanı 1 (USDT/USDC/BUSD kotasyonu): broker-dictionary.js guessInstrument/getMultiplier
 // Binance API bağlantısı / otomatik senkron YOK: burada vaat edilmez.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -44,6 +45,7 @@ const schema = [
   description="Import your Binance trade history into Wawe Journal. Buy and sell fills are paired into closed long and short trades with fees, ready for analytics. Free."
   crumb="Binance journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('binance')}
   schema={schema}
 >
   <section class="page-hero">

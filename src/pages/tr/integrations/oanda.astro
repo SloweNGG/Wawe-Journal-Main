@@ -1,0 +1,117 @@
+---
+// Entegrasyon sayfası (TR): OANDA kapalı işlem içe aktarma. İngilizce sayfanın (src/pages/integrations/oanda.astro)
+// çevirisi: iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// OANDA sütun adları (Instrument, Units, Realized P/L, ...) İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Wawe Journal hangi OANDA sütunlarını tanıyor?',
+    a: 'Instrument, Type, Units, Open Price, Close Price, Open Time, Close Time ve Realized P/L. Instrument sütunu olan ve her satırda bir kapanmış işlem bulunan bir dosya otomatik olarak OANDA diye algılanır.',
+  },
+  {
+    q: 'Günlüğüm neden 0,1 lot yerine 10.000 gösteriyor?',
+    a: 'OANDA işlem büyüklüğünü unit cinsinden verir ve Wawe Journal Units değerini dosyada olduğu gibi saklar. K/Z’n etkilenmez, çünkü sonuç olarak dosyadaki Realized P/L kullanılır.',
+  },
+  {
+    q: 'OANDA hesabımı bağlamam ya da API token oluşturmam gerekiyor mu?',
+    a: 'Hayır. OANDA bağlantısı ya da otomatik senkron yok ve Wawe Journal asla token veya şifre istemez. İşlem geçmişini dışa aktarıp yüklersin.',
+  },
+  {
+    q: 'OANDA demo ve canlı hesabımı ayrı tutabilir miyim?',
+    a: 'Evet. Her hesap için bir günlük oluştur ve her dosyayı kendi günlüğüne aktar. Ücretsiz planda iki günlük var; Pro ile on taneye kadar açabilirsin.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/oanda#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="OANDA İşlem Günlüğü: İşlemlerini İçe Aktar | Wawe Journal"
+  description="OANDA işlem geçmişini Wawe Journal’a aktar. Enstrümanlar, unit’ler ve gerçekleşen K/Z raporlandığı gibi gelir; forex analizi ve AI koç için hazır. Ücretsiz."
+  lang="tr"
+  localePage
+  crumb="OANDA günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('oanda')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>OANDA günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">OANDA işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">OANDA tek bir unit’e kadar her büyüklükte işlem yapmana izin verir; bu, hassas risk için mükemmel, akılda tutmak içinse berbattır. OANDA işlemlerini Wawe Journal’a aktar ve forex trading’inin parite parite, gün gün nasıl performans gösterdiğini gör.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">OANDA işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>OANDA işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Kapanmış işlemleri dışa aktar</h3><p>Kapanmış işlem geçmişini, incelemek istediğin dönemi kapsayacak şekilde OANDA’dan CSV veya Excel dosyası olarak indir.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Realized P/L’yi koru</h3><p>Sütun adlarının ilk satırda olduğundan ve dosyada Realized P/L bulunduğundan emin ol. Bu rakam, günlüğünde her işlemin sonucu olur.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>İçe aktar ve gözden geçir</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. OANDA düzeni algılanır ve kaydetmeden önce önizlemeyi onaylarsın.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Her OANDA işleminden <span class="dim">gelen bilgiler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Enstrüman yazıldığı gibi</h3><p>EUR_USD ya da XAU_USD gibi OANDA adları, dosyanda göründüğü gibi korunur.</p></div>
+        <div class="fp-item"><h3>Unit’ler ve fiyatlar</h3><p>Alış ya da satış, işlem gören unit miktarı ve açılış ile kapanış fiyatı. Kapanış zamanı işlem tarihi olur.</p></div>
+        <div class="fp-item"><h3>Realized P/L</h3><p>Gerçekleşen kâr ya da zararın sonuç olarak içe aktarılır; OANDA’nın o işlem için raporladığı rakamın aynısı.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Forex analizi</h3><p>OANDA hesabın için kazanma oranı, profit factor, expectancy ve drawdown; hangi gün ve haftaların işe yaradığını gösteren bir K/Z takvimi. <a href="/tr/pricing">Pro</a> gelişmiş analizler ekler.</p></div>
+        <div class="fp-item"><h3>Kendi işlemlerinden koçluk</h3><p><a href="/tr/#coach">AI koç</a> günlüğünü okur ve hangi paritelerin sonuçlarını aşağı çektiğini ya da ne zaman fazla işlem yaptığını söyleyebilir.</p></div>
+        <div class="fp-item"><h3>Majörleri replay et</h3><p><a href="/tr/backtesting">Backtest replay</a>, sentetik veriyle EURUSD, GBPUSD, USDJPY ve altını kapsar; böylece seanslar arasında bir setup’ın provasını yapabilirsin.</p></div>
+        <div class="fp-item"><h3>Prop firma takibi</h3><p>Bir challenge da yürütüyorsan <a href="/tr/prop-firm-tracker">prop firma takipçisi</a> günlük kaybı, drawdown’ı ve kâr hedefini o challenge’ın kendi günlüğünde izler.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>API senkronu yok</h3><p>OANDA işlemleri dosyalardan içe aktarılır. Günlüğünü güncellemek için daha yeni bir döküm yükle; zaten orada olan işlemler atlanır.</p></div>
+        <div class="fp-item"><h3>Büyüklükler unit cinsinden</h3><p>İşlem büyüklüğü lot değil, unit olarak saklanır. Realized P/L sütunu olmazsa sonuç, unit’ler lotmuş gibi hesaplanır; bu yüzden o sütunu koru.</p></div>
+        <div class="fp-item"><h3>Saat dilimi</h3><p>Her işlemin takvimde doğru güne düşmesi için dosyanın saat dilimini Ayarlar’dan belirle.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>OANDA günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/metatrader" class="btn btn-line">MetaTrader günlüğü →</a>
+        <a href="/tr/integrations/xtb" class="btn btn-line">XTB günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">OANDA, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Her unit kayıt altında.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve OANDA geçmişini bir dakikada içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

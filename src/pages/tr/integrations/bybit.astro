@@ -1,0 +1,121 @@
+---
+// Entegrasyon sayfası (TR): Bybit içe aktarma. İngilizce sayfanın (src/pages/integrations/bybit.astro) çevirisi:
+// iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// Bybit döküm ve sütun adları (Closed P&L, Contracts, Qty, ...) dosyada göründüğü gibi İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Türev işlemler için hangi Bybit dökümünü kullanmalıyım?',
+    a: 'Closed P&L dökümünü. Bu dökümde her satırda zaten bir kapanmış pozisyon vardır; Contracts, Qty, Entry Price, Exit Price, Closing Direction, Closed P&L ve Create Time sütunlarıyla gelir ve Wawe Journal onu otomatik tanır.',
+  },
+  {
+    q: 'K/Z yeniden hesaplanıyor mu?',
+    a: 'Closed P&L dökümünde hayır. Wawe Journal dosyadaki Closed P&L değerini işlemin sonucu olarak alır, böylece Bybit’in raporladığıyla aynı olur. Spot işlem geçmişinde ise K/Z, eşleştirilen alış ve satış dolumlarından komisyonlar düşülerek yeniden kurulur.',
+  },
+  {
+    q: 'Bybit spot işlemlerimi içe aktarabilir miyim?',
+    a: 'Evet. Order ID, Side, Symbol, Price, Qty, Fee ve Time sütunlarını içeren Bybit spot işlem geçmişi de tanınır. Her satır bir dolumdur; Wawe Journal kapanmış işlemleri oluşturmak için alış ve satışları ilk giren ilk çıkar mantığıyla eşleştirir.',
+  },
+  {
+    q: 'Bybit API anahtarı gerekiyor mu?',
+    a: 'Hayır. Bybit bağlantısı yok. Dökümü Bybit’ten indirip Wawe Journal’a yüklersin; hiçbir anahtar, şifre ya da işlem izni paylaşılmaz.',
+  },
+  {
+    q: 'Birkaç Bybit alt hesabıyla işlem yapıyorum. Onları nasıl ayrı tutarım?',
+    a: 'Her hesap için bir günlük oluştur ve her hesabın dökümünü kendi günlüğüne aktar. Ücretsiz planda iki günlük var; Pro ile on taneye kadar açabilirsin.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/bybit#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Bybit İşlem Günlüğü: Closed P&L İçe Aktar | Wawe Journal"
+  description="Bybit Closed P&L dökümünü veya spot işlem geçmişini Wawe Journal’a aktar; kripto vadelide kazanma oranını, drawdown’ı, en iyi ve kötü günlerini gör. Ücretsiz."
+  lang="tr"
+  localePage
+  crumb="Bybit günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('bybit')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>Bybit günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Bybit işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">Kaldıraç perpetual vadeli işlemleri hızlandırır; hızlı trading ise ondan ders almadan tekrarlanmaya çok müsaittir. Bybit’teki kapanmış pozisyonlarını Wawe Journal’a aktar ve hesabını hangi paritelerin, günlerin ve alışkanlıkların hareket ettirdiğini gör.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Bybit işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>Bybit işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Closed P&amp;L dökümünü al</h3><p>Türev işlemler için istediğin dönemin Closed P&amp;L dökümünü Bybit’ten indir. Spot için spot işlem geçmişini indir.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Bybit’in sütunlarını koru</h3><p>Dosyayı CSV veya Excel olarak yükle. Sütunları Bybit’in verdiği adlarla bırak; format bu sayede tanınır.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Günlüğüne aktar</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. Bybit düzeni algılanır, önizlemeyi kontrol edersin ve işlemler kaydedilir.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Bybit’ten <span class="dim">gelen bilgiler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Kapanmış pozisyonlar</h3><p>Closed P&amp;L dökümünden: sembol olarak kontrat, miktar, giriş ve çıkış fiyatı, tarih olarak Create Time ve sonuç olarak Closed P&amp;L.</p></div>
+        <div class="fp-item"><h3>Spot dolumlar, eşleştirilmiş</h3><p>Spot işlem geçmişinden: her alış ve satış dolumu, ilk giren ilk çıkar mantığıyla eşleştirilir. Kısmi dolumlar ayrı işlem olur ve komisyonlar düşülür.</p></div>
+        <div class="fp-item"><h3>Mükerrer kayıt yok</h3><p>İstediğin zaman daha uzun bir aralığı yeniden dışa aktar. Günlükte zaten olan işlemler otomatik atlanır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Vadeli işlem analizi</h3><p>Bybit geçmişinden kazanma oranı, profit factor, expectancy ve max drawdown; intikam işlemi (revenge trading) yaptığın günleri kolayca fark ettiren bir K/Z takvimi. <a href="/tr/pricing">Pro</a> gelişmiş analizler ekler.</p></div>
+        <div class="fp-item"><h3>Riskini izleyen bir koç</h3><p><a href="/tr/#coach">AI koç</a> kendi işlemlerinden yanıt verir ve kaldıracın en çok cezalandırdığı iki alışkanlığa, yani bir kayıptan sonra pozisyonu büyütmeye ve kayıp serilerine dikkat çekebilir.</p></div>
+        <div class="fp-item"><h3>BTC ve ETH’de giriş çalış</h3><p><a href="/tr/backtesting">Backtest replay</a>, Bitcoin ve Ethereum setup’larını canlıya almadan önce sentetik veriyle mum mum çalışmanı sağlar.</p></div>
+        <div class="fp-item"><h3>Challenge kuralları göz önünde</h3><p>Fonlu bir hesapla işlem yapıyorsan, günlük kayıp ve drawdown limitlerini <a href="/tr/prop-firm-tracker">prop firma takipçisine</a> gir ve kalan payını izle.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Otomatik senkron yok</h3><p>Bybit dosyalardan içe aktarılır. API bağlantısı olmadığı için günlüğünü daha yeni bir döküm yükleyerek güncellersin.</p></div>
+        <div class="fp-item"><h3>Spot dolumlar zamana göre eşleşir</h3><p>Spot dolumlar, satır sırası ne olursa olsun zamana göre sıralanır ve en eskiden başlayarak eşleştirilir. Dosyanın sonunda hâlâ elinde olan coinler içe aktarılmaz.</p></div>
+        <div class="fp-item"><h3>Funding ve transferler</h3><p>Yalnızca kapanmış işlemler içe aktarılır. Para yatırma, transfer ve diğer cüzdan kayıtları işlem değildir ve günlüğün dışında kalır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Bybit günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/binance" class="btn btn-line">Binance günlüğü →</a>
+        <a href="/tr/integrations/tradingview" class="btn btn-line">TradingView günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">Bybit, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Vadeli işlemlere hafızanla gir.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve Bybit Closed P&amp;L dökümünü bir dakikada içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

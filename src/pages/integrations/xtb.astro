@@ -6,6 +6,7 @@
 //  - Kapalı işlem modu (sembol/giriş/çıkış zorunlu, K/Z dosyadan; yoksa çarpanla hesap): parser-v2.js buildClosedTradeRows
 // XTB menü yolları kodda yok: dışa aktarma adımları bilerek genel tutuldu. XTB bağlantısı / otomatik senkron YOK.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -39,6 +40,7 @@ const schema = [
   description="Import your XTB closed positions into Wawe Journal and analyze your forex, index and stock CFD trades with win rate, drawdown and an AI coach. Free to start."
   crumb="XTB journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('xtb')}
   schema={schema}
 >
   <section class="page-hero">

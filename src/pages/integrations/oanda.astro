@@ -7,6 +7,7 @@
 //  - Saat dilimi ayarı: en.js settings.time_import_*
 // OANDA menü yolları kodda yok: dışa aktarma adımları genel tutuldu. OANDA API bağlantısı / otomatik senkron YOK.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -40,6 +41,7 @@ const schema = [
   description="Import your OANDA trade history into Wawe Journal. Instruments, units and realized P/L come across as reported, ready for forex analytics and an AI coach. Free."
   crumb="OANDA journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('oanda')}
   schema={schema}
 >
   <section class="page-hero">

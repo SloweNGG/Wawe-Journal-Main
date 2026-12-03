@@ -1,0 +1,118 @@
+---
+// Entegrasyon sayfası (TR): Interactive Brokers (IBKR) içe aktarma. İngilizce sayfanın
+// (src/pages/integrations/interactive-brokers.astro) çevirisi: iddialar, DÜRÜSTLÜK NOTU ve kaynak dosyalar orada.
+// Bir dilde içerik değişirse diğeri de güncellenmeli. Sütun adları (Symbol, Side, ...) İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'IBKR işlem onayımı ya da gerçekleşme raporumu doğrudan yükleyebilir miyim?',
+    a: 'Henüz değil. Bu raporlar her gerçekleşmeyi çıkış fiyatı olmadan ayrı bir satırda listeler ve Wawe Journal bugün IBKR gerçekleşmelerini round trip’lere eşleştirmez; bu yüzden içe aktarma hiç kapanmış işlem bulamaz. Yukarıda anlatıldığı gibi her satırda bir kapanmış işlem olan bir dosya kullan.',
+  },
+  {
+    q: 'Opsiyon ve vadeli işlem K/Z’sini nasıl ele almalıyım?',
+    a: 'Bir K/Z sütunu ekle. Dosyada bu sütun varsa Wawe Journal senin rakamını aynen korur. Yoksa K/Z, fiyat farkı çarpı miktar olarak hesaplanır; bu hisseler için doğrudur ama ABD hisse opsiyonlarındaki 100 gibi kontrat çarpanlarını dışarıda bırakır.',
+  },
+  {
+    q: 'Wawe Journal IBKR hesabıma bağlanıyor mu?',
+    a: 'Hayır. Interactive Brokers bağlantısı ya da otomatik senkron yok ve Wawe Journal asla IBKR giriş bilgilerini istemez. Dosyayı sen hazırlayıp yüklersin.',
+  },
+  {
+    q: 'Açığa satışları içe aktarabilir miyim?',
+    a: 'Evet. Satışla açılan işlemler için Side sütununa Sell ya da Short yaz; kendi giriş ve çıkış fiyatlarıyla short işlem olarak içe aktarılırlar.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/interactive-brokers#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Interactive Brokers İşlem Günlüğü (IBKR) | Wawe Journal"
+  description="Interactive Brokers hisse, ETF ve opsiyon işlemlerini günlüğe al: kapanan işlemleri CSV veya Excel’den Wawe Journal’a aktar, kazanma oranı ve drawdown’ı izle."
+  lang="tr"
+  localePage
+  crumb="Interactive Brokers günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('interactive-brokers')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>Interactive Brokers günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Interactive Brokers işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">IBKR raporları muhasebe için tasarlanmıştır: gerçekleşmeler, komisyonlar, pozisyonlar. Hisse ya da opsiyon trader’ı olarak gelişmek içinse round trip’lere, yani girişten çıkışa sonucuyla birlikte işlemin tamamına ihtiyacın var. IBKR işlemlerini Wawe Journal’a kapanmış işlemler olarak getir ve onları gerektiği gibi incele.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">IBKR işlemlerini ücretsiz kaydet</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>IBKR işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>İşlemlerini dışa aktar</h3><p>İşlem geçmişini Interactive Brokers’tan CSV olarak indir ya da bir tabloya kopyala. Her işlemin sembolü, yönü, miktarı, giriş ve çıkış fiyatı ve kapanış tarihi gerekli.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Her satırda bir kapanmış işlem</h3><p>Tabloyu her satır tamamlanmış bir round trip olacak şekilde düzenle; ilk satırda şu sütun adları olsun: Symbol, Side, Quantity, Entry Price, Exit Price, Close Time, Commission, Profit.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Yükle ve onayla</h3><p>CSV veya Excel olarak kaydet, İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. Önizlemeyi kontrol et, sonra günlüğüne aktar.</p></div>
+      </div>
+      <p class="fp-note">Ayrıca alınan isteğe bağlı sütunlar: Open Time, Stop Loss, Take Profit ve bir yorum ya da not sütunu.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Hisse, ETF <span class="dim">ve opsiyonlar için.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Her sembol</h3><p>AAPL gibi tickerlar ya da tam opsiyon sembolleri yazıldığı gibi korunur; böylece günlüğünde dayanak varlığa göre filtreleyip karşılaştırabilirsin.</p></div>
+        <div class="fp-item"><h3>K/Z’n olduğu gibi</h3><p>Profit sütunu, hesaba kattığın opsiyon çarpanı ve IBKR komisyonları dahil, olduğu gibi içe aktarılır. Bu sütun yoksa K/Z, fiyat farkı çarpı miktardır.</p></div>
+        <div class="fp-item"><h3>Komisyon ayrı</h3><p>Commission sütunu her işlemle birlikte saklanır; böylece avantajının ne kadarının maliyetlere gittiğini görürsün.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Round trip analizi</h3><p>Hisse ve opsiyon işlemlerinde kazanma oranı, profit factor, expectancy ve drawdown; işlem günlerinin K/Z takvimi. <a href="/tr/pricing">Pro</a> strateji karşılaştırma ekler; bilanço dönemi işlemlerini swing işlemlerinden ayırmak için kullanışlı.</p></div>
+        <div class="fp-item"><h3>Kendi verinle çalışan bir AI koç</h3><p>Sana en çok hangi tickerların kaybettirdiğini ya da kaybedenleri kazananlardan daha uzun tutup tutmadığını sor. <a href="/tr/#coach">AI koç</a> piyasa haberlerinden değil, günlüğünden yanıt verir.</p></div>
+        <div class="fp-item"><h3>Stratejiler ve notlar</h3><p>İşlemlerini stratejilere ata ve not ekle; sonra hangisinin çalıştığını tahmin etmek yerine setup’ları rakamlarıyla karşılaştır.</p></div>
+        <div class="fp-item"><h3>Gerekirse prop kuralları</h3><p>Fonlu bir hesapla mı işlem yapıyorsun? <a href="/tr/prop-firm-tracker">Prop firma takipçisi</a>, günlük kayıp ve drawdown kurallarını içe aktardığın işlemlere göre kontrol eder.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Gerçekleşmeler henüz eşleştirilmiyor</h3><p>IBKR gerçekleşme (execution) ve onay (confirmation) raporlarında satır başına çıkış fiyatı yoktur ve Wawe Journal bunları round trip’lerde birleştirmez. Önce kapanmış işlemleri hazırla.</p></div>
+        <div class="fp-item"><h3>Otomatik senkron yok</h3><p>IBKR bağlantısı yok. Günlüğünü güncellemek istediğinde yeni bir dosya yükle; daha önce aktarılan işlemler atlanır.</p></div>
+        <div class="fp-item"><h3>Çıkış sütununu kontrol et</h3><p>Gerçekten kapattığın fiyatı kullan. Günlük kapanış fiyatlarından oluşan bir sütun çıkış olarak okunur; yüklemeden önce onu sil ya da adını değiştir.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Interactive Brokers günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations/tradingview" class="btn btn-line">TradingView günlüğü →</a>
+        <a href="/tr/integrations/oanda" class="btn btn-line">OANDA günlüğü →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">Interactive Brokers ve IBKR, sahibinin ticari markalarıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Her round trip, tek bir yerde.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve ilk IBKR işlemlerini bugün içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

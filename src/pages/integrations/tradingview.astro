@@ -8,6 +8,7 @@
 //  - K/Z fiyat × miktar × çarpan ile hesaplanır (forex 100000, altın 100, endeks 10, kripto 1): broker-dictionary.js getMultiplier
 //  - Ücretsiz planda 2 defter: en.js settings.plan_tier_free_6
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -41,6 +42,7 @@ const schema = [
   description="Import your TradingView Strategy Tester trade list into Wawe Journal. Entries and exits are paired into closed trades so you can analyze a strategy for free."
   crumb="TradingView journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('tradingview')}
   schema={schema}
 >
   <section class="page-hero">

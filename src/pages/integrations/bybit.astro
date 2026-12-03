@@ -7,6 +7,7 @@
 //  - Dolum eşleştirme (FIFO, dosya sırası, açık kalanlar alınmaz): fill-pairing.js
 // Bybit API bağlantısı / otomatik senkron YOK: burada vaat edilmez.
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -44,6 +45,7 @@ const schema = [
   description="Import your Bybit Closed P&L export or spot trade history into Wawe Journal and see win rate, drawdown and your best and worst days in crypto futures. Free."
   crumb="Bybit journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('bybit')}
   schema={schema}
 >
   <section class="page-hero">

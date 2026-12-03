@@ -1,0 +1,126 @@
+---
+// Entegrasyon sayfası (TR): Tradovate (vadeli işlemler) CSV içe aktarma. İngilizce sayfanın
+// (src/pages/integrations/tradovate.astro) çevirisi: iddialar ve kaynak dosyalar orada.
+// Bir dilde içerik değişirse diğeri de güncellenmeli. Tradovate rapor adları (Performance, Orders, Cash History) İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Hangi Tradovate dosyasını dışa aktarmalıyım?',
+    a: 'En iyi seçenek Performance raporudur. Her satır, Tradovate’in kendi K/Z’siyle kapanmış bir alış-satış çiftidir ve Wawe Journal bir pozisyonun satırlarını tek bir işlemde birleştirir. Orders dökümü de çalışır: dolan emirler, ilk dolumdan pozisyon yeniden sıfırlanana kadar işlemlere dönüştürülür.',
+  },
+  {
+    q: 'Tradovate’teki prop firma hesaplarıyla çalışıyor mu?',
+    a: 'Evet. Tradovate üzerinde işlem yapan fonlu ya da değerlendirme hesabı, kişisel bir hesapla aynı raporları verir; içe aktarma da aynı şekilde çalışır. Firmanın günlük kayıp ve drawdown limitlerini prop firma takipçisinde izle.',
+  },
+  {
+    q: 'Komisyonlar dahil mi?',
+    a: 'Evet, Cash History raporunu eklediğinde. Tradovate’in Performance ve Orders dökümlerinde komisyon ya da borsa ücreti yoktur, ama Cash History her dolumun ücretlerini listeler. Onu Performance veya Orders dosyanla birlikte seç ya da önizlemeye bırak; her işlem kendi dolumlarının komisyon ve ücretlerini alır, böylece K/Z maliyetler düşülmüş olur. Bu rapor olmadan K/Z komisyon öncesidir ve önizleme bunu belirtir.',
+  },
+  {
+    q: 'Mikro ve mini kontratlarda K/Z nasıl hesaplanıyor?',
+    a: 'Performance raporunda K/Z, Tradovate’in raporladığı gibi alınır. Orders dökümünde ise fiyat farkı çarpı kontrat sayısı çarpı kontratın puan değeridir; örneğin MNQ için puan başına $2, MES için $5, NQ için $20 ve ES için $50. Bir kontratın puan değeri bilinmiyorsa, kontrol edebilmen için sonuç bir uyarıyla puan cinsinden gösterilir.',
+  },
+  {
+    q: 'Tradovate giriş bilgilerimi Wawe Journal’a vermem gerekiyor mu?',
+    a: 'Hayır. Wawe Journal Tradovate’e bağlanmaz ve asla kullanıcı adını, şifreni ya da API anahtarını istemez. Raporu kendin indirip dosyayı yüklersin; böylece hiçbir şey hesabında işlem yapamaz.',
+  },
+  {
+    q: 'Çakışan tarih aralıkları yüklersem ne olur?',
+    a: 'Günlükte zaten olan işlemler atlanır; daha uzun bir döküm ya da aynı haftayı iki kez yüklesen de mükerrer kayıt oluşmaz. Daha önce Cash History olmadan aktardığın işlemleri onunla birlikte tekrar yüklersen, eksik komisyonlar o işlemlere eklenir.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/tradovate#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Tradovate İşlem Günlüğü: Vadeli İşlemler | Wawe Journal"
+  description="Tradovate Performance veya Orders dökümünü Wawe Journal’a aktar, komisyonları Cash History’den al. ES, NQ, MES, MNQ ve dahası için puan değerleri. Ücretsiz."
+  lang="tr"
+  localePage
+  crumb="Tradovate günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('tradovate')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>Tradovate günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">Tradovate işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">Vadeli işlemler hızlı hareket eder ve fonlu bir hesapta tek bir kırmızı gün bir haftayı silebilir. Tradovate geçmişini dışa aktar, Wawe Journal’a bırak ve her ES, NQ ve mikro işlemini gerçek dolar sonucuyla gör.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Tradovate işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>Tradovate işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Performance raporunu indir</h3><p>Tradovate’te hesap raporlarını aç, Performance sekmesini seç, bir tarih aralığı belirle ve CSV olarak indir. Orders dökümü de çalışır. Komisyonlar için aynı tarihlerin Cash History raporunu da indir.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Dosyayı olduğu gibi bırak</h3><p>Düzenlemene gerek yok. Tradovate’in sütun adları ve ay/gün/yıl biçimindeki tarihleri otomatik tanınır.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Wawe Journal’a bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı, varsa Cash History ile birlikte bırak. Önizlemeyi kontrol et, sonra aktif günlüğüne aktar.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Vadeli işlemler için yapıldı, <span class="dim">forex kalıbına sıkıştırılmadı.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Bir pozisyon, bir işlem</h3><p>Birkaç dolumla kademeli girmek ya da çıkmak, ortalama giriş ve çıkışıyla tek bir işlem olur; tam da senin işlem yaptığın gibi. Seni long’dan short’a çeviren bir dolum yeni bir işlem başlatır.</p></div>
+        <div class="fp-item"><h3>Kontrat puan değerleri</h3><p>Kontratlar puan değerleriyle saklanır: ES, MES, NQ, MNQ, YM, RTY, CL, MCL, GC, MGC, tahvil ve döviz vadelileri gibi. Böylece dolar cinsinden K/Z doğru kalır.</p></div>
+        <div class="fp-item"><h3>Temiz semboller</h3><p>MNQZ5 de MNQH6 da MNQ olarak kaydedilir; böylece istatistiklerin rollover’lar boyunca enstrümanı takip eder. Tam kontrat adı işlem notunda saklanır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Vadeli işlem analizi</h3><p>Tradovate işlemlerinde kazanma oranı, profit factor, expectancy ve drawdown; en iyi ve en kötü seanslarını gösteren bir K/Z takvimi. <a href="/tr/pricing">Pro</a> gelişmiş analizler ve strateji karşılaştırma ekler.</p></div>
+        <div class="fp-item"><h3>Prop firma kuralları göz önünde</h3><p>Değerlendirme ya da fonlu hesapla mı işlem yapıyorsun? <a href="/tr/prop-firm-tracker">Prop firma takipçisi</a> günlük kayıp ve drawdown limitlerini sonuçlarının yanında tutar.</p></div>
+        <div class="fp-item"><h3>Günlüğünü okuyan bir AI koç</h3><p>Stop olduktan sonraki intikam işlemleri ve kayıp serisinde sinsice büyüyen pozisyonlar verilerde görünür. <a href="/tr/#coach">AI koç</a>, bunlar sana bir hesaba mal olmadan önce dikkatini çeker.</p></div>
+        <div class="fp-item"><h3>Açılıştan önce pratik yap</h3><p><a href="/tr/backtesting">Backtest replay</a>, bir setup’ı canlıya almadan önce mum mum çalışmanı sağlar.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Henüz otomatik senkron yok</h3><p>Tradovate içe aktarma dosya tabanlıdır. Wawe Journal hesabına bağlanmaz; günlüğünü güncellemek istediğinde yeni bir döküm yükle.</p></div>
+        <div class="fp-item"><h3>Komisyonlar Cash History’den gelir</h3><p>Performance ve Orders dökümlerinde komisyon yoktur. Cash History raporunu ekle; her işlem kendi dolumlarının komisyonlarını ve borsa ücretlerini alır, böylece K/Z net olur. Bu rapor olmadan K/Z komisyon öncesidir.</p></div>
+        <div class="fp-item"><h3>Açık pozisyonlar dışarıda kalır</h3><p>Bir Orders dökümünün sonunda hâlâ açık olan pozisyonun kapanış dolumu yoktur, bu yüzden içe aktarılmaz. Hiç dolmamış emirler de atlanır.</p></div>
+      </div>
+      <p class="fp-note">Dosyandaki saatler Ayarlar’da seçtiğin saat diliminde okunur. Tek bir Orders dosyasında birkaç Tradovate hesabını mı dışa aktarıyorsun? Her hesap ayrı takip edilir ama tüm işlemler açık olan günlüğe gider; onları ayrı tutmak için hesapları tek tek dışa aktar.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Tradovate günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/prop-firm-tracker" class="btn btn-line">Prop firma takipçisi →</a>
+        <a href="/tr/integrations/tradingview" class="btn btn-line">TradingView günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">Tradovate, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Her kontrat, her seans, tek günlükte.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve Tradovate geçmişini bir dakikada içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

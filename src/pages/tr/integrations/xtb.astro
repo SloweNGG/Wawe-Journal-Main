@@ -1,0 +1,117 @@
+---
+// Entegrasyon sayfası (TR): XTB kapalı pozisyon içe aktarma. İngilizce sayfanın (src/pages/integrations/xtb.astro)
+// çevirisi: iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// XTB sütun adları (Symbol, Type, Volume, Open Price, ...) İngilizce kalır; XTB menü yolları bilerek genel tutuldu.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Wawe Journal hangi XTB dosyasını okuyor?',
+    a: 'Her satırda bir kapanmış pozisyon olan kapanmış pozisyon geçmişini. Wawe Journal XTB düzenini Open Price ve Close Price sütunlarından tanır; Symbol, Type, Volume, Open Time, Close Time ve Profit sütunlarını da okur.',
+  },
+  {
+    q: 'Forexin yanı sıra XTB hisse ve ETF CFD’lerimi de günlüğe kaydedebilir miyim?',
+    a: 'Evet. Sembolü, açılış fiyatı ve kapanış fiyatı olan her kapanmış pozisyon içe aktarılır; döviz paritesi, endeks, emtia ya da hisse CFD’si fark etmez. Dosyandaki Profit, işlemin sonucu olarak korunur.',
+  },
+  {
+    q: 'Wawe Journal xStation ile otomatik senkronize oluyor mu?',
+    a: 'Hayır. XTB bağlantısı ya da otomatik senkron yok. Kapanmış pozisyonlarını dışa aktarıp dosyayı yüklersin. Sonradan daha yeni bir dosya yüklersen yalnızca günlükte henüz olmayan işlemler eklenir.',
+  },
+  {
+    q: 'İşlemlerim yanlış günde görünüyor. Nasıl düzeltirim?',
+    a: 'Dosyandaki saatlerin hangi saat diliminde olduğunu Wawe Journal’a söyle. Ayarlar’da içe aktarılan dosyalar için kendi saat dilimini, UTC’yi ya da sabit bir saat farkını seçebilirsin.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/xtb#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="XTB İşlem Günlüğü: Kapanan Pozisyonları Aktar | Wawe Journal"
+  description="XTB’deki kapanmış pozisyonlarını Wawe Journal’a aktar; forex, endeks ve hisse CFD işlemlerini kazanma oranı, drawdown ve AI koçla analiz et. Ücretsiz başla."
+  lang="tr"
+  localePage
+  crumb="XTB günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('xtb')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>XTB günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">XTB işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">XTB, döviz, endeks, emtia ve hisse CFD’lerinde tek bir hesaptan işlem yapmanı sağlar. Bu çeşitlilik, kârının gerçekte nereden geldiğini görmeyi zorlaştırır. XTB’deki kapanmış pozisyonlarını Wawe Journal’a aktar ve hangi piyasaların zamanını hak ettiğini öğren.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">XTB işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>XTB işlemleri nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Kapanmış pozisyonları dışa aktar</h3><p>XTB hesap geçmişinden, istediğin dönemin kapanmış pozisyonlarını Excel veya CSV dosyası olarak dışa aktar.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>İlk sayfayı koru</h3><p>Kapanmış pozisyonlar ilk sayfada olmalı. Sütun adlarının (Symbol, Type, Volume, Open Price, Close Price) üstündeki hesap özeti satırları otomatik atlanır.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Wawe Journal’a bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. XTB düzeni algılanır, önizlemeyi inceler ve onaylarsın.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Her XTB pozisyonundan <span class="dim">gelen bilgiler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Enstrüman ve yön</h3><p>Sembol tam XTB’nin yazdığı gibi, alış ya da satış ve işlem hacmi.</p></div>
+        <div class="fp-item"><h3>Fiyatlar ve saatler</h3><p>Açılış ve kapanış fiyatı; takviminde işlem tarihi olarak kapanış zamanı kullanılır.</p></div>
+        <div class="fp-item"><h3>Raporlandığı gibi kâr</h3><p>Profit sütunu sonuç olarak korunur; böylece günlüğün, XTB’nin o pozisyon için kaydettiği rakamın aynısını gösterir.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Hangi piyasaların kazandırdığını gör</h3><p>XTB işlemlerinde kazanma oranı, profit factor, expectancy ve drawdown; işlem günlerinin K/Z takvimi. <a href="/tr/pricing">Pro</a> strateji karşılaştırma ve gelişmiş analizler ekler.</p></div>
+        <div class="fp-item"><h3>İşlemlerini bilen bir AI koç</h3><p>Endeks işlemlerinin forex işlemlerinden daha iyi olup olmadığını ya da en kötü alışkanlığının sana neye mal olduğunu sor. <a href="/tr/#coach">AI koç</a> günlüğünden yanıt verir.</p></div>
+        <div class="fp-item"><h3>Pozisyonu büyütmeden önce pratik yap</h3><p>EURUSD, GBPUSD, USDJPY ya da altını <a href="/tr/backtesting">backtest replay</a>’de mum mum oynat ve XTB bakiyeni riske atmadan bir setup’ı test et.</p></div>
+        <div class="fp-item"><h3>Prop firma kuralları</h3><p>Başka bir yerde challenge da mı yapıyorsun? <a href="/tr/prop-firm-tracker">Prop firma takipçisi</a>, o challenge’ın günlüğünde günlük kayıp ve drawdown’ı gözünün önünde tutar.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Elle içe aktarma</h3><p>XTB otomatik senkronu yok. Güncellemek istediğinde yeni bir dosya dışa aktarıp yükle; mükerrer işlemler atlanır.</p></div>
+        <div class="fp-item"><h3>Yalnızca kapanmış pozisyonlar</h3><p>Açık pozisyonların henüz kapanış fiyatı yoktur ve içe aktarılmazlar. Para yatırma, çekme ve diğer nakit hareketleri işlem sayılmaz.</p></div>
+        <div class="fp-item"><h3>Dosya başına bir sayfa</h3><p>Excel dosyasından yalnızca ilk sayfa okunur. Dökümünde birden fazla sayfa varsa kapanmış pozisyonları ilk sıraya koy ya da o sayfayı CSV olarak kaydet.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>XTB günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/metatrader" class="btn btn-line">MetaTrader günlüğü →</a>
+        <a href="/tr/integrations/oanda" class="btn btn-line">OANDA günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">XTB ve xStation, sahibinin ticari markalarıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>XTB kârının nereden geldiğini bil.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve kapanmış pozisyonlarını bir dakikada içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

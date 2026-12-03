@@ -1,0 +1,119 @@
+---
+// Entegrasyon sayfası (TR): genel CSV / Excel içe aktarma. İngilizce sayfanın (src/pages/integrations/csv-excel.astro)
+// çevirisi: iddialar ve kaynak dosyalar orada. Bir dilde içerik değişirse diğeri de güncellenmeli.
+// Önerilen sütun adları (fp-chips) İngilizce kalır: kullanıcı dosyasına bunları yazar. "Toplu Metin" = quickmodal.tab_bulk (TR).
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Dosyamda hangi sütunlar olmalı?',
+    a: 'En az: sembol, yön (buy/sell veya long/short), büyüklük, giriş fiyatı, çıkış fiyatı ve bir tarih (Close Time, Date veya Open Time); sütun adları ilk satırda. En iyi sonuç için bir K/Z sütunu ekle. Komisyon, swap, stop loss, take profit, ticket numarası ve notlar varsa onlar da alınır.',
+  },
+  {
+    q: 'Sütun adlarım birebir aynı olmak zorunda mı?',
+    a: 'Hayır. Sütunlar anlamlarına göre eşleştirilir; Entry, Entry Price ve Open Price’ın hepsi çalışır, Türkçe, Almanca, İspanyolca, Portekizce ve Rusçadaki yaygın adlar da öyle. MetaTrader, cTrader, Binance, Bybit, TradingView, XTB ve OANDA düzenleri otomatik tanınır.',
+  },
+  {
+    q: 'Tablom noktalı virgül ve ondalık virgül kullanıyor. Çalışır mı?',
+    a: 'Evet. Ayraç (virgül, noktalı virgül veya sekme) ve ondalık biçimi dosyadan algılanır; böylece 1,08521 de 1.08521 de doğru okunur.',
+  },
+  {
+    q: 'Dosyamda K/Z sütunu yoksa ne olur?',
+    a: 'Wawe Journal onu giriş, çıkış ve büyüklükten hesaplar; büyüklüğü forex (100.000 birim), altın (100) ve endekslerde (10) lot, kripto ve diğer her şeyde birim olarak okur. Brokerın K/Z raporluyorsa onu da ekle: her zaman önce senin rakamın kullanılır.',
+  },
+  {
+    q: 'İşlemlerimi Wawe Journal’dan da dışa aktarabilir miyim?',
+    a: 'Evet. İşlem listeni CSV olarak indirebilir, filtrelenmiş istatistikleri CSV veya PDF olarak dışa aktarabilirsin; verilerin hiçbir zaman içeride kilitli kalmaz.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/csv-excel#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="CSV ve Excel’den İşlem Günlüğüne Aktarma | Wawe Journal"
+  description="Her broker ya da borsadan işlemlerini CSV veya Excel dosyasıyla Wawe Journal’a aktar. Sütunlar otomatik eşleşir, mükerrer işlemler atlanır. Ücretsiz başla."
+  lang="tr"
+  localePage
+  crumb="CSV ve Excel içe aktarma"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('csv-excel')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>CSV ve Excel içe aktarma</span></nav>
+      <h1 class="anim wide" style="--d:.1s">CSV ve Excel ile işlem günlüğüne içe aktarma</h1>
+      <p class="page-lead anim" style="--d:.2s">Brokerın listemizde yok mu? Sana bir tablo verebiliyorsa Wawe Journal ile çalışır. Her satırda bir kapanmış işlem olan herhangi bir CSV veya Excel dosyasını yükle; üstüne eksiksiz bir günlük, analizler ve bir AI koç al.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">Ücretsiz dosya aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>CSV veya Excel dosyası nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Dosyayı dışa aktar ya da hazırla</h3><p>İşlem geçmişini brokerından ya da borsandan dışa aktar veya kendi tablonu kullan. Her satırda bir kapanmış işlem, ilk satırda sütun adları.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>İçeri bırak</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve bir .csv, .xlsx, .xls, .html veya .txt dosyası seç ya da sürükle. Sütunlar otomatik eşleşir.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Önizle, sonra içe aktar</h3><p>Önizlemedeki işlemleri kontrol et, atlanan satırlarla ilgili notları oku ve onayla. Günlükte zaten olan işlemler dışarıda bırakılır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Her zaman çalışan bir düzen</h2>
+      <p class="lead">Dosyayı kendin hazırlıyorsan ilk satırda bu sütun adlarını kullan. Yalnızca ilk altısı zorunlu.</p>
+      <div class="fp-chips"><span>Symbol</span><span>Side</span><span>Quantity</span><span>Entry Price</span><span>Exit Price</span><span>Close Time</span><span>Open Time</span><span>Profit</span><span>Commission</span><span>Swap</span><span>Stop Loss</span><span>Take Profit</span><span>Notes</span></div>
+      <p class="fp-note">Bu düzeni hazır mı istiyorsun? Ücretsiz <a href="/trading-journal-template">işlem günlüğü şablonumuz</a> bu sütunları kullanır ve olduğu gibi içe aktarılır. Side, Buy/Sell ya da Long/Short kabul eder. Yapıştırmayı mı tercih edersin? Toplu Metin sekmesi her satırda bir işlem alır: sembol, yön, lot, giriş, çıkış, tarih, notlar.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Temel analizler, ücretsiz</h3><p>Kazanma oranı, profit factor, expectancy ve drawdown; her işlem gününü gösteren bir K/Z takvimi. <a href="/tr/pricing">Pro</a> strateji karşılaştırma, gelişmiş analizler ve özelleştirilebilir bir dashboard ekler.</p></div>
+        <div class="fp-item"><h3>Dosyanı okuyan bir AI koç</h3><p>İçe aktarıldıktan sonra işlemlerin <a href="/tr/#coach">AI koçu</a> besler. En iyi setup’ının hangisi olduğunu ya da geçen ayın neden kötü geçtiğini sor; verilerinden yanıt verir.</p></div>
+        <div class="fp-item"><h3>Prop firma takibi</h3><p>Herhangi bir brokerdaki challenge’ı takip et: <a href="/tr/prop-firm-tracker">prop firma takipçisi</a>, içe aktardığın işlemleri günlük kayıp, drawdown ve kâr hedefi kurallarına göre kontrol eder.</p></div>
+        <div class="fp-item"><h3>Backtest replay</h3><p>Bir setup’ı <a href="/tr/backtesting">backtest replay</a>’de mum mum çalış ve sonuçları canlı günlüğünün yanında tut.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Başlık satırları sorun değil</h3><p>Sütun adları en iyi ilk satırda çalışır; ama başlıklar bir sembol ve bir giriş fiyatı içerdiği sürece, üstlerindeki başlık ya da hesap özeti satırları atlanır. Excel dosyalarından ilk sayfa, HTML dosyalarından en büyük tablo okunur.</p></div>
+        <div class="fp-item"><h3>Atlanan satırlar</h3><p>Sembolü, büyüklüğü, giriş fiyatı, çıkış fiyatı ya da okunabilir bir tarihi olmayan satır atlanır ve listelenir; böylece hiçbir işlem yanlış güne düşmez.</p></div>
+        <div class="fp-item"><h3>Saatler ve saat dilimleri</h3><p>Dosyalarındaki saatlerin kendi saat diliminde mi, UTC’de mi yoksa sabit bir saat farkıyla mı olduğunu Ayarlar’dan seç.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>CSV ve Excel içe aktarma hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/metatrader" class="btn btn-line">MetaTrader günlüğü →</a>
+        <a href="/tr/integrations/interactive-brokers" class="btn btn-line">Interactive Brokers günlüğü →</a>
+        <a href="/tr/integrations/binance" class="btn btn-line">Binance günlüğü →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">Excel, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Her broker. Tek günlük.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve ilk dosyanı bir dakikada yükle.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

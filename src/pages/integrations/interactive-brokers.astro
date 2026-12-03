@@ -6,6 +6,7 @@
 // Kaynaklar: broker-detector.js (ibkr imzası: TradePrice), parser-v2.js (kapalı işlem modu: sembol/yön/giriş/çıkış zorunlu,
 // K/Z yoksa (çıkış-giriş)×miktar×çarpan; hisse/opsiyon çarpanı 1), broker-dictionary.js (kolon adı adayları).
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -39,6 +40,7 @@ const schema = [
   description="Journal your Interactive Brokers stock, ETF and options trades: import closed trades from CSV or Excel into Wawe Journal and track win rate and drawdown."
   crumb="Interactive Brokers journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('interactive-brokers')}
   schema={schema}
 >
   <section class="page-hero">

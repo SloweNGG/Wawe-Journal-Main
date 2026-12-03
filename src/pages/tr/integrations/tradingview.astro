@@ -1,0 +1,119 @@
+---
+// Entegrasyon sayfası (TR): TradingView Strategy Tester işlem listesi içe aktarma. İngilizce sayfanın
+// (src/pages/integrations/tradingview.astro) çevirisi: iddialar ve kaynak dosyalar orada.
+// Bir dilde içerik değişirse diğeri de güncellenmeli. TradingView arayüz/sütun adları (Strategy Tester, Type, Signal,
+// "Entry Long", ...) İngilizce kalır.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../../data/integrations';
+
+const faq = [
+  {
+    q: 'Wawe Journal hangi TradingView dökümünü okuyor?',
+    a: 'TradingView Strategy Tester’daki işlem listesini: her işlemin bir giriş ve bir çıkış satırı vardır, Type değerleri “Entry Long” ya da “Exit Short” gibidir; ayrıca Signal, Date/Time, Price ve Contracts sütunları bulunur. Wawe Journal her girişi çıkışıyla eşleştirir ve tek bir kapanmış işlem olarak içe aktarır.',
+  },
+  {
+    q: 'İçe aktarma neden veri bulunamadı diyor?',
+    a: 'Çoğu zaman dosyada Symbol sütunu yoktur. Strategy Tester listesi piyasayı içermez; bu yüzden her satıra grafiğin sembolünü yazan “Symbol” adlı bir sütun ekle ve tekrar yükle. Sütun adlarının ilk satırda olduğunu da kontrol et.',
+  },
+  {
+    q: 'Wawe Journal TradingView hesabıma bağlanıyor mu?',
+    a: 'Hayır. TradingView bağlantısı ya da otomatik senkron yok. İşlem listesini TradingView’dan dışa aktarıp dosyayı yüklersin; Wawe Journal asla TradingView’a giriş yapmaz.',
+  },
+  {
+    q: 'Test edilen işlemler gerçek trading istatistiklerime karışır mı?',
+    a: 'İçe aktarılan işlemler, içe aktarma sırasında aktif olan günlüğe gider. Strateji testleri için ayrı bir günlük oluştur (ücretsiz planda iki günlük var); böylece test ve canlı sonuçlar ayrı kalır ve yan yana karşılaştırılabilir.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': 'https://wawejournal.com/tr/integrations/tradingview#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="TradingView İşlem Günlüğü: İşlemleri Aktar | Wawe Journal"
+  description="TradingView Strategy Tester işlem listeni Wawe Journal’a aktar. Girişler ve çıkışlar kapanmış işlemlere eşleşir; bir stratejiyi ücretsiz analiz edersin."
+  lang="tr"
+  localePage
+  crumb="TradingView günlüğü"
+  crumbParent={{ name: 'Entegrasyonlar', href: '/tr/integrations' }}
+  alternates={integrationAlternates('tradingview')}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/tr/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tr/integrations">Entegrasyonlar</a><span aria-hidden="true">/</span><span>TradingView günlüğü</span></nav>
+      <h1 class="anim wide" style="--d:.1s">TradingView işlem günlüğü</h1>
+      <p class="page-lead anim" style="--d:.2s">TradingView’da bir strateji kurdun ve Strategy Tester güzel bir sermaye eğrisi gösteriyor. İşlem listesini Wawe Journal’a aktar ve onu gerçek trading gibi incele: güne göre, yöne göre ve prop firmanın uygulayacağı kurallara karşı.</p>
+      <div class="hero-actions anim" style="--d:.3s">
+        <a href="/register" class="btn btn-accent btn-lg">TradingView işlemlerini ücretsiz aktar</a>
+        <a href="/tr/integrations" class="btn btn-line btn-lg">Tüm entegrasyonlar</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec reveal">
+      <h2>TradingView işlem listesi nasıl içe aktarılır: <span class="dim">üç adımda.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>İşlem listesini dışa aktar</h3><p>Strategy Tester’da işlem listesini dışa aktar. En iyisi CSV dosyası; Excel’e kaydedersen işlem listesinin ilk sayfa olduğundan emin ol, çünkü Wawe Journal yalnızca ilk sayfayı okur.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Bir Symbol sütunu ekle</h3><p>Döküm piyasanın adını vermez. Her satıra grafiğin sembolünü (örneğin BTCUSDT) yazan “Symbol” adlı bir sütun ekle.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>İçe aktar ve önizlemeyi kontrol et</h3><p>İşlem Ekle’yi aç, CSV İçe Aktar sekmesine geç ve dosyayı bırak. TradingView formatı algılanır, girişler çıkışlarla eşleştirilir ve hiçbir şey kaydedilmeden önce önizlemeyi onaylarsın.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Girişler ve çıkışlar <span class="dim">nasıl işleme dönüşür.</span></h2>
+      <p class="lead">Strategy Tester bir pozisyon açıldığında bir satır, kapandığında başka bir satır yazar. Wawe Journal yönü Type sütunundan okur; yani “Entry Long” long açan bir alış, “Exit Long” onu kapatan satıştır. Bunları ilk giren ilk çıkar mantığıyla eşleştirir.</p>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Kısmi çıkışlar</h3><p>Strateji pozisyondan kademeli çıkıyorsa her kısmi kapanış, girişin eşleşen kısmıyla birlikte ayrı bir işlem olur; böylece pozisyon büyüklüğü görünür kalır.</p></div>
+        <div class="fp-item"><h3>Fiyatlardan K/Z</h3><p>Kâr; giriş fiyatı, çıkış fiyatı ve miktardan hesaplanır. Forex, altın ve endeks sembollerinde miktar lot, kriptoda birim olarak okunur.</p></div>
+        <div class="fp-item"><h3>Açık işlemler dışarıda</h3><p>Dosyanın sonunda hâlâ açık olan bir pozisyonun eşleşeceği bir çıkışı yoktur, bu yüzden kapanmış işlem olarak sayılmaz.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktardıktan sonra seni neler bekliyor</h2>
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>Dürüst strateji istatistikleri</h3><p>Kazanma oranı, profit factor, expectancy ve drawdown; ayrıca test edilen dönemin K/Z takvimi. <a href="/tr/pricing">Pro</a> strateji karşılaştırma ve gelişmiş analizler ekler.</p></div>
+        <div class="fp-item"><h3>Prop kurallarıyla stres testi yap</h3><p>Test günlüğüne bir <a href="/tr/prop-firm-tracker">prop firma takipçisi</a> bağla ve stratejinin günlük kayıp ya da drawdown limitini aşıp aşmayacağını gör.</p></div>
+        <div class="fp-item"><h3>Elle replay et</h3><p>Otomatik testler senin nasıl uygulayacağını göstermez. Aynı setup’ı <a href="/tr/backtesting">backtest replay</a>’de mum mum işle ve karşılaştır.</p></div>
+        <div class="fp-item"><h3>AI koça sor</h3><p><a href="/tr/#coach">AI koç</a> günlüğünden yanıt verir; test edilen stratejinin canlı işlemlerinle nasıl kıyaslandığını sorabilirsin.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>İçe aktarmadan önce <span class="dim">bilmen gerekenler.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>Yalnızca dosya içe aktarma</h3><p>TradingView otomatik senkronu yok. Günlüğü güncellemek istediğinde yeni bir işlem listesi dışa aktar; daha önce aktarılan işlemler atlanır.</p></div>
+        <div class="fp-item"><h3>Satır sırası önemli değil</h3><p>Girişler ve çıkışlar eşleştirilmeden önce zamana göre sıralanır; böylece en yeniden eskiye sıralı bir Strategy Tester listesinin girişleri ve çıkışları da doğru eşleşir.</p></div>
+        <div class="fp-item"><h3>Rakamları kontrol et</h3><p>Dökümdeki Profit sütunu kullanılmaz; K/Z yeniden hesaplanır. Onaylamadan önce önizlemeyi Strategy Tester ile karşılaştır.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>TradingView günlüğü hakkında sorular</h2>
+      <div class="fp-faq">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tr/integrations/binance" class="btn btn-line">Binance günlüğü →</a>
+        <a href="/tr/integrations/csv-excel" class="btn btn-line">CSV ve Excel içe aktarma →</a>
+        <a href="/tr/integrations/metatrader" class="btn btn-line">MetaTrader günlüğü →</a>
+        <a href="/tr/integrations" class="btn btn-line">Tüm entegrasyonlar →</a>
+      </div>
+      <p class="fp-note">TradingView, sahibinin ticari markasıdır. Wawe Journal bu şirketle bağlantılı değildir ve onun tarafından desteklenmez.</p>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Backtest gerçekte dayanıyor mu, gör.</h2>
+      <p>Ücretsiz bir Wawe Journal hesabı aç ve ilk TradingView işlem listeni içe aktar.</p>
+      <a href="/register" class="btn btn-accent btn-lg">Ücretsiz başla</a>
+    </section>
+  </div>
+</PageLayout>

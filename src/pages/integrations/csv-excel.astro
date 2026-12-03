@@ -11,6 +11,7 @@
 //  - Tanınmayan yön → LONG + uyarı: parser-v2.js; tarih yok/okunamıyor → bugün + uyarı: public/src/features/csv-parsers.js
 //  - Toplu Yapıştır formatı: quick-modal-i18n.js quickmodal.bulk_format
 import PageLayout from '../../layouts/PageLayout.astro';
+import { integrationAlternates } from '../../data/integrations';
 
 const faq = [
   {
@@ -48,6 +49,7 @@ const schema = [
   description="Import trades into Wawe Journal from any broker or exchange with a CSV or Excel file. Columns are matched automatically and duplicates skipped. Free to start."
   crumb="CSV & Excel import"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
+  alternates={integrationAlternates('csv-excel')}
   schema={schema}
 >
   <section class="page-hero">
