@@ -2,8 +2,9 @@
 slug: forex-seanslari
 title: "Forex Seansları: İşlem Yapmak İçin En İyi Saatler (ve Seninkileri Bulmak)"
 seoTitle: "Forex Seansları: UTC’ye Göre En İyi İşlem Saatleri"
-description: "Kış ve yaz için UTC’ye göre Sydney, Tokyo, London ve New York forex seans saatleri, en yüksek hacimli çakışmalar ve sana uyan saatleri bulmanın yolu."
+description: "Türkiye saatiyle ve UTC’ye göre forex seans saatleri, en hacimli çakışmalar, USD/JPY, altın ve Dow için en iyi saatler ve sana uyan saatleri bulmanın yolu."
 date: "2026-11-20"
+updated: "2026-12-03"
 summary: "Kış ve yaz için UTC’ye göre seans saatleri, en yüksek hacimli çakışmalar ve kendi trading’inin işe yaradığı saatleri bulmanın yolu."
 cta: { href: "/#analytics", label: "Gün ve seans dökümünü gör" }
 ---
@@ -29,6 +30,20 @@ Buradaki «kış» ve «yaz», Avrupa ve Kuzey Amerika’daki saat uygulamasın�
 
 Hafta, Avrupa’da pazar akşamı Sydney’in açılışıyla başlar ve cuma günü New York saatiyle 17:00’de New York kapanışıyla biter.
 
+## Türkiye, Almanya ve New York saatiyle seans saatleri
+
+Aynı saatler, en çok sorulan saat dilimlerinde. Türkiye yıl boyu UTC+3’te kalır; Avrupa ve ABD saatlerini değiştirdiğinde Türkiye saatiyle seans saatleri kayar. Almanya kışın CET, yazın CEST kullanır.
+
+| Seans | Türkiye (TSİ) | Almanya (CET/CEST) | New York saati |
+|---|---|---|---|
+| Sydney | 23:00–08:00 kış · 00:00–09:00 yaz | 21:00–06:00 kış · 23:00–08:00 yaz | 15:00–00:00 kış · 17:00–02:00 yaz |
+| Tokyo | 03:00–12:00 | 01:00–10:00 kış · 02:00–11:00 yaz | 19:00–04:00 kış · 20:00–05:00 yaz |
+| London | 11:00–20:00 kış · 10:00–19:00 yaz | 09:00–18:00 | 03:00–12:00 |
+| New York | 16:00–01:00 kış · 15:00–00:00 yaz | 14:00–23:00 | 08:00–17:00 |
+| London–New York çakışması | 16:00–20:00 kış · 15:00–19:00 yaz | 14:00–18:00 | 08:00–12:00 |
+
+Yani New York seansı Türkiye saatiyle **kışın 16:00’da, yazın 15:00’te** açılır; London ile çakışma kışın 20:00’ye, yazın 19:00’a kadar sürer. Yukarıda anlatılan yaz saati farkı haftalarında New York bir saat erken açılır.
+
 ## Hacim nerede
 
 En yoğun seans London seansıdır. BIS’in Nisan 2025 tarihli Üç Yıllık Anketi’ne (Triennial Survey) göre küresel FX işlem hacmi günde ortalama **9,6 trilyon dolar** oldu ve bunun **yaklaşık %38’i Birleşik Krallık’taki** dealer’lar tarafından gerçekleştirildi. Dört merkez (Birleşik Krallık, ABD, Singapur ve Hong Kong) birlikte yaklaşık %75’lik paya sahipti.
@@ -53,6 +68,16 @@ London kapandıktan sonra hareketlilik, New York saatiyle 17:00’deki günlük 
 | Altın (XAU/USD) | London ve New York, ABD verileri civarında |
 
 Bu bir kural değil, bir başlangıç noktası. Volatilite haberlere, mevsime ve piyasa rejimine göre değişir.
+
+## USD/JPY, altın ve endeksler için en iyi saatler
+
+**USD/JPY**’nin iki hareketli zaman dilimi var. İlki Tokyo sabahı: Japonya verileri Tokyo saatiyle 08:50’de (UTC 23:50) açıklanır, Tokyo fix’i 09:55’te (UTC 00:55) belirlenir. İkincisi, genelde daha büyüğü, New York sabahıdır: New York saatiyle 08:30’daki ABD verileri ABD faizlerini oynatır ve parite ABD–Japonya faiz farkını izler. New York öğleden sonrasından Tokyo açılışına kadar olan saatler en sakin olanlardır.
+
+**Altın (XAU/USD)** London ile canlanır ve en hareketli olduğu zaman çakışma saatleridir. LBMA altın fiyatı London saatiyle 10:30 ve 15:00’te belirlenir; New York saatiyle 08:30’daki ABD verileri çoğu zaman günün en büyük hareketlerini getirir. Haber yoksa Asya seansı genelde daha sakindir.
+
+**Dow Jones (US30) ve diğer ABD endekslerinin** ana seansı New York Borsası’nın açık olduğu saatlerdir: New York saatiyle 09:30–16:00, yani Türkiye saatiyle kışın 17:30–00:00, yazın 16:30–23:00. Genelde ilk ve son saat en hareketli olanlardır. Endeks vadelileri ve CFD’ler bu saatlerin dışında da işlem görür, New York saatiyle 17:00 civarında günlük bir arayla, ama hacim daha düşüktür; broker’ının işlem saatlerini kontrol et.
+
+**DAX**, Xetra seansını izler: Frankfurt saatiyle 09:00–17:30 (Türkiye saatiyle kışın 11:00–19:30, yazın 10:00–18:30). En hareketli anlar açılış ve ABD açılışıdır.
 
 ## Daha fazla hareket otomatik olarak daha iyi değildir
 
@@ -84,6 +109,7 @@ Sürekli zarar ettiren bir saat bulduğunda en basit çözüm aynı zamanda en e
 ## Önemli çıkarımlar
 
 - Dört seans Sydney, Tokyo, London ve New York’tur. UTC saatleri yaz saati uygulamasıyla bir saat kayar; iki sütunu da kontrol et.
-- En çok hacmi London taşır (küresel FX’in yaklaşık %38’i) ve London–New York çakışması, majör pariteler için genelde en likit zaman dilimidir.
+- En çok hacmi London taşır (küresel FX’in yaklaşık %38’i) ve London–New York çakışması, majör pariteler için genelde en likit zaman dilimidir: Türkiye saatiyle kışın 16:00–20:00, yazın 15:00–19:00.
+- USD/JPY en çok Tokyo ve New York sabahlarında, altın London–New York çakışmasında, ABD endeksleri New York saatiyle 09:30–16:00 arasındaki ana seansta hareketlidir.
 - Seansı stratejiye göre seç: Breakout’lar hacmi sever, range stratejileri çoğu zaman sakin saatleri.
 - Saate ve haftanın gününe göre kendi sonuçların her tablodan daha önemlidir. Sürekli zarar ettiren saatleri bırak.

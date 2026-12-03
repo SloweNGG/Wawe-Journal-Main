@@ -96,7 +96,7 @@ Kontrol ettiğimiz tarihte 2-Step challenge’da maksimum süre sınırı yok, y
 
 ### 7. 1-Step’te tutarlılık kuralına dikkat et
 
-Hiçbir gün kârın yarısından fazlasını oluşturamadığı için, aşırı büyük tek bir kazançlı gün challenge’ı geçmeni geciktirebilir. Burada da istikrarlı pozisyon büyüklüğü işe yarar.
+Hiçbir gün kârın yarısından fazlasını oluşturamadığı için, aşırı büyük tek bir kazançlı gün challenge’ı geçmeni geciktirebilir. Burada da istikrarlı pozisyon büyüklüğü işe yarar. [Tutarlılık kuralı hesaplayıcı](/tr/tools/consistency-rule-calculator) en iyi gününün payını ve dengelemek için ne kadar daha kâr gerektiğini gösterir.
 
 ## Ücret ödemeden önce geçme olasılığını tahmin et
 

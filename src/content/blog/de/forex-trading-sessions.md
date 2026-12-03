@@ -2,8 +2,9 @@
 slug: forex-handelszeiten
 title: "Forex-Handelszeiten: Die besten Zeiten zum Traden (und wie du deine findest)"
 seoTitle: "Forex-Handelszeiten: Die besten Trading-Zeiten in UTC"
-description: "Forex-Handelszeiten von Sydney, Tokio, London und New York in UTC für Winter und Sommer, die Überschneidungen mit dem meisten Volumen und deine besten Stunden."
+description: "Forex-Handelszeiten in deutscher Zeit und UTC, die Überschneidungen mit dem meisten Volumen, die besten Zeiten für USD/JPY, Gold, Dow und DAX und deine eigenen."
 date: "2026-11-20"
+updated: "2026-12-03"
 summary: "Session-Zeiten in UTC für Winter und Sommer, die Überschneidungen mit dem meisten Volumen und wie du die Stunden findest, in denen dein eigenes Trading funktioniert."
 cta: { href: "/#analytics", label: "Auswertung nach Tag und Session ansehen" }
 ---
@@ -29,6 +30,20 @@ Forex hat keine zentrale Börse, daher sind die „Sessions“ die Geschäftszei
 
 Die Woche beginnt mit der Eröffnung in Sydney, also am Sonntagabend europäischer Zeit, und endet mit dem Handelsschluss in New York am Freitag um 17:00 Uhr New Yorker Zeit.
 
+## Forex-Handelszeiten in deutscher Zeit
+
+Dieselben Zeiten in deutscher Zeit (MEZ im Winter, MESZ im Sommer) und zum Vergleich in New Yorker Zeit:
+
+| Session | Deutsche Zeit (MEZ/MESZ) | New Yorker Zeit |
+|---|---|---|
+| Sydney | 21:00–06:00 Winter · 23:00–08:00 Sommer | 15:00–00:00 Winter · 17:00–02:00 Sommer |
+| Tokio | 01:00–10:00 Winter · 02:00–11:00 Sommer | 19:00–04:00 Winter · 20:00–05:00 Sommer |
+| London | 09:00–18:00 | 03:00–12:00 |
+| New York | 14:00–23:00 | 08:00–17:00 |
+| Überschneidung London–New York | 14:00–18:00 | 08:00–12:00 |
+
+Die New-York-Session beginnt also im Winter wie im Sommer um **14:00 Uhr deutscher Zeit**, und die Überschneidung mit London dauert bis 18:00 Uhr. Ausnahme sind die oben beschriebenen Wochen der versetzten Zeitumstellung: Dann öffnet New York schon um 13:00 Uhr deutscher Zeit.
+
 ## Wo das Volumen liegt
 
 Die London-Session ist die umsatzstärkste. Laut BIS Triennial Survey für April 2025 lag der weltweite Devisenhandel im Schnitt bei **9,6 Billionen $ pro Tag**, und auf Händler in **Großbritannien entfielen rund 38 %** davon. Vier Handelsplätze (Großbritannien, die USA, Singapur und Hongkong) kamen zusammen auf etwa 75 %.
@@ -53,6 +68,16 @@ Nach dem Londoner Handelsschluss lässt die Aktivität über den New Yorker Nach
 | Gold (XAU/USD) | London und New York, rund um US-Daten |
 
 Das ist ein Ausgangspunkt, keine Regel. Die Volatilität ändert sich mit den News, mit der Jahreszeit und mit dem Marktregime.
+
+## Die besten Zeiten für USD/JPY, Gold, Dow Jones und DAX
+
+**USD/JPY** hat zwei lebhafte Zeitfenster. Das erste ist der Tokioter Vormittag: Japanische Daten kommen um 08:50 Uhr Tokioter Zeit (00:50 Uhr MEZ), das Tokyo Fixing steht um 09:55 Uhr (01:55 Uhr MEZ). Das zweite, meist größere, ist der New Yorker Vormittag: US-Daten um 08:30 Uhr New Yorker Zeit (14:30 Uhr deutscher Zeit) bewegen die US-Renditen, und das Paar folgt dem Zinsabstand zwischen den USA und Japan. Am ruhigsten sind die Stunden zwischen dem New Yorker Nachmittag und der Eröffnung in Tokio.
+
+**Gold (XAU/USD)** wird mit London lebhaft und ist während der Überschneidung am aktivsten. Der LBMA-Goldpreis wird um 10:30 und 15:00 Uhr Londoner Zeit festgestellt (11:30 und 16:00 Uhr deutscher Zeit), und US-Daten um 14:30 Uhr deutscher Zeit bringen oft die größten Bewegungen des Tages. Ohne News ist die asiatische Session meist ruhiger.
+
+**Dow Jones (US30) und andere US-Indizes** haben ihre Hauptsession, wenn die New Yorker Börse geöffnet ist: 09:30–16:00 Uhr New Yorker Zeit, also **15:30–22:00 Uhr deutscher Zeit**. Meist sind die erste und die letzte Stunde am lebhaftesten. Index-Futures und CFDs handeln auch außerhalb dieser Zeiten, mit einer täglichen Pause um 17:00 Uhr New Yorker Zeit, aber mit weniger Volumen; prüf die Handelszeiten deines Brokers.
+
+**Der DAX** folgt der Xetra-Session von 09:00 bis 17:30 Uhr. Am aktivsten sind die Eröffnung und die US-Eröffnung um 15:30 Uhr.
 
 ## Mehr Bewegung ist nicht automatisch besser
 
@@ -84,6 +109,7 @@ In [Wawe Journal](/) schlüsseln die Analysen deine Ergebnisse nach Uhrzeit und 
 ## Das Wichtigste in Kürze
 
 - Die vier Sessions sind Sydney, Tokio, London und New York. Ihre UTC-Zeiten verschieben sich mit der Zeitumstellung um eine Stunde; prüf beide Spalten.
-- London trägt das meiste Volumen (rund 38 % des weltweiten Devisenhandels), und die Überschneidung London–New York ist für die Majors meist das liquideste Zeitfenster.
+- London trägt das meiste Volumen (rund 38 % des weltweiten Devisenhandels), und die Überschneidung London–New York ist für die Majors meist das liquideste Zeitfenster: 14:00–18:00 Uhr deutscher Zeit.
+- USD/JPY ist am Tokioter und am New Yorker Vormittag am aktivsten, Gold während der Überschneidung London–New York, US-Indizes in der Hauptsession von 15:30 bis 22:00 Uhr deutscher Zeit.
 - Stimm die Session auf die Strategie ab: Breakouts mögen Volumen, Ranges oft ruhige Stunden.
 - Deine eigenen Ergebnisse nach Uhrzeit und Wochentag zählen mehr als jede Tabelle. Streich die Stunden, die konstant verlieren.

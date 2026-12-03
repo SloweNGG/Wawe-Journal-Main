@@ -1,0 +1,391 @@
+---
+// Ücretsiz araç: prop firma tutarlılık (consistency) kuralı hesaplayıcı. İçerik İngilizce ve sunucuda hazır; hesap tarayıcıda.
+// Hesap, uygulamadaki prop takipçisiyle AYNI (public/src/utils/prop-calculator.js → "8. Consistency Rule Check"):
+//   oran = en iyi gün kârı ÷ taban; taban = net toplam kâr | kârlı günlerin toplamı | kâr hedefi
+//   net / kârlı günler: kural aşılırsa gereken ek kâr = en iyi gün ÷ (oran/100) − taban
+//   kâr hedefi (Topstep): en iyi gün > oran × hedef ise hedef fiilen en iyi gün ÷ (oran/100) olur
+//   tek günde en fazla (net / kârlı günler, kural sağlanıyorken): x ≤ oran × taban ÷ (1 − oran)
+// Firma tablosu: public/src/core/prop-templates.js (verified: true olanlar, 2026-12-03'te resmi sayfalardan kontrol edildi).
+// Kural değişirse önce şablonu, sonra bu tabloyu güncelle.
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const URL_SELF = 'https://wawejournal.com/tools/consistency-rule-calculator';
+
+const faq = [
+  {
+    q: 'What is the consistency rule in a prop firm?',
+    a: 'A consistency rule caps how much of your profit can come from one trading day. With a 50% rule, your best day may be at most half of your total profit. Firms use it so that one lucky day cannot pass a challenge or fund a payout on its own.',
+  },
+  {
+    q: 'How do I calculate the consistency rule?',
+    a: 'Divide your best day’s profit by your total profit. A best day of $900 with $2,000 total profit is 45%, so it meets a 50% rule but not a 40% rule. Some firms divide by the profit of your winning days only, and Topstep divides by the profit target instead.',
+  },
+  {
+    q: 'How much more profit do I need if my best day is too big?',
+    a: 'Divide your best day by the rule and subtract what you already have. With a $1,200 best day and a 30% rule you need $4,000 in total, so $1,500 of total profit means $2,500 more, made on days smaller than $1,200. A bigger day would become the new best day and raise the bar again.',
+  },
+  {
+    q: 'Does breaking the consistency rule fail my challenge?',
+    a: 'At most firms, no. Going over the limit is not a breach: you keep trading until the rule is met again, which in practice raises your target. Check your firm’s terms, because a few firms apply it only at payout and a few treat it differently.',
+  },
+  {
+    q: 'What is a 15% consistency rule?',
+    a: 'Your best day may be at most 15% of your total profit, so you need at least about seven equal winning days to pass. It is one of the strictest settings. Enter 15 in the calculator to see how much you can make on one day without going over.',
+  },
+];
+
+// Kaynak: public/src/core/prop-templates.js (last_verified 2026-12-03)
+const firms = [
+  { k: 0, firm: 'FTMO 1-Step', when: 'Challenge and FTMO Trader account', rule: 'Best day at most 50% of total profit', note: 'Going over is not a breach; trade on until it is met.' },
+  { k: 1, firm: 'FXIFY 2-Phase Classic', when: 'Funded account', rule: 'Best day at most 25% of total profit', note: 'A condition for payouts.' },
+  { k: 2, firm: 'Topstep Trading Combine', when: 'Evaluation', rule: 'Best day under 55% of the profit target', note: 'Going over raises the target to best day ÷ 0.55.' },
+  { k: 3, firm: 'MyFundedFutures Pro', when: 'Evaluation', rule: 'Best day under 50% of total profit', note: 'At least 2 trading days.' },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    '@id': URL_SELF + '#app',
+    name: 'Prop Firm Consistency Rule Calculator',
+    url: URL_SELF,
+    description: 'Free prop firm consistency rule calculator: best day share of total profit, extra profit needed to meet the rule and the biggest day you can take.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': 'https://wawejournal.com/#organization' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': URL_SELF + '#faq',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title="Consistency Rule Calculator for Prop Firms | Wawe Journal"
+  description="Free prop firm consistency rule calculator: check if your best day breaks a 15% to 50% rule, how much more profit you need and the biggest day you can take."
+  crumb="Consistency rule calculator"
+  crumbParent={{ name: 'Tools', href: '/tools' }}
+  schema={schema}
+>
+  <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/tools" data-i18n="pg.tools.crumb">Tools</a><span aria-hidden="true">/</span><span data-i18n="pg.cons.crumb">Consistency rule calculator</span></nav>
+      <h1 class="anim wide" style="--d:.1s" data-i18n="pg.cons.h1">Prop firm consistency rule calculator</h1>
+      <p class="page-lead anim" style="--d:.2s" data-i18n="pg.cons.lead">Enter your daily results and your firm’s limit. See your best day’s share of the profit, whether you meet the rule, how much more profit evens it out and the biggest day you can take without going over.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="tl-calc anim" style="--d:.3s">
+      <form class="tl-panel" id="cr-form" novalidate onsubmit="return false">
+        <h2 data-i18n="pg.cons.form.h">Your account</h2>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.cons.form.rule_legend">The rule</legend>
+          <div class="tl-grid">
+            <label class="tl-f"><span data-i18n="pg.cons.form.pct">Best day limit (%)</span>
+              <input id="cr-pct" type="number" inputmode="decimal" step="any" min="1" max="100" value="30" />
+            </label>
+            <label class="tl-f"><span data-i18n="pg.cons.form.basis">Measured against</span>
+              <select id="cr-basis">
+                <option value="net_profit" selected data-i18n="pg.cons.form.b_net">Total profit</option>
+                <option value="positive_days" data-i18n="pg.cons.form.b_pos">Profit of winning days</option>
+                <option value="profit_target" data-i18n="pg.cons.form.b_target">Profit target</option>
+              </select>
+            </label>
+            <label class="tl-f tl-span2" id="cr-target-wrap" hidden><span data-i18n="pg.cons.form.target">Profit target ($)</span>
+              <input id="cr-target" type="number" inputmode="decimal" step="any" min="0" value="3000" />
+            </label>
+          </div>
+          <p class="tl-hint" data-i18n="pg.cons.form.pct_hint">Common limits are 15%, 20%, 25%, 30%, 40% and 50%. Most firms measure against total profit.</p>
+        </fieldset>
+        <fieldset class="tl-fs">
+          <legend data-i18n="pg.cons.form.days_legend">Daily results</legend>
+          <div class="tl-grid">
+            <label class="tl-f tl-span2"><span data-i18n="pg.cons.form.days">Profit or loss of each trading day, one per line</span>
+              <textarea id="cr-days" rows="7" spellcheck="false">450
+-120
+1200
+300
+-80
+260</textarea>
+              <small data-i18n="pg.cons.form.days_hint">Use a minus sign for losing days. Your firm’s dashboard or Wawe Journal’s calendar shows one total per day.</small>
+            </label>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Results">
+        <div class="tl-kpi">
+          <div class="tl-kpi-label" data-i18n="pg.cons.out.kpi">Best day share</div>
+          <div class="tl-kpi-val" id="cr-share">—</div>
+          <div class="tl-kpi-sub" id="cr-share-sub" data-i18n="pg.cons.out.sub">Fill in your daily results to see your best day’s share.</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.cons.out.meet_h">Meeting the rule</h3><span class="tl-badge" id="cr-badge">—</span></div>
+          <div class="tl-big" id="cr-need">—</div>
+          <div class="tl-rows">
+            <span data-i18n="pg.cons.out.best">Best day</span><b id="cr-best">—</b>
+            <span id="cr-base-label" data-i18n="pg.cons.out.base">Total profit</span><b id="cr-base">—</b>
+            <span data-i18n="pg.cons.out.min_total">Total profit needed with this best day</span><b id="cr-min-total">—</b>
+            <span data-i18n="pg.cons.out.days">Trading days · winning days</span><b id="cr-days-count">—</b>
+          </div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-card-top"><h3 data-i18n="pg.cons.out.cap_h">Biggest day you can take</h3></div>
+          <div class="tl-big" id="cr-cap">—</div>
+          <p class="tl-hint" id="cr-cap-note">—</p>
+        </div>
+        <div class="tl-msg" id="cr-msg" hidden></div>
+        <p class="tl-disc" data-i18n="pg.cons.out.disc">A planning number, not investment advice. Firms differ in what counts as a day and whether open trades count; check your firm’s rules.</p>
+      </section>
+    </div>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.cons.how_h">One formula. <span class="dim">Three ways firms apply it.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3 data-i18n="pg.cons.steps.0.t">Against total profit</h3><p data-i18n="pg.cons.steps.0.d">Best day ÷ net profit of all days. Losing days lower the total, so they make the rule harder. Most firms, including FTMO’s 1-Step, work this way.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3 data-i18n="pg.cons.steps.1.t">Against winning days</h3><p data-i18n="pg.cons.steps.1.d">Best day ÷ the sum of your winning days only. Losing days do not count, so the same history gives a lower share than against total profit.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3 data-i18n="pg.cons.steps.2.t">Against the profit target</h3><p data-i18n="pg.cons.steps.2.d">Best day ÷ the profit target. On a $3,000 target with a 55% limit your best day may be up to $1,650. A bigger day raises the target to best day ÷ 0.55.</p></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.cons.ex.h">A worked example <span class="dim">with a 30% rule.</span></h2>
+      <p class="lead" data-i18n="pg.cons.ex.p0">Six days: +$450, −$120, +$1,200, +$300, −$80, +$260. Net profit is $2,010 and the best day is $1,200, which is 59.7% of it, well over 30%.</p>
+      <p class="lead" data-i18n="pg.cons.ex.p1">To bring $1,200 down to 30%, total profit has to reach $1,200 ÷ 0.30 = $4,000. That is $1,990 more, and it has to come from days smaller than $1,200. A $1,500 day would become the new best day and lift the bar to $5,000.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n-html="pg.cons.firms.h">Consistency rules <span class="dim">at some well-known firms.</span></h2>
+      <div class="fp-table-wrap">
+        <table class="fp-table">
+          <thead><tr><th data-i18n="pg.cons.firms.th_firm">Firm and program</th><th data-i18n="pg.cons.firms.th_when">Applies to</th><th data-i18n="pg.cons.firms.th_rule">Rule</th><th data-i18n="pg.cons.firms.th_note">Note</th></tr></thead>
+          <tbody>
+            {firms.map((f) => (
+              <tr><td>{f.firm}</td><td data-i18n={`pg.cons.firms.r${f.k}.when`}>{f.when}</td><td data-i18n={`pg.cons.firms.r${f.k}.rule`}>{f.rule}</td><td data-i18n={`pg.cons.firms.r${f.k}.note`}>{f.note}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fp-note" data-i18n="pg.cons.firms.note">Checked on the firms’ own pages on 3 December 2026. Rules change; confirm the numbers with your firm.</p>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2 data-i18n="pg.cons.faq_h">Consistency rule questions</h2>
+      <div class="fp-faq">
+        {faq.map((f, i) => (
+          <details><summary data-i18n={`pg.cons.faq.${i}.q`}>{f.q}</summary><div class="a" data-i18n={`pg.cons.faq.${i}.a`}>{f.a}</div></details>
+        ))}
+      </div>
+      <div class="fp-related">
+        <a href="/tools/prop-firm-drawdown-calculator" class="btn btn-line" data-i18n="pg.cons.rel.dd">Prop firm drawdown calculator →</a>
+        <a href="/tools/prop-firm-pass-probability" class="btn btn-line" data-i18n="pg.cons.rel.pp">Pass probability calculator →</a>
+        <a href="/prop-firm-tracker" class="btn btn-line" data-i18n="pg.cons.rel.tracker">Prop firm rule tracker →</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2 data-i18n="pg.cons.cta_h">Let the journal watch the rule.</h2>
+      <p data-i18n="pg.cons.cta_p">Wawe Journal’s prop firm tracker checks the consistency rule against every trade you log or sync and warns you when one day carries too much of your profit. Free to start.</p>
+      <a href="/register" class="btn btn-accent btn-lg" data-i18n="pg.cons.cta_btn">Start for free</a>
+    </section>
+  </div>
+
+  <script is:inline>
+  // Tutarlılık kuralı hesabı (prop-calculator.js ile aynı formül).
+  (function () {
+    'use strict';
+    var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+    var EN = {
+      ariaResults: 'Results',
+      fill: 'Fill in your daily results to see your best day’s share.',
+      errPct: 'Enter a best day limit between 1 and 100%.',
+      errTarget: 'Enter the profit target.',
+      errDays: 'Enter at least one day’s result, one number per line.',
+      errBad: 'Line {n} is not a number: “{v}”.',
+      noWin: 'There is no winning day yet, so the rule has nothing to measure.',
+      noProfit: 'Your total profit is not above zero yet. The rule is checked once you are in profit.',
+      sub: 'Best day {b} of {t}.',
+      ok: 'Within the rule', over: 'Over the limit',
+      needOk: 'No extra profit needed',
+      needOver: '{v} more profit',
+      needOverNote: 'The extra profit has to come on days smaller than {b}.',
+      baseNet: 'Total profit', basePos: 'Profit of winning days', baseTarget: 'Profit target',
+      minTotalTarget: 'Target with this best day',
+      capNet: 'A day up to {v} keeps you within the rule. A bigger day becomes your new best day and puts you over.',
+      capOver: 'Any day up to {b} brings you closer. A bigger day becomes the new best day and raises the bar.',
+      capTarget: 'A day up to {v} stays under {p} of the target. A bigger day raises the target to the best day ÷ {f}.',
+      capOne: 'At 100% the rule never limits a day.',
+      daysCount: '{d} · {w}'
+    };
+    var S = ({
+      en: EN,
+      tr: {
+        ariaResults: 'Sonuçlar',
+        fill: 'En iyi gününün payını görmek için günlük sonuçlarını gir.',
+        errPct: '1 ile 100 arasında bir en iyi gün sınırı gir.',
+        errTarget: 'Kâr hedefini gir.',
+        errDays: 'En az bir günün sonucunu gir, her satıra bir sayı.',
+        errBad: '{n}. satır sayı değil: “{v}”.',
+        noWin: 'Henüz kârlı gün yok, kuralın ölçeceği bir şey yok.',
+        noProfit: 'Toplam kârın henüz sıfırın üstünde değil. Kural kâra geçince kontrol edilir.',
+        sub: 'En iyi gün {b}, toplam {t}.',
+        ok: 'Kurala uygun', over: 'Sınırın üstünde',
+        needOk: 'Ek kâr gerekmiyor',
+        needOver: '{v} daha kâr',
+        needOverNote: 'Ek kâr, {b} tutarından küçük günlerden gelmeli.',
+        baseNet: 'Toplam kâr', basePos: 'Kârlı günlerin toplamı', baseTarget: 'Kâr hedefi',
+        minTotalTarget: 'Bu en iyi günle hedef',
+        capNet: '{v} tutarına kadar bir gün seni kural içinde tutar. Daha büyük bir gün yeni en iyi günün olur ve sınırı aşarsın.',
+        capOver: '{b} tutarına kadar her gün seni hedefe yaklaştırır. Daha büyük bir gün yeni en iyi gün olur ve çıtayı yükseltir.',
+        capTarget: '{v} tutarına kadar bir gün hedefin {p} altında kalır. Daha büyük bir gün hedefi en iyi gün ÷ {f} yapar.',
+        capOne: '%100’de kural hiçbir günü sınırlamaz.',
+        daysCount: '{d} · {w}'
+      },
+      de: {
+        ariaResults: 'Ergebnisse',
+        fill: 'Gib deine Tagesergebnisse ein, um den Anteil deines besten Tages zu sehen.',
+        errPct: 'Gib ein Limit für den besten Tag zwischen 1 und 100 % ein.',
+        errTarget: 'Gib das Gewinnziel ein.',
+        errDays: 'Gib mindestens ein Tagesergebnis ein, eine Zahl pro Zeile.',
+        errBad: 'Zeile {n} ist keine Zahl: „{v}“.',
+        noWin: 'Es gibt noch keinen Gewinntag, die Regel hat also nichts zu messen.',
+        noProfit: 'Dein Gesamtgewinn liegt noch nicht über null. Die Regel greift, sobald du im Plus bist.',
+        sub: 'Bester Tag {b} von {t}.',
+        ok: 'Regel erfüllt', over: 'Über dem Limit',
+        needOk: 'Kein zusätzlicher Gewinn nötig',
+        needOver: '{v} mehr Gewinn',
+        needOverNote: 'Der zusätzliche Gewinn muss an Tagen kleiner als {b} entstehen.',
+        baseNet: 'Gesamtgewinn', basePos: 'Gewinn der Plustage', baseTarget: 'Gewinnziel',
+        minTotalTarget: 'Ziel mit diesem besten Tag',
+        capNet: 'Ein Tag bis {v} hält dich innerhalb der Regel. Ein größerer Tag wird dein neuer bester Tag und bringt dich über das Limit.',
+        capOver: 'Jeder Tag bis {b} bringt dich näher heran. Ein größerer Tag wird der neue beste Tag und hebt die Latte.',
+        capTarget: 'Ein Tag bis {v} bleibt unter {p} des Ziels. Ein größerer Tag hebt das Ziel auf bester Tag ÷ {f}.',
+        capOne: 'Bei 100 % begrenzt die Regel keinen Tag.',
+        daysCount: '{d} · {w}'
+      }
+    })[LANG] || EN;
+    var LOC = ({ tr: 'tr-TR', de: 'de-DE' })[LANG] || 'en-US';
+    function tpl(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k]; }); }
+    function fmt(v, d) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function pct(v, d) { var s = fmt(v, d === undefined ? 1 : d); return LANG === 'tr' ? '%' + s : LANG === 'de' ? s + ' %' : s + '%'; }
+    function money(n) {
+      if (!isFinite(n)) return '—';
+      var d = Math.abs(n) % 1 ? 2 : 0, body = fmt(Math.abs(n), d);
+      if (LANG === 'de') return (n < 0 ? '−' : '') + body + ' $';
+      return (n < 0 ? '−$' : '$') + body;
+    }
+    function $(id) { return document.getElementById(id); }
+    function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function badge(text, cls) { var el = $('cr-badge'); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
+    function msg(text) { var el = $('cr-msg'); if (!el) return; el.hidden = !text; el.textContent = text || ''; }
+    function r2(n) { return Math.round(n * 100) / 100; }
+
+    // Tek değer: "$1,250.50", "1.250,50", "-120", "−80", "+300"
+    function parseOne(raw) {
+      var s = String(raw).replace(/[\s$€£]/g, '').replace(/[−–]/g, '-');
+      if (s === '') return null;
+      var hasDot = s.indexOf('.') >= 0, hasComma = s.indexOf(',') >= 0;
+      if (hasDot && hasComma) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      else if (hasComma) { var parts = s.split(','); s = (parts.length === 2 && parts[1].length !== 3) ? parts.join('.') : parts.join(''); }
+      else if (hasDot) { var p2 = s.split('.'); if (p2.length > 2) s = p2.join(''); }
+      if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return NaN;
+      return Number(s);
+    }
+    // Satır başına bir gün; bir satırda ";" ya da ", " (virgül + boşluk) ile ayrılmış birkaç gün de olabilir
+    function parseDays(text) {
+      var out = [], lines = String(text || '').split(/\r?\n/), n = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var pieces = lines[i].split(/;|,\s+|\t/);
+        for (var j = 0; j < pieces.length; j++) {
+          if (!pieces[j].trim()) continue;
+          n++;
+          var v = parseOne(pieces[j]);
+          if (v === null) continue;
+          if (isNaN(v)) return { err: tpl(S.errBad, { n: n, v: pieces[j].trim() }) };
+          out.push(v);
+        }
+      }
+      return { days: out };
+    }
+
+    function blank(text) {
+      ['cr-share', 'cr-need', 'cr-best', 'cr-base', 'cr-min-total', 'cr-days-count', 'cr-cap', 'cr-cap-note'].forEach(function (id) { setText(id, '—'); });
+      setText('cr-share-sub', S.fill);
+      badge('—', '');
+      msg(text);
+    }
+
+    function run() {
+      var basis = $('cr-basis').value;
+      $('cr-target-wrap').hidden = basis !== 'profit_target';
+      setText('cr-base-label', basis === 'positive_days' ? S.basePos : basis === 'profit_target' ? S.baseTarget : S.baseNet);
+      var p = Number(String($('cr-pct').value).replace(',', '.'));
+      if (!(p > 0 && p <= 100)) return blank(S.errPct);
+      var f = p / 100;
+      var target = Number(String($('cr-target').value).replace(',', '.'));
+      if (basis === 'profit_target' && !(target > 0)) return blank(S.errTarget);
+      var parsed = parseDays($('cr-days').value);
+      if (parsed.err) return blank(parsed.err);
+      var days = parsed.days;
+      if (!days.length) return blank(S.errDays);
+
+      var best = 0, posSum = 0, total = 0, wins = 0;
+      days.forEach(function (d) { total += d; if (d > 0) { wins++; posSum += d; if (d > best) best = d; } });
+      total = r2(total); posSum = r2(posSum);
+      setText('cr-days-count', tpl(S.daysCount, { d: days.length, w: wins }));
+      setText('cr-best', best > 0 ? money(best) : '—');
+      if (!(best > 0)) { blank(S.noWin); setText('cr-days-count', tpl(S.daysCount, { d: days.length, w: wins })); return; }
+
+      var base = basis === 'net_profit' ? total : basis === 'positive_days' ? posSum : target;
+      setText('cr-base', money(base));
+      if (basis === 'net_profit' && !(total > 0)) { blank(S.noProfit); setText('cr-best', money(best)); setText('cr-base', money(total)); setText('cr-days-count', tpl(S.daysCount, { d: days.length, w: wins })); return; }
+
+      var share = best / base * 100;
+      var minTotal = r2(best / f);
+      setText('cr-share', pct(share));
+      setText('cr-share-sub', tpl(S.sub, { b: money(best), t: money(base) }));
+      msg('');
+
+      if (basis === 'profit_target') {
+        // Topstep türü: kural aşılırsa hedef en iyi gün ÷ oran olur; toplam kâr o tutara ulaşınca sağlanır
+        var raised = Math.max(target, minTotal);
+        var over = share > p + 1e-9 && total < raised - 1e-9;
+        setText('cr-min-total', money(raised));
+        badge(over ? S.over : S.ok, over ? 'warn' : 'ok');
+        var need = over ? r2(raised - total) : 0;
+        setText('cr-need', over ? tpl(S.needOver, { v: money(need) }) : S.needOk);
+        setText('cr-cap', money(r2(f * target)));
+        setText('cr-cap-note', tpl(S.capTarget, { v: money(r2(f * target)), p: pct(p, p % 1 ? 1 : 0), f: fmt(f, 2) }));
+        if (over) msg(tpl(S.needOverNote, { b: money(best) }));
+        return;
+      }
+
+      var isOver = share > p + 1e-9;
+      setText('cr-min-total', money(minTotal));
+      badge(isOver ? S.over : S.ok, isOver ? 'warn' : 'ok');
+      setText('cr-need', isOver ? tpl(S.needOver, { v: money(r2(minTotal - base)) }) : S.needOk);
+      if (isOver) msg(tpl(S.needOverNote, { b: money(best) }));
+      if (f >= 1) { setText('cr-cap', '—'); setText('cr-cap-note', S.capOne); return; }
+      if (isOver) { setText('cr-cap', money(best)); setText('cr-cap-note', tpl(S.capOver, { b: money(best) })); return; }
+      // x yeni en iyi gün olursa: x ≤ f × (taban + x) → x ≤ f × taban ÷ (1 − f). En az mevcut en iyi gün kadar.
+      var cap = Math.max(best, Math.floor(f * base / (1 - f) * 100) / 100);
+      setText('cr-cap', money(cap));
+      setText('cr-cap-note', tpl(S.capNet, { v: money(cap) }));
+    }
+
+    function boot() {
+      var outEl = document.querySelector('.tl-out'); if (outEl) outEl.setAttribute('aria-label', S.ariaResults);
+      ['cr-pct', 'cr-target', 'cr-days'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', run); });
+      var b = $('cr-basis'); if (b) b.addEventListener('change', run);
+      run();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+</PageLayout>

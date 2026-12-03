@@ -44,6 +44,11 @@
               "name": "Leverage and margin calculator",
               "desc": "See the margin a forex or gold trade needs at your leverage, the effective leverage you are really running, your free margin and how many pips against you it takes to reach margin call and stop-out.",
               "cta": "Open the leverage calculator →"
+            },
+            "6": {
+              "name": "Consistency rule calculator",
+              "desc": "Check whether your best day breaks your prop firm’s consistency rule, from 15% to 50%. See how much more profit evens it out and the biggest day you can take without going over.",
+              "cta": "Open the consistency rule calculator →"
             }
           },
           "note": "Estimates for planning, not investment advice. The prop firm calculators use the same rule engine as the Wawe Journal prop tracker. Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them. Rules change; confirm the numbers with your firm.",
@@ -291,6 +296,115 @@
           },
           "cta_h": "Know the size behind every trade.",
           "cta_p": "Wawe Journal shows your average loss and max drawdown from every trade you log or sync, so you can see when your position sizes start to drift. Free to start.",
+          "cta_btn": "Start for free"
+        },
+        "cons": {
+          "crumb": "Consistency rule calculator",
+          "h1": "Prop firm consistency rule calculator",
+          "lead": "Enter your daily results and your firm’s limit. See your best day’s share of the profit, whether you meet the rule, how much more profit evens it out and the biggest day you can take without going over.",
+          "form": {
+            "h": "Your account",
+            "rule_legend": "The rule",
+            "pct": "Best day limit (%)",
+            "basis": "Measured against",
+            "b_net": "Total profit",
+            "b_pos": "Profit of winning days",
+            "b_target": "Profit target",
+            "target": "Profit target ($)",
+            "pct_hint": "Common limits are 15%, 20%, 25%, 30%, 40% and 50%. Most firms measure against total profit.",
+            "days_legend": "Daily results",
+            "days": "Profit or loss of each trading day, one per line",
+            "days_hint": "Use a minus sign for losing days. Your firm’s dashboard or Wawe Journal’s calendar shows one total per day."
+          },
+          "out": {
+            "kpi": "Best day share",
+            "sub": "Fill in your daily results to see your best day’s share.",
+            "meet_h": "Meeting the rule",
+            "best": "Best day",
+            "base": "Total profit",
+            "min_total": "Total profit needed with this best day",
+            "days": "Trading days · winning days",
+            "cap_h": "Biggest day you can take",
+            "disc": "A planning number, not investment advice. Firms differ in what counts as a day and whether open trades count; check your firm’s rules."
+          },
+          "how_h": "One formula. <span class=\"dim\">Three ways firms apply it.</span>",
+          "steps": {
+            "0": {
+              "t": "Against total profit",
+              "d": "Best day ÷ net profit of all days. Losing days lower the total, so they make the rule harder. Most firms, including FTMO’s 1-Step, work this way."
+            },
+            "1": {
+              "t": "Against winning days",
+              "d": "Best day ÷ the sum of your winning days only. Losing days do not count, so the same history gives a lower share than against total profit."
+            },
+            "2": {
+              "t": "Against the profit target",
+              "d": "Best day ÷ the profit target. On a $3,000 target with a 55% limit your best day may be up to $1,650. A bigger day raises the target to best day ÷ 0.55."
+            }
+          },
+          "ex": {
+            "h": "A worked example <span class=\"dim\">with a 30% rule.</span>",
+            "p0": "Six days: +$450, −$120, +$1,200, +$300, −$80, +$260. Net profit is $2,010 and the best day is $1,200, which is 59.7% of it, well over 30%.",
+            "p1": "To bring $1,200 down to 30%, total profit has to reach $1,200 ÷ 0.30 = $4,000. That is $1,990 more, and it has to come from days smaller than $1,200. A $1,500 day would become the new best day and lift the bar to $5,000."
+          },
+          "firms": {
+            "h": "Consistency rules <span class=\"dim\">at some well-known firms.</span>",
+            "th_firm": "Firm and program",
+            "th_when": "Applies to",
+            "th_rule": "Rule",
+            "th_note": "Note",
+            "r0": {
+              "when": "Challenge and FTMO Trader account",
+              "rule": "Best day at most 50% of total profit",
+              "note": "Going over is not a breach; trade on until it is met."
+            },
+            "r1": {
+              "when": "Funded account",
+              "rule": "Best day at most 25% of total profit",
+              "note": "A condition for payouts."
+            },
+            "r2": {
+              "when": "Evaluation",
+              "rule": "Best day under 55% of the profit target",
+              "note": "Going over raises the target to best day ÷ 0.55."
+            },
+            "r3": {
+              "when": "Evaluation",
+              "rule": "Best day under 50% of total profit",
+              "note": "At least 2 trading days."
+            },
+            "note": "Checked on the firms’ own pages on 3 December 2026. Rules change; confirm the numbers with your firm."
+          },
+          "faq_h": "Consistency rule questions",
+          "faq": {
+            "0": {
+              "q": "What is the consistency rule in a prop firm?",
+              "a": "A consistency rule caps how much of your profit can come from one trading day. With a 50% rule, your best day may be at most half of your total profit. Firms use it so that one lucky day cannot pass a challenge or fund a payout on its own."
+            },
+            "1": {
+              "q": "How do I calculate the consistency rule?",
+              "a": "Divide your best day’s profit by your total profit. A best day of $900 with $2,000 total profit is 45%, so it meets a 50% rule but not a 40% rule. Some firms divide by the profit of your winning days only, and Topstep divides by the profit target instead."
+            },
+            "2": {
+              "q": "How much more profit do I need if my best day is too big?",
+              "a": "Divide your best day by the rule and subtract what you already have. With a $1,200 best day and a 30% rule you need $4,000 in total, so $1,500 of total profit means $2,500 more, made on days smaller than $1,200. A bigger day would become the new best day and raise the bar again."
+            },
+            "3": {
+              "q": "Does breaking the consistency rule fail my challenge?",
+              "a": "At most firms, no. Going over the limit is not a breach: you keep trading until the rule is met again, which in practice raises your target. Check your firm’s terms, because a few firms apply it only at payout and a few treat it differently."
+            },
+            "4": {
+              "q": "What is a 15% consistency rule?",
+              "a": "Your best day may be at most 15% of your total profit, so you need at least about seven equal winning days to pass. It is one of the strictest settings. Enter 15 in the calculator to see how much you can make on one day without going over."
+            }
+          },
+          "rel": {
+            "dd": "Prop firm drawdown calculator →",
+            "pp": "Pass probability calculator →",
+            "tracker": "Prop firm rule tracker →"
+          },
+          "cta_h": "Let the journal watch the rule.",
+          "cta_p": "Wawe Journal’s prop firm tracker checks the consistency rule against every trade you log or sync and warns you when one day carries too much of your profit. Free to start.",
           "cta_btn": "Start for free"
         },
         "ror": {
@@ -637,7 +751,8 @@
           "rel": {
             "dd": "Drawdown calculator →",
             "tracker": "Prop firm rule tracker →",
-            "pricing": "Plans and pricing →"
+            "pricing": "Plans and pricing →",
+            "cons": "Consistency rule calculator →"
           },
           "cta_h": "Run it on your real trades.",
           "cta_p": "Wawe Journal’s prop firm tracker runs this simulation on your own closed trades and shows the result on your dashboard. Free to start.",
@@ -1755,6 +1870,11 @@
               "name": "Kaldıraç ve marjin hesaplayıcı",
               "desc": "Kaldıracına göre bir forex ya da altın işleminin ne kadar marjin istediğini, gerçekte kullandığın efektif kaldıracı, serbest marjinini ve margin call ile stop-out'a kaç pip kaldığını gör.",
               "cta": "Kaldıraç hesaplayıcıyı aç →"
+            },
+            "6": {
+              "name": "Tutarlılık kuralı hesaplayıcı",
+              "desc": "En iyi gününün prop firmanın %15 ile %50 arasındaki tutarlılık kuralını aşıp aşmadığını kontrol et. Dengelemek için ne kadar daha kâr gerektiğini ve sınırı aşmadan tek günde en fazla ne yapabileceğini gör.",
+              "cta": "Tutarlılık kuralı hesaplayıcıyı aç →"
             }
           },
           "note": "Planlama için tahminlerdir, yatırım tavsiyesi değildir. Prop firma hesaplayıcıları, Wawe Journal prop takipçisiyle aynı kural motorunu kullanır. Firma adları sahiplerinin ticari markalarıdır; Wawe Journal bu firmalarla bağlantılı değildir ve onlar tarafından desteklenmez. Kurallar değişebilir; rakamları firmanla teyit et.",
@@ -2002,6 +2122,115 @@
           },
           "cta_h": "Her işlemin arkasındaki büyüklüğü bil.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kaybını ve max drawdown'unu gösterir; böylece pozisyon büyüklüklerin kaymaya başladığında görürsün. Başlamak ücretsiz.",
+          "cta_btn": "Ücretsiz başla"
+        },
+        "cons": {
+          "crumb": "Tutarlılık kuralı hesaplayıcı",
+          "h1": "Prop firma tutarlılık kuralı hesaplayıcı",
+          "lead": "Günlük sonuçlarını ve firmanın sınırını gir. En iyi gününün kârdaki payını, kurala uyup uymadığını, dengelemek için ne kadar daha kâr gerektiğini ve sınırı aşmadan tek günde en fazla ne yapabileceğini gör.",
+          "form": {
+            "h": "Hesabın",
+            "rule_legend": "Kural",
+            "pct": "En iyi gün sınırı (%)",
+            "basis": "Neye göre ölçülür",
+            "b_net": "Toplam kâr",
+            "b_pos": "Kârlı günlerin toplamı",
+            "b_target": "Kâr hedefi",
+            "target": "Kâr hedefi ($)",
+            "pct_hint": "Sık görülen sınırlar %15, %20, %25, %30, %40 ve %50. Çoğu firma toplam kâra göre ölçer.",
+            "days_legend": "Günlük sonuçlar",
+            "days": "Her işlem gününün kârı ya da zararı, her satıra bir gün",
+            "days_hint": "Zararlı günler için eksi işareti kullan. Firmanın paneli ya da Wawe Journal takvimi her gün için tek bir toplam gösterir."
+          },
+          "out": {
+            "kpi": "En iyi günün payı",
+            "sub": "En iyi gününün payını görmek için günlük sonuçlarını gir.",
+            "meet_h": "Kuralı sağlamak",
+            "best": "En iyi gün",
+            "base": "Toplam kâr",
+            "min_total": "Bu en iyi günle gereken toplam kâr",
+            "days": "İşlem günü · kârlı gün",
+            "cap_h": "Tek günde en fazla",
+            "disc": "Planlama rakamıdır, yatırım tavsiyesi değildir. Firmalar neyin gün sayıldığında ve açık işlemlerin hesaba girip girmediğinde farklıdır; firmanın kurallarını kontrol et."
+          },
+          "how_h": "Tek formül. <span class=\"dim\">Firmaların üç uygulama şekli.</span>",
+          "steps": {
+            "0": {
+              "t": "Toplam kâra göre",
+              "d": "En iyi gün ÷ bütün günlerin net kârı. Zararlı günler toplamı düşürür, bu yüzden kuralı zorlaştırır. FTMO 1-Step dahil çoğu firma böyle hesaplar."
+            },
+            "1": {
+              "t": "Kârlı günlere göre",
+              "d": "En iyi gün ÷ yalnızca kârlı günlerin toplamı. Zararlı günler sayılmaz, bu yüzden aynı geçmiş toplam kâra göre olandan daha düşük bir pay verir."
+            },
+            "2": {
+              "t": "Kâr hedefine göre",
+              "d": "En iyi gün ÷ kâr hedefi. $3.000 hedef ve %55 sınırla en iyi günün en fazla $1.650 olabilir. Daha büyük bir gün hedefi en iyi gün ÷ 0,55 yapar."
+            }
+          },
+          "ex": {
+            "h": "Örnek hesap <span class=\"dim\">%30 kuralıyla.</span>",
+            "p0": "Altı gün: +$450, −$120, +$1.200, +$300, −$80, +$260. Net kâr $2.010, en iyi gün $1.200; bu toplamın %59,7’si, %30’un çok üstünde.",
+            "p1": "$1.200’ü %30’a indirmek için toplam kâr $1.200 ÷ 0,30 = $4.000 olmalı. Bu $1.990 daha demek ve $1.200’den küçük günlerden gelmeli. $1.500’lük bir gün yeni en iyi gün olur ve çıtayı $5.000’e çıkarır."
+          },
+          "firms": {
+            "h": "Bilinen firmalarda <span class=\"dim\">tutarlılık kuralları.</span>",
+            "th_firm": "Firma ve program",
+            "th_when": "Geçerli olduğu yer",
+            "th_rule": "Kural",
+            "th_note": "Not",
+            "r0": {
+              "when": "Challenge ve FTMO Trader hesabı",
+              "rule": "En iyi gün toplam kârın en fazla %50’si",
+              "note": "Aşmak ihlal değildir; kural sağlanana kadar işleme devam edilir."
+            },
+            "r1": {
+              "when": "Funded hesap",
+              "rule": "En iyi gün toplam kârın en fazla %25’i",
+              "note": "Ödeme şartıdır."
+            },
+            "r2": {
+              "when": "Değerlendirme",
+              "rule": "En iyi gün kâr hedefinin %55’inden az",
+              "note": "Aşılırsa hedef en iyi gün ÷ 0,55 olur."
+            },
+            "r3": {
+              "when": "Değerlendirme",
+              "rule": "En iyi gün toplam kârın %50’sinden az",
+              "note": "En az 2 işlem günü."
+            },
+            "note": "3 Aralık 2026’da firmaların kendi sayfalarından kontrol edildi. Kurallar değişir; rakamları firmanla teyit et."
+          },
+          "faq_h": "Tutarlılık kuralı soruları",
+          "faq": {
+            "0": {
+              "q": "Prop firmalarda tutarlılık kuralı nedir?",
+              "a": "Tutarlılık kuralı, kârının ne kadarının tek bir işlem gününden gelebileceğini sınırlar. %50 kuralında en iyi günün toplam kârının en fazla yarısı olabilir. Firmalar bunu, tek bir şanslı günün tek başına challenge’ı geçirmesini ya da ödeme almasını engellemek için kullanır."
+            },
+            "1": {
+              "q": "Tutarlılık kuralı nasıl hesaplanır?",
+              "a": "En iyi gününün kârını toplam kârına böl. $2.000 toplam kârla $900’lük en iyi gün %45 eder; %50 kuralını sağlar ama %40 kuralını sağlamaz. Bazı firmalar yalnızca kârlı günlerin toplamına böler, Topstep ise kâr hedefine böler."
+            },
+            "2": {
+              "q": "En iyi günüm çok büyükse ne kadar daha kâr gerekir?",
+              "a": "En iyi gününü kural oranına böl ve elindeki kârı çıkar. $1.200’lük en iyi gün ve %30 kuralla toplamda $4.000 gerekir; $1.500 toplam kârın varsa $2.500 daha, hem de $1.200’den küçük günlerle. Daha büyük bir gün yeni en iyi gün olur ve çıtayı yine yükseltir."
+            },
+            "3": {
+              "q": "Tutarlılık kuralını aşmak challenge’ı kaybettirir mi?",
+              "a": "Çoğu firmada hayır. Sınırı aşmak ihlal değildir: kural yeniden sağlanana kadar işleme devam edersin, bu da pratikte hedefini yükseltir. Firmanın şartlarını kontrol et; birkaç firma kuralı yalnızca ödemede uygular, birkaçı da farklı yorumlar."
+            },
+            "4": {
+              "q": "%15 tutarlılık kuralı ne demek?",
+              "a": "En iyi günün toplam kârının en fazla %15’i olabilir; yani geçmek için eşit büyüklükte en az yaklaşık yedi kârlı gün gerekir. En sıkı ayarlardan biridir. Tek günde sınırı aşmadan ne kadar kazanabileceğini görmek için hesaplayıcıya 15 yaz."
+            }
+          },
+          "rel": {
+            "dd": "Prop firma drawdown hesaplayıcı →",
+            "pp": "Geçme olasılığı hesaplayıcı →",
+            "tracker": "Prop firma kural takipçisi →"
+          },
+          "cta_h": "Kuralı günlüğün takip etsin.",
+          "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemle tutarlılık kuralını kontrol eder ve kârının fazlası tek bir güne yığıldığında seni uyarır. Başlamak ücretsiz.",
           "cta_btn": "Ücretsiz başla"
         },
         "ror": {
@@ -2348,7 +2577,8 @@
           "rel": {
             "dd": "Drawdown hesaplayıcı →",
             "tracker": "Prop firma kural takipçisi →",
-            "pricing": "Planlar ve fiyatlar →"
+            "pricing": "Planlar ve fiyatlar →",
+            "cons": "Tutarlılık kuralı hesaplayıcı →"
           },
           "cta_h": "Gerçek işlemlerinle çalıştır.",
           "cta_p": "Wawe Journal’ın prop firma takibi bu simülasyonu kendi kapanmış işlemlerinle çalıştırır ve sonucu panelinde gösterir. Başlamak ücretsiz.",
@@ -3461,6 +3691,11 @@
               "name": "Hebelrechner und Margin-Rechner",
               "desc": "Sieh, wie viel Margin ein Forex- oder Gold-Trade bei deinem Hebel braucht, welchen effektiven Hebel du wirklich fährst, deine freie Margin und wie viele Pips gegen dich bis zum Margin Call und Stop-out bleiben.",
               "cta": "Hebelrechner öffnen →"
+            },
+            "6": {
+              "name": "Konsistenzregel-Rechner",
+              "desc": "Prüfe, ob dein bester Tag die Konsistenzregel deiner Prop Firm zwischen 15 % und 50 % bricht. Sieh, wie viel Gewinn zum Ausgleich fehlt und wie groß dein nächster Tag sein darf.",
+              "cta": "Konsistenzregel-Rechner öffnen →"
             }
           },
           "note": "Schätzungen zur Planung, keine Anlageberatung. Die Prop-Firm-Rechner nutzen dieselbe Regel-Engine wie der Prop-Tracker von Wawe Journal. Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt. Regeln ändern sich; prüf die Zahlen bei deiner Firm nach.",
@@ -3708,6 +3943,115 @@
           },
           "cta_h": "Kenne die Größe hinter jedem Trade.",
           "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, wann deine Positionsgrößen aus dem Ruder laufen. Der Einstieg ist kostenlos.",
+          "cta_btn": "Kostenlos starten"
+        },
+        "cons": {
+          "crumb": "Konsistenzregel-Rechner",
+          "h1": "Konsistenzregel-Rechner für Prop Firms",
+          "lead": "Gib deine Tagesergebnisse und das Limit deiner Firma ein. Sieh den Anteil deines besten Tages am Gewinn, ob du die Regel erfüllst, wie viel Gewinn noch zum Ausgleich fehlt und wie groß dein nächster Tag sein darf, ohne das Limit zu reißen.",
+          "form": {
+            "h": "Dein Konto",
+            "rule_legend": "Die Regel",
+            "pct": "Limit für den besten Tag (%)",
+            "basis": "Gemessen am",
+            "b_net": "Gesamtgewinn",
+            "b_pos": "Gewinn der Plustage",
+            "b_target": "Gewinnziel",
+            "target": "Gewinnziel ($)",
+            "pct_hint": "Übliche Limits sind 15 %, 20 %, 25 %, 30 %, 40 % und 50 %. Die meisten Firmen messen am Gesamtgewinn.",
+            "days_legend": "Tagesergebnisse",
+            "days": "Gewinn oder Verlust jedes Handelstags, ein Tag pro Zeile",
+            "days_hint": "Verlusttage mit Minuszeichen eingeben. Das Dashboard deiner Firma oder der Kalender in Wawe Journal zeigt eine Summe pro Tag."
+          },
+          "out": {
+            "kpi": "Anteil des besten Tages",
+            "sub": "Gib deine Tagesergebnisse ein, um den Anteil deines besten Tages zu sehen.",
+            "meet_h": "Regel erfüllen",
+            "best": "Bester Tag",
+            "base": "Gesamtgewinn",
+            "min_total": "Nötiger Gesamtgewinn mit diesem besten Tag",
+            "days": "Handelstage · Plustage",
+            "cap_h": "Größter möglicher Tag",
+            "disc": "Eine Planungszahl, keine Anlageberatung. Firmen unterscheiden sich darin, was als Tag zählt und ob offene Trades mitzählen; prüfe die Regeln deiner Firma."
+          },
+          "how_h": "Eine Formel. <span class=\"dim\">Drei Arten, wie Firmen sie anwenden.</span>",
+          "steps": {
+            "0": {
+              "t": "Am Gesamtgewinn",
+              "d": "Bester Tag ÷ Nettogewinn aller Tage. Verlusttage senken die Summe und machen die Regel damit schwerer. Die meisten Firmen, auch FTMO beim 1-Step, rechnen so."
+            },
+            "1": {
+              "t": "An den Plustagen",
+              "d": "Bester Tag ÷ Summe nur deiner Gewinntage. Verlusttage zählen nicht, deshalb ergibt dieselbe Historie einen kleineren Anteil als am Gesamtgewinn."
+            },
+            "2": {
+              "t": "Am Gewinnziel",
+              "d": "Bester Tag ÷ Gewinnziel. Bei 3.000 $ Ziel und 55 % Limit darf dein bester Tag bis zu 1.650 $ betragen. Ein größerer Tag hebt das Ziel auf bester Tag ÷ 0,55."
+            }
+          },
+          "ex": {
+            "h": "Ein Rechenbeispiel <span class=\"dim\">mit einer 30-%-Regel.</span>",
+            "p0": "Sechs Tage: +450 $, −120 $, +1.200 $, +300 $, −80 $, +260 $. Der Nettogewinn beträgt 2.010 $, der beste Tag 1.200 $, also 59,7 % davon und weit über 30 %.",
+            "p1": "Damit 1.200 $ auf 30 % sinken, muss der Gesamtgewinn 1.200 $ ÷ 0,30 = 4.000 $ erreichen. Das sind 1.990 $ mehr, und zwar an Tagen kleiner als 1.200 $. Ein Tag mit 1.500 $ würde zum neuen besten Tag und die Latte auf 5.000 $ heben."
+          },
+          "firms": {
+            "h": "Konsistenzregeln <span class=\"dim\">bei bekannten Firmen.</span>",
+            "th_firm": "Firma und Programm",
+            "th_when": "Gilt für",
+            "th_rule": "Regel",
+            "th_note": "Hinweis",
+            "r0": {
+              "when": "Challenge und FTMO-Trader-Konto",
+              "rule": "Bester Tag höchstens 50 % des Gesamtgewinns",
+              "note": "Überschreiten ist kein Verstoß; weiter traden, bis die Regel erfüllt ist."
+            },
+            "r1": {
+              "when": "Funded-Konto",
+              "rule": "Bester Tag höchstens 25 % des Gesamtgewinns",
+              "note": "Bedingung für Auszahlungen."
+            },
+            "r2": {
+              "when": "Evaluation",
+              "rule": "Bester Tag unter 55 % des Gewinnziels",
+              "note": "Wird es überschritten, steigt das Ziel auf bester Tag ÷ 0,55."
+            },
+            "r3": {
+              "when": "Evaluation",
+              "rule": "Bester Tag unter 50 % des Gesamtgewinns",
+              "note": "Mindestens 2 Handelstage."
+            },
+            "note": "Am 3. Dezember 2026 auf den Seiten der Firmen geprüft. Regeln ändern sich; bestätige die Zahlen bei deiner Firma."
+          },
+          "faq_h": "Fragen zur Konsistenzregel",
+          "faq": {
+            "0": {
+              "q": "Was ist die Konsistenzregel bei Prop Firms?",
+              "a": "Die Konsistenzregel begrenzt, wie viel deines Gewinns von einem einzigen Handelstag kommen darf. Bei einer 50-%-Regel darf dein bester Tag höchstens die Hälfte deines Gesamtgewinns ausmachen. Firmen nutzen sie, damit nicht ein einziger Glückstag allein eine Challenge besteht oder eine Auszahlung finanziert."
+            },
+            "1": {
+              "q": "Wie berechnet man die Konsistenzregel?",
+              "a": "Teile den Gewinn deines besten Tages durch deinen Gesamtgewinn. Ein bester Tag von 900 $ bei 2.000 $ Gesamtgewinn sind 45 %: Das erfüllt eine 50-%-Regel, aber keine 40-%-Regel. Manche Firmen teilen nur durch die Summe der Gewinntage, Topstep dagegen durch das Gewinnziel."
+            },
+            "2": {
+              "q": "Wie viel Gewinn brauche ich, wenn mein bester Tag zu groß ist?",
+              "a": "Teile deinen besten Tag durch das Limit und ziehe ab, was du schon hast. Bei 1.200 $ bestem Tag und 30-%-Regel brauchst du insgesamt 4.000 $; mit 1.500 $ Gesamtgewinn also 2.500 $ mehr, erzielt an Tagen kleiner als 1.200 $. Ein größerer Tag würde zum neuen besten Tag und die Latte erneut heben."
+            },
+            "3": {
+              "q": "Lässt ein Verstoß gegen die Konsistenzregel meine Challenge scheitern?",
+              "a": "Bei den meisten Firmen nicht. Das Limit zu überschreiten ist kein Verstoß: Du tradest weiter, bis die Regel wieder erfüllt ist, was dein Ziel praktisch erhöht. Prüfe die Bedingungen deiner Firma, denn einige wenden sie nur bei der Auszahlung an und einige anders."
+            },
+            "4": {
+              "q": "Was bedeutet eine 15-%-Konsistenzregel?",
+              "a": "Dein bester Tag darf höchstens 15 % deines Gesamtgewinns ausmachen; zum Bestehen brauchst du also mindestens etwa sieben gleich große Gewinntage. Das ist eine der strengsten Einstellungen. Gib 15 in den Rechner ein, um zu sehen, wie viel du an einem Tag verdienen kannst, ohne das Limit zu überschreiten."
+            }
+          },
+          "rel": {
+            "dd": "Prop-Firm-Drawdown-Rechner →",
+            "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
+            "tracker": "Prop-Firm-Tracker →"
+          },
+          "cta_h": "Lass das Journal die Regel überwachen.",
+          "cta_p": "Der Prop-Firm-Tracker von Wawe Journal prüft die Konsistenzregel bei jedem Trade, den du erfasst oder synchronisierst, und warnt dich, wenn ein Tag zu viel deines Gewinns trägt. Kostenlos starten.",
           "cta_btn": "Kostenlos starten"
         },
         "ror": {
@@ -4054,7 +4398,8 @@
           "rel": {
             "dd": "Drawdown-Rechner →",
             "tracker": "Prop-Firm-Tracker →",
-            "pricing": "Pläne und Preise →"
+            "pricing": "Pläne und Preise →",
+            "cons": "Konsistenzregel-Rechner →"
           },
           "cta_h": "Lass es mit deinen echten Trades laufen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal führt diese Simulation mit deinen eigenen geschlossenen Trades aus und zeigt das Ergebnis auf deinem Dashboard. Der Einstieg ist kostenlos.",

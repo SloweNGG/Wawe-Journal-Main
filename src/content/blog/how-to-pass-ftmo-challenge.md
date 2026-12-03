@@ -96,7 +96,7 @@ At the time of our check, the 2-Step challenge has no maximum time limit, only a
 
 ### 7. Watch the consistency rule on the 1-Step
 
-Because no single day may make up more than half of the profit, one oversized winning day can delay your pass. Steady sizing helps here too.
+Because no single day may make up more than half of the profit, one oversized winning day can delay your pass. Steady sizing helps here too. The [consistency rule calculator](/tools/consistency-rule-calculator) shows your best day’s share and how much more profit evens it out.
 
 ## Estimate your pass probability before you pay
 

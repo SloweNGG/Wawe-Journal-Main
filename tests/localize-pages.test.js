@@ -22,7 +22,7 @@ describe('localize: marketing pages', () => {
     }
   });
   it('page keys are translated (TR / DE differ from EN for most of them)', () => {
-    for (const ns of ['pricing', 'prop', 'btl', 'coach', 'aff', 'tools', 'ps', 'lev', 'ror', 'dd', 'pp', 'propf']) {
+    for (const ns of ['pricing', 'prop', 'btl', 'coach', 'aff', 'tools', 'ps', 'lev', 'ror', 'dd', 'pp', 'cons', 'propf']) {
       const en = T.en('pg.' + ns), tr = T.tr('pg.' + ns), de = T.de('pg.' + ns);
       const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, p + k + '.') : [[p + k, v]]));
       const e = flat(en), t = new Map(flat(tr)), d = new Map(flat(de));

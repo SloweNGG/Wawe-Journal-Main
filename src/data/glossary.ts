@@ -296,8 +296,8 @@ export const GLOSSARY: GlossaryTerm[] = [
     slug: 'sharpe-ratio',
     term: 'Sharpe ratio',
     h1: 'What is the Sharpe ratio?',
-    title: 'Sharpe Ratio for Traders: Formula & Example',
-    description: "The Sharpe ratio compares average return with its volatility. See the classic formula, the per-trade version journals use, a worked example and its limits.",
+    title: 'Sharpe Ratio: Formula, Good Values & Example',
+    description: "The Sharpe ratio formula, what a good Sharpe ratio is, how to annualize it and how the per-trade version in trading journals works, with a worked example.",
     short: 'Average return divided by the standard deviation of returns: how much result you get per unit of volatility.',
     formula: ['Classic: (average return − risk-free rate) ÷ standard deviation of returns', 'Per trade: average P&L per trade ÷ standard deviation of P&L per trade'],
     formulaNote: 'The per-trade version, used in Wawe Journal, has no risk-free rate and is not annualized, so compare it only with other per-trade Sharpe values. It needs at least two trades.',
@@ -306,6 +306,36 @@ export const GLOSSARY: GlossaryTerm[] = [
       rows: [['Average P&L per trade', '300 ÷ 5 = $60'], ['Squared deviations', '19,600 + 25,600 + 8,100 + 12,100 + 1,600 = 67,000'], ['Variance (÷ 5)', '13,400'], ['Standard deviation', '√13,400 ≈ $115.76']],
       result: 'Per-trade Sharpe = 60 ÷ 115.76 ≈ 0.52',
     },
+    // Yıllık Sharpe için yaygın yorum aralıkları (resmî bir standart değil); çarpanlar √252, √52, √12
+    table: {
+      h: 'What is a good Sharpe ratio?',
+      intro: 'These ranges are the usual rule of thumb for an annualized Sharpe ratio, the scale funds and most backtest reports use.',
+      head: ['Annualized Sharpe', 'Usual reading'],
+      rows: [
+        ['Below 0', 'Losing: the average return is negative (or below the risk-free rate).'],
+        ['0 to 1', 'Positive, but the swings are large for the return. Common for single strategies.'],
+        ['1 to 2', 'Good. Most investors would be happy with this over several years.'],
+        ['2 to 3', 'Very good. Rare outside short periods or market-neutral strategies.'],
+        ['Above 3', 'Exceptional. Check the sample: a short history or a backtest without costs often explains it.'],
+      ],
+      note: 'A rule of thumb, not a standard. Compare Sharpe ratios only on the same time scale, over a long enough period and with costs included.',
+    },
+    guide: [
+      {
+        h: 'How to annualize the Sharpe ratio',
+        p: [
+          'Multiply the Sharpe ratio of a period by the square root of the number of periods in a year. Daily returns: × √252 ≈ 15.87. Weekly: × √52 ≈ 7.21. Monthly: × √12 ≈ 3.46. A daily Sharpe of 0.10 is about 1.59 a year.',
+          'This assumes the returns of one period do not depend on the last one. For a per-trade Sharpe the same idea, × √(trades per year), only works if your trades are independent and similar in size, so treat the result as a rough guide.',
+        ],
+      },
+      {
+        h: 'Sharpe ratio vs Sortino ratio',
+        p: [
+          'The Sharpe ratio divides by the standard deviation of all returns, so a big winning day counts as risk just like a big losing day. The Sortino ratio divides only by the downside deviation, the spread of the losing returns.',
+          'For a trader whose results are lopsided, a few large winners and many small losers, Sortino is usually higher than Sharpe and describes the risk better. Use both, and look at max drawdown as well, because neither ratio tells you how deep the worst losing run was.',
+        ],
+      },
+    ],
     good: [
       'Higher means steadier results. Per-trade values between 0.2 and 0.5 are common for profitable discretionary traders.',
       'Use it to compare strategies on the same account: the higher one gives you the same result with smaller swings.',
@@ -320,6 +350,8 @@ export const GLOSSARY: GlossaryTerm[] = [
     faq: [
       { q: 'Why is my Sharpe ratio shown as “—”?', a: 'With fewer than two closed trades, or when every trade had exactly the same result, the standard deviation is zero and the ratio cannot be calculated.' },
       { q: 'What is a good Sharpe ratio?', a: 'For an annualized Sharpe of a fund, above 1 is good and above 2 is very good. A per-trade Sharpe is a different scale, so compare it only with your own strategies or periods.' },
+      { q: 'What is the Sharpe ratio equation?', a: 'Sharpe ratio = (average return − risk-free rate) ÷ standard deviation of returns. With monthly returns averaging 1.5%, a risk-free rate of 0.3% a month and a standard deviation of 4%, the monthly Sharpe is (1.5 − 0.3) ÷ 4 = 0.30, or about 1.04 a year (× √12).' },
+      { q: 'Can the Sharpe ratio be too high?', a: 'Yes, in the sense that a very high value is often a warning sign. Above 3 on a long, real track record is rare; on a short history or a backtest it usually means too few data points, missing costs or a strategy that sells rare large losses, such as selling options or martingale sizing, which look smooth until they are not.' },
     ],
   },
 ];

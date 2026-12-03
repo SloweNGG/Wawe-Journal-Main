@@ -41,6 +41,7 @@ export const PAGES = [
   { file: 'tools/risk-of-ruin-calculator.html', path: '/tools/risk-of-ruin-calculator', ns: 'ror' },
   { file: 'tools/prop-firm-drawdown-calculator.html', path: '/tools/prop-firm-drawdown-calculator', ns: 'dd' },
   { file: 'tools/prop-firm-pass-probability.html', path: '/tools/prop-firm-pass-probability', ns: 'pp' },
+  { file: 'tools/consistency-rule-calculator.html', path: '/tools/consistency-rule-calculator', ns: 'cons' },
 ];
 
 const META = {
@@ -72,6 +73,16 @@ const META = {
     "de": {
       "title": "Hebelrechner & Margin-Rechner (Forex, Gold) | Wawe Journal",
       "description": "Kostenloser Hebelrechner: Margin für Forex- und Gold-Trades berechnen, dazu effektiver Hebel, freie Margin und wie viele Pips bis zum Stop-out bleiben."
+    }
+  },
+  "/tools/consistency-rule-calculator": {
+    "tr": {
+      "title": "Prop Firma Tutarlılık Kuralı Hesaplama | Wawe Journal",
+      "description": "Ücretsiz tutarlılık kuralı hesaplayıcı: en iyi günün %15–%50 sınırını aşıyor mu, ne kadar daha kâr gerekiyor, tek günde en fazla ne kadar kazanabilirsin."
+    },
+    "de": {
+      "title": "Konsistenzregel-Rechner für Prop Firms | Wawe Journal",
+      "description": "Kostenloser Konsistenzregel-Rechner: Prüfe, ob dein bester Tag eine 15–50-%-Regel bricht, wie viel Gewinn noch fehlt und wie groß dein nächster Tag sein darf."
     }
   },
   "/tools/risk-of-ruin-calculator": {

@@ -96,7 +96,7 @@ Zum Zeitpunkt unserer Prüfung hat die 2-Step-Challenge kein maximales Zeitlimit
 
 ### 7. Achte bei der 1-Step auf die Konsistenzregel
 
-Weil kein einzelner Tag mehr als die Hälfte des Gewinns ausmachen darf, kann ein einziger übergroßer Gewinntag dein Bestehen verzögern. Auch hier hilft eine gleichmäßige Positionsgröße.
+Weil kein einzelner Tag mehr als die Hälfte des Gewinns ausmachen darf, kann ein einziger übergroßer Gewinntag dein Bestehen verzögern. Auch hier hilft eine gleichmäßige Positionsgröße. Der [Konsistenzregel-Rechner](/de/tools/consistency-rule-calculator) zeigt den Anteil deines besten Tages und wie viel Gewinn zum Ausgleich noch fehlt.
 
 ## Schätze deine Bestehenswahrscheinlichkeit, bevor du bezahlst
 

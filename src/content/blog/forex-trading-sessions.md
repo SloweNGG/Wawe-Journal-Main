@@ -2,8 +2,9 @@
 slug: forex-trading-sessions
 title: "Forex Trading Sessions: The Best Times to Trade (and How to Find Yours)"
 seoTitle: "Forex Trading Sessions: Best Times to Trade in UTC"
-description: "Sydney, Tokyo, London and New York session hours in UTC for winter and summer, the overlaps with the most volume, and how to find the hours that work for you."
+description: "Forex session hours in UTC, New York, German and Turkish time, the busiest overlaps, the best hours for USD/JPY, gold and the Dow, and how to find yours."
 date: "2026-11-20"
+updated: "2026-12-03"
 summary: "Session hours in UTC for winter and summer, the overlaps with the most volume, and how to find the hours where your own trading works."
 cta: { href: "/#analytics", label: "See the day and session breakdown" }
 ---
@@ -29,6 +30,20 @@ Forex has no central exchange, so the "sessions" are the business hours of the b
 
 The week starts when Sydney opens, Sunday evening in Europe, and ends with the New York close on Friday at 17:00 New York time.
 
+## Session times in New York, German and Turkish time
+
+The same hours in the time zones traders ask about most. Germany uses CET in winter and CEST in summer; Türkiye stays on UTC+3 all year, so its session times shift when Europe and the US change their clocks.
+
+| Session | New York time | Germany (CET/CEST) | Türkiye (TRT) |
+|---|---|---|---|
+| Sydney | 15:00–00:00 winter · 17:00–02:00 summer | 21:00–06:00 winter · 23:00–08:00 summer | 23:00–08:00 winter · 00:00–09:00 summer |
+| Tokyo | 19:00–04:00 winter · 20:00–05:00 summer | 01:00–10:00 winter · 02:00–11:00 summer | 03:00–12:00 |
+| London | 03:00–12:00 | 09:00–18:00 | 11:00–20:00 winter · 10:00–19:00 summer |
+| New York | 08:00–17:00 | 14:00–23:00 | 16:00–01:00 winter · 15:00–00:00 summer |
+| London–New York overlap | 08:00–12:00 | 14:00–18:00 | 16:00–20:00 winter · 15:00–19:00 summer |
+
+So the New York session starts at **14:00 German time** and the overlap with London runs until 18:00, in winter and summer alike. The exception is the daylight saving gap weeks described above, when New York opens at 13:00 German time.
+
 ## Where the volume is
 
 The London session is the heaviest. In the BIS Triennial Survey for April 2025, global FX trading averaged **$9.6 trillion a day**, and dealers in the **United Kingdom handled about 38%** of it. Four centres (the UK, the US, Singapore and Hong Kong) together accounted for about 75%.
@@ -53,6 +68,16 @@ After London closes, activity fades through the New York afternoon until the dai
 | Gold (XAU/USD) | London and New York, around US data |
 
 This is a starting point, not a rule. Volatility changes with news, with the season and with the market regime.
+
+## Best times for USD/JPY, gold and stock indices
+
+**USD/JPY** has two busy windows. The first is the Tokyo morning: Japanese data comes out at 08:50 Tokyo time (23:50 UTC) and the Tokyo fix is set at 09:55 (00:55 UTC). The second, usually bigger, is the New York morning, when US data at 08:30 New York time moves US yields and the pair follows the gap between US and Japanese rates. The hours between the New York afternoon and the Tokyo open are the quietest.
+
+**Gold (XAU/USD)** wakes up with London and is busiest during the overlap. The LBMA Gold Price is set at 10:30 and 15:00 London time, and US data at 08:30 New York time often brings the biggest moves of the day. The Asian session is usually calmer unless there is news.
+
+**The Dow Jones (US30) and other US indices** have their main session when the New York Stock Exchange is open: 09:30–16:00 New York time, which is 15:30–22:00 German time and 17:30–00:00 Türkiye time in winter (16:30–23:00 in summer). The first and the last hour are usually the busiest. Index futures and CFDs also trade outside these hours, with a daily break around 17:00 New York time, but with less volume; check your broker's trading hours.
+
+**The DAX** follows the Xetra session, 09:00–17:30 Frankfurt time, with the open and the US open at 15:30 German time as the most active points.
 
 ## More movement is not automatically better
 
@@ -84,6 +109,7 @@ In [Wawe Journal](/) the analytics break your results down by hour and by day of
 ## Key takeaways
 
 - The four sessions are Sydney, Tokyo, London and New York. Their UTC times shift by an hour with daylight saving; check both columns.
-- London carries the most volume (about 38% of global FX), and the London–New York overlap is usually the most liquid window for the majors.
+- London carries the most volume (about 38% of global FX), and the London–New York overlap is usually the most liquid window for the majors: 14:00–18:00 in Germany, 08:00–12:00 in New York.
+- USD/JPY is busiest in the Tokyo morning and the New York morning; gold during the London–New York overlap; US indices during the 09:30–16:00 New York cash session.
 - Match the session to the strategy: breakouts like volume, ranges often like quiet hours.
 - Your own results by hour and weekday matter more than any table. Drop the hours that consistently lose.

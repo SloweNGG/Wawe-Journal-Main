@@ -10,6 +10,10 @@ import PageLayout from '../../layouts/PageLayout.astro';
 
 const faq = [
   {
+    q: 'Is there a free trading journal app for MetaTrader 5?',
+    a: 'Yes. Wawe Journal works as an MT5 trading journal on the free Starter plan: MetaTrader 4 and 5 auto-sync, file imports, core analytics, a prop firm tracker and the AI coach are included with no time limit and no card. It runs in the browser on desktop and phone, and the WaweSync add-on runs in your desktop or VPS MetaTrader.',
+  },
+  {
     q: 'Can I import both MT4 and MT5 history?',
     a: 'Yes. Wawe Journal recognises the MetaTrader 4 layout (Ticket, Open Time, Type, Size, Item, Price, S/L, T/P, Close Time, Price, Commission, Swap, Profit) and the MetaTrader 5 positions layout (Time, Position, Symbol, Type, Volume, Price, S/L, T/P, Time, Price, Commission, Swap, Profit), including files that use Open Price and Close Price columns.',
   },
@@ -40,8 +44,8 @@ const schema = [
 ];
 ---
 <PageLayout
-  title="MetaTrader 4 & 5 Trading Journal (MT4/MT5) | Wawe Journal"
-  description="Sync MT4 or MT5 automatically with the free, read-only WaweSync add-on, or import your trade history. Then track win rate, drawdown and prop firm rules. Free to start."
+  title="MT5 Trading Journal: Auto-Sync MT4 & MT5 | Wawe Journal"
+  description="Free MT5 trading journal: auto-sync MetaTrader 5 or 4 with the read-only WaweSync add-on, or import your history. Track win rate, drawdown and prop rules."
   crumb="MetaTrader journal"
   crumbParent={{ name: 'Integrations', href: '/integrations' }}
   schema={schema}
@@ -49,7 +53,7 @@ const schema = [
   <section class="page-hero">
     <div class="wrap">
       <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href="/">Wawe Journal</a><span aria-hidden="true">/</span><a href="/integrations">Integrations</a><span aria-hidden="true">/</span><span>MetaTrader journal</span></nav>
-      <h1 class="anim wide" style="--d:.1s">MetaTrader trading journal for MT4 and MT5</h1>
+      <h1 class="anim wide" style="--d:.1s">MT5 trading journal with auto-sync, for MT4 too</h1>
       <p class="page-lead anim" style="--d:.2s">MetaTrader keeps a record of every position, but it does not tell you which setups pay, which sessions hurt or how close you are to a prop firm limit. Connect MT4 or MT5 with the free WaweSync add-on, or import your history, and get those answers from your own trades.</p>
       <div class="hero-actions anim" style="--d:.3s">
         <a href="/register" class="btn btn-accent btn-lg">Connect MetaTrader free</a>

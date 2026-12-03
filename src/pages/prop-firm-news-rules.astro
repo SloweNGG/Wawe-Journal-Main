@@ -6,6 +6,7 @@
 //   FTMO: https://ftmo.com/en/faq/can-i-trade-news/ (sayfa 2026-10-11), Swing: .../what-is-the-swing-account-type-and-how-does-it-work/
 //   FundedNext: https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext (2026-11-27)
 //   FundingPips: https://help.fundingpips.com/hc/en-us/articles/34504137479441-News-Trading-Weekend-Holding (2026-11-27)
+//   FundedNext takvimi: https://fundednext.com/economic-calendar (2026-12-03: "Restrictions" filtresi, "Source: forexfactory.com")
 import PageLayout from '../layouts/PageLayout.astro';
 
 const URL_SELF = 'https://wawejournal.com/prop-firm-news-rules';
@@ -15,6 +16,7 @@ const SRC = {
   ftmo: 'https://ftmo.com/en/faq/can-i-trade-news/',
   ftmoCal: 'https://ftmo.com/en/calendar/',
   fn: 'https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext',
+  fnCal: 'https://fundednext.com/economic-calendar',
   fp: 'https://help.fundingpips.com/hc/en-us/articles/34504137479441-News-Trading-Weekend-Holding',
 };
 
@@ -47,6 +49,17 @@ const faq = [
   },
 ];
 
+faq.push(
+  {
+    q: 'Where is the FTMO news calendar?',
+    a: 'FTMO publishes an economic calendar on its website and marks the events that are restricted for funded accounts there. Check it for the week ahead, and remember that the restriction covers 2 minutes before and after each marked release on the affected instruments.',
+  },
+  {
+    q: 'Does FundedNext have a news calendar?',
+    a: 'Yes. FundedNext has an economic calendar on its website with a filter for restricted events and Forex Factory as its data source. Its help article on news trading also lists the symbols and high-impact events the 5-minute rule covers.',
+  },
+);
+
 const schema = [
   {
     '@type': 'Article',
@@ -54,7 +67,7 @@ const schema = [
     headline: 'Prop firm news trading rules: FTMO, FundedNext and FundingPips',
     description: 'How many minutes before and after high-impact news each firm restricts, in which phase, and what happens if you break the rule.',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-03',
     inLanguage: 'en',
     author: { '@id': 'https://wawejournal.com/#organization' },
     publisher: { '@id': 'https://wawejournal.com/#organization' },
@@ -132,6 +145,16 @@ const schema = [
         <li><b>If broken:</b> the account stays open, but the full profit of the affected trade is deducted, not just the part made during the news. The Zero program is stricter, with a longer window and account closure.</li>
         <li><b>Which events:</b> the calendar in the FundingPips dashboard is the firm’s official source.</li>
       </ul>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>Where to find each firm’s <span class="dim">news calendar.</span></h2>
+      <div class="fp-grid">
+        <div class="fp-item"><h3>FTMO</h3><p>The <a href={SRC.ftmoCal} rel="nofollow noopener" target="_blank">FTMO economic calendar</a> on its website marks the events that are restricted on funded accounts.</p></div>
+        <div class="fp-item"><h3>FundedNext</h3><p>The <a href={SRC.fnCal} rel="nofollow noopener" target="_blank">FundedNext economic calendar</a> has a filter for restricted events and uses Forex Factory data. The <a href={SRC.fn} rel="nofollow noopener" target="_blank">news trading article</a> lists the covered symbols and events.</p></div>
+        <div class="fp-item"><h3>FundingPips</h3><p>The calendar in the FundingPips member dashboard is the firm’s official source for news releases.</p></div>
+      </div>
+      <p class="fp-note">Check which time zone a calendar shows before you plan around it (FundedNext’s lets you pick one), so the news window lines up with the clock on your charts.</p>
     </section>
 
     <section class="fp-sec reveal">

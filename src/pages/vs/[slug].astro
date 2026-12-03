@@ -1,11 +1,12 @@
 ---
-// Karşılaştırma sayfaları: /vs/tradezella, /vs/tradervue, /vs/edgewonk
+// Karşılaştırma sayfaları: /vs/tradezella, /vs/tradervue, /vs/edgewonk, /vs/tradesviz
+// TraderSync'in fiyat sayfası 2026-12-03'te otomatik okumaya 403 verdi: doğrulanamadığı için sayfası yok.
 // Rakip bilgileri YALNIZCA kendi fiyat sayfalarından alındı (CHECKED tarihinde). Rakip hakkında doğrulanmamış
 // "yok / yapamaz" iddiası yazma: fiyat sayfasında geçmeyen özellik "Not listed on their pricing page" olarak kalır.
 // Fiyatlar değişir: bu sayfaları birkaç ayda bir yeniden kontrol et ve CHECKED'i güncelle.
 import PageLayout from '../../layouts/PageLayout.astro';
 
-const CHECKED = 'November 18, 2026';
+const CHECKED = 'November 18, 2026'; // varsayılan; sayfaya özel tarih Comp.checked
 
 type Row = [string, string, string];
 interface Comp {
@@ -19,6 +20,8 @@ interface Comp {
   theyWin: string[];
   weWin: string[];
   faq: { q: string; a: string }[];
+  /** Fiyat sayfasının kontrol tarihi (yoksa CHECKED) */
+  checked?: string;
 }
 
 
@@ -131,6 +134,40 @@ export function getStaticPaths() {
         { q: 'Can I move from Edgewonk to Wawe Journal?', a: 'Export your trades as CSV or Excel, or export statements from your broker, and import them. cTrader and MetaTrader 4/5 accounts can be connected for automatic sync.' },
       ],
     },
+    {
+      slug: 'tradesviz',
+      name: 'TradesViz',
+      pricingUrl: 'https://www.tradesviz.com/pricing/',
+      checked: 'December 3, 2026',
+      title: 'Wawe Journal vs TradesViz: Trading Journal Comparison',
+      description: 'Compare Wawe Journal and TradesViz: pricing, free plan, broker sync, backtesting and replay, AI coach and prop firm tracking for forex, gold and prop traders.',
+      lead: 'TradesViz is a feature-heavy journal with a free plan for stocks and paid plans from $19.99 a month. Wawe Journal is built for forex, gold, crypto and prop firm traders, with backtest replay, an AI coach and prop rule tracking on its free plan.',
+      rows: [
+        ['Price', WAWE.price, 'Pro $19.99/month or $14.99/month billed yearly; Platinum $29.99/month or $22.49/month billed yearly (regular prices; a sale ran until December 7, 2026)'],
+        ['Free plan', WAWE.free, 'Basic, free forever: stocks only, 3,000 executions a month, 1 trading account'],
+        ['Broker import & sync', WAWE.sync, '70+ auto-sync connections and 250+ supported brokers and platforms'],
+        ['Backtesting / replay', WAWE.replay, 'Indicator backtesting, trade replay and options backtesting; the full simulator with prop challenge mode is on Platinum'],
+        ['AI features', WAWE.ai, 'AI Coach with AI Query, Chat, Summary, Notes and Daily Brief on Pro; more checks on Platinum'],
+        ['Prop firm tracking', WAWE.prop, 'Prop firm compliance tracking (plan not stated on the pricing page)'],
+        ['Accounts', 'Multiple journals for live, prop and practice accounts', '1 (Basic), 10 (Pro), 20 (Platinum)'],
+      ],
+      theyWin: [
+        'Many more integrations: 70+ auto-sync connections and 250+ brokers and platforms.',
+        'Deep analysis tools for stocks and options, including an options backtester and a real-time screener on Platinum.',
+        'A large set of AI tools, an API and an MCP server on the paid plans.',
+      ],
+      weWin: [
+        'The free plan covers forex, gold, crypto and futures imports, not only stocks, plus cTrader and MetaTrader 4/5 auto-sync.',
+        'Backtest replay, a prop firm rule tracker and the AI coach are on the free plan.',
+        'Pro costs $12 a month or $99 a year.',
+        'Prop rules per firm with the firm’s reset time zone, news windows and a Monte Carlo pass probability from your own trades.',
+      ],
+      faq: [
+        { q: 'Is Wawe Journal a free TradesViz alternative for forex traders?', a: 'Yes. TradesViz’s free Basic plan supports stocks only. Wawe Journal’s free Starter plan works with forex, gold, crypto and futures, syncs cTrader and MetaTrader 4/5 automatically and includes backtest replay, one prop firm tracker and the AI coach with a daily message allowance.' },
+        { q: 'When is TradesViz the better choice?', a: 'If you trade stocks and options, need one of its many broker auto-sync connections or want its options tools, screener and API, TradesViz is the better fit. If you trade forex or gold, often on prop firm accounts, and want replay, prop rules and an AI coach without paying, try Wawe Journal.' },
+        { q: 'Can I move my trades from TradesViz to Wawe Journal?', a: 'Export your trades as CSV or Excel and import them, or import the original statements from your broker or platform. cTrader and MetaTrader 4/5 accounts can be connected for automatic sync.' },
+      ],
+    },
   ];
   return comps.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
@@ -168,7 +205,7 @@ const schema = [
           </tbody>
         </table>
       </div>
-      <p class="fp-note">{c.name} information comes from <a href={c.pricingUrl} rel="nofollow noopener" target="_blank">their pricing page</a>, checked on {CHECKED}. Prices and features change; check their site for the current offer. {c.name} is a trademark of its owner; Wawe Journal is not affiliated with it.</p>
+      <p class="fp-note">{c.name} information comes from <a href={c.pricingUrl} rel="nofollow noopener" target="_blank">their pricing page</a>, checked on {c.checked || CHECKED}. Prices and features change; check their site for the current offer. {c.name} is a trademark of its owner; Wawe Journal is not affiliated with it.</p>
     </section>
 
     <section class="fp-sec reveal">
