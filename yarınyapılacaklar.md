@@ -1,6 +1,101 @@
 # Yarın yapılacaklar
 
-Son durum (2026-12-02): her şey push edildi. Testler 1304/1304, derleme temiz.
+## ▶ Sıradaki oturum: önce A (backtest hızı), onaydan sonra B (prop şablonları)
+
+İki iş var, **sırayla**: önce A, A bitip kullanıcı onay verince B. Ayrıntılar bu dosyada: A için §1 (Hız),
+B için aşağıdaki "3 Aralık: prop firma şablonları" bölümü.
+
+**Genel kurallar**
+- Canlı veritabanına ve Edge Function'lara dokunma.
+- Dinamik yüklenen her yerel script `?v=__WW_BUILD_ID__` taşımalı (başta/sonda çift alt çizgi; örnek backtest.js:38).
+- Master'a push = birkaç dakikada wawejournal.com'a deploy. Master'a push'tan ve her deploy'dan önce kullanıcıya sor.
+- **İşletim sistemi:** Windows'ta Git Bash, `python`, Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`.
+  macOS'ta Terminal, `python3`, Chrome `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+  (Chrome kurulu değilse kullanıcıya sor).
+
+### A. Backtest/LCP hız işi (kod hazır, test edildi)
+**Durum (2026-12-03, macOS):** 1–6 yapıldı (dal `perf/backtest-lazy-replay`, ölçüm §1'de). 7. adımda kullanıcı onayı bekleniyor.
+
+`88317825` tek commit; `wip/prop-firms` dalında prop commit'inin (`26d25e38`) üstünde. Prop commit'i master'a
+GELMEMELİ. `88317825` yalnızca backtest/strategies/perf dosyalarına dokunuyor; master'a çakışmasız uygulandığı ve
+1311/1311 geçtiği denendi.
+
+1. Dal: `git fetch && git checkout -b perf/backtest-lazy-replay origin/master && git cherry-pick 88317825`,
+   sonra `git checkout origin/wip/prop-firms -- yarınyapılacaklar.md` (güncel notlar).
+2. `npm run build` + `npm test` (beklenen 1311/1311).
+3. Araçlar yoksa depo klasörünün yanına kur:
+   `mkdir ../perf-tools && cd ../perf-tools && npm init -y && npm i puppeteer-core@23.11.1 lighthouse@12.2.1 && cd -`
+4. Smoke (`run.mjs` kendi sunucusunu açar):
+   `npm run build`, `python tests/smoke/make.py` (macOS: `python3`), sonra
+   `PP_DIR="$(cd ../perf-tools && pwd)" CHROME="<Chrome yolu>" node tests/smoke/run.mjs`.
+   Önceden var olan 7 hata: layout-free, layout-pro, look-free, fixes-free, fixes-pro, draw-tools, draw-tools-en.
+   Başka hata çıkarsa dur ve bildir.
+5. Bu makinede önce/sonra ölç: "önce" = `origin/master` derlemesi, "sonra" = bu dal; ikisi de 4 çalıştırma, sahte
+   oturum, canlıya istek 0. Başka makinenin sayılarıyla karşılaştırma. Sunucuyu arka planda açık tut:
+   `node scripts/perf/cf-serve.mjs dist 8788`, sonra:
+   - `PERF_DIR=../perf-tools node scripts/perf/lighthouse.mjs --mock --pages backtest,strategies --runs 4`
+   - aynısı `--no-gpu` ile
+   - `PERF_DIR=../perf-tools node scripts/perf/lcp-trace.mjs --pages backtest,strategies --runs 4`
+   Her çalıştırma + medyan tabloyla raporla.
+6. Bu dosyayı (§1) ve PROJECT_OVERVIEW.md'yi (§5.7 lazy notu, §9 Hız) güncelle, commit et.
+7. **Dur, kullanıcıya sor.** Onay gelirse master'a birleştir ve push et. Deploy sonrası canlıda: `/backtest` hesap
+   listesi açılıyor mu; hesap açılınca grafik + çizim araçları geliyor mu; listeye dönüp yeniden açınca sorun var mı;
+   hatırlanan hesapla yenileyince doğrudan replay açılıyor mu.
+
+Smoke'taki 7 eski hata bu işin parçası değil; ayrı iş (öncelik: look-free, fixes, layout, draw-tools).
+
+### B. Prop firma şablonları (A bitince)
+1. `git checkout wip/prop-firms && git pull`. A master'a girdiyse `git rebase origin/master`
+   (`88317825` aynı değişiklik olduğu için düşer; bu dosyada çakışma çıkarsa iki bölümü de koru).
+2. "3 Aralık: prop firma şablonları" bölümündeki 4 kod hatasını düzelt, her birine test ekle.
+3. Şablon değerlerini düzelt: listedeki değerleri doğrudan alma, her firmayı resmi sitesinden yeniden kontrol et.
+   Satılmayan ürünleri kaldır, emin olamadığın fazları `verified: false` yap.
+4. Pazarlama/SSS'teki şablon ve firma sayılarını güncelle (`index-i18n.js`, `prop-firm-tracker.astro`).
+5. `npm test` + `npm run build`, maddeleri işaretle, commit et, `wip/prop-firms`'e push et.
+6. Master'a birleştirmeden ve `ai-coach` Edge Function deploy'undan önce kullanıcıya sor.
+
+## 3 Aralık: prop firma şablonları (Gemini'nin işi, DAL: `wip/prop-firms`, master'a ALINMADI)
+
+Gemini şablonları 8'den 34'e çıkardı ve motora yeni kurallar ekledi. Testler 1318/1318 geçiyor, derleme temiz,
+ama **bu haliyle canlıya alınmamalı**. Bu dalda ayrıca başka oturumdan kalan backtest/LCP değişiklikleri ayrı
+commit olarak duruyor.
+
+Devam etmek için: `git fetch && git checkout wip/prop-firms`
+
+### Kod hataları (düzeltilecek)
+- [ ] `supabase/functions/_shared/prop-context.ts` `fit(Number(dl.remaining_margin))`: günlük limit yoksa
+  `remaining_margin` null → 0 → `avg_losses_until_daily_limit = 0` → koç her eksi günde "limitine 1 kayıp kaldı"
+  der (`coach-alerts.ts:105`, `insights.ts:28`). null ise `fit` null dönmeli.
+- [ ] `prop-calculator.js` `max_calendar_days`: hedefe ulaşmış hesap süre geçince `failed` oluyor. Hedef
+  tutturulmuşsa takvim limiti ihlal sayılmamalı. (Şu an hiçbir şablon kullanmıyor.)
+- [ ] `prop-service.js:652` duraklatma (`daily_loss_action: 'pause'`) hesabında "Günlük limit ihlal edildi"
+  bildirimi gidiyor; `daily_loss.action === 'pause'` ise breach bildirimi atlanmalı.
+- [ ] `prop-templates.js` `makePhase` varsayılanı `verified: true`: önceden FundedNext funded ve Stellar Lite
+  `false` idi; "doğrulanmamış kural" uyarısı artık hiç çıkmıyor. Emin olunmayan fazlar `verified: false` olmalı.
+- [ ] Küçük: min_day_profit varken `max_trading_days` yalnız nitelikli günleri sayıyor; drawdown hesaplayıcı
+  tablosu `size_overrides`'ı göstermiyor (Topstep 100K'da %4 yazıyor, doğrusu %3); Monte Carlo pause'u modellemiyor.
+
+### Şablon verisi (resmi kaynaklarla karşılaştırıldı, 2026-12-03)
+- [ ] Satılmayan ürünler: `e8-classic-2step` (E8'in 2 fazlı ürünü yok), `blueberry-2step` (eski),
+  `myfundedfutures-core` (emekli, yalnız 50K), `fundingpips-1step` ("No Longer Offered"). Kaldır veya güncelle.
+- [ ] FXIFY Classic: hedefler ters (doğrusu F1 %5, F2 %10), min 4 gün; 1-Step min 5 gün.
+- [ ] GFT 2-Step: F2 hedefi %6. GFT/BrightFunded/Maven/Blueberry: "%0,5 kârlı en az 3 gün" (`min_day_profit_pct: 0.5`).
+- [ ] Alpha Pro: iki paket karışmış. 8/5 hedef → günlük %4, max %8; 10/5 hedef → günlük %5, max %10.
+- [ ] Topstep: min 2 gün; tutarlılık = en iyi gün < hedefin %55'i (net kâr değil); günlük limit isteğe bağlı.
+- [ ] Apex: max kayıp 25K $1.000, 50K $2.000, 100K $3.000, 150K $4.000; PA tutarlılık %50; EOD'da soft günlük limit.
+- [ ] Tradeify Growth: 150K $5.000; soft günlük limit var; değerlendirmede tutarlılık yok, trailing kilitlenmez; 25K da var.
+- [ ] TPT: boyutlar 25K/50K/150K, min 3 gün, 25K max $1.000.
+- [ ] Stellar Lite: min gün 2 (12 Ekim 2026'dan beri; Gemini 5 yazmış).
+- [ ] The5ers High Stakes: F1 artık %10; boyutlar 2.5K–100K.
+- [ ] E8: reset UTC değil sunucu saati (UTC+2/+3). Çoğu firmada günlük taban "gün başı bakiye/equity hangisi
+  yüksekse"; MT5 sunucuları yaz/kış GMT+2/+3, sabit `Etc/GMT-2/-3` yarım yıl 1 saat kayık.
+- [ ] Apex, BEM, FundingPips siteleri bot erişimini engelledi; bu değerler orta güvenli → `verified: false`.
+- [ ] Pazarlama/SSS "33 hazır şablon" diyor (`index-i18n.js`, `prop-firm-tracker.astro`); sayı şablonlarla birlikte güncellenmeli.
+- [ ] Bitince: testler, derleme, master'a birleştir, `ai-coach` Edge Function yeniden deploy (`_shared` değişti).
+
+---
+
+Önceki durum (2026-12-02): her şey push edildi. Testler 1304/1304, derleme temiz.
 Ayrıntılı geçmiş: `PROJECT_OVERVIEW.md` (§4, §5.7, §7.3, §8, §9).
 
 ## 1 Aralık gecesi yapılanlar (1→2 Aralık 2026)
@@ -41,15 +136,94 @@ Commit'ler: `25c71f9b`, `74574436`, `6ebebc1e`, `d7b817b4`, bu dosyanın güncel
   - [ ] Hızlı Ekle'de bir EURJPY işlemi: K/Z hesap para biriminde makul mü
 - [ ] Search Console: yeni `/tr/` ve `/de/` sayfalarını dizine ekleme iste (sitemap zaten güncel)
 
-## 1. Hız (asıl iş)
-- [ ] Backtest ve Strategies'te LCP'nin neden geç olduğunu bul. Lighthouse'un LCP öğesi denetimi hata veriyor:
-      Chrome Performance kaydıyla (aynı makinede, sahte oturum) hangi öğe ve neyi bekliyor bak.
-- [ ] Backtest: hesap listesi ekranında replay modüllerini (bt-draw, bt-ind, bt-look, bt-stats, bt-layout, bt-desk,
-      bt-fsedit, yaklaşık 5 bin satır) yükleme; hesap açılınca yükle. Backtest smoke testleriyle birlikte yap.
-- [ ] Her değişiklikten önce ve sonra aynı makinede en az 4 çalıştırma ölç (tek ölçüme güvenme: 2026-12-01'deki
-      "3,76 sn" sonucu tekrarlanmadı).
-  - Ölçüm: `node scripts/perf/cf-serve.mjs dist 8788` + `PERF_DIR=../perf-tools node scripts/perf/lighthouse.mjs --mock --pages backtest,strategies --runs 4`
-  - Şimdiki değerler: backtest ~7,7–8,0 sn, strategies ~6,9 sn
+## 1. Hız (asıl iş) — kod yapıldı, master'a alınmadı
+
+Kod commit `88317825` içinde. Başka bir oturum bunu `wip/prop-firms` dalına, prop commit'inin (`26d25e38`) üstüne
+koydu. Bu commit yalnızca backtest/strategies/perf dosyalarına dokunuyor, prop koduna bağımlı değil.
+
+- [x] **LCP'nin nedeni bulundu** (`scripts/perf/lcp-trace.mjs`: CDP ile yavaş 4G + 4x CPU, PerformanceObserver):
+  - Backtest: LCP öğesi hesap listesi (boşsa `#bt-accounts-empty > p`). Veriyi bekliyor; `backtest.js` de
+    defer sırasında Lightweight Charts ve 8 replay modülünün (~106 KB) arkasında kalıyordu.
+  - Strategies: LCP öğesi `h1` başlığı, veri beklemiyor. Görünmez giriş animasyonu (`fadeInContent`, opacity
+    .94→1) iki kez başlıyor (CSS'ten, sonra `page-transition.js`'in `.page-enter`'ı). İlk izde başlık 4 çalıştırmanın
+    2'sinde 0,5–0,7 sn geç raporlandı; animasyon şüpheli görüldü ama sonraki ölçüm bunu doğrulamadı (aşağıya bkz.).
+  - Ölçüm artefaktı: bu Windows makinede başsız Chrome'un GPU yolu ilk kareyi 1–2 sn bloke ediyor (her sayfada,
+    çocuk görevi olmayan RunTask). Lighthouse simülasyonu bunu x4 sayıyor (~4 sn). `--disable-gpu` ile kayboluyor;
+    `lighthouse.mjs --no-gpu` eklendi. Gerçek kullanıcıda yok; bu yüzden laboratuvar değeri yüksek görünüyor.
+- [x] **Backtest:** sayfa yalnızca liste için gerekenleri yüklüyor. LWC ve replay modülleri (bt-layout, desk,
+      look, ind, draw, stats, range, fsedit) hesap açılınca `ensureReplayModules()` ile iniyor (WwLazy, sıralı,
+      `?v=__WW_BUILD_ID__`). Liste gösterildikten 2,5 sn sonra boşta prefetch var (Save-Data / 2g'de yok).
+      Hatırlanan hesapla açılışta yükleme hemen başlar.
+- [x] **Strategies:** `.strategies-main` giriş animasyonu kapatıldı (`strategies.css`); etkisi ölçülemedi.
+- [x] Testler: 1311/1311 (yeni: `tests/backtest-lazy-replay.test.js`, 7 test), derleme temiz.
+- [x] Backtest smoke: 69 senaryonun 62'si temiz (desk, draw, ind, look-pro, stats, orders, multi, layout-phone dahil).
+      Canlı istek 0.
+- [x] Ölçüm (2026-12-03 gecesi, bu makine, sahte oturum, canlı istek 0; önce = HEAD `6b242c65`, sonra = bu iş,
+      ikisi aynı oturumda arka arkaya, 4'er çalıştırma, medyan):
+
+  | | önce | sonra | çalıştırmalar (önce → sonra) |
+  |---|---|---|---|
+  | Backtest LCP (Lighthouse) | 7,78 sn | 7,87 sn | 7,72 7,86 7,85 7,51 → 7,48 7,94 8,00 7,80 |
+  | Backtest LCP (Lighthouse `--no-gpu`) | 7,70 sn | 7,48 sn | 7,76 7,83 7,36 7,64 → 7,58 7,30 7,38 7,87 |
+  | Backtest TBT (Lighthouse) | 2881 ms | 2101 ms | |
+  | Backtest TBT (`--no-gpu`) | 466 ms | 336 ms | |
+  | Backtest LCP (lcp-trace, gerçek Chrome) | 4,82 sn | 4,63 sn | 4,27 4,93 4,83 4,82 → 5,07 4,18 5,22 4,16 |
+  | Backtest FCP (lcp-trace) | 3,29 sn | 2,80 sn | |
+  | Strategies LCP (Lighthouse) | 6,93 sn | 6,95 sn | 6,96 6,90 4,49 7,04 → 6,93 6,97 6,91 7,08 |
+  | Strategies LCP (`--no-gpu`) | 3,40 sn | 3,39 sn | |
+  | Strategies LCP (lcp-trace) | 2,83 sn | 3,09 sn | 2,72 3,52 2,66 2,93 → 4,56 3,00 3,18 2,72 |
+
+  **Sonuç:**
+  - Backtest: ana iş parçacığı belirgin hafifledi (TBT −%27), FCP −0,5 sn. LCP ise gürültü içinde kaldı
+    (−0,2 sn ile +0,1 sn arası). Liste LWC'yi artık beklemiyor; LCP'yi belirleyen şey oturum → veri zinciri.
+  - Strategies: ölçülebilir fark yok. Animasyon hipotezi **doğrulanmadı**: "sonra" çalıştırmasının birinde
+    (#3), animasyon kapalıyken de h1, FCP'den (navbar metni) 0,6 sn sonra boyandı. CSS değişikliği zararsız ama
+    kanıtsız; ya geri al ya da asıl nedeni bulunca yerinde bırak.
+  - Ara ölçümdeki "7,91 → 7,37 sn" bu eşli ölçümde tekrarlanmadı. Tek ölçüme güvenmeme kuralı yine haklı çıktı.
+- [x] **İkinci ölçüm (2026-12-03, macOS, dal `perf/backtest-lazy-replay`):** önce = `origin/master` (`8e89ebf`) derlemesi
+      ayrı worktree'de (port 8789), sonra = bu dal (port 8788); sahte oturum, canlı istek 0, 4'er çalıştırma, medyan.
+      Chrome iki kez açılamadı (geçici, kalan süreç yok); o turlar baştan alındı.
+
+  | | önce | sonra | çalıştırmalar (önce → sonra) |
+  |---|---|---|---|
+  | Backtest LCP (Lighthouse) | 7,33 sn | 6,84 sn | 7,10 7,23 7,46 7,43 → 6,87 6,81 6,65 7,50 |
+  | Backtest LCP (Lighthouse `--no-gpu`) | 7,33 sn | 7,08 sn | 7,38 7,29 7,29 7,37 → 6,85 7,04 7,11 7,22 |
+  | Backtest TBT (Lighthouse / `--no-gpu`) | 21 / 28 ms | 20 / 33 ms | |
+  | Backtest aktarım | 717 KB | 653 KB | sonra #4: 777 KB (2,5 sn ön yükleme ölçüme girdi, LCP 7,50) |
+  | Backtest LCP (lcp-trace) | 3,89 sn | 3,35 sn | 3880 3884 3920 3900 → 3336 3368 3344 3360 ms |
+  | Backtest FCP (lcp-trace) | 1,34 sn | 1,28 sn | |
+  | Strategies LCP (Lighthouse) | 3,71 sn | 3,71 sn | dördü de 3,71 → dördü de 3,71 |
+  | Strategies LCP (`--no-gpu`) | 3,70 sn | 3,71 sn | |
+  | Strategies LCP (lcp-trace) | 1,21 sn | 1,21 sn | 1212 1220 1208 1212 → 1220 1216 1212 1196 ms |
+
+  **Sonuç:** bu makinede backtest LCP gerçek Chrome izinde −0,54 sn (−%14), çalıştırmalar örtüşmüyor; Lighthouse'ta
+  −0,5 sn (`--no-gpu` −0,25 sn). macOS'ta Windows'taki GPU artefaktı yok (TBT ~20 ms, Windows'ta 2881 ms), bu yüzden
+  TBT farkı burada görünmüyor. Strategies'te fark yok; burada h1 FCP ile aynı anda boyanıyor, yani "h1 FCP'den geç"
+  sorunu bu makinede tekrarlanmadı (Windows'a özgü olabilir). Strategies sayıları Windows'tan çok düşük (3,7 / 1,2 sn);
+  makineler arası karşılaştırma yapma.
+- [ ] Strategies h1'i neden FCP'den geç boyanıyor? İlk aday: başlığın yazı tipi (font swap) ya da `main`'in
+      geç gelen bir CSS'i. `lcp-trace.mjs --verbose` ile font/CSS bitiş zamanlarına bak. (macOS'ta tekrarlanmadı,
+      yalnızca Windows makinesinde bak.)
+- [ ] `88317825`'i master'a al: dal `perf/backtest-lazy-replay` hazır (origin/master + cherry-pick, 1311/1311, derleme
+      temiz, smoke'ta yalnız bilinen 7 hata, canlı istek 0). Kullanıcı onayı bekleniyor; sonra birleştir + push.
+      prop commit'i (`26d25e38`) master'a gelmemeli.
+
+**Smoke'ta önceden kalan 7 hata** (HEAD `6b242c65`'te de birebir aynı değerlerle çıkıyor, bu işten değil):
+- [ ] `layout-free`, `layout-pro`: tam ekranda "açık pozisyonlar" penceresi çizim çubuğunun altında kalıyor
+      (`left 60 < çizim çubuğu sağı 91`).
+- [ ] `look-free`: hesap yeniden açılınca `#bt-chart table td canvas` bulunamıyor (`bgPixel` null).
+- [ ] `fixes-free`, `fixes-pro`: "holding → still steps repeatedly" (-30102).
+- [ ] `draw-tools`, `draw-tools-en`: kanal orta tutamacı genişletmiyor (değer değişmiyor).
+
+**Sıradaki hız işleri:**
+- [ ] Her sayfada yüklenen ortak scriptleri ertele: ai-coach (~31 KB), econ-calendar (~15 KB), prop-* (~11 KB),
+      lucide (~60 KB).
+- [ ] Oturum zincirini (auth → profil → veri) daha erken başlat (speculative prefetch).
+
+Ölçüm komutları:
+- `node scripts/perf/cf-serve.mjs dist 8788`
+- `PERF_DIR=../perf-tools node scripts/perf/lighthouse.mjs --mock --pages backtest,strategies --runs 4 [--no-gpu]`
+- `PERF_DIR=../perf-tools node scripts/perf/lcp-trace.mjs --pages strategies --runs 4`
 
 ## 2. Backtest arşivi (Wawe Archive) — karar senin
 
