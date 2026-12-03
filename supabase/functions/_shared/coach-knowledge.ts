@@ -75,6 +75,9 @@ export const COACH_KNOWLEDGE = `
 - Each active challenge, evaluated exactly like the app's prop card: status (in_progress / passed / failed and
   fail_reasons), balance, profit_target (remaining, progress), daily_loss (limit, today's result, room_left_today),
   max_loss (room_left to the hard stop), trading_days and the consistency rule.
+  consistency.of says what best_day_pct is a share of: net_profit = total profit, positive_days = profit of winning days,
+  profit_target = the profit target (breaking it raises the target to best day / max %; extra_profit_needed is the gap).
+  daily_loss.limit null = the phase has no daily loss limit.
 - avg_losses_until_daily_limit / avg_losses_until_max_loss = how many of the trader's typical losses the rules still allow.
   ≤ 2 for the day → advise stopping for the day or cutting size; ≤ 3 overall → halve the risk per trade until there is room.
 - pass_probability: the rest of the challenge simulated runs times with the trader's own trades (each drawn from their real

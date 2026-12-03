@@ -61,7 +61,7 @@ export function propContext(acc: PropAccountRow, journalName: string | null, row
       worst_day: dl.worst_daily_loss, worst_day_date: dl.worst_daily_loss_day },
     max_loss: { type: ml.type, limit_pct: ml.limit_pct, room_left: ml.distance_to_stop, room_left_pct: ml.distance_to_stop_pct, current_drawdown: ml.current_drawdown },
     trading_days: { count: td.count, min_required: td.min_required, remaining: td.remaining, max_allowed: td.max_allowed },
-    consistency: cs.enabled ? { max_single_day_pct: cs.max_allowed_pct, best_day_pct: cs.best_day_profit_pct, met: cs.is_met, extra_profit_needed: cs.required_additional_profit } : null,
+    consistency: cs.enabled ? { of: cs.basis, max_single_day_pct: cs.max_allowed_pct, best_day_pct: cs.best_day_profit_pct, met: cs.is_met, extra_profit_needed: cs.required_additional_profit } : null,
     phase_trades: st.stats ? { trades: st.stats.trades_count, wins: st.stats.wins, losses: st.stats.losses, win_rate: st.stats.win_rate_pct } : null,
     avg_loss_in_phase: Number.isFinite(avgLoss) ? r2(avgLoss) : null,
     // how many typical losses fit before a rule breaks (null when the phase has fewer than 3 losses)
