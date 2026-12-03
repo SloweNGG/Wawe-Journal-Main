@@ -1,67 +1,117 @@
 ---
-// Risk/ödül hesaplayıcı (sözlük: /glossary/risk-reward-ratio). Yalnızca İngilizce (sözlük TR/DE üretilmiyor).
+// Risk/ödül hesaplayıcı (sözlük: /glossary/risk-reward-ratio ve /tr/glossary/risk-reward-ratio).
 // Giriş, stop ve hedef fiyatından yön kendiliğinden bulunur: stop girişin altındaysa long, üstündeyse short.
 // R:R = |hedef − giriş| ÷ |giriş − stop|; başa baş kazanma oranı = 1 ÷ (1 + R:R);
 // beklenti (R) = kazanma oranı × R:R − (1 − kazanma oranı). Maliyetler (spread, komisyon) dahil değil.
+// Metinler: aşağıdaki UI (sayfa) ve JS (script'in yazdığı sonuçlar; data-rr ile script'e geçer, sayı biçimi dahil).
+import type { GlossaryLang } from '../../data/glossary';
+
+interface Props { lang?: GlossaryLang }
+const { lang = 'en' } = Astro.props;
+
+const UI = {
+  en: {
+    h: 'Risk-reward calculator',
+    p: 'Enter the entry, stop loss and take profit prices. Long or short is detected from where the stop is.',
+    prices: 'Trade prices', entry: 'Entry price', stop: 'Stop loss', tp: 'Take profit',
+    optional: 'Optional', wr: 'Your win rate (%)', risk: 'Risk per trade ($)',
+    hint: 'The win rate shows whether this ratio makes money for you. Costs such as spread and commission are not included.',
+    aria: 'Risk-reward result', kpi: 'Risk : reward', fill: 'Fill in the three prices.',
+    trade: 'Trade', riskD: 'Risk (entry to stop)', rewD: 'Reward (entry to target)', be: 'Win rate needed to break even',
+    withWr: 'With your win rate', win: 'Win at target', loss: 'Loss at stop', exp: 'Expected result per trade', exp100: 'Expected result over 100 trades',
+    disc: 'Expected results assume every trade ends at the stop or the target. A planning number, not investment advice.',
+  },
+  tr: {
+    h: 'Risk-ödül hesaplayıcı',
+    p: 'Giriş, stop loss ve take profit fiyatlarını gir. İşlemin long mu short mu olduğu, stop’un nerede durduğundan anlaşılır.',
+    prices: 'İşlem fiyatları', entry: 'Giriş fiyatı', stop: 'Stop loss', tp: 'Take profit',
+    optional: 'İsteğe bağlı', wr: 'Win rate’in (%)', risk: 'İşlem başına risk ($)',
+    hint: 'Win rate, bu oranın sana para kazandırıp kazandırmadığını gösterir. Spread ve komisyon gibi maliyetler dahil değil.',
+    aria: 'Risk-ödül sonucu', kpi: 'Risk : ödül', fill: 'Üç fiyatı da doldur.',
+    trade: 'İşlem', riskD: 'Risk (girişten stop’a)', rewD: 'Ödül (girişten hedefe)', be: 'Başabaş için gereken win rate',
+    withWr: 'Senin win rate’inle', win: 'Hedefte kazanç', loss: 'Stop’ta kayıp', exp: 'İşlem başına beklenen sonuç', exp100: '100 işlemde beklenen sonuç',
+    disc: 'Beklenen sonuçlar her işlemin stop’ta ya da hedefte kapandığını varsayar. Bir planlama rakamıdır, yatırım tavsiyesi değildir.',
+  },
+}[lang];
+
+// Script metinleri ve sayı biçimi. {r} / {x} yer tutucu; dec = ondalık ayırıcı; loc = para biçimi; cur = $ önde (en) ya da sonda (tr)
+const JS = {
+  en: {
+    dec: '.', loc: 'en-US', curAfter: false, pct: '{x}%',
+    fill: UI.fill, errPrices: 'Enter the entry, stop loss and take profit prices.', errStop: 'The stop loss can’t be at the entry price.',
+    errLong: 'With the stop below the entry this is a long trade, so the take profit has to be above the entry.',
+    errShort: 'With the stop above the entry this is a short trade, so the take profit has to be below the entry.',
+    sub: 'Reward is {r} times the risk ({r}R at the target).', long: 'Long', short: 'Short',
+    perTrade: '{x}R per trade', pos: 'Positive', neg: 'Negative', even: 'Break-even',
+  },
+  tr: {
+    dec: ',', loc: 'tr-TR', curAfter: true, pct: '%{x}',
+    fill: UI.fill, errPrices: 'Giriş, stop loss ve take profit fiyatlarını gir.', errStop: 'Stop loss giriş fiyatıyla aynı olamaz.',
+    errLong: 'Stop girişin altında olduğu için bu bir long işlem; take profit girişin üstünde olmalı.',
+    errShort: 'Stop girişin üstünde olduğu için bu bir short işlem; take profit girişin altında olmalı.',
+    sub: 'Ödül, riskin {r} katı (hedefte {r}R).', long: 'Long', short: 'Short',
+    perTrade: 'işlem başına {x}R', pos: 'Pozitif', neg: 'Negatif', even: 'Başabaş',
+  },
+}[lang];
 ---
-<div class="tl-calc">
+<div class="tl-calc" id="rr-calc" data-rr={JSON.stringify(JS)}>
   <form class="tl-panel" id="rr-form" novalidate onsubmit="return false">
-    <h2>Risk-reward calculator</h2>
-    <p>Enter the entry, stop loss and take profit prices. Long or short is detected from where the stop is.</p>
+    <h2>{UI.h}</h2>
+    <p>{UI.p}</p>
     <fieldset class="tl-fs">
-      <legend>Trade prices</legend>
+      <legend>{UI.prices}</legend>
       <div class="tl-grid">
-        <label class="tl-f tl-span2"><span>Entry price</span>
+        <label class="tl-f tl-span2"><span>{UI.entry}</span>
           <input id="rr-entry" type="number" inputmode="decimal" step="any" min="0" value="1.1000" />
         </label>
-        <label class="tl-f"><span>Stop loss</span>
+        <label class="tl-f"><span>{UI.stop}</span>
           <input id="rr-stop" type="number" inputmode="decimal" step="any" min="0" value="1.0950" />
         </label>
-        <label class="tl-f"><span>Take profit</span>
+        <label class="tl-f"><span>{UI.tp}</span>
           <input id="rr-tp" type="number" inputmode="decimal" step="any" min="0" value="1.1100" />
         </label>
       </div>
     </fieldset>
     <fieldset class="tl-fs">
-      <legend>Optional</legend>
+      <legend>{UI.optional}</legend>
       <div class="tl-grid">
-        <label class="tl-f"><span>Your win rate (%)</span>
+        <label class="tl-f"><span>{UI.wr}</span>
           <input id="rr-wr" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" />
         </label>
-        <label class="tl-f"><span>Risk per trade ($)</span>
+        <label class="tl-f"><span>{UI.risk}</span>
           <input id="rr-risk" type="number" inputmode="decimal" step="any" min="0" value="100" />
         </label>
       </div>
-      <p class="tl-hint">The win rate shows whether this ratio makes money for you. Costs such as spread and commission are not included.</p>
+      <p class="tl-hint">{UI.hint}</p>
     </fieldset>
   </form>
 
-  <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label="Risk-reward result">
+  <section class="tl-panel tl-sticky tl-out" aria-live="polite" aria-label={UI.aria}>
     <div class="tl-kpi">
-      <div class="tl-kpi-label">Risk : reward</div>
+      <div class="tl-kpi-label">{UI.kpi}</div>
       <div class="tl-kpi-val" id="rr-ratio">—</div>
-      <div class="tl-kpi-sub" id="rr-sub">Fill in the three prices.</div>
+      <div class="tl-kpi-sub" id="rr-sub">{UI.fill}</div>
     </div>
     <div class="tl-card">
-      <div class="tl-card-top"><h3>Trade</h3><span class="tl-badge" id="rr-dir">—</span></div>
+      <div class="tl-card-top"><h3>{UI.trade}</h3><span class="tl-badge" id="rr-dir">—</span></div>
       <div class="tl-rows">
-        <span>Risk (entry to stop)</span><b id="rr-risk-d">—</b>
-        <span>Reward (entry to target)</span><b id="rr-rew-d">—</b>
-        <span>Win rate needed to break even</span><b id="rr-be">—</b>
+        <span>{UI.riskD}</span><b id="rr-risk-d">—</b>
+        <span>{UI.rewD}</span><b id="rr-rew-d">—</b>
+        <span>{UI.be}</span><b id="rr-be">—</b>
       </div>
     </div>
     <div class="tl-card">
-      <div class="tl-card-top"><h3>With your win rate</h3><span class="tl-badge" id="rr-edge">—</span></div>
+      <div class="tl-card-top"><h3>{UI.withWr}</h3><span class="tl-badge" id="rr-edge">—</span></div>
       <div class="tl-big" id="rr-exp">—</div>
       <div class="tl-rows">
-        <span>Win at target</span><b id="rr-win">—</b>
-        <span>Loss at stop</span><b id="rr-loss">—</b>
-        <span>Expected result per trade</span><b id="rr-exp-usd">—</b>
-        <span>Expected result over 100 trades</span><b id="rr-exp-100">—</b>
+        <span>{UI.win}</span><b id="rr-win">—</b>
+        <span>{UI.loss}</span><b id="rr-loss">—</b>
+        <span>{UI.exp}</span><b id="rr-exp-usd">—</b>
+        <span>{UI.exp100}</span><b id="rr-exp-100">—</b>
       </div>
     </div>
     <div class="tl-msg" id="rr-msg" hidden></div>
-    <p class="tl-disc">Expected results assume every trade ends at the stop or the target. A planning number, not investment advice.</p>
+    <p class="tl-disc">{UI.disc}</p>
   </section>
 </div>
 
@@ -69,38 +119,46 @@
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
+  var S = JSON.parse($('rr-calc').getAttribute('data-rr'));
+  function fmt(tpl, k, v) { return tpl.split('{' + k + '}').join(v); }
+  function dec(s) { return S.dec === '.' ? s : String(s).replace('.', S.dec); }
   function num(v) { var s = String(v == null ? '' : v).replace(/[\s,$%]/g, ''); if (s === '') return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
   function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
   function badge(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text; el.className = 'tl-badge' + (cls ? ' ' + cls : ''); }
-  function money(n) { if (!isFinite(n)) return '—'; var b = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (n < 0 ? '−$' : n > 0 ? '+$' : '$') + b; }
-  function r2(n) { return (Math.round(n * 100) / 100).toString(); }
+  function money(n) {
+    if (!isFinite(n)) return '—';
+    var b = Math.abs(n).toLocaleString(S.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var sign = n < 0 ? '−' : n > 0 ? '+' : '';
+    return S.curAfter ? sign + b + ' $' : sign + '$' + b;
+  }
+  function r2(n) { return dec((Math.round(n * 100) / 100).toString()); }
   // Fiyat farkını girişin ondalık hanesine göre yaz (1.1000 → 0.0050)
   function dp(s) { var m = String(s).split('.')[1]; return m ? Math.min(m.length, 6) : 0; }
   function blank(text) {
     ['rr-ratio', 'rr-risk-d', 'rr-rew-d', 'rr-be', 'rr-exp', 'rr-win', 'rr-loss', 'rr-exp-usd', 'rr-exp-100'].forEach(function (id) { setText(id, '—'); });
-    setText('rr-sub', 'Fill in the three prices.'); badge('rr-dir', '—', ''); badge('rr-edge', '—', '');
+    setText('rr-sub', S.fill); badge('rr-dir', '—', ''); badge('rr-edge', '—', '');
     var m = $('rr-msg'); m.hidden = !text; m.textContent = text || '';
   }
   function run() {
     var e = num($('rr-entry').value), s = num($('rr-stop').value), t = num($('rr-tp').value);
     var wr = num($('rr-wr').value), risk = num($('rr-risk').value);
-    if (!(e > 0) || !(s > 0) || !(t > 0)) return blank('Enter the entry, stop loss and take profit prices.');
-    if (s === e) return blank('The stop loss can’t be at the entry price.');
+    if (!(e > 0) || !(s > 0) || !(t > 0)) return blank(S.errPrices);
+    if (s === e) return blank(S.errStop);
     var long = s < e;
-    if (long ? t <= e : t >= e) return blank(long ? 'With the stop below the entry this is a long trade, so the take profit has to be above the entry.' : 'With the stop above the entry this is a short trade, so the take profit has to be below the entry.');
+    if (long ? t <= e : t >= e) return blank(long ? S.errLong : S.errShort);
     var rd = Math.abs(e - s), wd = Math.abs(t - e), rr = wd / rd, be = 1 / (1 + rr);
     var d = Math.max(dp($('rr-entry').value), dp($('rr-stop').value), dp($('rr-tp').value));
     setText('rr-ratio', '1 : ' + r2(rr));
-    setText('rr-sub', 'Reward is ' + r2(rr) + ' times the risk (' + r2(rr) + 'R at the target).');
-    badge('rr-dir', long ? 'Long' : 'Short', 'ok');
-    setText('rr-risk-d', rd.toFixed(d));
-    setText('rr-rew-d', wd.toFixed(d));
-    setText('rr-be', (Math.round(be * 1000) / 10) + '%');
+    setText('rr-sub', fmt(S.sub, 'r', r2(rr)));
+    badge('rr-dir', long ? S.long : S.short, 'ok');
+    setText('rr-risk-d', dec(rd.toFixed(d)));
+    setText('rr-rew-d', dec(wd.toFixed(d)));
+    setText('rr-be', fmt(S.pct, 'x', dec(String(Math.round(be * 1000) / 10))));
     $('rr-msg').hidden = true;
     if (wr >= 0 && wr <= 100) {
       var w = wr / 100, ex = w * rr - (1 - w);
-      setText('rr-exp', (ex >= 0 ? '+' : '−') + Math.abs(Math.round(ex * 100) / 100) + 'R per trade');
-      badge('rr-edge', ex > 0.0001 ? 'Positive' : ex < -0.0001 ? 'Negative' : 'Break-even', ex > 0.0001 ? 'ok' : 'warn');
+      setText('rr-exp', fmt(S.perTrade, 'x', (ex >= 0 ? '+' : '−') + dec(String(Math.abs(Math.round(ex * 100) / 100)))));
+      badge('rr-edge', ex > 0.0001 ? S.pos : ex < -0.0001 ? S.neg : S.even, ex > 0.0001 ? 'ok' : 'warn');
       if (risk > 0) {
         setText('rr-win', money(risk * rr)); setText('rr-loss', money(-risk));
         setText('rr-exp-usd', money(risk * ex)); setText('rr-exp-100', money(risk * ex * 100));

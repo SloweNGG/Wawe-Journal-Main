@@ -88,7 +88,7 @@ Daha geniş stop, daha büyük zarar demek değildir. Daha küçük pozisyon dem
 | 40 pip | 0,25 | 100 $ |
 | 80 pip | 0,12 | 96 $ |
 
-Pozisyon büyüklüğü hesaplamanın bütün amacı bu: stop grafikten, büyüklük stoptan gelir ve zarar her işlemde aynı kalır. [Win rate](/glossary/win-rate) (kazanma oranı) ve [risk-ödül oranı](/glossary/risk-reward-ratio) değerlerini anlamlı kılan da bu tutarlılıktır, çünkü her −1R zarar aynı miktarda paraya denk gelir.
+Pozisyon büyüklüğü hesaplamanın bütün amacı bu: stop grafikten, büyüklük stoptan gelir ve zarar her işlemde aynı kalır. [Win rate](/tr/glossary/win-rate) (kazanma oranı) ve [risk-ödül oranı](/tr/glossary/risk-reward-ratio) değerlerini anlamlı kılan da bu tutarlılıktır, çünkü her −1R zarar aynı miktarda paraya denk gelir.
 
 ## İşlem başına ne kadar risk almalısın?
 
@@ -113,7 +113,7 @@ Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir 
 
 ## Pozisyon büyüklüğünü günlükte kontrol et
 
-Hesaplama on saniye sürer; zor olan, 200 işlem boyunca ona sadık kalmak. İşlem günlüğü tam burada işe yarar. −1R’nin çok altında kapanan her zarar bir pozisyon büyüklüğü ya da stop sorunudur ve işlemlerin tek bir yerde olduğunda bunları fark etmek kolaydır. [Wawe Journal’da](/) ortalama kazancın, ortalama zararın ve [maksimum drawdown](/glossary/max-drawdown) değerin, kaydettiğin ya da senkronize ettiğin her işlemden hesaplanır; [AI koç](/ai-trading-coach) da stopsuz işlemleri ve −1R’yi aşan zararları, sana neye mal olduklarıyla birlikte listeleyebilir.
+Hesaplama on saniye sürer; zor olan, 200 işlem boyunca ona sadık kalmak. İşlem günlüğü tam burada işe yarar. −1R’nin çok altında kapanan her zarar bir pozisyon büyüklüğü ya da stop sorunudur ve işlemlerin tek bir yerde olduğunda bunları fark etmek kolaydır. [Wawe Journal’da](/) ortalama kazancın, ortalama zararın ve [maksimum drawdown](/tr/glossary/max-drawdown) değerin, kaydettiğin ya da senkronize ettiğin her işlemden hesaplanır; [AI koç](/ai-trading-coach) da stopsuz işlemleri ve −1R’yi aşan zararları, sana neye mal olduklarıyla birlikte listeleyebilir.
 
 ## Önemli çıkarımlar
 

@@ -14,12 +14,12 @@ Bu rehber, ikisini tek bir rakamda nasıl birleştireceğini, her risk-ödül or
 
 ## İki rakam
 
-- **[Win rate](/glossary/win-rate)** (kazanma oranı): kârla kapanan işlemlerin payı. 100 işlemden 45’i kazançlıysa win rate %45’tir.
-- **Risk-ödül**: kazançlarının kayıplarına göre ne kadar büyük olduğu. İşlemden önce bu, planlanan [risk-ödül oranıdır](/glossary/risk-reward-ratio) (hedef mesafesi ÷ stop mesafesi). İşlemlerden sonra ise [payoff oranıdır](/glossary/payoff-ratio): ortalama kazanç ÷ ortalama kayıp. Önemli olan gerçekleşen rakamdır.
+- **[Win rate](/tr/glossary/win-rate)** (kazanma oranı): kârla kapanan işlemlerin payı. 100 işlemden 45’i kazançlıysa win rate %45’tir.
+- **Risk-ödül**: kazançlarının kayıplarına göre ne kadar büyük olduğu. İşlemden önce bu, planlanan [risk-ödül oranıdır](/tr/glossary/risk-reward-ratio) (hedef mesafesi ÷ stop mesafesi). İşlemlerden sonra ise [payoff oranıdır](/tr/glossary/payoff-ratio): ortalama kazanç ÷ ortalama kayıp. Önemli olan gerçekleşen rakamdır.
 
 ## Expectancy ikisini birleştirir
 
-[Expectancy](/glossary/expectancy) (beklenen değer), ortalama bir işlemden kazandığın miktardır. 1R’nin riske ettiğin tutar olduğu R cinsinden ölçülür:
+[Expectancy](/tr/glossary/expectancy) (beklenen değer), ortalama bir işlemden kazandığın miktardır. 1R’nin riske ettiğin tutar olduğu R cinsinden ölçülür:
 
 > **Expectancy (R) = win rate × ödül − (1 − win rate) × 1**
 
@@ -84,7 +84,7 @@ Düşük win rate’li stratejilerde yanlış bir şey yok; en iyi trend sisteml
 
 ## Günlüğünde takip et
 
-Bunların hepsi setup bazında gerçek rakamları gerektirir. [Wawe Journal’da](/) win rate’in, ortalama kazancın ve kaybın, [profit factor’ün](/glossary/profit-factor) ve expectancy’n her strateji için kaydettiğin ya da senkronize ettiğin işlemlerden hesaplanır; [AI koç](/ai-trading-coach) da backtest’lerinin bu stratejiler hakkında söylediklerini de hesaba katarak stratejilerini yan yana karşılaştırabilir.
+Bunların hepsi setup bazında gerçek rakamları gerektirir. [Wawe Journal’da](/) win rate’in, ortalama kazancın ve kaybın, [profit factor’ün](/tr/glossary/profit-factor) ve expectancy’n her strateji için kaydettiğin ya da senkronize ettiğin işlemlerden hesaplanır; [AI koç](/ai-trading-coach) da backtest’lerinin bu stratejiler hakkında söylediklerini de hesaba katarak stratejilerini yan yana karşılaştırabilir.
 
 ## Önemli çıkarımlar
 

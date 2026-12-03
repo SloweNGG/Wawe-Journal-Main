@@ -14,7 +14,7 @@ Profit factor, trader’ların ilk baktığı rakamlardan biri ve yanlış okunm
 
 > **Profit factor = brüt kâr ÷ brüt zarar**
 
-Kazanan tüm işlemlerini topla, kaybeden tüm işlemlerini (pozitif bir sayı olarak) topla ve böl. Kazanan işlemlerin 6.000 $ kazandırdıysa ve kaybedenler 4.000 $ kaybettirdiyse, [profit factor](/glossary/profit-factor) 6.000 ÷ 4.000 = **1,5** olur: kaybettiğin her 1 $ için 1,50 $ kazanmışsın.
+Kazanan tüm işlemlerini topla, kaybeden tüm işlemlerini (pozitif bir sayı olarak) topla ve böl. Kazanan işlemlerin 6.000 $ kazandırdıysa ve kaybedenler 4.000 $ kaybettirdiyse, [profit factor](/tr/glossary/profit-factor) 6.000 ÷ 4.000 = **1,5** olur: kaybettiğin her 1 $ için 1,50 $ kazanmışsın.
 
 - **1,0’ın altı**: strateji para kaybettirir.
 - **Tam 1,0**: hesaba katmayı unuttuğun her şeyden önce başa baş.
@@ -39,7 +39,7 @@ Tabloyu nasıl okuyacağını iki şey değiştirir. **İşlem sıklığı:** y�
 
 ## Profit factor, win rate ve payoff ile nasıl bağlantılı
 
-Profit factor, işlemlerin hakkında ayrı bir gerçek değildir. Doğrudan [win rate’inden](/glossary/win-rate) (kazanma oranı) ve [payoff oranından](/glossary/payoff-ratio) (ortalama kazanç ÷ ortalama kayıp) gelir:
+Profit factor, işlemlerin hakkında ayrı bir gerçek değildir. Doğrudan [win rate’inden](/tr/glossary/win-rate) (kazanma oranı) ve [payoff oranından](/tr/glossary/payoff-ratio) (ortalama kazanç ÷ ortalama kayıp) gelir:
 
 > **Profit factor = (win rate × payoff) ÷ (1 − win rate)**
 
@@ -55,7 +55,7 @@ Yani profit factor’ü iki şekilde yükseltebilirsin: daha sık kazanarak ya d
 
 ## Profit factor ve expectancy
 
-Tablonun ilk iki satırına tekrar bak. 1:1 ile %60’ın profit factor’ü 1,50; 1:2 ile %40’ınki 1,33. Yine de ikisinin [expectancy](/glossary/expectancy) (beklenen değer) rakamı tamamen aynı: işlem başına +0,2R. Kayıpları 1R olarak ölçersek:
+Tablonun ilk iki satırına tekrar bak. 1:1 ile %60’ın profit factor’ü 1,50; 1:2 ile %40’ınki 1,33. Yine de ikisinin [expectancy](/tr/glossary/expectancy) (beklenen değer) rakamı tamamen aynı: işlem başına +0,2R. Kayıpları 1R olarak ölçersek:
 
 > **Expectancy (R) = (1 − win rate) × (profit factor − 1)**
 
@@ -67,7 +67,7 @@ Tablonun ilk iki satırına tekrar bak. 1:1 ile %60’ın profit factor’ü 1,5
 2. **En büyük kazancı çıkar.** O tek işlem olmadan profit factor 1,8’den 1,1’e düşüyorsa, o "avantaj" tek bir işlemden ibarettir.
 3. **Net rakamları kullan.** Komisyon, swap ve slippage hesaba dahil olmalı. Bunları yok sayan backtest’ler profit factor’ü olduğundan yüksek gösterir.
 4. **Dönemi ikiye böl.** İşlemlerinin ilk yarısını ikinci yarısıyla karşılaştır. Gerçek bir avantaj genelde iki yarıda da görünür; veriye uydurulmuş olan ise söner.
-5. **Drawdown’a bak.** %40 [max drawdown](/glossary/max-drawdown) ile gelen 2’lik bir profit factor, hesabın ya da sinirlerin için işlem yapılabilir olmayabilir. Profit factor, kazanç ve kayıpların sırası hakkında hiçbir şey söylemez.
+5. **Drawdown’a bak.** %40 [max drawdown](/tr/glossary/max-drawdown) ile gelen 2’lik bir profit factor, hesabın ya da sinirlerin için işlem yapılabilir olmayabilir. Profit factor, kazanç ve kayıpların sırası hakkında hiçbir şey söylemez.
 
 ## Hesap başına değil, strateji başına profit factor
 
@@ -75,7 +75,7 @@ Hesap genelindeki profit factor, işlem yaptığın her şeyi birbirine karışt
 
 ## Wawe Journal’da takip et
 
-[Wawe Journal’da](/) profit factor, win rate, [payoff oranı](/glossary/payoff-ratio) ve expectancy her strateji için net sonuçlarından hesaplanır; canlı işlemlere, backtest işlemlerine ya da ikisine birden bakabilirsin. [AI koç](/ai-trading-coach) stratejilerini yan yana koyup hangisini bırakman gerektiğini söyleyebilir. Bir değişikliği gerçek işlemde uygulamadan önce test etmek istersen, [backtest replay](/backtesting) her simüle işlemi aynı metriklere kaydeder.
+[Wawe Journal’da](/) profit factor, win rate, [payoff oranı](/tr/glossary/payoff-ratio) ve expectancy her strateji için net sonuçlarından hesaplanır; canlı işlemlere, backtest işlemlerine ya da ikisine birden bakabilirsin. [AI koç](/ai-trading-coach) stratejilerini yan yana koyup hangisini bırakman gerektiğini söyleyebilir. Bir değişikliği gerçek işlemde uygulamadan önce test etmek istersen, [backtest replay](/backtesting) her simüle işlemi aynı metriklere kaydeder.
 
 ## Önemli çıkarımlar
 

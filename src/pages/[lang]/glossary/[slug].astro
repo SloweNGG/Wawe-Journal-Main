@@ -1,0 +1,14 @@
+---
+// Sözlük terim sayfası (TR): /tr/glossary/<slug> (slug'lar İngilizceyle aynı). Çeviri: src/data/glossary-tr.ts
+import GlossaryTermPage from '../../../components/glossary/GlossaryTermPage.astro';
+import { GLOSSARY, GLOSSARY_LANGS, type GlossaryLang } from '../../../data/glossary';
+
+export function getStaticPaths() {
+  return GLOSSARY_LANGS.filter((l) => l !== 'en').flatMap((lang) =>
+    GLOSSARY.map((t) => ({ params: { lang, slug: t.slug }, props: { slug: t.slug } })),
+  );
+}
+const lang = Astro.params.lang as GlossaryLang;
+const { slug } = Astro.props as { slug: string };
+---
+<GlossaryTermPage lang={lang} slug={slug} />

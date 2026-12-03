@@ -1,0 +1,54 @@
+---
+// Sözlük ana sayfası (her dil, DefinedTermSet). Route'lar: src/pages/glossary/index.astro (EN), src/pages/[lang]/glossary/index.astro (TR)
+import PageLayout from '../../layouts/PageLayout.astro';
+import { glossaryTerms, glossaryHome, termPath, siteHome, glossaryAlternates, GLOSSARY_UI, SITE, type GlossaryLang } from '../../data/glossary';
+
+interface Props { lang: GlossaryLang }
+const { lang } = Astro.props;
+const ui = GLOSSARY_UI[lang];
+const terms = [...glossaryTerms(lang)].sort((a, b) => a.term.localeCompare(b.term, lang));
+const url = SITE + glossaryHome(lang);
+const schema = [
+  {
+    '@type': 'DefinedTermSet',
+    '@id': `${url}#set`,
+    name: ui.setName,
+    url,
+    ...(lang !== 'en' ? { inLanguage: lang } : {}),
+    hasDefinedTerm: terms.map((t) => ({ '@id': `${SITE}${termPath(lang, t.slug)}#term` })),
+  },
+];
+---
+<PageLayout
+  title={ui.hubTitle}
+  description={ui.hubDescription}
+  lang={lang}
+  localePage={lang !== 'en'}
+  alternates={glossaryAlternates()}
+  crumb={ui.glossary}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href={siteHome(lang)}>Wawe Journal</a><span aria-hidden="true">/</span><span>{ui.glossary}</span></nav>
+      <h1 class="anim wide" style="--d:.1s">{ui.hubH1}</h1>
+      <p class="page-lead anim" style="--d:.2s">{ui.hubLead}</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec">
+      <div class="fp-grid">
+        {terms.map((t) => (
+          <a class="fp-item gl-card" href={termPath(lang, t.slug)}><h3>{t.term}</h3><p>{t.short}</p></a>
+        ))}
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2>{ui.hubCtaH}</h2>
+      <p>{ui.hubCtaP}</p>
+      <a href="/register" class="btn btn-accent btn-lg">{ui.startFree}</a>
+    </section>
+  </div>
+</PageLayout>

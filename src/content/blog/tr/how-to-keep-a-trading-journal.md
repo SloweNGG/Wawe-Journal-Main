@@ -16,7 +16,7 @@ Bu rehberde neyi kaydetmen gerektiğini, bir tabloya kopyalayabileceğin şablon
 
 Hafıza kötü bir kayıt tutucudur. Kayıplı bir haftanın ardından çoğu trader o tek acı işlemi hatırlar, ondan önce gelen beş küçük kural ihlalini ise unutur. Günlük bu izlenimin yerine rakamları koyar:
 
-- **Gerçek avantajını gösterir.** Setup bazında [win rate](/glossary/win-rate) (kazanma oranı), [profit factor](/glossary/profit-factor) ve [expectancy](/glossary/expectancy) (beklenen değer), neyi tutman ve neyi bırakman gerektiğini söyler.
+- **Gerçek avantajını gösterir.** Setup bazında [win rate](/tr/glossary/win-rate) (kazanma oranı), [profit factor](/tr/glossary/profit-factor) ve [expectancy](/tr/glossary/expectancy) (beklenen değer), neyi tutman ve neyi bırakman gerektiğini söyler.
 - **Davranışını ortaya çıkarır.** Bir kayıptan sonra açılan aşırı büyük işlemler, seansın dışında işlem yapmak ya da stop koymamak anekdot olarak değil, tekrar eden kalıplar olarak görünür.
 - **Funded hesaplarını korur.** Bir prop firma challenge’ı yapıyorsan, kayıp serilerinin günlük zarar limitine ne kadar yaklaştığını günlükte görürsün.
 
@@ -29,12 +29,12 @@ Her seferinde aynı alanları doldur. Eksik alanlar, günlüklerin bir ay sonra 
 | Önce | Tarih ve seans | En iyi ne zaman işlem yaptığını gösterir (London, New York, Asya) |
 | Önce | Sembol ve yön | Bazı trader’lar yalnızca tek yönde kârlıdır |
 | Önce | Setup ya da strateji adı | İncelemende kullanacağın en faydalı filtre |
-| Önce | Giriş, stop loss, take profit | Riskini (1R) ve planladığın [risk-ödül oranını](/glossary/risk-reward-ratio) belirler |
+| Önce | Giriş, stop loss, take profit | Riskini (1R) ve planladığın [risk-ödül oranını](/tr/glossary/risk-reward-ratio) belirler |
 | Önce | Pozisyon büyüklüğü ve % risk | Tutarsız pozisyon boyutlandırmayı ortaya çıkarır |
 | Önce | İşlemin gerekçesi (tek satır) | Bir gerekçen olmasını zorunlu kılar |
 | Sonra | Çıkış fiyatı ve saati | Sonucun temeli |
 | Sonra | Komisyon ve swap sonrası net K/Z | Brüt rakamlar seni olduğundan iyi gösterir |
-| Sonra | R cinsinden sonuç ([R-multiple](/glossary/r-multiple)) | Farklı büyüklükteki işlemleri karşılaştırılabilir kılar |
+| Sonra | R cinsinden sonuç ([R-multiple](/tr/glossary/r-multiple)) | Farklı büyüklükteki işlemleri karşılaştırılabilir kılar |
 | Sonra | Plana uydun mu? (evet/hayır) | Kötü şansı kötü kararlardan ayırır |
 | Sonra | Girişten önceki duygu | FOMO, [revenge](/tr/blog/revenge-trading-nasil-onlenir), sıkılmışlık, sakinlik |
 | Sonra | Hata etiketi | Stopu kaydırdın, erken çıktın, stop yok, aşırı büyük pozisyon |

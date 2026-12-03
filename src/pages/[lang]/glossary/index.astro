@@ -1,0 +1,11 @@
+---
+// Sözlük ana sayfası (TR): /tr/glossary. Çeviri: src/data/glossary-tr.ts (bkz. src/data/glossary.ts)
+import GlossaryIndexPage from '../../../components/glossary/GlossaryIndexPage.astro';
+import { GLOSSARY_LANGS, type GlossaryLang } from '../../../data/glossary';
+
+export function getStaticPaths() {
+  return GLOSSARY_LANGS.filter((l) => l !== 'en').map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as GlossaryLang;
+---
+<GlossaryIndexPage lang={lang} />

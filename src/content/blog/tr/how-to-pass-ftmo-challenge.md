@@ -72,7 +72,7 @@ Trader’lar kayıp serilerinin ne kadar uzayabileceğini hafife alma eğilimind
 
 ### 1. İşlem başına %0,5 ya da daha az risk al
 
-Yavaş gibi gelir ama yukarıdaki kayıp serileri için sana alan kazandırır. Lot büyüklüğünü her seferinde stop mesafesinden hesapla ([nasıl yapılacağı burada](/tr/blog/pozisyon-buyuklugu-hesaplama)), böylece tam bir stop olmak sana tam olarak %0,5’e ([1R](/glossary/r-multiple)) mal olsun.
+Yavaş gibi gelir ama yukarıdaki kayıp serileri için sana alan kazandırır. Lot büyüklüğünü her seferinde stop mesafesinden hesapla ([nasıl yapılacağı burada](/tr/blog/pozisyon-buyuklugu-hesaplama)), böylece tam bir stop olmak sana tam olarak %0,5’e ([1R](/tr/glossary/r-multiple)) mal olsun.
 
 ### 2. Firmanın limitinden çok önce devreye giren kişisel bir günlük stop belirle
 
@@ -88,7 +88,7 @@ Başlangıç bakiyenin %4 altındaysan, tekrar −%2’nin üstüne çıkana kad
 
 ### 5. Başlamadan önce rakamlarını bil
 
-Challenge’ı geçebilmek için her şeyden önce pozitif bir [expectancy](/glossary/expectancy) (beklenen değer) gerekir. %0,5 risk ve işlem başına +0,3R expectancy ile her işlem ortalama %0,15 ekler; yani %10 hedefe ulaşmak yaklaşık 67 işlem sürer. Günlüğün son 50 işleminde negatif expectancy gösteriyorsa, hiçbir risk planı challenge’ı kurtaramaz.
+Challenge’ı geçebilmek için her şeyden önce pozitif bir [expectancy](/tr/glossary/expectancy) (beklenen değer) gerekir. %0,5 risk ve işlem başına +0,3R expectancy ile her işlem ortalama %0,15 ekler; yani %10 hedefe ulaşmak yaklaşık 67 işlem sürer. Günlüğün son 50 işleminde negatif expectancy gösteriyorsa, hiçbir risk planı challenge’ı kurtaramaz.
 
 ### 6. Hedef ya da işlem günleri için acele etme
 

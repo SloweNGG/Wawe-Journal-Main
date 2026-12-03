@@ -52,7 +52,7 @@ Gizlice ileriye bakma, «belli olan» kayıpları atlama ya da fiyatın nereye g
 
 ## 4. Adım: Her işlemi aynı şekilde kaydet
 
-Her backtest işlemini canlı bir günlükteki alanlarla kaydet: tarih, setup, giriş, stop, hedef, çıkış, [R](/glossary/r-multiple) cinsinden sonuç ve işlemin kurallara tam olarak uyup uymadığı. Şüpheli işlemleri silmek yerine not al; bunlar kurallarının ne kadar net olduğu hakkında bilgi verir. Bir [işlem günlüğü şablonu](/tr/blog/islem-gunlugu-nasil-tutulur) backtest’ler için de işe yarar.
+Her backtest işlemini canlı bir günlükteki alanlarla kaydet: tarih, setup, giriş, stop, hedef, çıkış, [R](/tr/glossary/r-multiple) cinsinden sonuç ve işlemin kurallara tam olarak uyup uymadığı. Şüpheli işlemleri silmek yerine not al; bunlar kurallarının ne kadar net olduğu hakkında bilgi verir. Bir [işlem günlüğü şablonu](/tr/blog/islem-gunlugu-nasil-tutulur) backtest’ler için de işe yarar.
 
 ## 5. Adım: Yeterli sayıda işlem topla
 
@@ -75,10 +75,10 @@ Bunlara asla tek tek değil, birlikte bak:
 
 | Metrik | Sana ne söyler |
 |---|---|
-| [Expectancy](/glossary/expectancy) (beklenen değer) | İşlem başına ortalama sonuç, R cinsinden. Maliyetler sonrası sıfırın üzerinde olmalı |
-| [Profit factor](/glossary/profit-factor) | Brüt kâr ÷ brüt zarar. 1,5 veya üzeri sağlam bir avantajdır |
-| [Win rate](/glossary/win-rate) (kazanma oranı) ve [payoff oranı](/glossary/payoff-ratio) | Avantajın nasıl oluştuğu: çok sayıda küçük kazanç mı, az sayıda büyük kazanç mı |
-| [Maksimum drawdown](/glossary/max-drawdown) ve en uzun kayıp serisi | Buna katlanıp katlanamayacağın ve bir prop firmanın limitlerine uyup uymadığı |
+| [Expectancy](/tr/glossary/expectancy) (beklenen değer) | İşlem başına ortalama sonuç, R cinsinden. Maliyetler sonrası sıfırın üzerinde olmalı |
+| [Profit factor](/tr/glossary/profit-factor) | Brüt kâr ÷ brüt zarar. 1,5 veya üzeri sağlam bir avantajdır |
+| [Win rate](/tr/glossary/win-rate) (kazanma oranı) ve [payoff oranı](/tr/glossary/payoff-ratio) | Avantajın nasıl oluştuğu: çok sayıda küçük kazanç mı, az sayıda büyük kazanç mı |
+| [Maksimum drawdown](/tr/glossary/max-drawdown) ve en uzun kayıp serisi | Buna katlanıp katlanamayacağın ve bir prop firmanın limitlerine uyup uymadığı |
 | Seans ve haftanın gününe göre sonuçlar | Avantajın gerçekte nereden geldiği |
 
 Sonra canlı sonuçların daha kötü olmasını bekle. Uygulama, duygular ve slippage’ın bir bedeli vardır. +0,4R’lik bir backtest expectancy’si canlıda çoğu zaman +0,2R’ye düşer; +0,05R’lik bir backtest ise genellikle negatife döner.

@@ -95,7 +95,7 @@ Seans tabloları piyasayı anlatır. Günlüğün ise seni anlatır. İkisi ço�
 
 Kendi işlemlerinden her saat (ya da her seans) için iki rakama ihtiyacın var:
 
-1. **Net K/Z ve [expectancy](/glossary/expectancy) (beklenen değer)**: O saatte ortalamada para kazanıyor musun?
+1. **Net K/Z ve [expectancy](/tr/glossary/expectancy) (beklenen değer)**: O saatte ortalamada para kazanıyor musun?
 2. **İşlem sayısı**: Sonuç, bir anlam taşıyacak kadar çok işleme mi dayanıyor? 6 işlemle iyi görünen bir saat bir ipucudur, gerçek değil; 30 veya daha fazla işleme bak.
 
 Sonra aynısını haftanın günleri için yap. Sık görülen bulgular: açılıştan sonraki ilk saatin zararla kapanması, kötü bir cuma öğleden sonrası ya da bir sonraki seansa sarkan işlemlerle silinip giden güçlü bir seans.

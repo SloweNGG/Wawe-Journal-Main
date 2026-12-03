@@ -1,0 +1,136 @@
+---
+// Sözlük terim sayfası (her dil). Route'lar: src/pages/glossary/[slug].astro (EN), src/pages/[lang]/glossary/[slug].astro (TR)
+// İçerik: src/data/glossary.ts (EN) + src/data/glossary-tr.ts (TR). Yeni terim = veriye bir kayıt eklemek.
+import PageLayout from '../../layouts/PageLayout.astro';
+import RrCalculator from './RrCalculator.astro';
+import { glossaryTerms, glossaryHome, termPath, siteHome, glossaryAlternates, localHref, toolFor, GLOSSARY_UI, SITE, type GlossaryLang, type GlossaryTerm } from '../../data/glossary';
+
+interface Props { lang: GlossaryLang; slug: string }
+const { lang, slug } = Astro.props;
+const terms = glossaryTerms(lang);
+const t = terms.find((x) => x.slug === slug) as GlossaryTerm;
+const ui = GLOSSARY_UI[lang];
+const url = SITE + termPath(lang, t.slug);
+const related = t.related.map((s) => terms.find((x) => x.slug === s)).filter(Boolean) as GlossaryTerm[];
+const tool = toolFor(lang, t.slug);
+const schema = [
+  {
+    '@type': 'DefinedTerm',
+    '@id': `${url}#term`,
+    name: t.term,
+    description: t.short,
+    url,
+    inDefinedTermSet: { '@id': `${SITE}${glossaryHome(lang)}#set` },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<PageLayout
+  title={`${t.title} | Wawe Journal`}
+  description={t.description}
+  lang={lang}
+  localePage={lang !== 'en'}
+  alternates={glossaryAlternates(t.slug)}
+  crumb={t.term}
+  crumbParent={{ name: ui.glossary, href: glossaryHome(lang) }}
+  schema={schema}
+>
+  {t.calc && <Fragment slot="head"><link rel="stylesheet" href="/tools.css" /></Fragment>}
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs anim" style="--d:.02s" aria-label="Breadcrumb"><a href={siteHome(lang)}>Wawe Journal</a><span aria-hidden="true">/</span><a href={glossaryHome(lang)}>{ui.glossary}</a><span aria-hidden="true">/</span><span>{t.term}</span></nav>
+      <h1 class="anim wide" style="--d:.1s">{t.h1}</h1>
+      <p class="page-lead anim" style="--d:.2s">{t.short}</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="fp-sec">
+      <h2>{ui.formula}</h2>
+      <div class="gl-formula">{t.formula.map((f) => <code>{f}</code>)}</div>
+      {t.formulaNote && <p class="lead">{t.formulaNote}</p>}
+    </section>
+
+    {t.calc === 'rr' && <RrCalculator lang={lang} />}
+
+    <section class="fp-sec reveal">
+      <h2>{ui.example}</h2>
+      <p class="lead">{t.example.intro}</p>
+      <div class="fp-table-wrap">
+        <table class="fp-table gl-example">
+          <tbody>
+            {t.example.rows.map(([a, b]) => (<tr><td>{a}</td><td>{b}</td></tr>))}
+            <tr class="gl-result"><td colspan="2">{t.example.result}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {t.table && (
+      <section class="fp-sec reveal">
+        <h2>{t.table.h}</h2>
+        <p class="lead">{t.table.intro}</p>
+        <div class="fp-table-wrap">
+          <table class="fp-table gl-table">
+            <thead><tr>{t.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+            <tbody>{t.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        {t.table.note && <p class="fp-note">{t.table.note}</p>}
+      </section>
+    )}
+
+    {t.guide && t.guide.map((g) => (
+      <section class="fp-sec reveal">
+        <h2>{g.h}</h2>
+        {g.p.map((x) => <p class="lead">{x}</p>)}
+      </section>
+    ))}
+
+    <section class="fp-sec reveal">
+      <div class="fp-grid two">
+        <div class="fp-item"><h3>{ui.good}</h3><ul class="plan-feats">{t.good.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="fp-item"><h3>{ui.mistakes}</h3><ul class="plan-feats">{t.pitfalls.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>{ui.inWawe(t.term)}</h2>
+      <p class="lead">{t.inWawe.text}</p>
+      <div class="fp-related">
+        <a href={localHref(lang, t.inWawe.href)} class="btn btn-line">{t.inWawe.label} →</a>
+        <a href="/register" class="btn btn-accent">{ui.trackFree}</a>
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>{ui.questions}</h2>
+      <div class="fp-faq">
+        {t.faq.map((f) => (<details><summary>{f.q}</summary><div class="a">{f.a}</div></details>))}
+      </div>
+    </section>
+
+    <section class="fp-sec reveal">
+      <h2>{ui.related}</h2>
+      <div class="fp-grid">
+        {related.map((r) => (
+          <a class="fp-item gl-card" href={termPath(lang, r.slug)}><h3>{r.term}</h3><p>{r.short}</p></a>
+        ))}
+      </div>
+      <div class="fp-related">
+        {tool && <a href={tool.href} class="btn btn-line">{tool.name} →</a>}
+        <a href={glossaryHome(lang)} class="btn btn-line">{ui.allTerms}</a>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2>{ui.ctaH}</h2>
+      <p>{ui.ctaP(t)}</p>
+      <a href="/register" class="btn btn-accent btn-lg">{ui.startFree}</a>
+    </section>
+  </div>
+</PageLayout>
