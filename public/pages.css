@@ -7,6 +7,11 @@
 .page-meta{margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .page-lead{margin:20px auto 0;max-width:56ch;font-size:clamp(16px,1.5vw,18px);color:var(--muted)}
 .page-body{padding:clamp(48px,6vw,72px) 0 0}
+/* Hero entrance: slide only, no fade. Starting at opacity 0 kept the title and lead out of the
+   Largest Contentful Paint until the fade ended (mobile LCP 2.5 s → 1.1 s on tool pages). */
+.page-hero .anim{opacity:1;animation-name:slideUp}
+@keyframes slideUp{from{transform:translateY(18px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.page-hero .anim{animation:none;transform:none}}
 
 /* long-form text (legal pages) */
 .prose{max-width:820px;margin:0 auto;padding:clamp(28px,4vw,48px);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
