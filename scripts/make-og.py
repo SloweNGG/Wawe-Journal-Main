@@ -140,10 +140,12 @@ def render(title, label, path, lang):
     lab = Face("geist-mono", 24, 500)
     lab.draw(d, (82, 214), upper(label, lang), (185, 175, 255))
     # Başlık: sığana kadar küçült (en fazla 3 satır, alt satırdaki adrese değmeden: y ≤ 500)
-    for size in (76, 68, 62, 56, 50, 46):
+    # Tek bir uzun kelime (ör. "Drawdown-Recovery-Rechner") bölünemez: her satırın genişliği de sığmalı.
+    for size in (76, 68, 62, 56, 50, 46, 42, 38):
         face = Face("geist", size, 640)
         lines = wrap(face, title, W - 170)
-        if len(lines) <= 3 and 262 + len(lines) * int(size * 1.16) <= 500:
+        fits = all(face.width(l) <= W - 170 for l in lines)
+        if fits and len(lines) <= 3 and 262 + len(lines) * int(size * 1.16) <= 500:
             break
     y = 262
     for line in lines[:3]:

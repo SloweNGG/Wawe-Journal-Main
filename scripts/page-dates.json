@@ -88,7 +88,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/blog": {
-  "h": "97003e543933642a",
+  "h": "67af7eb2621ce619",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/blog/forex-handelszeiten": {
@@ -140,19 +140,31 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools": {
-  "h": "bde61df0983c64d0",
+  "h": "a9a797cb1abedcb3",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/de/tools/compounding-calculator": {
+  "h": "81285347a8a4918b",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools/consistency-rule-calculator": {
   "h": "3563bda13bd6999d",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/de/tools/drawdown-recovery-calculator": {
+  "h": "91abbb283e781745",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/de/tools/leverage-calculator": {
   "h": "be1911201be723c3",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/de/tools/pip-value-calculator": {
+  "h": "bfc233044e00df45",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/de/tools/position-size-calculator": {
-  "h": "3c15048486498353",
+  "h": "4833a893cf548fc1",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools/prop-firm-drawdown-calculator": {
@@ -164,7 +176,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools/risk-of-ruin-calculator": {
-  "h": "4fc9ac80f4901454",
+  "h": "ac2bb0f0d898a736",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/disclaimer": {
@@ -172,19 +184,35 @@
   "d": "2026-11-18"
  },
  "https://wawejournal.com/glossary": {
-  "h": "0cd92d685a745b95",
+  "h": "cac49ade96c0b590",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/glossary/consistency-rule": {
+  "h": "84cb94c4a753c7b9",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/glossary/expectancy": {
   "h": "70894d7d52fc26cd",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/glossary/leverage": {
+  "h": "b13ad1a80a0c684f",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/glossary/lot-size": {
+  "h": "8ae5a0006dd40270",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/glossary/max-drawdown": {
-  "h": "84ca0940a2573163",
+  "h": "4f9bd56a22aff018",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/glossary/payoff-ratio": {
   "h": "ecf4b75842e842d9",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/glossary/pip": {
+  "h": "7da37b927b5d6bc9",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/glossary/profit-factor": {
@@ -195,12 +223,20 @@
   "h": "ef3bbb0ff0134264",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/glossary/risk-of-ruin": {
+  "h": "e0cb9b068d98d501",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/glossary/risk-reward-ratio": {
-  "h": "edb9444dc37263cc",
+  "h": "c5d4dbb30c2f4c5a",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/glossary/sharpe-ratio": {
   "h": "8e21a90c7521a6ee",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/glossary/spread": {
+  "h": "afaa1340933f263c",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/glossary/win-rate": {
@@ -228,7 +264,7 @@
   "d": "2026-11-26"
  },
  "https://wawejournal.com/integrations/metatrader": {
-  "h": "ce24e7a4ed638b5a",
+  "h": "1223b04776794d7a",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/integrations/oanda": {
@@ -264,28 +300,40 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/support": {
-  "h": "e4bbdf10c6f6cbad",
-  "d": "2026-11-27"
+  "h": "6e9cfc3b3126f3c8",
+  "d": "2026-12-03"
  },
  "https://wawejournal.com/terms": {
   "h": "2e29a405aaa46944",
   "d": "2026-11-18"
  },
  "https://wawejournal.com/tools": {
-  "h": "d6c243262eb4b0cc",
+  "h": "6aacd6daaae687b3",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tools/compounding-calculator": {
+  "h": "becb7e721bb93251",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tools/consistency-rule-calculator": {
   "h": "26b30ef2a53d2a40",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/tools/drawdown-recovery-calculator": {
+  "h": "24c8e4fbf64477d4",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/tools/leverage-calculator": {
   "h": "1167a35f29f8ffbf",
   "d": "2026-12-02"
  },
+ "https://wawejournal.com/tools/pip-value-calculator": {
+  "h": "89cae97ad3d53b82",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/tools/position-size-calculator": {
-  "h": "d37a3e933d51191d",
-  "d": "2026-12-02"
+  "h": "44e0d4604babe3e1",
+  "d": "2026-12-03"
  },
  "https://wawejournal.com/tools/prop-firm-drawdown-calculator": {
   "h": "bdcfd3d0356b1474",
@@ -296,7 +344,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tools/risk-of-ruin-calculator": {
-  "h": "89a46bb873ea197d",
+  "h": "ba0637e865e363e6",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/": {
@@ -320,7 +368,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/blog": {
-  "h": "6a716f7297863089",
+  "h": "4b6bc4058f640131",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/blog/forex-seanslari": {
@@ -363,6 +411,106 @@
   "h": "a30903d9d9f79cb3",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/tr/glossary": {
+  "h": "0efb05a3c9e6eea3",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/consistency-rule": {
+  "h": "87c80b5c939d9ed0",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/expectancy": {
+  "h": "2bb599e5ebedc98e",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/leverage": {
+  "h": "6076c78a0f41799d",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/lot-size": {
+  "h": "d90106833e43eef6",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/max-drawdown": {
+  "h": "51fca1140e1bb4ef",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/payoff-ratio": {
+  "h": "c42c69bba62acfa8",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/pip": {
+  "h": "2f7d714885d1efdb",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/profit-factor": {
+  "h": "73108f3f91550b73",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/r-multiple": {
+  "h": "ea77d6a9dbba0b28",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/risk-of-ruin": {
+  "h": "bac22649bf2f803e",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/risk-reward-ratio": {
+  "h": "2537469ff0d64a08",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/sharpe-ratio": {
+  "h": "1adcb25294608283",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/spread": {
+  "h": "42a4370d588d9abd",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/glossary/win-rate": {
+  "h": "1295730cb5b02e4f",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations": {
+  "h": "e898604650f4ffee",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/binance": {
+  "h": "4370e776cfd9dfd1",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/bybit": {
+  "h": "8db7a50f07378b58",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/csv-excel": {
+  "h": "0f9cd1a38553c057",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/interactive-brokers": {
+  "h": "595589cbdd857cf9",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/metatrader": {
+  "h": "1c80efcca9f594b9",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/oanda": {
+  "h": "20e55a0a2efc48ce",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/tradingview": {
+  "h": "c5c74c2bee293000",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/tradovate": {
+  "h": "2e57314d4358d636",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/integrations/xtb": {
+  "h": "2945689c1b75feef",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/tr/pricing": {
   "h": "638b7f6b1cb95b20",
   "d": "2026-12-03"
@@ -372,19 +520,31 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools": {
-  "h": "3705916c985f2cfa",
+  "h": "66796f41ca01a37d",
+  "d": "2026-12-03"
+ },
+ "https://wawejournal.com/tr/tools/compounding-calculator": {
+  "h": "63a0d2d50a235b02",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools/consistency-rule-calculator": {
   "h": "e7907634b125e462",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/tr/tools/drawdown-recovery-calculator": {
+  "h": "e1ee562023d6e384",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/tr/tools/leverage-calculator": {
   "h": "08e7947d84133b21",
   "d": "2026-12-03"
  },
+ "https://wawejournal.com/tr/tools/pip-value-calculator": {
+  "h": "a7cd93fc8adbba8f",
+  "d": "2026-12-03"
+ },
  "https://wawejournal.com/tr/tools/position-size-calculator": {
-  "h": "e50a77c687c78a34",
+  "h": "cc274c6c2f851dca",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools/prop-firm-drawdown-calculator": {
@@ -396,7 +556,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools/risk-of-ruin-calculator": {
-  "h": "38417e0eb667b9f5",
+  "h": "c10475548432a924",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/trading-journal-template": {

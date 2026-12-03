@@ -176,7 +176,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Equity drawdown (open trades included) can be deeper than drawdown measured on closed trades.',
     ],
     inWawe: { text: 'Wawe Journal draws your cumulative P&L curve with its drawdowns and tracks prop firm drawdown rules, static or end-of-day trailing, in real time.', href: '/prop-firm-tracker', label: 'Prop firm drawdown tracking' },
-    related: ['profit-factor', 'sharpe-ratio', 'r-multiple'],
+    related: ['profit-factor', 'sharpe-ratio', 'r-multiple', 'risk-of-ruin'],
     faq: [
       { q: 'Is max drawdown the same as a prop firm’s max loss rule?', a: 'Not exactly. A prop firm usually measures from your starting balance (static) or from your highest end-of-day balance (trailing), and often also has a daily loss limit. Use the free drawdown calculator to check your room against a specific firm.' },
       { q: 'What is a recovery factor?', a: 'Net profit divided by max drawdown. A recovery factor of 3 means you made three times your worst drawdown.' },
@@ -235,7 +235,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Moving the target further away to “improve” R:R without a reason lowers the hit rate.',
     ],
     inWawe: { text: 'You can record the planned R:R on every trade in Wawe Journal and see your average; in backtest replay the order panel shows risk, reward and R:R before you place the order.', href: '/backtesting', label: 'Practice it in backtest replay' },
-    related: ['r-multiple', 'payoff-ratio', 'win-rate'],
+    related: ['r-multiple', 'payoff-ratio', 'win-rate', 'lot-size'],
     faq: [
       { q: 'Is a 1:2 risk-reward always better than 1:1?', a: 'Only if the win rate does not drop too much. 1:1 at 60% gives +0.2R per trade; 1:2 at 30% gives −0.1R.' },
       { q: 'How is risk-reward different from payoff ratio?', a: 'Risk-reward is planned before the trade from the stop and target. Payoff ratio is measured after the trades from your actual average win and loss.' },
@@ -619,7 +619,7 @@ export function glossaryAlternates(slug?: string) {
  */
 const LOCALIZED: Record<GlossaryLang, string[]> = {
   en: [],
-  tr: ['/', '/pricing', '/prop-firm-tracker', '/backtesting', '/ai-trading-coach', '/tools', '/tools/position-size-calculator', '/tools/leverage-calculator', '/tools/risk-of-ruin-calculator', '/tools/prop-firm-drawdown-calculator', '/tools/prop-firm-pass-probability', '/tools/consistency-rule-calculator', '/blog'],
+  tr: ['/', '/pricing', '/prop-firm-tracker', '/backtesting', '/ai-trading-coach', '/tools', '/tools/position-size-calculator', '/tools/leverage-calculator', '/tools/risk-of-ruin-calculator', '/tools/prop-firm-drawdown-calculator', '/tools/prop-firm-pass-probability', '/tools/consistency-rule-calculator', '/tools/pip-value-calculator', '/tools/drawdown-recovery-calculator', '/tools/compounding-calculator', '/integrations', '/blog'],
 };
 export function localHref(lang: GlossaryLang, href: string) {
   if (lang === 'en') return href;
@@ -659,6 +659,7 @@ export const GLOSSARY_UI = {
       ror: 'Risk of ruin calculator',
       dd: 'Prop firm drawdown calculator',
       cons: 'Consistency rule calculator',
+      pip: 'Pip value calculator',
     },
   },
   tr: {
@@ -689,6 +690,7 @@ export const GLOSSARY_UI = {
       ror: 'İflas riski hesaplayıcı',
       dd: 'Prop firma drawdown hesaplayıcı',
       cons: 'Tutarlılık kuralı hesaplayıcı',
+      pip: 'Pip değeri hesaplayıcı',
     },
   },
 } satisfies Record<GlossaryLang, Record<string, unknown>>;
@@ -701,7 +703,7 @@ const TOOL_FOR: Record<string, { href: string; key: keyof (typeof GLOSSARY_UI)['
   'win-rate': { href: '/tools/risk-of-ruin-calculator', key: 'ror' },
   'payoff-ratio': { href: '/tools/risk-of-ruin-calculator', key: 'ror' },
   'max-drawdown': { href: '/tools/prop-firm-drawdown-calculator', key: 'dd' },
-  'pip': { href: '/tools/position-size-calculator', key: 'ps' },
+  'pip': { href: '/tools/pip-value-calculator', key: 'pip' },
   'lot-size': { href: '/tools/position-size-calculator', key: 'ps' },
   'leverage': { href: '/tools/leverage-calculator', key: 'lev' },
   'risk-of-ruin': { href: '/tools/risk-of-ruin-calculator', key: 'ror' },
