@@ -45,7 +45,9 @@ GELMEMELİ. `88317825` yalnızca backtest/strategies/perf dosyalarına dokunuyor
 Smoke'taki 7 eski hata bu işin parçası değil; ayrı iş (öncelik: look-free, fixes, layout, draw-tools).
 
 ### B. Prop firma şablonları (A bitince)
-**Durum (2026-12-03): 1–5 yapıldı**, 6. adımda kullanıcı onayı bekleniyor (master'a birleştirme + `ai-coach` deploy).
+**Durum (2026-12-03): BİTTİ (mt5-bridge / ctrader-sync deploy'u hariç).** Master'a birleştirildi ve push edildi (`903c330..27258d2`), site deploy'u canlıda. `ai-coach` v24 deploy edildi (canlı gövdede yeni prop kodu doğrulandı). Önceki canlı gövdelerin yedeği: `~/WaweJournal-Backups/20261203T093432Z-functions-prop/` (ai-coach v23, mt5-bridge v9, ctrader-sync v23).
+**Açık:** `mt5-bridge` (v9) ve `ctrader-sync` (v23) da `_shared/prop-context.ts`'i kullanıyor (senkron sonrası koç uyarıları), ama deploy'ları auto mode tarafından reddedildi. Bu iki fonksiyonun kendi kodu canlıdakiyle aynı; yeniden deploy, yeni prop düzeltmeleriyle birlikte 29 Kasım'da ai-coach'ta zaten canlıya çıkan ortak kodu da (news-perf, econ-calendar, trade-summary, prop haber kuralı) bu iki fonksiyona götürür. Kullanıcı onaylarsa: `npx --yes supabase@3.0.0 functions deploy <ad> --project-ref odasapyhtdopbnlfhwde --use-api --no-verify-jwt --yes`.
+`origin/wip/prop-firms` eski (rebase öncesi) hâliyle duruyor; force-push reddedildi. Her şey master'da, dal elle silinebilir.
 Dal master'ın (`903c330`) üstüne alındı; çakışmalar (PropRuleFields.astro, drawdown sayfası) master'ın TR/DE çevirileri
 korunarak birleştirildi. Commit'ler: `d7e0999` (kod hataları), `e42147b` (şablonlar + motor), koç bağlamı commit'i.
 Testler 1333/1333, derleme temiz, araç sayfaları başsız Chrome'da hatasız.
@@ -96,7 +98,7 @@ Devam etmek için: `git fetch && git checkout wip/prop-firms`
   yüksekse"; MT5 sunucuları yaz/kış GMT+2/+3, sabit `Etc/GMT-2/-3` yarım yıl 1 saat kayık.
 - [x] Apex, BEM, FundingPips siteleri bot erişimini engelledi; bu değerler orta güvenli → `verified: false`.
 - [x] Pazarlama/SSS "33 hazır şablon" diyor (`index-i18n.js`, `prop-firm-tracker.astro`); sayı şablonlarla birlikte güncellenmeli.
-- [ ] Bitince: testler, derleme (yapıldı), master'a birleştir, `ai-coach` Edge Function yeniden deploy (`_shared` değişti) — kullanıcı onayı bekleniyor.
+- [x] Bitince: testler, derleme, master'a birleştir (`27258d2`), `ai-coach` v24 deploy (2026-12-03). mt5-bridge/ctrader-sync deploy'u açık (yukarıya bak).
 
 
 **Yeniden kontrolün sonucu (2026-12-03, 4 ajan, resmi siteler/yardım merkezleri; engelleyen sitede engel aşılmadı):**
