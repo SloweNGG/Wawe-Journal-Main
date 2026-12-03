@@ -14,7 +14,7 @@ B için aşağıdaki "3 Aralık: prop firma şablonları" bölümü.
   (Chrome kurulu değilse kullanıcıya sor).
 
 ### A. Backtest/LCP hız işi (kod hazır, test edildi)
-**Durum (2026-12-03, macOS):** 1–6 yapıldı (dal `perf/backtest-lazy-replay`, ölçüm §1'de). 7. adımda kullanıcı onayı bekleniyor.
+**Durum (2026-12-03): BİTTİ.** Master'a birleştirildi ve push edildi (`903c330`), deploy canlıda (`backtest.js?v=0eda92e9e7`). Canlıda claude_demo ile 4 kontrol geçti: liste açılıyor (LWC açılıştan önce yüklenmiyor), hesap açılınca grafik + 18 çizim aracı, listeye dönüp yeniden açma, hatırlanan hesapla yenileyince doğrudan replay.
 
 `88317825` tek commit; `wip/prop-firms` dalında prop commit'inin (`26d25e38`) üstünde. Prop commit'i master'a
 GELMEMELİ. `88317825` yalnızca backtest/strategies/perf dosyalarına dokunuyor; master'a çakışmasız uygulandığı ve
@@ -45,6 +45,11 @@ GELMEMELİ. `88317825` yalnızca backtest/strategies/perf dosyalarına dokunuyor
 Smoke'taki 7 eski hata bu işin parçası değil; ayrı iş (öncelik: look-free, fixes, layout, draw-tools).
 
 ### B. Prop firma şablonları (A bitince)
+**Durum (2026-12-03): 1–5 yapıldı**, 6. adımda kullanıcı onayı bekleniyor (master'a birleştirme + `ai-coach` deploy).
+Dal master'ın (`903c330`) üstüne alındı; çakışmalar (PropRuleFields.astro, drawdown sayfası) master'ın TR/DE çevirileri
+korunarak birleştirildi. Commit'ler: `d7e0999` (kod hataları), `e42147b` (şablonlar + motor), koç bağlamı commit'i.
+Testler 1333/1333, derleme temiz, araç sayfaları başsız Chrome'da hatasız.
+
 1. `git checkout wip/prop-firms && git pull`. A master'a girdiyse `git rebase origin/master`
    (`88317825` aynı değişiklik olduğu için düşer; bu dosyada çakışma çıkarsa iki bölümü de koru).
 2. "3 Aralık: prop firma şablonları" bölümündeki 4 kod hatasını düzelt, her birine test ekle.
@@ -63,36 +68,54 @@ commit olarak duruyor.
 Devam etmek için: `git fetch && git checkout wip/prop-firms`
 
 ### Kod hataları (düzeltilecek)
-- [ ] `supabase/functions/_shared/prop-context.ts` `fit(Number(dl.remaining_margin))`: günlük limit yoksa
+- [x] `supabase/functions/_shared/prop-context.ts` `fit(Number(dl.remaining_margin))`: günlük limit yoksa
   `remaining_margin` null → 0 → `avg_losses_until_daily_limit = 0` → koç her eksi günde "limitine 1 kayıp kaldı"
   der (`coach-alerts.ts:105`, `insights.ts:28`). null ise `fit` null dönmeli.
-- [ ] `prop-calculator.js` `max_calendar_days`: hedefe ulaşmış hesap süre geçince `failed` oluyor. Hedef
+- [x] `prop-calculator.js` `max_calendar_days`: hedefe ulaşmış hesap süre geçince `failed` oluyor. Hedef
   tutturulmuşsa takvim limiti ihlal sayılmamalı. (Şu an hiçbir şablon kullanmıyor.)
-- [ ] `prop-service.js:652` duraklatma (`daily_loss_action: 'pause'`) hesabında "Günlük limit ihlal edildi"
+- [x] `prop-service.js:652` duraklatma (`daily_loss_action: 'pause'`) hesabında "Günlük limit ihlal edildi"
   bildirimi gidiyor; `daily_loss.action === 'pause'` ise breach bildirimi atlanmalı.
-- [ ] `prop-templates.js` `makePhase` varsayılanı `verified: true`: önceden FundedNext funded ve Stellar Lite
+- [x] `prop-templates.js` `makePhase` varsayılanı `verified: true`: önceden FundedNext funded ve Stellar Lite
   `false` idi; "doğrulanmamış kural" uyarısı artık hiç çıkmıyor. Emin olunmayan fazlar `verified: false` olmalı.
-- [ ] Küçük: min_day_profit varken `max_trading_days` yalnız nitelikli günleri sayıyor; drawdown hesaplayıcı
+- [x] Küçük: min_day_profit varken `max_trading_days` yalnız nitelikli günleri sayıyor; drawdown hesaplayıcı
   tablosu `size_overrides`'ı göstermiyor (Topstep 100K'da %4 yazıyor, doğrusu %3); Monte Carlo pause'u modellemiyor.
 
 ### Şablon verisi (resmi kaynaklarla karşılaştırıldı, 2026-12-03)
-- [ ] Satılmayan ürünler: `e8-classic-2step` (E8'in 2 fazlı ürünü yok), `blueberry-2step` (eski),
+- [x] Satılmayan ürünler: `e8-classic-2step` (E8'in 2 fazlı ürünü yok), `blueberry-2step` (eski),
   `myfundedfutures-core` (emekli, yalnız 50K), `fundingpips-1step` ("No Longer Offered"). Kaldır veya güncelle.
-- [ ] FXIFY Classic: hedefler ters (doğrusu F1 %5, F2 %10), min 4 gün; 1-Step min 5 gün.
-- [ ] GFT 2-Step: F2 hedefi %6. GFT/BrightFunded/Maven/Blueberry: "%0,5 kârlı en az 3 gün" (`min_day_profit_pct: 0.5`).
-- [ ] Alpha Pro: iki paket karışmış. 8/5 hedef → günlük %4, max %8; 10/5 hedef → günlük %5, max %10.
-- [ ] Topstep: min 2 gün; tutarlılık = en iyi gün < hedefin %55'i (net kâr değil); günlük limit isteğe bağlı.
-- [ ] Apex: max kayıp 25K $1.000, 50K $2.000, 100K $3.000, 150K $4.000; PA tutarlılık %50; EOD'da soft günlük limit.
-- [ ] Tradeify Growth: 150K $5.000; soft günlük limit var; değerlendirmede tutarlılık yok, trailing kilitlenmez; 25K da var.
-- [ ] TPT: boyutlar 25K/50K/150K, min 3 gün, 25K max $1.000.
-- [ ] Stellar Lite: min gün 2 (12 Ekim 2026'dan beri; Gemini 5 yazmış).
-- [ ] The5ers High Stakes: F1 artık %10; boyutlar 2.5K–100K.
-- [ ] E8: reset UTC değil sunucu saati (UTC+2/+3). Çoğu firmada günlük taban "gün başı bakiye/equity hangisi
+- [x] FXIFY Classic: hedefler ters (doğrusu F1 %5, F2 %10), min 4 gün; 1-Step min 5 gün.
+- [x] GFT 2-Step: F2 hedefi %6. GFT/BrightFunded/Maven/Blueberry: "%0,5 kârlı en az 3 gün" (`min_day_profit_pct: 0.5`).
+- [x] Alpha Pro: iki paket karışmış. 8/5 hedef → günlük %4, max %8; 10/5 hedef → günlük %5, max %10.
+- [x] Topstep: min 2 gün; tutarlılık = en iyi gün < hedefin %55'i (net kâr değil); günlük limit isteğe bağlı.
+- [x] Apex: max kayıp 25K $1.000, 50K $2.000, 100K $3.000, 150K $4.000; PA tutarlılık %50; EOD'da soft günlük limit.
+- [x] Tradeify Growth: 150K $5.000; soft günlük limit var; değerlendirmede tutarlılık yok, trailing kilitlenmez; 25K da var.
+- [x] TPT: boyutlar 25K/50K/150K, min 3 gün, 25K max $1.000.
+- [x] Stellar Lite: min gün 2 (12 Ekim 2026'dan beri; Gemini 5 yazmış).
+- [x] The5ers High Stakes: F1 artık %10; boyutlar 2.5K–100K.
+- [x] E8: reset UTC değil sunucu saati (UTC+2/+3). Çoğu firmada günlük taban "gün başı bakiye/equity hangisi
   yüksekse"; MT5 sunucuları yaz/kış GMT+2/+3, sabit `Etc/GMT-2/-3` yarım yıl 1 saat kayık.
-- [ ] Apex, BEM, FundingPips siteleri bot erişimini engelledi; bu değerler orta güvenli → `verified: false`.
-- [ ] Pazarlama/SSS "33 hazır şablon" diyor (`index-i18n.js`, `prop-firm-tracker.astro`); sayı şablonlarla birlikte güncellenmeli.
-- [ ] Bitince: testler, derleme, master'a birleştir, `ai-coach` Edge Function yeniden deploy (`_shared` değişti).
+- [x] Apex, BEM, FundingPips siteleri bot erişimini engelledi; bu değerler orta güvenli → `verified: false`.
+- [x] Pazarlama/SSS "33 hazır şablon" diyor (`index-i18n.js`, `prop-firm-tracker.astro`); sayı şablonlarla birlikte güncellenmeli.
+- [ ] Bitince: testler, derleme (yapıldı), master'a birleştir, `ai-coach` Edge Function yeniden deploy (`_shared` değişti) — kullanıcı onayı bekleniyor.
 
+
+**Yeniden kontrolün sonucu (2026-12-03, 4 ajan, resmi siteler/yardım merkezleri; engelleyen sitede engel aşılmadı):**
+- Kaldırılan/değişen ürünler: FundingPips 1-Step kaldırıldı; `e8-classic-2step` → `e8-classic-1step` (E8 Classic v2, tek faz
+  %8 / %2 / %4); `blueberry-2step` → `blueberry-prime-2step` (%8/%6, %4 günlük, %10); `myfundedfutures-core` →
+  `myfundedfutures-pro`; `alpha-pro-2step` → `alpha-pro-8-2step` (%4/%8) + `alpha-pro-10-2step` (%5/%10). Sayı yine 33 / 17 firma.
+- Lead'lerden farklı çıkanlar: BrightFunded'da %0,5 kârlı gün kuralı yok (60 sn işlem kuralı); Maven 1-Step'te yok.
+  Topstep tutarlılığı hedefin %55'i doğrulandı; günlük limit isteğe bağlı ek ve "pause". Apex PA tutarlılığı %50 (yeni kurallar).
+- `verified: false` kalanlar: FundingPips, BEM, Apex, BrightFunded, Tradeify, Take Profit Trader (siteler engelledi),
+  E8 One (satın alırken ayarlanıyor), Maven 1-Step (kilit belirsiz), FXIFY 1-Phase (kilit ilk ödemede), MFFU Sim Funded.
+- Motora eklenenler: `reset_hour` (gün 17:00/18:00 New York'ta başlar; futures ve FXIFY/GFT/Blueberry), tutarlılık
+  `basis: 'profit_target'`, `max_loss_trail_lock_offset` (başlangıç + $100), Monte Carlo'da pause.
+- **Açık kalanlar / modellenmeyenler:** "gün başı bakiye/equity hangisi yüksekse" tabanı (çoğu forex firması; şimdi
+  `day_start_balance` ya da `initial_balance` + `estimated_rules`), Apex PA kademeli günlük limit, Topstep XFA'nın $0
+  başlangıç bakiyesi, ödeme şartı olan sabit dolar kârlı günler (Topstep $150, Apex $100–350), TPT EOD planının "başlangıç
+  üstünde yumuşak / altında sert" günlük limiti, UTC+2/+3 sunucuların ABD mi AB mi yaz saati kullandığı (resmi kaynak yok).
+  Eksik popüler ürünler (istenirse): FTMO Instant, FundedNext Stellar Instant, The5ers 2-Step Plan, Alpha Swing/Direct,
+  E8 Pro, BrightFunded 2-Step Classic, Maven Static 1-Step, FXIFY 2-Phase Standard/Pro, GFT 2-Step Premium,
+  MFFU Rapid / Rapid EOD, Tradeify Select/Lightning, Blueberry Flex.
 ---
 
 Önceki durum (2026-12-02): her şey push edildi. Testler 1304/1304, derleme temiz.
