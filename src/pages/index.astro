@@ -3,6 +3,21 @@ import Layout from '../layouts/Layout.astro';
 import LegalDisclosures from '../components/LegalDisclosures.astro';
 import NavAuth from '../components/NavAuth.astro';
 import { srcsetFor } from '../data/responsive-images';
+import { EQUITY, EQ_W, EQ_H, CAL, CAL_MAX, HOURS, STRATS, FEED, REPLAY, RP_W, RP_H } from '../data/landing-demo';
+
+// platform band: auto = synced automatically, the others are statement / CSV imports
+const PLATFORMS = [
+  { name: 'MetaTrader 4/5', img: 'mt5.png', auto: true },
+  { name: 'cTrader', img: 'ctrader_icon.png', auto: true },
+  { name: 'TradingView', img: 'tradingview.svg' },
+  { name: 'Binance', img: 'binance.svg' },
+  { name: 'Bybit', img: 'bybit_icon.png' },
+  { name: 'Interactive Brokers', img: 'ibkr_icon.png' },
+  { name: 'Tradovate', img: 'tradovate_icon.png' },
+  { name: 'XTB', img: 'xtb_icon.png' },
+  { name: 'OANDA', img: 'oanda_icon.png' },
+  { name: 'CSV & Excel', img: 'excel.svg' },
+];
 ---
 <Layout
   lang="en"
@@ -270,74 +285,226 @@ import { srcsetFor } from '../data/responsive-images';
       </div>
     </section>
 
-    <!-- PLATFORMS -->
+    <!-- PLATFORMS: logo band; the second copy of the list only exists to make the loop seamless -->
     <section class="platforms">
-      <div class="g platforms-box">
+      <div class="platforms-in">
         <div class="mono eyebrow" data-i18n="lp.plat.label">IMPORT FROM YOUR BROKER OR PLATFORM</div>
-        <div class="chips">
-          <span class="chip chip-live"><img class="chip-logo" src="/images/platforms/mt5.png" alt="" width="20" height="20" loading="lazy" decoding="async" />MetaTrader 4/5 <span class="mono chip-tag" data-i18n="lp.plat.auto">AUTO-SYNC</span></span><span class="chip chip-live"><img class="chip-logo" src="/images/platforms/ctrader_icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />cTrader <span class="mono chip-tag" data-i18n="lp.plat.auto">AUTO-SYNC</span></span><span class="chip"><img class="chip-logo" src="/images/platforms/binance.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />Binance</span><span class="chip"><img class="chip-logo" src="/images/platforms/bybit_icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />Bybit</span><span class="chip"><img class="chip-logo" src="/images/platforms/ibkr_icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />Interactive Brokers</span><span class="chip"><img class="chip-logo" src="/images/platforms/xtb_icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />XTB</span><span class="chip"><img class="chip-logo" src="/images/platforms/oanda_icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />OANDA</span><span class="chip"><img class="chip-logo" src="/images/platforms/excel.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />CSV &amp; Excel</span>
+        <div class="marquee">
+          <div class="marquee-track">
+            {[0, 1].map((copy) => (
+              <div class="chips" aria-hidden={copy ? 'true' : undefined}>
+                {PLATFORMS.map((p) => (
+                  <span class={p.auto ? 'chip chip-live' : 'chip'}>
+                    <img class="chip-logo" src={`/images/platforms/${p.img}`} alt="" width="20" height="20" loading="lazy" decoding="async" />{p.name}
+                    {p.auto && <span class="mono chip-tag" data-i18n="lp.plat.auto">AUTO-SYNC</span>}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
         <p class="platforms-note" data-i18n="lp.plat.note">MetaTrader and cTrader sync automatically. For the others, import a statement or CSV.</p>
         <a href="/integrations" class="more-link" data-i18n="lp.plat.more">See every integration →</a>
       </div>
     </section>
 
-    <!-- JOURNAL -->
-    <section id="journal" class="sec">
+    <!-- JOURNAL: bento of coded mini widgets (example data: src/data/landing-demo.ts, motion: landing-live.js) -->
+    <section id="journal" class="sec sec-glow-l">
       <div class="sec-in">
         <div class="sec-head">
           <h2 data-i18n-html="lp.j.title_h">An easy way to journal your trades. <span class="dim">Import a statement or connect cTrader and you're done.</span></h2>
           <a href="/register" class="b" data-i18n="lp.j.cta">Try for free</a>
         </div>
-        <div class="journal-grid">
-          <div class="g shot-card">
-            <div class="shot-copy">
-              <div class="mono tag" data-i18n="lp.j.dash_tag">DASHBOARD</div>
-              <h3 data-i18n="lp.j.dash_t">Your whole trading month on one screen.</h3>
-              <p data-i18n="lp.j.dash_d">Total P&amp;L, win rate, cumulative curve, best and worst trades, and your monthly goal.</p>
+        <div class="bento">
+          <div class="g tile t7 tile-sync" data-io>
+            <div class="tile-top">
+              <span class="sync-status"><span class="dot-live"></span><span data-i18n="lp.j.ct_status">Connected · read-only</span></span>
+              <span class="mono rules-ex" data-i18n="lp.p.example">example</span>
             </div>
-            <img src="/images/landing/screen-dashboard.webp" srcset={srcsetFor("/images/landing/screen-dashboard.webp")} sizes="(max-width: 860px) calc(100vw - 48px), 740px" alt="Wawe Journal dashboard with total P&amp;L, win rate, cumulative P&amp;L curve and performance edge" width="1800" height="947" loading="lazy" decoding="async" />
+            <div class="feed" aria-hidden="true">
+              {FEED.map((t, i) => (
+                <div class="feed-row" style={`--i:${i}`}>
+                  <img class="chip-logo" src={`/images/platforms/${t.src}.png`} alt="" width="20" height="20" loading="lazy" decoding="async" />
+                  <span class="feed-sym">{t.sym}</span>
+                  <span class={`side ${t.side === 'Long' ? 'side-l' : 'side-s'}`}>{t.side}</span>
+                  <span class="mono feed-lot">{t.lot}</span>
+                  <span class={`mono feed-pnl ${t.pnl[0] === '+' ? 'up' : 'dn'}`}>{t.pnl}</span>
+                  <svg class="feed-ok" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </div>
+              ))}
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.j.sync_t">Your trades log themselves.</h3>
+              <p data-i18n="lp.j.ct_d">Closed positions land in your journal automatically. We never place or close orders.</p>
+              <a href="/ctrader-trading-journal" class="more-link" data-i18n="lp.j.ct_more">How cTrader sync works →</a>
+            </div>
           </div>
-          <div class="g sync-card">
-            <div class="mono tag" data-i18n="lp.j.ct_tag">CTRADER SYNC</div>
-            <div class="sync-status"><span class="dot-live"></span><span data-i18n="lp.j.ct_status">Connected · read-only</span></div>
-            <p data-i18n="lp.j.ct_d">Closed positions land in your journal automatically. We never place or close orders.</p>
-            <a href="/ctrader-trading-journal" class="more-link" data-i18n="lp.j.ct_more">How cTrader sync works →</a>
+
+          <div class="g tile t5 tile-trade" data-io>
+            <div class="tcard" aria-hidden="true">
+              <div class="tcard-head">
+                <span class="feed-sym">XAUUSD</span><span class="side side-l">Long</span>
+                <span class="grow"></span>
+                <span class="mono up">+$312.40</span><span class="mono tcard-r">2.6R</span>
+              </div>
+              <div class="tcard-chart">
+              <svg class="tcard-shot" viewBox="0 0 320 110" preserveAspectRatio="none">
+                <defs><linearGradient id="tcardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".35" /><stop offset="1" stop-color="#8b5cf6" stop-opacity="0" /></linearGradient></defs>
+                <path class="tcard-area" d="M0 78 L26 70 L48 82 L72 64 L96 74 L120 88 L146 72 L170 76 L196 52 L222 58 L246 34 L272 40 L296 20 L320 26 L320 110 L0 110 Z" fill="url(#tcardFill)" />
+                <path class="tcard-line" pathLength="1" d="M0 78 L26 70 L48 82 L72 64 L96 74 L120 88 L146 72 L170 76 L196 52 L222 58 L246 34 L272 40 L296 20 L320 26" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                <line x1="120" y1="88" x2="320" y2="88" stroke="#22c55e" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity=".7" />
+              </svg>
+              <span class="tcard-pin tcard-in"></span><span class="tcard-pin tcard-out"></span>
+              </div>
+              <div class="tcard-note"><span data-i18n="lp.j.note_ex">Waited for the retest, entered on the 15m close. No chasing.</span><i class="caret"></i></div>
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.j.c2_t">Screenshots &amp; notes</h3>
+              <p data-i18n="lp.j.c2_d">Keep the chart and the reasoning next to the result.</p>
+            </div>
           </div>
-        </div>
-        <div class="cards4">
-          <div class="g card18"><div class="card-t" data-i18n="lp.j.c1_t">Tags &amp; strategies</div><div class="card-d" data-i18n="lp.j.c1_d">Label every trade with your setup, session and mistakes.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.j.c2_t">Screenshots &amp; notes</div><div class="card-d" data-i18n="lp.j.c2_d">Keep the chart and the reasoning next to the result.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.j.c3_t">Overtrade alerts</div><div class="card-d" data-i18n="lp.j.c3_d">Daily trade and loss limits that warn you the moment you cross them.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.j.c4_t">Multiple journals</div><div class="card-d" data-i18n="lp.j.c4_d">Separate live, prop and practice accounts cleanly.</div></div>
+
+          <div class="g tile t4" data-io>
+            <div class="tagcloud" aria-hidden="true">
+              <span class="tg" style="--i:0" data-i18n="lp.j.tg1">London open</span>
+              <span class="tg tg-v" style="--i:1">A+ setup</span>
+              <span class="tg tg-g" style="--i:2" data-i18n="lp.j.tg2">Followed plan</span>
+              <span class="tg" style="--i:3">Breakout</span>
+              <span class="tg tg-r" style="--i:4">FOMO</span>
+              <span class="tg tg-r" style="--i:5" data-i18n="lp.j.tg3">Revenge trade</span>
+              <span class="tg" style="--i:6" data-i18n="lp.j.tg4">After news</span>
+              <span class="tg tg-r" style="--i:7" data-i18n="lp.j.tg5">Moved stop</span>
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.j.c1_t">Tags &amp; strategies</h3>
+              <p data-i18n="lp.j.c1_d">Label every trade with your setup, session and mistakes.</p>
+            </div>
+          </div>
+
+          <div class="g tile t4" data-io>
+            <div class="limits" aria-hidden="true">
+              <div class="rule"><div class="rule-row"><span data-i18n="lp.j.ot_trades">Trades today</span><span class="mono dn">4 / 3</span></div><div class="bar"><div class="bar-fill bf-r" style="width:100%"></div></div></div>
+              <div class="rule"><div class="rule-row"><span data-i18n="lp.j.ot_loss">Daily loss</span><span class="mono">$180 / $300</span></div><div class="bar"><div class="bar-fill bf-a" style="width:60%"></div></div></div>
+              <div class="limit-warn"><span class="pulse-dot"></span><span data-i18n="lp.j.ot_warn">Daily trade limit passed. Time to stop.</span></div>
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.j.c3_t">Overtrade alerts</h3>
+              <p data-i18n="lp.j.c3_d">Daily trade and loss limits that warn you the moment you cross them.</p>
+            </div>
+          </div>
+
+          <div class="g tile t4" data-io>
+            <div class="accounts" aria-hidden="true">
+              <div class="acc" style="--i:0"><span class="acc-dot" style="background:#22c55e"></span><span data-i18n="lp.j.acc1">Live account</span><span class="mono up">+$1,240</span></div>
+              <div class="acc" style="--i:1"><span class="acc-dot" style="background:#8b5cf6"></span><span>FTMO 100K</span><span class="mono up">+6.2%</span></div>
+              <div class="acc" style="--i:2"><span class="acc-dot" style="background:#38bdf8"></span><span>Backtest · EURUSD</span><span class="mono up">+38R</span></div>
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.j.c4_t">Multiple journals</h3>
+              <p data-i18n="lp.j.c4_d">Separate live, prop and practice accounts cleanly.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ANALYTICS -->
-    <section id="analytics" class="sec">
+    <section id="analytics" class="sec sec-glow-r">
       <div class="sec-in">
         <div class="sec-head">
           <h2 data-i18n-html="lp.a.title_h">Analytics to understand what works. <span class="dim">And to drop what only feels right.</span></h2>
           <a href="/register" class="b" data-i18n="lp.a.cta">View all metrics</a>
         </div>
-        <div class="g frame frame-lg"><div class="frame-in"><img src="/images/landing/screen-analytics.webp" srcset={srcsetFor("/images/landing/screen-analytics.webp")} sizes="(max-width: 1168px) calc(100vw - 68px), 1100px" alt="Performance analytics with profit factor, Sharpe ratio, prop firm rules, insights and cumulative P&amp;L" width="1800" height="947" loading="lazy" decoding="async" /></div></div>
-        <div class="analytics-row">
-          <div class="g frame frame-md"><div class="frame-in"><img src="/images/landing/screen-strategies.webp" srcset={srcsetFor("/images/landing/screen-strategies.webp")} sizes="(max-width: 924px) calc(100vw - 68px), 790px" alt="Strategy panel comparing win rate and P&amp;L of ICT, Pullback Trading, SMT and Support-Resistance" width="1800" height="947" loading="lazy" decoding="async" /></div></div>
-          <div class="metrics">
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m1">Win rate</div><div class="mono metric-v">68.7%</div></div>
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m2">Profit factor</div><div class="mono metric-v">8.71</div></div>
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m3">Payoff ratio</div><div class="mono metric-v">3.98x</div></div>
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m4">Avg win</div><div class="mono metric-v">+$302.99</div></div>
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m5">Max drawdown</div><div class="mono metric-v">−$609.04</div></div>
-            <div class="g metric"><div class="metric-k" data-i18n="lp.a.m6">Expectancy</div><div class="mono metric-v">+$184.15</div></div>
+        <div class="bento">
+          <div class="g tile t8 tile-eq" data-io data-eq={JSON.stringify(EQUITY)}>
+            <div class="tile-top">
+              <div>
+                <div class="metric-k" data-i18n="lp.a.c1_t">Cumulative P&amp;L</div>
+                <div class="eq-total"><span class="mono eq-v up" data-count={EQUITY['1M'].total} data-dec="2" data-prefix="+$">+$4,286.40</span><span class="mono eq-pct">{EQUITY['1M'].pct}</span></div>
+              </div>
+              <div class="eq-side">
+                <div class="g toggle eq-seg" role="group" aria-label="Period">
+                  <button type="button" class="seg on" data-p="1M" aria-pressed="true">1M</button>
+                  <button type="button" class="seg" data-p="3M" aria-pressed="false">3M</button>
+                  <button type="button" class="seg" data-p="1Y" aria-pressed="false">1Y</button>
+                </div>
+                <span class="mono rules-ex" data-i18n="lp.p.example">example</span>
+              </div>
+            </div>
+            <svg class="eq" viewBox={`0 0 ${EQ_W} ${EQ_H}`} aria-hidden="true">
+              <defs><linearGradient id="eqFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".28" /><stop offset="1" stop-color="#22c55e" stop-opacity="0" /></linearGradient></defs>
+              {[0.25, 0.5, 0.75].map((k) => <line class="eq-grid" x1="0" x2={EQ_W} y1={EQ_H * k} y2={EQ_H * k} />)}
+              <path class="eq-area" d={EQUITY['1M'].area} fill="url(#eqFill)" />
+              <path class="eq-line" pathLength="1" d={EQUITY['1M'].line} />
+              <circle class="eq-halo" cx={EQ_W} cy={EQUITY['1M'].endY} r="9" />
+              <circle class="eq-dot" cx={EQ_W} cy={EQUITY['1M'].endY} r="4" />
+            </svg>
+            <div class="tile-copy tile-copy-row">
+              <p data-i18n="lp.a.c1_d">Your equity curve, filtered by any tag, symbol or period.</p>
+              <div class="eq-bw"><span class="metric-k" data-i18n="lp.a.c4_t">Best &amp; worst trades</span><span class="mono"><span class="up eq-best">{EQUITY['1M'].best}</span> · <span class="dn eq-worst">{EQUITY['1M'].worst}</span></span></div>
+            </div>
           </div>
-        </div>
-        <div class="cards4">
-          <div class="g card18"><div class="card-t" data-i18n="lp.a.c1_t">Cumulative P&amp;L</div><div class="card-d" data-i18n="lp.a.c1_d">Your equity curve, filtered by any tag, symbol or period.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.a.c2_t">Strategy comparison</div><div class="card-d" data-i18n="lp.a.c2_d">Win rate and P&amp;L curves of each setup side by side.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.a.c3_t">Day &amp; session breakdown</div><div class="card-d" data-i18n="lp.a.c3_d">Find the hours and days that cost you money.</div></div>
-          <div class="g card18"><div class="card-t" data-i18n="lp.a.c4_t">Best &amp; worst trades</div><div class="card-d" data-i18n="lp.a.c4_d">Learn from the outliers instead of forgetting them.</div></div>
+
+          <div class="g tile t4 tile-kpi" data-io>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" class="ring-bg" />
+                <circle cx="60" cy="60" r="50" class="ring-fg" pathLength="100" style="--to:37.5" transform="rotate(-90 60 60)" />
+              </svg>
+              <div class="ring-mid"><span class="mono ring-v" data-count="62.5" data-dec="1" data-suffix="%">62.5%</span><span class="metric-k" data-i18n="lp.a.m1">Win rate</span></div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><span class="metric-k" data-i18n="lp.a.m2">Profit factor</span><span class="mono" data-count="2.67" data-dec="2">2.67</span></div>
+              <div class="kpi"><span class="metric-k" data-i18n="lp.a.m3">Payoff ratio</span><span class="mono" data-count="1.60" data-dec="2" data-suffix="x">1.60x</span></div>
+              <div class="kpi"><span class="metric-k" data-i18n="lp.a.m4">Avg win</span><span class="mono up" data-count="302.99" data-dec="2" data-prefix="+$">+$302.99</span></div>
+              <div class="kpi"><span class="metric-k" data-i18n="lp.a.m5">Max drawdown</span><span class="mono dn" data-count="609.04" data-dec="2" data-prefix="−$">−$609.04</span></div>
+              <div class="kpi"><span class="metric-k" data-i18n="lp.a.m6">Expectancy</span><span class="mono up" data-count="118.36" data-dec="2" data-prefix="+$">+$118.36</span></div>
+            </div>
+          </div>
+
+          <div class="g tile t4" data-io>
+            <div class="cal" aria-hidden="true">
+              {CAL.map((v, i) => (
+                <span class={`cal-d ${i >= 30 ? 'cal-none' : v === null ? 'cal-off' : v >= 0 ? 'cal-up' : 'cal-dn'}`} style={`--i:${i};--a:${v === null ? 0 : (0.18 + (Math.abs(v) / CAL_MAX) * 0.62).toFixed(2)}`}>
+                  <i class="mono">{i + 1 <= 30 ? i + 1 : ''}</i>
+                </span>
+              ))}
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n-html="lp.sc.cap_calendar">Your month, <span class="dim">day by day.</span></h3>
+              <p data-i18n="lp.a.cal_d">Green and red days, each with its P&amp;L.</p>
+            </div>
+          </div>
+
+          <div class="g tile t4" data-io>
+            <div class="hours" aria-hidden="true">
+              {HOURS.map((b, i) => (
+                <div class="hr" style={`--i:${i}`}>
+                  <div class="hr-box"><span class={b.v >= 0 ? 'hr-bar hr-up' : 'hr-bar hr-dn'} style={`height:${Math.abs(b.v) / 2}%`}></span></div>
+                  <span class="mono hr-l">{b.h}</span>
+                </div>
+              ))}
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.a.c3_t">Day &amp; session breakdown</h3>
+              <p data-i18n="lp.a.c3_d">Find the hours and days that cost you money.</p>
+            </div>
+          </div>
+
+          <div class="g tile t4" data-io>
+            <div class="strats" aria-hidden="true">
+              {STRATS.map((s, i) => (
+                <div class="rule" style={`--i:${i}`}>
+                  <div class="rule-row"><span>{s.name}</span><span class="mono"><span class="strat-wr">{s.wr}%</span> <span class={s.pnl[0] === '+' ? 'up' : 'dn'}>{s.pnl}</span></span></div>
+                  <div class="bar"><div class="bar-fill" style={`width:${s.wr}%;background:${s.c};box-shadow:0 0 12px ${s.c}`}></div></div>
+                </div>
+              ))}
+            </div>
+            <div class="tile-copy">
+              <h3 data-i18n="lp.a.c2_t">Strategy comparison</h3>
+              <p data-i18n="lp.a.c2_d">Win rate and P&amp;L curves of each setup side by side.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -484,25 +651,66 @@ import { srcsetFor } from '../data/responsive-images';
       </div>
     </section>
 
-    <!-- BACKTEST -->
-    <section id="backtest" class="sec">
+    <!-- BACKTEST: a coded replay (candles from src/data/landing-demo.ts; landing-live.js plays them). Without JS the whole chart shows. -->
+    <section id="backtest" class="sec sec-glow-l">
       <div class="sec-in">
         <div class="sec-head">
           <h2 class="wide" data-i18n-html="lp.b.title_h">Go back in time, candle by candle. <span class="dim">Practice on synthetic data or replay your own cTrader charts.</span></h2>
           <a href="/register" class="b bp" data-i18n="lp.b.cta">Try a backtest</a>
         </div>
-        <div class="g frame frame-lg"><div class="frame-in"><img src="/images/landing/screen-backtest.webp" srcset={srcsetFor("/images/landing/screen-backtest.webp")} sizes="(max-width: 1168px) calc(100vw - 68px), 1100px" alt="Wawe backtest workspace replaying EURUSD H1 candles from cTrader with balance, equity and buy/sell panel" width="1800" height="947" loading="lazy" decoding="async" /></div></div>
-        <div class="steps">
-          <div class="g stepcard"><span class="mono num">01</span><div class="step-t" data-i18n="lp.b.s1_t">Pick your data</div><div class="step-d" data-i18n="lp.b.s1_d">Start instantly on Wawe’s synthetic data, or connect cTrader for real candles up to the previous day.</div></div>
-          <div class="g stepcard"><span class="mono num">02</span><div class="step-t" data-i18n="lp.b.s2_t">Replay and trade</div><div class="step-d" data-i18n="lp.b.s2_d">Step candle by candle or play at up to 10×. Place simulated buy and sell orders with lot size, stop loss and take profit. Nothing is sent to your broker.</div></div>
-          <div class="g stepcard"><span class="mono num">03</span><div class="step-t" data-i18n="lp.b.s3_t">Review in your journal</div><div class="step-d" data-i18n="lp.b.s3_d">Every trade is saved to the linked journal. See its stats separately or combined with live trading.</div></div>
+        <div class="rp-row">
+          <div class="g rp" id="rp" data-step="2" data-rp={JSON.stringify({ n: REPLAY.n, start: REPLAY.start, entry: REPLAY.entry, hit: REPLAY.hit, profit: REPLAY.profit })}>
+            <div class="rp-bar">
+              <span class="mono rp-sym"><b>EURUSD</b> · H1</span>
+              <span class="rp-ctl" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5v14l9-7zM17 5h2v14h-2z" /></svg>
+              </span>
+              <span class="mono rp-speeds" aria-hidden="true"><i>1×</i><i class="on">4×</i><i>10×</i></span>
+              <span class="grow"></span>
+              <span class="mono rules-ex" data-i18n="lp.p.example">example</span>
+            </div>
+            <div class="rp-body">
+              <div class="rp-chart-box">
+                <svg class="rp-chart" viewBox={`0 0 ${RP_W} ${RP_H}`} aria-hidden="true">
+                  {REPLAY.grid.map((g) => (
+                    <g><line class="rp-grid" x1="0" x2={REPLAY.axisX - 8} y1={g.y} y2={g.y} /><text class="rp-ax" x={REPLAY.axisX} y={g.y} dy="3">{g.p}</text></g>
+                  ))}
+                  <g class="rp-pos">
+                    <rect class="rp-zone rp-zone-tp" x={REPLAY.entryX} width={Number(REPLAY.hitX) - Number(REPLAY.entryX)} y={REPLAY.yTp} height={Number(REPLAY.yEntry) - Number(REPLAY.yTp)} />
+                    <rect class="rp-zone rp-zone-sl" x={REPLAY.entryX} width={Number(REPLAY.hitX) - Number(REPLAY.entryX)} y={REPLAY.yEntry} height={Number(REPLAY.ySl) - Number(REPLAY.yEntry)} />
+                    <line class="rp-lv rp-lv-tp" x1={REPLAY.entryX} x2={REPLAY.axisX - 8} y1={REPLAY.yTp} y2={REPLAY.yTp} /><text class="rp-ax rp-ax-tp" x={REPLAY.axisX} y={REPLAY.yTp} dy="3">TP</text>
+                    <line class="rp-lv rp-lv-en" x1={REPLAY.entryX} x2={REPLAY.axisX - 8} y1={REPLAY.yEntry} y2={REPLAY.yEntry} /><text class="rp-ax rp-ax-en" x={REPLAY.axisX} y={REPLAY.yEntry} dy="3">BUY</text>
+                    <line class="rp-lv rp-lv-sl" x1={REPLAY.entryX} x2={REPLAY.axisX - 8} y1={REPLAY.ySl} y2={REPLAY.ySl} /><text class="rp-ax rp-ax-sl" x={REPLAY.axisX} y={REPLAY.ySl} dy="3">SL</text>
+                  </g>
+                  {REPLAY.candles.map((c) => (
+                    <g class={c.up ? 'cd cd-up' : 'cd cd-dn'} data-cy={c.cy} data-pnl={c.pnl}>
+                      <line x1={c.x} x2={c.x} y1={c.wy1} y2={c.wy2} /><rect x={c.bx} y={c.by} width={c.bw} height={c.bh} rx="1" />
+                    </g>
+                  ))}
+                  <line class="rp-last" x1="0" x2={REPLAY.axisX - 8} y1="0" y2="0" />
+                </svg>
+              </div>
+              <div class="rp-side">
+                <div class="rp-stat"><span class="metric-k" data-i18n="lp.b.bal">Balance</span><span class="mono rp-bal">$10,240.00</span></div>
+                <div class="rp-stat"><span class="metric-k" data-i18n="lp.b.open">Open P&amp;L</span><span class="mono rp-open">$0.00</span></div>
+                <div class="rp-btns" aria-hidden="true"><span class="rp-btn rp-sell">SELL</span><span class="rp-btn rp-buy">BUY</span></div>
+                <div class="rp-toast"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span><b class="mono">+$240.00</b> <span data-i18n="lp.b.saved">Saved to your journal</span></span></div>
+              </div>
+            </div>
+          </div>
+          <ol class="rp-steps">
+            <li class="rp-step" data-s="1"><span class="mono num">01</span><div><div class="step-t" data-i18n="lp.b.s1_t">Pick your data</div><div class="step-d" data-i18n="lp.b.s1_d">Start instantly on Wawe’s synthetic data, or connect cTrader for real candles up to the previous day.</div></div></li>
+            <li class="rp-step" data-s="2"><span class="mono num">02</span><div><div class="step-t" data-i18n="lp.b.s2_t">Replay and trade</div><div class="step-d" data-i18n="lp.b.s2_d">Step candle by candle or play at up to 10×. Place simulated buy and sell orders with lot size, stop loss and take profit. Nothing is sent to your broker.</div></div></li>
+            <li class="rp-step" data-s="3"><span class="mono num">03</span><div><div class="step-t" data-i18n="lp.b.s3_t">Review in your journal</div><div class="step-d" data-i18n="lp.b.s3_d">Every trade is saved to the linked journal. See its stats separately or combined with live trading.</div></div></li>
+          </ol>
         </div>
         <a href="/backtesting" class="more-link" data-i18n="lp.b.more">How backtest replay works →</a>
       </div>
     </section>
 
     <!-- PROP FIRMS -->
-    <section class="sec">
+    <section class="sec sec-glow-r">
       <div class="sec-in prop">
         <div class="prop-copy">
           <h2 data-i18n-html="lp.p.title_h">Pass the challenge. <span class="dim">Watch every prop firm rule in real time.</span></h2>
@@ -512,34 +720,45 @@ import { srcsetFor } from '../data/responsive-images';
             <span class="g prop-chip">FTMO</span><span class="g prop-chip">FundedNext</span><span class="g prop-chip">Topstep</span><span class="g prop-chip">Funding Pips</span><span class="g prop-chip">The 5%ers</span><span class="g prop-chip">E8 Markets</span><span class="g prop-chip">Apex Trader</span><span class="g prop-chip">Alpha Capital</span>
           </div>
         </div>
-        <div class="g rules">
+        <div class="g rules" data-io>
           <div class="rules-head"><span class="rules-title">FTMO · 2-Step · $100K</span><span class="mono rules-ex" data-i18n="lp.p.example">example</span></div>
-          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r1">Daily loss limit</span><span class="mono">1.8% / 5%</span></div><div class="bar"><div class="bar-fill" style="width:36%;background:#8b5cf6;box-shadow:0 0 12px #8b5cf6"></div></div></div>
-          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r2">Max drawdown</span><span class="mono">7.6% / 10%</span></div><div class="bar"><div class="bar-fill" style="width:76%;background:#f59e0b;box-shadow:0 0 12px #f59e0b"></div></div></div>
-          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r3">Profit target</span><span class="mono">6.2% / 10%</span></div><div class="bar"><div class="bar-fill" style="width:62%;background:#22c55e;box-shadow:0 0 12px #22c55e"></div></div></div>
-          <div class="rule-warn" data-i18n="lp.p.warn">Max drawdown at 76% of limit. 2.4% left.</div>
+          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r1">Daily loss limit</span><span class="mono"><span data-count="1.8" data-dec="1" data-suffix="%">1.8%</span> / 5%</span></div><div class="bar"><div class="bar-fill bf-v" style="width:36%"></div></div></div>
+          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r2">Max drawdown</span><span class="mono"><span data-count="7.6" data-dec="1" data-suffix="%">7.6%</span> / 10%</span></div><div class="bar"><div class="bar-fill bf-a" style="width:76%"></div></div></div>
+          <div class="rule"><div class="rule-row"><span data-i18n="lp.p.r3">Profit target</span><span class="mono"><span data-count="6.2" data-dec="1" data-suffix="%">6.2%</span> / 10%</span></div><div class="bar"><div class="bar-fill bf-g" style="width:62%"></div></div></div>
+          <div class="rule-warn"><span class="pulse-dot"></span><span data-i18n="lp.p.warn">Max drawdown at 76% of limit. 2.4% left.</span></div>
         </div>
       </div>
     </section>
 
-    <!-- WHY + PRIVACY -->
+    <!-- WHY + PRIVACY: one panel -->
     <section class="sec">
       <div class="sec-in stack32">
         <h2 class="center" data-i18n="lp.w.title">Why traders journal and backtest</h2>
-        <div class="why">
-          <div class="g stepcard"><span class="mono num">01</span><div class="step-t" data-i18n="lp.w.c1_t">Memory lies, data doesn’t</div><div class="step-d" data-i18n="lp.w.c1_d">A journal shows which setups actually pay, not the ones that feel good.</div></div>
-          <div class="g stepcard"><span class="mono num">02</span><div class="step-t" data-i18n="lp.w.c2_t">Practice is cheaper than losses</div><div class="step-d" data-i18n="lp.w.c2_d">Backtest replay lets you rehearse a setup a hundred times before risking money.</div></div>
-          <div class="g stepcard"><span class="mono num">03</span><div class="step-t" data-i18n="lp.w.c3_t">Rules protect funded accounts</div><div class="step-d" data-i18n="lp.w.c3_d">Tracking drawdown and daily loss keeps a bad day from ending a challenge.</div></div>
-        </div>
-        <div class="g privacy">
-          <div class="privacy-copy">
-            <div class="mono eyebrow accent" data-i18n="lp.w.priv_tag">YOUR DATA, YOUR RULES</div>
-            <div class="privacy-t" data-i18n="lp.w.priv_t">Your trading data stays yours.</div>
-            <div class="privacy-d" data-i18n="lp.w.priv_d">We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI coach uses a summary of your journal only when you use it.</div>
+        <div class="g trust">
+          <div class="trust-cols">
+            <div class="trust-col">
+              <svg class="trust-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7" /></svg>
+              <div class="step-t" data-i18n="lp.w.c1_t">Memory lies, data doesn’t</div><div class="step-d" data-i18n="lp.w.c1_d">A journal shows which setups actually pay, not the ones that feel good.</div>
+            </div>
+            <div class="trust-col">
+              <svg class="trust-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2" /></svg>
+              <div class="step-t" data-i18n="lp.w.c2_t">Practice is cheaper than losses</div><div class="step-d" data-i18n="lp.w.c2_d">Backtest replay lets you rehearse a setup a hundred times before risking money.</div>
+            </div>
+            <div class="trust-col">
+              <svg class="trust-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2.2 2.2L15 10" /></svg>
+              <div class="step-t" data-i18n="lp.w.c3_t">Rules protect funded accounts</div><div class="step-d" data-i18n="lp.w.c3_d">Tracking drawdown and daily loss keeps a bad day from ending a challenge.</div>
+            </div>
           </div>
-          <a href="/privacy" class="b">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-            <span data-i18n="lp.w.priv_btn">Privacy policy</span></a>
+          <div class="privacy">
+            <div class="privacy-copy">
+              <div class="mono eyebrow accent" data-i18n="lp.w.priv_tag">YOUR DATA, YOUR RULES</div>
+              <div class="privacy-t" data-i18n="lp.w.priv_t">Your trading data stays yours.</div>
+              <div class="privacy-d" data-i18n="lp.w.priv_d">We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI coach uses a summary of your journal only when you use it.</div>
+            </div>
+            <a href="/privacy" class="b">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              <span data-i18n="lp.w.priv_btn">Privacy policy</span></a>
+          </div>
         </div>
       </div>
     </section>
@@ -609,9 +828,14 @@ Auto-sync for NinjaTrader and more is on the way. We add each integration only o
 
     <!-- CTA -->
     <section class="sec sec-cta">
-      <div class="g cta">
-        <h2 data-i18n-html="lp.cta.title_h">Rewrite your destiny.<br><span class="soft">Create your journal now.</span></h2>
-        <a href="/register" class="b bp b-xl" data-i18n="lp.cta.btn">Start for free →</a>
+      <div class="cta">
+        <div class="cta-rays" aria-hidden="true"></div>
+        <h2 data-i18n-html="lp.cta.title_h"><span class="shine">Rewrite your destiny.</span><br><span class="soft">Create your journal now.</span></h2>
+        <div class="hero-actions">
+          <a href="/register" class="b bp b-xl nav-guest" data-i18n="lp.cta.btn">Start for free →</a>
+          <a href="/dashboard" class="b bp b-xl nav-authed" data-i18n="lp.hero.dashboard">Go to dashboard</a>
+        </div>
+        <p class="cta-note" data-i18n="lp.cta.note">Free forever on Starter. No card needed.</p>
       </div>
     </section>
   </main>
@@ -641,4 +865,5 @@ Auto-sync for NinjaTrader and more is on the way. We add each integration only o
 
   {/* Sayfa script'i (eskiden burada satır içiydi): defer/async YOK, satır içiyle aynı anda çalışır */}
   <script src="/interface/landing/js/landing-page.js" is:inline></script>
+  <script src="/interface/landing/js/landing-live.js" is:inline defer></script>
 </Layout>
