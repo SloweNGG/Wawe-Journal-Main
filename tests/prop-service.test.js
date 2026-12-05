@@ -733,5 +733,18 @@ describe('PropService API & Methods', () => {
     const breach = { ...status, daily_loss: { ...status.daily_loss, action: 'breach', is_violated: true, today_violated: true } };
     assert.ok(PropService.checkAndNotifyPropAccount({ id: 'acc-breach', reset_tz: 'UTC' }, breach).includes('prop_daily_breach'));
   });
+
+  it('daily_loss_action pause_above_start: yumuşak aşımda bildirim yok, sert aşımda (başlangıcın altında) var', () => {
+    const status = {
+      current_balance: 50500,
+      daily_loss: { action: 'pause_above_start', limit_amount: 1000, today_pnl: -1100, remaining_margin: 0, is_violated: false, today_violated: false },
+      max_loss: { is_violated: false, distance_to_stop: 2500 },
+      profit_target: { target_pct: null, is_reached: true },
+      warnings: ['DAILY_PAUSE_TRIGGERED']
+    };
+    assert.equal(PropService.checkAndNotifyPropAccount({ id: 'acc-tpt-soft', reset_tz: 'UTC' }, status).includes('prop_daily_breach'), false);
+    const hard = { ...status, current_balance: 48900, daily_loss: { ...status.daily_loss, is_violated: true, today_violated: true } };
+    assert.ok(PropService.checkAndNotifyPropAccount({ id: 'acc-tpt-hard', reset_tz: 'UTC' }, hard).includes('prop_daily_breach'));
+  });
 });
 

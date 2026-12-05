@@ -421,6 +421,16 @@ describe('prop challenge context', () => {
     assert.equal(p.avg_losses_until_max_loss, 2);
     assert.ok(!pickInsights({ totals: { trades: 3, win_rate: 0 }, prop_accounts: [p] }).some((i) => i.id === 'prop_daily_limit'));
   });
+  it('funded payout days and the $0-based balance reach the coach', () => {
+    const xfa = { ...acc, starting_balance: 50000, reset_tz: 'America/Chicago',
+      rules: { max_loss_limit_pct: 4, daily_loss_limit_pct: null, max_loss_type: 'eod_trailing', max_loss_trail_lock: 'at_starting_balance',
+        balance_display: 'zero_based', payout_rule: { min_profit_days: 5, min_day_profit_amount: 150 } } };
+    const rows = [200, 150, 90, 400].map((pnl, i) => ({ trade_date: `2026-10-0${i + 2}T15:00:00Z`, pnl, exit_price: 1 }));
+    const p = propContext(xfa, 'XFA', rows, { currentDate: '2026-10-06' });
+    assert.equal(p.payout.profit_days, 3); assert.equal(p.payout.required_days, 5); assert.equal(p.payout.eligible, false);
+    assert.equal(p.firm_shows_balance_minus, 50000);
+    assert.equal(propContext(acc, 'X', rows, { currentDate: '2026-10-06' }).payout, null);
+  });
   it('a broken rule is reported; bad rules do not throw', () => {
     const rows = [{ trade_date: '2026-10-02T09:00:00Z', pnl: -600, exit_price: 1 }];
     const p = propContext(acc, 'X', rows, { currentDate: '2026-10-06' });

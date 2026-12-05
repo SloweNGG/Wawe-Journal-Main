@@ -111,7 +111,19 @@ Devam etmek için: `git fetch && git checkout wip/prop-firms`
   E8 One (satın alırken ayarlanıyor), Maven 1-Step (kilit belirsiz), FXIFY 1-Phase (kilit ilk ödemede), MFFU Sim Funded.
 - Motora eklenenler: `reset_hour` (gün 17:00/18:00 New York'ta başlar; futures ve FXIFY/GFT/Blueberry), tutarlılık
   `basis: 'profit_target'`, `max_loss_trail_lock_offset` (başlangıç + $100), Monte Carlo'da pause.
-- **Açık kalanlar / modellenmeyenler:** "gün başı bakiye/equity hangisi yüksekse" tabanı (çoğu forex firması; şimdi
+- **5 Aralık: eksik kuralların durumu (commit edilmedi, kullanıcı onayı bekliyor):**
+  - Kademeli günlük limit `daily_loss_tiers` (Apex PA, 4.0): EOD + Intraday PA, aşılınca `pause`. 100K/150K'nın yalnız ilk kademesi biliniyor.
+  - Yumuşak/sert günlük limit `daily_loss_action: 'pause_above_start'`: yeni şablon `takeprofittrader-eod` (34 şablon / 17 firma).
+  - Ödeme şartı `payout_rule` (kartta "Ödeme günü x / 5"): Topstep XFA $150+, Apex EOD $100/250/300/350 + asgari bakiye,
+    Apex Intraday $100/200/250/300, Tradeify "$100/150/200/250'den fazla" + asgari bakiye. Faz başlangıcından sayılır (son ödeme bilinmiyor).
+  - Topstep XFA `balance_display: 'zero_based'`: kart/analitik bakiyeyi $0'dan gösterir, motor gerçek bakiyeyle hesaplar.
+  - Yaz saati: Alpha Capital → New York 17:00 (şartlar: "GMT+3 during US daylight saving"). Formda "tz|saat" seçenekleri
+    (New York 17:00 / 18:00, Chicago 17:00); şablonun saati artık yalnız kendi saat diliminde uygulanıyor. FundedNext,
+    FundingPips, The5ers tarih yayınlamıyor (Europe/Athens kaldı; kullanıcı ABD seçeneğini seçebilir). E8 resmi sayfası karışık.
+  - Kalan: "gün başı bakiye/equity hangisi yüksekse" — işlemlerde açılış saati, MT5'te gün başı equity yok; tahmini uyarı kalıyor.
+    Mevcut Alpha hesapları DB'de Etc/GMT-2 ile duruyor (hesabı düzenleyip kaydedince düzelir). ai-coach / mt5-bridge /
+    ctrader-sync yeniden deploy edilmedikçe koç eski motoru kullanır.
+- **Açık kalanlar / modellenmeyenler (3 Aralık listesi):** "gün başı bakiye/equity hangisi yüksekse" tabanı (çoğu forex firması; şimdi
   `day_start_balance` ya da `initial_balance` + `estimated_rules`), Apex PA kademeli günlük limit, Topstep XFA'nın $0
   başlangıç bakiyesi, ödeme şartı olan sabit dolar kârlı günler (Topstep $150, Apex $100–350), TPT EOD planının "başlangıç
   üstünde yumuşak / altında sert" günlük limiti, UTC+2/+3 sunucuların ABD mi AB mi yaz saati kullandığı (resmi kaynak yok).

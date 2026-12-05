@@ -123,7 +123,7 @@ function ruleModels(s) {
     {
       key: 'prop-maxloss',
       label: _t('prop.max_loss_floor', 'Maksimum Kayıp Zemini'),
-      value: money(m.stop),
+      value: money(m.stop - (Number(s.displayOffset) || 0)),
       tone: floorTone,
       badge: pctLabel('prop.safety_badge', '%{pct} Güvenlik', m.distancePct),
       bar: m.distance <= 0 ? 100 : Math.min(100, Math.max(6, Math.round(m.distancePct * 5))),
@@ -155,8 +155,9 @@ function ruleModels(s) {
       bar: days.pct,
       barColor: ACCENT,
       foot: [
-        [_t('prop.balance', 'Bakiye'), money(s.currentBalance)],
-        [_t('prop.starting', 'Başlangıç'), money(s.startBalance)]
+        // displayOffset: firma bakiyeyi $0'dan gösterir (Topstep XFA)
+        [_t('prop.balance', 'Bakiye'), money(s.currentBalance - (Number(s.displayOffset) || 0))],
+        [_t('prop.starting', 'Başlangıç'), money(s.startBalance - (Number(s.displayOffset) || 0))]
       ]
     }
   ];

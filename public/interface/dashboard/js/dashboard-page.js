@@ -352,6 +352,9 @@
               : 0,
             dailyLimit: dailyLimit, dailyRem: dailyRem, dailyToday: dailyToday,
             dayCount: dayCount, dayMin: dayMin,
+            // Topstep XFA: firma bakiyeyi $0'dan gösterir (status.account.display_offset); kart da öyle gösterir
+            displayOffset: Number(status.account && status.account.display_offset) || 0,
+            payout: (status.payout && status.payout.enabled) ? status.payout : null,
             totalPnl: totalPnl, totalTrades: totalTrades, wrPct: wrPct,
             tradesLabel: t('journal.trades_label'),
             scopeNote: tradeScope !== 'live' ? t('prop.scope_live_only') : '',

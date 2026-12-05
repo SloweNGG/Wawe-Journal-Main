@@ -12,6 +12,8 @@
   function render(c) {
     var t = c.t, esc = c.esc;
     var startBal = Number(c.startBal) || 0;
+    /* displayOffset: the firm shows balances from $0 (Topstep XFA); the rules still run on the real starting balance */
+    var off = Number(c.displayOffset) || 0;
     var balNow = Number(c.balNow);
     if (!isFinite(balNow)) balNow = startBal;
     var delta = balNow - startBal;
@@ -80,7 +82,7 @@
       var dist = Number(c.maxDist);
       var used = isFinite(dist) ? Math.min(allowed, Math.max(0, allowed - dist)) : 0;
       meters += meter(t('prop.v2_max_loss'), used, allowed,
-        t('prop.stop_level') + ': ' + c.fmtPlain(maxStop) + '  |  ' + t('prop.v2_to_stop') + ': ' + c.fmtPlain(Math.max(0, dist || 0)));
+        t('prop.stop_level') + ': ' + c.fmtPlain(maxStop - off) + '  |  ' + t('prop.v2_to_stop') + ': ' + c.fmtPlain(Math.max(0, dist || 0)));
     }
 
     /* pass probability (Monte Carlo of the rest of the challenge with the trader's own trades), when there is enough data */
@@ -94,11 +96,23 @@
       '</div>';
     }
 
-    /* footer: three small facts */
+    /* footer: three small facts. A funded phase with a payout rule shows payout days instead of trading days. */
     var dayMin = Number(c.dayMin) || 0, dayCount = Number(c.dayCount) || 0;
+    var po = c.payout;
+    var dayChip;
+    if (po && Number(po.required_days) > 0) {
+      var poTip = t(po.strictly_greater ? 'prop.v2_payout_tip_gt' : 'prop.v2_payout_tip', { days: po.required_days, amount: c.fmtPlain(po.day_threshold) }) +
+        (po.min_balance ? ' ' + t('prop.v2_payout_min_bal', { bal: c.fmtPlain(Number(po.min_balance) - off) }) : '') +
+        (po.consistency_ok === false ? ' ' + t('prop.v2_payout_cons') : '') +
+        (po.eligible ? ' ' + t('prop.v2_payout_ready') : '');
+      dayChip = '<span class="pc2-chip' + (po.eligible ? ' done' : '') + '" title="' + esc(poTip) + '"><em>' + esc(t('prop.v2_payout')) + '</em> ' +
+        Math.min(Number(po.profit_days) || 0, Number(po.required_days)) + ' / ' + Number(po.required_days) + '</span>';
+    } else {
+      dayChip = '<span class="pc2-chip' + (dayMin > 0 && dayCount >= dayMin ? ' done' : '') + '"><em>' + esc(t('prop.day')) + '</em> ' + dayCount + (dayMin > 0 ? ' / ' + dayMin : '') + '</span>';
+    }
     var foot =
       '<div class="pc2-foot">' +
-        '<span class="pc2-chip' + (dayMin > 0 && dayCount >= dayMin ? ' done' : '') + '"><em>' + esc(t('prop.day')) + '</em> ' + dayCount + (dayMin > 0 ? ' / ' + dayMin : '') + '</span>' +
+        dayChip +
         '<span class="pc2-chip"><em>' + esc(t('prop.win_rate')) + '</em> ' + esc(c.fmtPct(c.wrPct)) + '</span>' +
         '<span class="pc2-chip"><em>' + esc(c.tradesLabel) + '</em> ' + (Number(c.totalTrades) || 0) + '</span>' +
       '</div>' +
@@ -112,7 +126,7 @@
             '<span class="pc2-phase">' + steps + '<span>' + esc(c.phaseName) + '</span></span></div>' +
           '<div class="pc2-actions">' + notices + advance + '</div>' +
         '</div>' +
-        '<div class="pc2-balance"><span class="pc2-balance-num">' + esc(c.fmtPlain(balNow)) + '</span>' +
+        '<div class="pc2-balance"><span class="pc2-balance-num">' + esc(c.fmtPlain(balNow - off)) + '</span>' +
           '<span class="pc2-delta ' + deltaCls + '">' + esc(c.fmtDelta(delta)) + ' <i>' + esc(signedPct(deltaPct)) + '</i></span></div>' +
         goal +
         (meters ? '<div class="pc2-meters">' + meters + '</div>' : '') +

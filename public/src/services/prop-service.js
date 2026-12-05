@@ -652,7 +652,9 @@
     var isTodayOverLimit = Boolean(status.daily_loss && (status.daily_loss.today_violated || (dailyLimit > 0 && todayPnl < -dailyLimit - 0.0001)));
     // daily_loss_action 'pause' (yumuşak limit): limiti geçmek hesabı bozmaz, yalnızca o gün durdurur. "Limit aşıldı"
     // ihlal bildirimi gitmez; kart DAILY_PAUSE_TRIGGERED uyarısını zaten gösterir.
-    var isDailyPause = Boolean(status.daily_loss && status.daily_loss.action === 'pause');
+    // 'pause_above_start' (Take Profit Trader EOD PRO): başlangıç bakiyesinin üstünde yumuşak; altında today_violated gelir
+    var isDailyPause = Boolean(status.daily_loss && (status.daily_loss.action === 'pause' ||
+      (status.daily_loss.action === 'pause_above_start' && !status.daily_loss.today_violated)));
     var isTodayDailyViolated = isTodayOverLimit && !isDailyPause;
 
     if (dailyLimit > 0 && todayPnl < 0 && !isTodayOverLimit) {

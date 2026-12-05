@@ -79,6 +79,20 @@ describe('prop pass probability', () => {
     assert.equal(soft.fail_daily_pct, 0);
     assert.ok(soft.pass_pct > hard.pass_pct + 10, hard.pass_pct + ' vs ' + soft.pass_pct);
   });
+  it('pause_above_start: soft while the balance is at or above the start, a failure below it', () => {
+    const t = []; for (let i = 0; i < 90; i++) t.push({ trade_date: new Date(Date.UTC(2026, 8, 1) + Math.floor(i / 3) * 864e5 + (i % 3) * 3600e3).toISOString(), pnl: (i * 7919 % 100) < 55 ? 400 : -300, exit_price: 1 });
+    const hard = run(ACC, t), soft = run({ ...ACC, rules: { ...ACC.rules, daily_loss_action: 'pause' } }, t);
+    const mixed = run({ ...ACC, rules: { ...ACC.rules, daily_loss_action: 'pause_above_start' } }, t);
+    assert.ok(mixed.fail_daily_pct > 0 && mixed.fail_daily_pct < hard.fail_daily_pct, hard.fail_daily_pct + ' / ' + mixed.fail_daily_pct);
+    assert.ok(mixed.pass_pct >= hard.pass_pct && mixed.pass_pct <= soft.pass_pct);
+  });
+  it('daily_loss_tiers: dollar tiers replace the percentage (a tiny tier fails runs on the daily limit)', () => {
+    const t = history(80, 0.5, 250, -150);
+    const noDaily = { ...ACC, rules: { ...ACC.rules, daily_loss_limit_pct: null } };
+    assert.equal(run(noDaily, t).fail_daily_pct, 0);
+    const tight = run({ ...noDaily, rules: { ...noDaily.rules, daily_loss_tiers: [{ min_profit: 0, amount: 100 }] } }, t);
+    assert.ok(tight.fail_daily_pct > 50, String(tight.fail_daily_pct));
+  });
   it('funded account without a target: survival; too few trades / passed / failed are reported as such', () => {
     const t = history(60, 0.5, 200, -100);
     const funded = run({ ...ACC, rules: { daily_loss_limit_pct: 5, max_loss_limit_pct: 10 } }, t);

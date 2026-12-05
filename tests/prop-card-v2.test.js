@@ -153,3 +153,28 @@ describe('prop card: pass probability line', () => {
     assert.ok(!/pc2-odds/.test(card(null))); assert.ok(!/pc2-odds/.test(card(undefined)));
   });
 });
+
+describe('prop card: payout days and $0-based balance (Topstep XFA)', () => {
+  const card = (extra) => load().render({
+    t: (k, p) => k + (p ? JSON.stringify(p) : ''), esc, fmtPlain: (v) => String(v), fmtDelta: (v) => String(v), fmtPct: (v) => v + '%',
+    localeStr: 'en-US', curLang: 'en', firmName: 'Topstep', phaseName: 'XFA', phaseIndex: 1, phaseCount: 2, warningsCount: 0,
+    st: 'in_progress', statusIcon: '', statusText: 'x', targetAmount: 0, startBal: 50000, balNow: 50700,
+    maxStop: 48700, maxDist: 2000, maxAllowed: 2000, dayCount: 6, dayMin: 0, totalTrades: 8, wrPct: 60, tradesLabel: 'Trades', ...extra,
+  });
+  it('a payout rule replaces the day chip with payout days and explains it in the tooltip', () => {
+    const h = card({ payout: { required_days: 5, profit_days: 3, day_threshold: 150, eligible: false, consistency_ok: true } });
+    assert.match(h, /<em>prop\.v2_payout<\/em> 3 \/ 5<\/span>/);
+    assert.match(h, /title="prop\.v2_payout_tip\{&quot;days&quot;:5,&quot;amount&quot;:&quot;150&quot;\}"/);
+    assert.doesNotMatch(h, /<em>prop\.day<\/em>/);
+    const done = card({ payout: { required_days: 5, profit_days: 7, day_threshold: 150, strictly_greater: true, min_balance: 53000, eligible: true, consistency_ok: true } });
+    assert.match(done, /pc2-chip done" title="prop\.v2_payout_tip_gt[^"]*prop\.v2_payout_min_bal[^"]*prop\.v2_payout_ready"><em>prop\.v2_payout<\/em> 5 \/ 5/);
+    assert.match(card({}), /<em>prop\.day<\/em> 6<\/span>/);
+  });
+  it('displayOffset shows the balance and stop from $0; the change stays the same', () => {
+    const h = card({ displayOffset: 50000 });
+    assert.match(h, /pc2-balance-num">700<\/span>/);
+    assert.match(h, /prop\.stop_level: -1300/);
+    assert.match(h, /pc2-delta up">700 /);
+    assert.match(card({}), /pc2-balance-num">50700<\/span>/);
+  });
+});

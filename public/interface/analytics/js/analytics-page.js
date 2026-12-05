@@ -209,6 +209,7 @@
           hasNextPhase: hasNextPhase,
           startBalance: Number(status.account.starting_balance) || 0,
           currentBalance: Number(status.current_balance) || 0,
+          displayOffset: Number(status.account && status.account.display_offset) || 0,
           daily: {
             hasDaily: hasDailyLimit,
             remaining: dailyRem,

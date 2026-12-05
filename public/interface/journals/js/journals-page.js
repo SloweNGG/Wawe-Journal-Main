@@ -225,6 +225,26 @@
     return v >= 1 && v <= 30 ? { enabled: true, minutes: v } : { enabled: false, minutes: null };
   }
 
+  // Saat dilimi seçimi "tz|saat" taşıyabilir: America/New_York|17 = işlem günü 17:00 New York'ta başlar (forex günü ve
+  // ABD yaz saatine uyan UTC+2/+3 MT5 sunucu saati), America/New_York|18 ve America/Chicago|17 = futures. Kayıtta tz
+  // reset_tz'ye, saat rules.reset_hour'a gider; şablonun saati yalnızca kendi saat dilimiyle birlikte uygulanır.
+  function parseTzChoice(v) {
+    var m = /^(.+)\|(\d{1,2})$/.exec(String(v || ''));
+    return m ? { tz: m[1], hour: Number(m[2]) } : { tz: String(v || ''), hour: 0 };
+  }
+  function setTzChoice(sel, tz, hour) {
+    if (!sel) return;
+    var h = Number(hour) > 0 && Number(hour) < 24 ? Number(hour) : 0;
+    var v = tz ? (h ? tz + '|' + h : tz) : '';
+    if (v && !Array.from(sel.options).some(function (o) { return o.value === v; })) {
+      var o = document.createElement('option');
+      o.value = v;
+      o.textContent = h ? tz + ' ' + (h < 10 ? '0' : '') + h + ':00' : tz;
+      sel.appendChild(o);
+    }
+    sel.value = v;
+  }
+
   function checkIsCustomized() {
     var tmplSel = document.getElementById('prop-template-select');
     var phaseSel = document.getElementById('prop-phase-select');
@@ -317,7 +337,7 @@
     } else {
       if (tzAlert) tzAlert.style.display = 'none';
       if (tmpl.reset_tz) {
-        tzSel.value = tmpl.reset_tz;
+        setTzChoice(tzSel, tmpl.reset_tz, tmpl.reset_hour);
       }
     }
 
@@ -360,11 +380,13 @@
 
     var parsedShift = parseFloat((document.getElementById('prop-time-shift-num') || {}).value);
     var shift = isNaN(parsedShift) ? 0 : Math.min(14, Math.max(-14, parsedShift));
-    var tz = (document.getElementById('prop-reset-tz-select') || {}).value || 'UTC';
+    var tzChoice = parseTzChoice((document.getElementById('prop-reset-tz-select') || {}).value);
+    var tz = tzChoice.tz || 'UTC';
+    var dayShift = tzChoice.hour > 0 ? 24 - tzChoice.hour : 0;   // gün reset saatinde başlar (prop-calculator.js ile aynı)
     var before = 0, first = null;
     startNoteTrades.list.forEach(function (t) {
       var d = null;
-      try { d = window.PropCalculator.getPropTradeDate(t, shift, tz); } catch (e) { }
+      try { d = window.PropCalculator.getPropTradeDate(t, shift + dayShift, tz); } catch (e) { }
       if (!d || d >= startDate) return;
       before++;
       if (!first || d < first) first = d;
@@ -390,7 +412,7 @@
 
     var parsedShift = parseFloat(shiftEl ? shiftEl.value : 0);
     var shiftHours = isNaN(parsedShift) ? 0 : Math.min(14, Math.max(-14, parsedShift));
-    var targetTz = (tzSel && tzSel.value) ? tzSel.value : 'UTC';
+    var targetTz = (tzSel && tzSel.value) ? parseTzChoice(tzSel.value).tz : 'UTC';
 
     // Başlıktaki {tz} yer tutucusu: data-i18n-params dil değişince de doldurulur
     var previewTitle = document.getElementById('prop-time-shift-preview-title');
@@ -1214,7 +1236,7 @@
                 propStartDate.max = (window.WwTime ? window.WwTime.todayKey() : new Date().toISOString().slice(0, 10));
               }
               if (propTzSel && propAcc.reset_tz) {
-                propTzSel.value = propAcc.reset_tz;
+                setTzChoice(propTzSel, propAcc.reset_tz, propAcc.rules && propAcc.rules.reset_hour);
               }
 
               var timeSlider = document.getElementById('prop-time-shift');
@@ -1952,7 +1974,8 @@
         ? Number(document.getElementById('prop-custom-balance')?.value) 
         : Number(propBalSelVal);
       var propStartDate = document.getElementById('prop-start-date')?.value;
-      var propResetTz = document.getElementById('prop-reset-tz-select')?.value;
+      var propTzChoice = parseTzChoice(document.getElementById('prop-reset-tz-select')?.value);
+      var propResetTz = propTzChoice.tz;
       
       if (!name) {
         if (window.showToast) window.showToast(i18n.t('journal.err_invalid_name'), 'error');
@@ -2022,6 +2045,10 @@
               propRules.profit_target_pct = (targetVal === '' || targetVal === null) ? null : Number(targetVal);
               var dailyVal = document.getElementById('prop-rule-daily')?.value;
               propRules.daily_loss_limit_pct = (dailyVal === '' || dailyVal === null || dailyVal === undefined) ? null : Number(dailyVal);
+              // Kendi günlük yüzdeni yazdıysan şablonun dolar kademeleri (Apex PA) onun yerine geçmesin
+              if (propRules.daily_loss_tiers && propRules.daily_loss_limit_pct !== (defaultRules ? defaultRules.daily_loss_limit_pct : null)) {
+                propRules.daily_loss_tiers = null;
+              }
               propRules.daily_loss_amount_base = document.getElementById('prop-rule-daily-base')?.value || 'initial_balance';
               propRules.max_loss_limit_pct = Number(document.getElementById('prop-rule-max')?.value) || 10;
               propRules.max_loss_type = document.getElementById('prop-rule-max-type')?.value || 'static';
@@ -2038,6 +2065,7 @@
               propRules.is_customized = false;
             }
             propRules.reset_tz = propResetTz;
+            propRules.reset_hour = propTzChoice.hour;
             propRules.phase_index = propPhaseIdx;
             propRules.news_rule = readNewsRule();
 

@@ -1391,7 +1391,7 @@
           "lead": "Wawe Journal’s prop firm tracker checks your trades against your firm’s rule set: daily loss, max drawdown, profit target and trading days. You see how much room is left before a bad day ends the challenge.",
           "cta_track": "Track a challenge free",
           "cta_plans": "See plans",
-          "presets_title": "33 ready presets across 17 Forex &amp; Futures firms <span class=\"dim\">and a custom template for any other firm.</span>",
+          "presets_title": "34 ready presets across 17 Forex &amp; Futures firms <span class=\"dim\">and a custom template for any other firm.</span>",
           "custom_chip": "Custom rules for any firm",
           "note": "Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.",
           "rules_title": "Every rule that can fail a challenge, <span class=\"dim\">tracked.</span>",
@@ -1441,7 +1441,7 @@
           "faq": {
             "0": {
               "q": "Which prop firms are supported?",
-              "a": "Wawe Journal ships 33 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself."
+              "a": "Wawe Journal ships 34 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself."
             },
             "1": {
               "q": "Are the rule presets always up to date?",
@@ -3657,7 +3657,7 @@
           "lead": "Wawe Journal’ın prop firma takibi, işlemlerini firmanın kural setine göre kontrol eder: günlük kayıp limiti, maksimum düşüş, kâr hedefi ve işlem günleri. Kötü bir gün challenge’ı bitirmeden önce ne kadar payının kaldığını görürsün.",
           "cta_track": "Challenge’ı ücretsiz takip et",
           "cta_plans": "Planları gör",
-          "presets_title": "17 Forex ve Futures firmasında 33 hazır ön ayar <span class=\"dim\">ve diğer tüm firmalar için özel şablon.</span>",
+          "presets_title": "17 Forex ve Futures firmasında 34 hazır ön ayar <span class=\"dim\">ve diğer tüm firmalar için özel şablon.</span>",
           "custom_chip": "Her firma için özel kurallar",
           "note": "Firma adları sahiplerinin ticari markalarıdır. Wawe Journal onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.",
           "rules_title": "Bir challenge’ı bozabilecek her kural, <span class=\"dim\">takipte.</span>",
@@ -3707,7 +3707,7 @@
           "faq": {
             "0": {
               "q": "Hangi prop firmalar destekleniyor?",
-              "a": "Wawe Journal; FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader ve Tradeify dahil 17 Forex/CFD ve Futures firması için 33 hazır kural ön ayarı sunar. Diğer herhangi bir firma için özel şablonla başlayıp günlük kayıp, düşüş, hedef ve sıfırlanma saat dilimini kendin girebilirsin."
+              "a": "Wawe Journal; FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader ve Tradeify dahil 17 Forex/CFD ve Futures firması için 34 hazır kural ön ayarı sunar. Diğer herhangi bir firma için özel şablonla başlayıp günlük kayıp, düşüş, hedef ve sıfırlanma saat dilimini kendin girebilirsin."
             },
             "1": {
               "q": "Kural ön ayarları her zaman güncel mi?",
@@ -5918,7 +5918,7 @@
           "lead": "Der Prop-Firm-Tracker von Wawe Journal prüft deine Trades gegen das Regelwerk deiner Firma: Tagesverlustlimit, maximaler Drawdown, Gewinnziel und Handelstage. Du siehst, wie viel Spielraum dir bleibt, bevor ein schlechter Tag die Challenge beendet.",
           "cta_track": "Challenge kostenlos tracken",
           "cta_plans": "Pläne ansehen",
-          "presets_title": "33 fertige Presets für 17 Forex- &amp; Futures-Firms <span class=\"dim\">und eine eigene Vorlage für jede andere Firma.</span>",
+          "presets_title": "34 fertige Presets für 17 Forex- &amp; Futures-Firms <span class=\"dim\">und eine eigene Vorlage für jede andere Firma.</span>",
           "custom_chip": "Eigene Regeln für jede Firma",
           "note": "Firmennamen sind Marken ihrer jeweiligen Inhaber. Wawe Journal ist weder mit ihnen verbunden noch von ihnen unterstützt.",
           "rules_title": "Jede Regel, die eine Challenge scheitern lassen kann, <span class=\"dim\">im Blick.</span>",
@@ -5968,7 +5968,7 @@
           "faq": {
             "0": {
               "q": "Welche Prop-Firms werden unterstützt?",
-              "a": "Wawe Journal bietet 33 fertige Regel-Presets für 17 Forex/CFD- und Futures-Prop-Firms – darunter FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader und Tradeify. Für jede andere Firma startest du mit der eigenen Vorlage und gibst Tagesverlust, Drawdown, Ziel und Reset-Zeitzone selbst ein."
+              "a": "Wawe Journal bietet 34 fertige Regel-Presets für 17 Forex/CFD- und Futures-Prop-Firms – darunter FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader und Tradeify. Für jede andere Firma startest du mit der eigenen Vorlage und gibst Tagesverlust, Drawdown, Ziel und Reset-Zeitzone selbst ein."
             },
             "1": {
               "q": "Sind die Regel-Presets immer aktuell?",

@@ -61,6 +61,12 @@ export function propContext(acc: PropAccountRow, journalName: string | null, row
       worst_day: dl.worst_daily_loss, worst_day_date: dl.worst_daily_loss_day },
     max_loss: { type: ml.type, limit_pct: ml.limit_pct, room_left: ml.distance_to_stop, room_left_pct: ml.distance_to_stop_pct, current_drawdown: ml.current_drawdown },
     trading_days: { count: td.count, min_required: td.min_required, remaining: td.remaining, max_allowed: td.max_allowed },
+    // funded phase payout requirement (rules.payout_rule): profitable days counted from the phase start
+    payout: st.payout && st.payout.enabled ? { profit_days: st.payout.profit_days, required_days: st.payout.required_days,
+      min_day_profit: st.payout.day_threshold, more_than: !!st.payout.strictly_greater, min_balance: st.payout.min_balance,
+      consistency_ok: st.payout.consistency_ok, eligible: st.payout.eligible } : null,
+    // the firm shows balances from $0 (Topstep XFA): balance/levels above are on the real starting balance; subtract this to quote the firm's numbers
+    ...(Number(st.account?.display_offset) > 0 ? { firm_shows_balance_minus: Number(st.account.display_offset) } : {}),
     consistency: cs.enabled ? { of: cs.basis, max_single_day_pct: cs.max_allowed_pct, best_day_pct: cs.best_day_profit_pct, met: cs.is_met, extra_profit_needed: cs.required_additional_profit } : null,
     phase_trades: st.stats ? { trades: st.stats.trades_count, wins: st.stats.wins, losses: st.stats.losses, win_rate: st.stats.win_rate_pct } : null,
     avg_loss_in_phase: Number.isFinite(avgLoss) ? r2(avgLoss) : null,

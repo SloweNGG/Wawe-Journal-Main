@@ -76,18 +76,18 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     'maven-2step', 'maven-1step',
     'fxify-2step', 'fxify-1step',
     'gft-2step', 'gft-1step',
-    'topstep-combine', 'apex-eod', 'apex-intraday', 'myfundedfutures-pro', 'takeprofittrader-test', 'tradeify-growth',
+    'topstep-combine', 'apex-eod', 'apex-intraday', 'myfundedfutures-pro', 'takeprofittrader-test', 'takeprofittrader-eod', 'tradeify-growth',
     'custom'
   ];
 
-  it('33 firma şablonu + özel şablon; kategoriler ve logolar eksiksiz', () => {
+  it('34 firma şablonu + özel şablon; kategoriler ve logolar eksiksiz', () => {
     const templates = getPropTemplates();
-    assert.equal(templates.length, 34);
+    assert.equal(templates.length, 35);
     assert.equal(Object.keys(PROP_TEMPLATES).sort().join(','), [...EXPECTED_KEYS].sort().join(','));
     for (const key of EXPECTED_KEYS) {
       const tmpl = PROP_TEMPLATES[key];
       assert.equal(tmpl.key, key);
-      assert.equal(tmpl.last_verified, '2026-12-03');
+      assert.ok(['2026-12-03', '2026-12-05'].includes(tmpl.last_verified), key + ' ' + tmpl.last_verified);
       assert.ok(typeof tmpl.notes === 'string' && tmpl.notes.length > 0);
       assert.ok(Array.isArray(tmpl.estimated_rules));
       assert.ok(['forex', 'futures', 'custom'].includes(tmpl.category), `Geçersiz kategori: ${key}`);
@@ -122,7 +122,7 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     const src = fs.readFileSync('public/src/core/prop-templates.js', 'utf8');
     assert.match(src, /function makePhase[\s\S]*?verified: false,/);
     for (const key of ['fundingpips-2step-standard', 'fundingpips-2step-pro', 'bem-classic-2step', 'bem-one-1step', 'bem-one-only-1step',
-      'apex-eod', 'apex-intraday', 'brightfunded-2step', 'brightfunded-1step', 'tradeify-growth', 'takeprofittrader-test', 'e8-one-1step', 'maven-1step', 'fxify-1step']) {
+      'apex-eod', 'apex-intraday', 'brightfunded-2step', 'brightfunded-1step', 'tradeify-growth', 'takeprofittrader-test', 'takeprofittrader-eod', 'e8-one-1step', 'maven-1step', 'fxify-1step']) {
       for (const p of PROP_TEMPLATES[key].phases) assert.equal(getDefaultRules(key, p.phase_index).verified, false, key + ' ' + p.phase_name);
     }
     for (const key of ['ftmo-2step', 'ftmo-1step', 'fundednext-stellar-lite', 'the5ers-high-stakes-2step', 'alpha-pro-8-2step', 'topstep-combine', 'custom']) {
@@ -189,6 +189,27 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     assert.equal(getDefaultRules('topstep-combine', 0).reset_hour, 17);
     assert.equal(getDefaultRules('e8-one-1step', 0).reset_tz, 'Europe/Athens');
     assert.equal(getDefaultRules('ftmo-2step', 0).reset_hour, 0);
+    // Alpha Capital: 00:00 broker saati = GMT+2, ABD yaz saatinde GMT+3 = her zaman 17:00 New York
+    for (const k of ['alpha-pro-8-2step', 'alpha-pro-10-2step', 'alpha-one-1step']) {
+      for (const p of PROP_TEMPLATES[k].phases) {
+        const r = getDefaultRules(k, p.phase_index);
+        assert.equal(r.reset_tz, 'America/New_York', k); assert.equal(r.reset_hour, 17, k);
+      }
+    }
+  });
+
+  it('ABD yaz saatli sunucu: 8-28 Mart 2027 arasında New York 17:00 ile Europe/Athens bir saat ayrışır', () => {
+    // 2027-03-15 21:30 UTC: New York EDT (UTC-4) 17:30 -> sunucu (NY+7) 00:30, ertesi gün. Athens hâlâ EET (UTC+2): 23:30, aynı gün.
+    const t = { trade_date: '2027-03-15T21:30:00Z', pnl: 1 };
+    const day = (tz, hour) => calculatePropStatus({ account: { starting_balance: 10000, start_date: '2027-03-01', reset_tz: tz,
+      rules: { daily_loss_limit_pct: 5, max_loss_limit_pct: 10, reset_hour: hour } }, trades: [t], currentDate: '2027-03-20' }).daily_history[0].date;
+    assert.equal(day('America/New_York', 17), '2027-03-16');
+    assert.equal(day('Europe/Athens', 0), '2027-03-15');
+    // 2027-04-15: ikisi de UTC+3 -> aynı gün
+    const t2 = { trade_date: '2027-04-15T21:30:00Z', pnl: 1 };
+    const day2 = (tz, hour) => calculatePropStatus({ account: { starting_balance: 10000, start_date: '2027-03-01', reset_tz: tz,
+      rules: { daily_loss_limit_pct: 5, max_loss_limit_pct: 10, reset_hour: hour } }, trades: [t2], currentDate: '2027-04-20' }).daily_history[0].date;
+    assert.equal(day2('America/New_York', 17), day2('Europe/Athens', 0));
   });
 
   it('futures: hesap büyüklüğüne göre dolar limitleri, Topstep hedefe göre tutarlılık, +$100 kilit', () => {
@@ -210,6 +231,111 @@ describe('1. Şablon Doğrulaması (Prop Templates - Browser VM)', () => {
     assert.equal(PROP_TEMPLATES['takeprofittrader-test'].starting_balances.join(','), '25000,50000,150000');
     assert.equal(amt('takeprofittrader-test', 0, 25000, 'max_loss_limit_pct'), 1000);
     assert.equal(getDefaultRules('takeprofittrader-test', 0).min_trading_days, 3);
+  });
+
+  it('Apex PA kademeli günlük limit, Topstep XFA $0 gösterimi, ödeme günleri, TPT EOD', () => {
+    const pa = getDefaultRules('apex-eod', 1, 50000);
+    assert.equal(pa.daily_loss_action, 'pause');
+    assert.equal(JSON.stringify(pa.daily_loss_tiers.map((t) => [t.min_profit, t.amount])), '[[0,1000],[3000,2000],[6000,3000]]');
+    assert.deepEqual([25000, 50000, 100000, 150000].map((s) => getDefaultRules('apex-eod', 1, s).payout_rule.min_day_profit_amount), [100, 250, 300, 350]);
+    assert.deepEqual([25000, 50000, 100000, 150000].map((s) => getDefaultRules('apex-intraday', 1, s).payout_rule.min_day_profit_amount), [100, 200, 250, 300]);
+    assert.equal(getDefaultRules('apex-eod', 1, 50000).payout_rule.min_balance, 52600);
+    assert.equal(getDefaultRules('apex-eod', 0, 50000).daily_loss_tiers, null);   // değerlendirme: sabit limit
+    const xfa = getDefaultRules('topstep-combine', 1, 50000);
+    assert.equal(xfa.balance_display, 'zero_based');
+    assert.equal(JSON.stringify(xfa.payout_rule), '{"min_profit_days":5,"min_day_profit_amount":150}');
+    assert.equal(getDefaultRules('topstep-combine', 0, 50000).balance_display, 'standard');
+    const tf = getDefaultRules('tradeify-growth', 1, 100000).payout_rule;
+    assert.equal(tf.min_day_profit_amount, 200); assert.equal(tf.strictly_greater, true); assert.equal(tf.min_balance, 104500);
+    const tpt = getDefaultRules('takeprofittrader-eod', 1, 150000);
+    assert.equal(tpt.daily_loss_action, 'pause_above_start');
+    assert.equal(Math.round(150000 * tpt.daily_loss_limit_pct / 100), 2500);
+    assert.equal(Math.round(25000 * getDefaultRules('takeprofittrader-eod', 1, 25000).daily_loss_limit_pct / 100), 500);
+    assert.equal(PROP_TEMPLATES['takeprofittrader-eod'].starting_balances.join(','), '25000,50000,150000');
+  });
+});
+
+describe('Kademeli günlük limit, yumuşak/sert limit, ödeme günleri, $0 gösterimi', () => {
+  const run = (key, ph, size, trades, currentDate) => {
+    const rules = getDefaultRules(key, ph, size);
+    return calculatePropStatus({ account: { starting_balance: size, start_date: '2026-11-01', reset_tz: rules.reset_tz, rules }, trades, currentDate });
+  };
+  const at = (d, pnl) => ({ trade_date: `2026-11-${String(d).padStart(2, '0')}T15:00:00Z`, pnl });
+
+  it('kademe gün başındaki kâra göre seçilir; kârsız günde ilk kademe', () => {
+    let s = run('apex-eod', 1, 50000, [at(2, 3500), at(3, -1500)], '2026-11-03');
+    assert.equal(s.daily_loss.limit_amount, 2000);
+    assert.equal(s.daily_loss.remaining_margin, 500);
+    assert.equal(s.daily_history[1].daily_loss_limit, 2000);
+    s = run('apex-eod', 1, 50000, [at(2, -300), at(3, -200)], '2026-11-03');
+    assert.equal(s.daily_loss.limit_amount, 1000);      // kademe 1'in altına inilmez
+    s = run('apex-eod', 1, 50000, [at(2, 6500), at(3, -100)], '2026-11-03');
+    assert.equal(s.daily_loss.limit_amount, 3000);
+  });
+
+  it('kademeli limit aşılınca (pause) yalnızca gün durur', () => {
+    const s = run('apex-eod', 1, 50000, [at(3, -1200)], '2026-11-03');
+    assert.equal(s.overall_status, 'in_progress');
+    assert.ok(s.warnings.includes('DAILY_PAUSE_TRIGGERED'));
+    assert.equal(s.daily_loss.is_violated, false);
+  });
+
+  it('geçersiz kademe listesi invalid_rules döner', () => {
+    const s = calculatePropStatus({ account: { starting_balance: 50000, start_date: '2026-11-01', reset_tz: 'UTC',
+      rules: { daily_loss_limit_pct: null, max_loss_limit_pct: 4, daily_loss_tiers: [{ min_profit: 0, amount: 0 }] } }, trades: [] });
+    assert.equal(s.error_code, 'INVALID_DAILY_LOSS_TIERS');
+  });
+
+  it('pause_above_start: başlangıcın üstünde yumuşak, altında hesap düşer', () => {
+    let s = run('takeprofittrader-eod', 1, 50000, [at(2, 1500), at(3, -1100)], '2026-11-03');
+    assert.equal(s.overall_status, 'in_progress');
+    assert.equal(s.daily_loss.soft_breach, true);
+    assert.equal(s.daily_history[1].breach_kind, 'soft');
+    s = run('takeprofittrader-eod', 1, 50000, [at(3, -1100)], '2026-11-03');
+    assert.equal(s.overall_status, 'failed');
+    assert.equal(s.fail_reasons.join(','), 'DAILY_LOSS_EXCEEDED');
+    assert.equal(s.daily_loss.today_violated, true);
+    assert.equal(s.daily_history[0].breach_kind, 'hard');
+  });
+
+  it('pause_above_start: karar limite ilk değilen andaki bakiyeyle verilir', () => {
+    // 50.600 ile başlayan gün: -1.050 ile limit aşılır, bakiye 49.550 (< 50.000) -> sert
+    const t = (h, pnl) => ({ trade_date: `2026-11-03T${h}:00:00Z`, pnl });
+    let s = run('takeprofittrader-eod', 1, 50000, [at(2, 600), t('14', -1050), t('15', 900)], '2026-11-03');
+    assert.equal(s.overall_status, 'failed');
+    // 52.000 ile başlayan gün: limit aşıldığında bakiye 50.950 -> yumuşak, sonra daha da düşse de karar değişmez
+    // (50.650 hâlâ 50.000 olan maksimum kayıp tabanının üstünde)
+    s = run('takeprofittrader-eod', 1, 50000, [at(2, 2000), t('14', -1050), t('15', -300)], '2026-11-03');
+    assert.equal(s.daily_loss.is_violated, false);
+    assert.equal(s.overall_status, 'in_progress');
+  });
+
+  it('ödeme günleri: Topstep $150 ve üstü, Tradeify tutarından fazla, asgari bakiye ve tutarlılık', () => {
+    let s = run('topstep-combine', 1, 50000, [150, 200, 90, 160, 300, 149.99].map((p, i) => at(i + 2, p)));
+    assert.equal(s.payout.profit_days, 4);
+    assert.equal(s.payout.days_remaining, 1);
+    assert.equal(s.payout.eligible, false);
+    s = run('topstep-combine', 1, 50000, [150, 200, 90, 160, 300, 155].map((p, i) => at(i + 2, p)));
+    assert.equal(s.payout.eligible, true);
+    // Tradeify 50K: tam $150 sayılmaz ("greater than"); bakiye 53.000 altındaysa uygun değil
+    s = run('tradeify-growth', 1, 50000, [150, 151, 151, 151, 151, 151].map((p, i) => at(i + 2, p)));
+    assert.equal(s.payout.profit_days, 5);
+    assert.equal(s.payout.balance_ok, false);
+    assert.equal(s.payout.eligible, false);
+    // Apex PA: %50 tutarlılık karşılanmazsa ödeme yok
+    s = run('apex-eod', 1, 50000, [2000, 260, 260, 260, 260].map((p, i) => at(i + 2, p)));
+    assert.equal(s.payout.profit_days, 5);
+    assert.equal(s.payout.consistency_ok, false);
+    assert.equal(s.payout.eligible, false);
+    // ödeme kuralı olmayan faz
+    assert.equal(run('ftmo-2step', 2, 100000, []).payout.enabled, false);
+  });
+
+  it('XFA: kurallar gerçek başlangıç bakiyesiyle, gösterim farkı display_offset', () => {
+    const s = run('topstep-combine', 1, 50000, [at(2, 500)]);
+    assert.equal(s.account.display_offset, 50000);
+    assert.equal(s.max_loss.hard_stop_level, 48500);   // firmanın ekranında -1.500
+    assert.equal(run('topstep-combine', 0, 50000, []).account.display_offset, 0);
   });
 });
 

@@ -171,6 +171,21 @@
       }
     }
 
+    // daily_loss_tiers: dolar tutarlı kademeli günlük limit (ör. Apex PA): [{ min_profit, amount }]. Günün kademesi gün
+    // başındaki (önceki seans kapanışı) kâra göre seçilir: en yüksek min_profit <= kâr; kâr ilk kademenin altındaysa ilk
+    // kademe geçerlidir (kademe 1'in altına inilmez). Varsa yüzde limitinin yerine geçer.
+    var dailyTiers = null;
+    if (Array.isArray(rules.daily_loss_tiers) && rules.daily_loss_tiers.length) {
+      dailyTiers = rules.daily_loss_tiers
+        .map(function (t) { return { min_profit: Number(t && t.min_profit) || 0, amount: Number(t && t.amount) }; })
+        .filter(function (t) { return isFinite(t.amount) && t.amount > 0; })
+        .sort(function (a, b) { return a.min_profit - b.min_profit; });
+      if (!dailyTiers.length) {
+        return { overall_status: 'invalid_rules', error_code: 'INVALID_DAILY_LOSS_TIERS', error_message: 'daily_loss_tiers needs at least one positive amount' };
+      }
+      hasDailyLimit = true;
+    }
+
     // Input Validation: max_loss_limit_pct (0 - 100)
     var maxLossLimitPct = 10;
     if (rules.max_loss_limit_pct !== undefined) {
@@ -226,7 +241,31 @@
 
     // Rule parameters
     var dailyLossAmountBase = rules.daily_loss_amount_base || 'initial_balance';
-    var dailyLossAction = rules.daily_loss_action === 'pause' ? 'pause' : 'breach';
+    // 'breach': limit hesabı bozar. 'pause': yalnızca günü durdurur. 'pause_above_start' (ör. Take Profit Trader EOD PRO):
+    // limite değildiği anda bakiye başlangıç bakiyesinde ya da üstündeyse günü durdurur, altındaysa hesap bozulur.
+    var dailyLossAction = (rules.daily_loss_action === 'pause' || rules.daily_loss_action === 'pause_above_start')
+      ? rules.daily_loss_action : 'breach';
+    function isSoftDailyHit(balanceAtHit) {
+      if (dailyLossAction === 'pause') return true;
+      if (dailyLossAction === 'pause_above_start') return balanceAtHit >= startingBalance - 0.0001;
+      return false;
+    }
+    // Günün limit tutarı ve yüzde dayanağı (kademeli limitte başlangıç bakiyesi)
+    function dailyLimitBaseFor(dayStartBal) {
+      if (dailyTiers) return startingBalance;
+      return (dailyLossAmountBase === 'day_start_balance') ? dayStartBal : startingBalance;
+    }
+    function dailyLimitFor(dayStartBal) {
+      if (dailyTiers) {
+        var profitAtStart = dayStartBal - startingBalance;
+        var amt = dailyTiers[0].amount;
+        for (var ti = 0; ti < dailyTiers.length; ti++) {
+          if (profitAtStart >= dailyTiers[ti].min_profit - 0.0001) amt = dailyTiers[ti].amount;
+        }
+        return Math.round(amt * 100) / 100;
+      }
+      return Math.round(dailyLimitBaseFor(dayStartBal) * (dailyLossLimitPct / 100) * 100) / 100;
+    }
     var maxLossType = rules.max_loss_type || 'static';
     var isIntradayTrailing = (maxLossType === 'trailing_equity' || maxLossType === 'intraday_trailing');
     var isEodTrailing = (maxLossType === 'eod_trailing' || maxLossType === 'trailing_eod');
@@ -334,11 +373,12 @@
       var dayLimitAmount = null;
       var dayLossFloor = null;
       if (hasDailyLimit) {
-        dayLimitBase = (dailyLossAmountBase === 'day_start_balance') ? startOfDayBalance : startingBalance;
-        dayLimitAmount = Math.round(dayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
+        dayLimitBase = dailyLimitBaseFor(startOfDayBalance);
+        dayLimitAmount = dailyLimitFor(startOfDayBalance);
         dayLossFloor = Math.round((startOfDayBalance - dayLimitAmount) * 100) / 100;
       }
       var dayDailyBreach = false; // bu günde günlük kayıp limiti (gün içi dahil) aşıldı mı
+      var dayBreachKind = null;   // 'soft' (gün durdu) | 'hard' (hesap bozuldu): limite İLK değilen andaki karar
 
       // INTRADAY SEQUENTIAL EVALUATION (Günün içi sıralı değerlendirme)
       if (!hasAnyDateOnly) {
@@ -370,9 +410,10 @@
           }
 
           // Daily loss breach at this exact trade moment:
-          if (hasDailyLimit && runningIntradayPnl < -dayLimitAmount - 0.0001) {
+          if (hasDailyLimit && !dayDailyBreach && runningIntradayPnl < -dayLimitAmount - 0.0001) {
             dayDailyBreach = true;
-            if (dailyLossAction === 'pause') softDailyPause = true;
+            dayBreachKind = isSoftDailyHit(runningIntradayBalance) ? 'soft' : 'hard';
+            if (dayBreachKind === 'soft') softDailyPause = true;
             else closedDailyBreach = true;
           }
           // Max loss breach at this exact trade moment:
@@ -392,7 +433,9 @@
         // Date-only trades: sequence is unknown, evaluate only net EOD result
         if (hasDailyLimit && dayPnl < -dayLimitAmount - 0.0001) {
           dayDailyBreach = true;
-          if (dailyLossAction === 'pause') softDailyPause = true;
+          // sıra bilinmiyor: karar gün sonu bakiyesiyle verilir
+          dayBreachKind = isSoftDailyHit(Math.round((startOfDayBalance + dayPnl) * 100) / 100) ? 'soft' : 'hard';
+          if (dayBreachKind === 'soft') softDailyPause = true;
           else closedDailyBreach = true;
         }
         if (dayPnl < worstDailyLoss) {
@@ -458,7 +501,8 @@
         // Yüzde, limitin hesaplandığı dayanağa (başlangıç veya gün başı bakiye) göre verilir
         daily_loss_pct: (hasDailyLimit && dayLimitBase > 0) ? Math.round((Math.abs(Math.min(0, dayPnl)) / dayLimitBase) * 10000) / 100 : 0,
         // Gün içinde limit aşılıp günü toparlasa bile ihlaldir (daily_loss.is_violated ile tutarlı)
-        is_violation: dayDailyBreach || (hasDailyLimit && dayPnl < -dayLimitAmount - 0.0001)
+        is_violation: dayDailyBreach || (hasDailyLimit && dayPnl < -dayLimitAmount - 0.0001),
+        breach_kind: dayBreachKind
       });
     }
 
@@ -536,13 +580,16 @@
     var todayDailyLossViolated = false;
 
     if (hasDailyLimit) {
-      var todayLimitBase = (dailyLossAmountBase === 'day_start_balance') ? todayStartBalance : startingBalance;
-      todayLimitAmount = Math.round(todayLimitBase * (dailyLossLimitPct / 100) * 100) / 100;
+      todayLimitAmount = dailyLimitFor(todayStartBalance);
       // Marj = anlık_kapanmış_bakiye - zemin = (todayStartBalance + todayPnl) - (todayStartBalance - todayLimitAmount) = todayLimitAmount + todayPnl
       // Math.min(limit, ...) sınırlaması YOKTUR: gün içi kâr marjı genişletir!
       todayRemainingMargin = Math.max(0, Math.round((todayLimitAmount + todayPnl) * 100) / 100);
       if (todayPnl < -todayLimitAmount - 0.0001) {
-        if (dailyLossAction === 'pause') softDailyPause = true;
+        // pause_above_start: karar günün geçmiş kaydında (limite ilk değilen an) verildi
+        var todaySoft = dailyLossAction === 'pause_above_start'
+          ? !(todayRecord && todayRecord.breach_kind === 'hard')
+          : dailyLossAction === 'pause';
+        if (todaySoft) softDailyPause = true;
         else todayDailyLossViolated = true;
       }
     }
@@ -598,9 +645,40 @@
       }
     }
 
+    // 8b. Payout eligibility (funded phases, e.g. Topstep XFA: 5 days of $150+; Apex PA: 5 days of $100-350 by size)
+    // rules.payout_rule: { min_profit_days, min_day_profit_amount, strictly_greater, min_balance }. Days are counted from
+    // the phase start date (the journal does not know when the last payout was taken). The consistency rule of the phase
+    // (if any) must also be met, and the phase must be in profit.
+    var payoutRule = (rules.payout_rule && typeof rules.payout_rule === 'object') ? rules.payout_rule : null;
+    var payout = { enabled: false };
+    if (payoutRule) {
+      var pDaysReq = Math.max(0, Math.floor(Number(payoutRule.min_profit_days) || 0));
+      var pDayAmt = Math.max(0, Number(payoutRule.min_day_profit_amount) || 0);
+      var pStrict = payoutRule.strictly_greater === true;
+      var pMinBal = Number(payoutRule.min_balance) > 0 ? Number(payoutRule.min_balance) : null;
+      var pCount = dailyHistory.filter(function (d) {
+        if (pDayAmt <= 0) return d.pnl > 0;
+        return pStrict ? d.pnl > pDayAmt + 0.0001 : d.pnl >= pDayAmt - 0.0001;
+      }).length;
+      var pBalOk = pMinBal === null || currentBalance >= pMinBal - 0.0001;
+      var pConsOk = !consistencyRule.enabled || !consistencyRuleExceeded;
+      payout = {
+        enabled: true,
+        profit_days: pCount,
+        required_days: pDaysReq,
+        days_remaining: Math.max(0, pDaysReq - pCount),
+        day_threshold: pDayAmt,
+        strictly_greater: pStrict,
+        min_balance: pMinBal,
+        balance_ok: pBalOk,
+        consistency_ok: pConsOk,
+        eligible: pCount >= pDaysReq && pBalOk && pConsOk && totalPnl > 0
+      };
+    }
+
     // 9. Fail Reasons & Warnings
     var failReasons = [];
-    if (dailyLossAction !== 'pause' && (closedDailyBreach || todayDailyLossViolated)) {
+    if (closedDailyBreach || todayDailyLossViolated) {
       failReasons.push('DAILY_LOSS_EXCEEDED');
     }
     if (closedBalanceBreach) {
@@ -676,7 +754,10 @@
         start_date: rawStartDate,
         reset_tz: resetTz,
         time_shift_hours: timeShiftHours,
-        phase_index: rules.phase_index !== undefined ? rules.phase_index : 0
+        phase_index: rules.phase_index !== undefined ? rules.phase_index : 0,
+        // balance_display 'zero_based' (Topstep XFA): the firm shows the balance from $0, so screens subtract this
+        // from balances and levels. The rules are evaluated on the real starting balance either way.
+        display_offset: rules.balance_display === 'zero_based' ? startingBalance : 0
       },
       current_balance: currentBalance,
       total_pnl: totalPnl,
@@ -696,8 +777,9 @@
         limit_amount: todayLimitAmount,
         today_pnl: todayPnl,
         remaining_margin: todayRemainingMargin,
-        is_violated: (dailyLossAction !== 'pause') && (closedDailyBreach || todayDailyLossViolated),
-        today_violated: (dailyLossAction !== 'pause') && todayDailyLossViolated,
+        is_violated: closedDailyBreach || todayDailyLossViolated,
+        today_violated: todayDailyLossViolated,
+        tiers: dailyTiers ? dailyTiers.map(function (t) { return { min_profit: t.min_profit, amount: t.amount }; }) : null,
         soft_breach: softDailyPause,
         worst_daily_loss: worstDailyLoss,
         worst_daily_loss_pct: Math.round(worstDailyLossPct * 100) / 100,
@@ -745,6 +827,7 @@
         breakeven: statBreakeven,
         win_rate_pct: statTotal > 0 ? Math.round((statWins / statTotal) * 10000) / 100 : 0
       },
+      payout: payout,
       overall_status: overallStatus,
       fail_reasons: failReasons,
       warnings: warnings,

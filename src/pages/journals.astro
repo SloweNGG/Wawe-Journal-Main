@@ -275,7 +275,10 @@ import Layout from '../layouts/Layout.astro';
               <option value="Europe/Prague" data-i18n="prop.tz_prague">Europe/Prague (FTMO — CET/CEST Gece Yarısı)</option>
               <option value="Etc/GMT-3" data-i18n="prop.tz_gmt3">Etc/GMT-3 (FundingPips — UTC+3 Gece Yarısı)</option>
               <option value="Etc/GMT-2" data-i18n="prop.tz_gmt2">Etc/GMT-2 (UTC+2 Gece Yarısı)</option>
-              <option value="Europe/Athens" data-i18n="prop.tz_athens">Europe/Athens (FundedNext — MT5 Sunucu Saati)</option>
+              <option value="America/New_York|17" data-i18n="prop.tz_ny17">New York 17:00 (forex günü / MT5 sunucu saati, ABD yaz saati — UTC+2/+3)</option>
+              <option value="Europe/Athens" data-i18n="prop.tz_athens">Europe/Athens (MT5 sunucu saati, AB yaz saati — UTC+2/+3)</option>
+              <option value="America/New_York|18" data-i18n="prop.tz_ny18">New York 18:00 (futures — Apex, MFFU, TPT)</option>
+              <option value="America/Chicago|17" data-i18n="prop.tz_chicago17">Chicago 17:00 (futures — Topstep, Tradeify)</option>
               <option value="UTC" data-i18n="prop.tz_utc">UTC (Evrensel Gece Yarısı)</option>
               <option value="America/New_York" data-i18n="prop.tz_ny">America/New_York (ABD Doğu Saati)</option>
               <option value="America/Chicago" data-i18n="prop.tz_chicago">America/Chicago (Futures — CT Gece Yarısı)</option>
@@ -309,7 +312,7 @@ import Layout from '../layouts/Layout.astro';
             <span data-i18n="prop.unverified_warning">Bu fazın kuralları doğrulanmadı, firmanın sitesinden kontrol et.</span>
           </div>
           <div id="prop-tz-required-alert" class="journal-prop-alert warning" style="display:none;margin-bottom:0.75rem;">
-            <span data-i18n="prop.tz_required_warning">Saat Dilimi Seçimi Zorunludur: MT5 hesabınızın server saat dilimini seçiniz (ör. Europe/Athens).</span>
+            <span data-i18n="prop.tz_required_warning">Saat Dilimi Seçimi Zorunludur: Bu firma günü MT5 sunucu saatinde (UTC+2 kış / UTC+3 yaz) bitirir. Sunucun ABD tarihlerinde geçiyorsa "New York 17:00", AB tarihlerinde geçiyorsa "Europe/Athens" seç.</span>
           </div>
           <div id="prop-estimated-alert" class="journal-prop-alert info" style="display:none;margin-bottom:0.75rem;">
             <span data-i18n="prop.estimated_warning">Tahmini Kural Uyarısı: Bu firmanın kuralları equity bazlıdır; kapanmış işlemlerle tahmini hesaplanacaktır.</span>

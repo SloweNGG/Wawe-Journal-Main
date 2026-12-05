@@ -59,8 +59,24 @@
     var hasDaily = !(rawDailyPct === null || rawDailyPct === undefined || rawDailyPct === '');
     var dailyPct = hasDaily ? num(rawDailyPct, 5) : null;
     if (hasDaily && !(dailyPct > 0)) hasDaily = false;
-    // 'pause' (soft limit, e.g. The5ers funded, futures firms): reaching it ends the trading DAY, not the challenge
-    var dailyPause = hasDaily && rules.daily_loss_action === 'pause';
+    // dollar tiers by profit at the start of the day (e.g. Apex PA): replace the percentage, as in the calculator
+    var tiers = Array.isArray(rules.daily_loss_tiers) ? rules.daily_loss_tiers
+      .map(function (t) { return { min: num(t && t.min_profit, 0), amount: num(t && t.amount, 0) }; })
+      .filter(function (t) { return t.amount > 0; })
+      .sort(function (a, b) { return a.min - b.min; }) : [];
+    if (tiers.length) hasDaily = true;
+    // 'pause' (soft limit, e.g. The5ers funded, futures firms): reaching it ends the trading DAY, not the challenge.
+    // 'pause_above_start' (Take Profit Trader EOD PRO): soft at or above the starting balance, a breach below it.
+    var dailyAction = rules.daily_loss_action === 'pause' || rules.daily_loss_action === 'pause_above_start' ? rules.daily_loss_action : 'breach';
+    function dayLimitFor(dayStart) {
+      if (!hasDaily) return Infinity;
+      if (tiers.length) {
+        var a = tiers[0].amount;
+        for (var t = 0; t < tiers.length; t++) if (dayStart - start >= tiers[t].min - 0.0001) a = tiers[t].amount;
+        return a;
+      }
+      return (dailyBase === 'day_start_balance' ? dayStart : start) * (dailyPct / 100);
+    }
     var maxPct = num(rules.max_loss_limit_pct, 10);
     var dailyBase = rules.daily_loss_amount_base || 'initial_balance';
     var maxType = rules.max_loss_type || 'static';
@@ -105,7 +121,7 @@
         var reached = target !== null && bal - start >= target - 0.0001 && consMet(bal, best, pos);
         if (reached) return { r: 'pass', days: d };   // the remaining minimum days are placed with minimal trades
         var n = dayCounts[Math.floor(rand() * dayCounts.length)];
-        var dayStart = bal, dayLimit = hasDaily ? (dailyBase === 'day_start_balance' ? dayStart : start) * (dailyPct / 100) : Infinity, dayPnl = 0;
+        var dayStart = bal, dayLimit = dayLimitFor(dayStart), dayPnl = 0;
         for (var i = 0; i < n; i++) {
           var p = returns[Math.floor(rand() * returns.length)] * start * scale;
           dayPnl += p; bal += p;
@@ -117,7 +133,7 @@
           }
           if (bal < stop - 0.0001) return { r: 'fail', why: 'max', days: d + 1 };
           if (hasDaily && dayPnl < -dayLimit - 0.0001) {
-            if (!dailyPause) return { r: 'fail', why: 'daily', days: d + 1 };
+            if (dailyAction === 'breach' || (dailyAction === 'pause_above_start' && bal < start - 0.0001)) return { r: 'fail', why: 'daily', days: d + 1 };
             break;                                  // paused: no more trades today
           }
         }

@@ -9,7 +9,7 @@ const firms = loadPropTemplates().filter((t) => t.key !== 'custom').map((t) => t
 const faq = [
   {
     q: 'Which prop firms are supported?',
-    a: 'Wawe Journal ships 33 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself.',
+    a: 'Wawe Journal ships 34 ready rule presets across 17 Forex/CFD and Futures prop firms—including FTMO, FundedNext, FundingPips, BEM Funding, The5ers, Alpha Capital, E8 Markets, BrightFunded, Blueberry Funded, Maven Trading, FXIFY, Goat Funded Trader, Topstep, Apex Trader Funding, MyFundedFutures, Take Profit Trader and Tradeify. For any other firm, start from the custom template and enter its daily loss, drawdown, target and reset time zone yourself.',
   },
   {
     q: 'Are the rule presets always up to date?',
@@ -57,7 +57,7 @@ const schema = [
 
   <div class="wrap">
     <section class="fp-sec reveal">
-      <h2 data-i18n-html="pg.prop.presets_title">33 ready presets across 17 Forex &amp; Futures firms <span class="dim">and a custom template for any other firm.</span></h2>
+      <h2 data-i18n-html="pg.prop.presets_title">34 ready presets across 17 Forex &amp; Futures firms <span class="dim">and a custom template for any other firm.</span></h2>
       <div class="fp-chips">{firms.map((f) => <span>{f}</span>)}<span data-i18n="pg.prop.custom_chip">Custom rules for any firm</span></div>
       <p class="fp-note" data-i18n="pg.prop.note">Firm names are trademarks of their owners. Wawe Journal is not affiliated with or endorsed by them.</p>
     </section>
