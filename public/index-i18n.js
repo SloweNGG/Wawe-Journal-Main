@@ -1858,12 +1858,19 @@
           "ct_more": "How cTrader sync works →",
           "title_h": "An easy way to journal your trades. <span class=\"dim\">Import a statement or connect cTrader and you're done.</span>",
           "cta": "Try for free",
-          "dash_tag": "DASHBOARD",
-          "dash_t": "Your whole trading month on one screen.",
-          "dash_d": "Total P&L, win rate, cumulative curve, best and worst trades, and your monthly goal.",
-          "ct_tag": "CTRADER SYNC",
           "ct_status": "Connected · read-only",
           "ct_d": "Closed positions land in your journal automatically. We never place or close orders.",
+          "sync_t": "Your trades log themselves.",
+          "note_ex": "Waited for the retest, entered on the 15m close. No chasing.",
+          "tg1": "London open",
+          "tg2": "Followed plan",
+          "tg3": "Revenge trade",
+          "tg4": "After news",
+          "tg5": "Moved stop",
+          "ot_trades": "Trades today",
+          "ot_loss": "Daily loss",
+          "ot_warn": "Daily trade limit passed. Time to stop.",
+          "acc1": "Live account",
           "c1_t": "Tags & strategies",
           "c1_d": "Label every trade with your setup, session and mistakes.",
           "c2_t": "Screenshots & notes",
@@ -1889,7 +1896,7 @@
           "c3_t": "Day & session breakdown",
           "c3_d": "Find the hours and days that cost you money.",
           "c4_t": "Best & worst trades",
-          "c4_d": "Learn from the outliers instead of forgetting them."
+          "cal_d": "Green and red days, each with its P&L."
         },
         "b": {
           "more": "How backtest replay works →",
@@ -1900,7 +1907,10 @@
           "s2_t": "Replay and trade",
           "s2_d": "Step candle by candle or play at up to 10×. Place simulated buy and sell orders with lot size, stop loss and take profit. Nothing is sent to your broker.",
           "s3_t": "Review in your journal",
-          "s3_d": "Every trade is saved to the linked journal. See its stats separately or combined with live trading."
+          "s3_d": "Every trade is saved to the linked journal. See its stats separately or combined with live trading.",
+          "bal": "Balance",
+          "open": "Open P&L",
+          "saved": "Saved to your journal"
         },
         "c": {
           "more": "Everything the AI coach can do →",
@@ -2035,8 +2045,9 @@
           "a8": "It’s Wawe Journal: spelled with a w and pronounced like “wave”. The name is our take on the waves of the market. You’ll always find us at wawejournal.com; we are not connected to other products with similar names."
         },
         "cta": {
-          "title_h": "Rewrite your destiny.<br><span class=\"soft\">Create your journal now.</span>",
-          "btn": "Start for free →"
+          "title_h": "<span class=\"shine\">Rewrite your destiny.</span><br><span class=\"soft\">Create your journal now.</span>",
+          "btn": "Start for free →",
+          "note": "Free forever on Starter. No card needed."
         },
         "ft": {
           "resources": "RESOURCES",
@@ -4124,12 +4135,19 @@
           "ct_more": "cTrader senkronu nasıl çalışır →",
           "title_h": "İşlemlerini günlüğe almanın kolay yolu. <span class=\"dim\">Bir ekstre içe aktar ya da cTrader'ı bağla, gerisi tamam.</span>",
           "cta": "Ücretsiz dene",
-          "dash_tag": "PANEL",
-          "dash_t": "Tüm trading ayın tek ekranda.",
-          "dash_d": "Toplam K/Z, kazanma oranı, kümülatif eğri, en iyi ve en kötü işlemler ve aylık hedefin.",
-          "ct_tag": "CTRADER SENKRONİZASYONU",
           "ct_status": "Bağlı · salt okunur",
           "ct_d": "Kapanan pozisyonlar günlüğüne otomatik düşer. Asla emir açmaz ya da kapatmaz.",
+          "sync_t": "İşlemlerin kendi kendine kaydolur.",
+          "note_ex": "Retest’i bekledim, 15 dakikalık kapanışta girdim. Fiyatı kovalamadım.",
+          "tg1": "Londra açılışı",
+          "tg2": "Plana uydum",
+          "tg3": "İntikam işlemi",
+          "tg4": "Haber sonrası",
+          "tg5": "Stopu oynattım",
+          "ot_trades": "Bugünkü işlemler",
+          "ot_loss": "Günlük zarar",
+          "ot_warn": "Günlük işlem limiti aşıldı. Bugünlük yeter.",
+          "acc1": "Gerçek hesap",
           "c1_t": "Etiketler ve stratejiler",
           "c1_d": "Her işleme kurulumunu, seansını ve hatalarını etiketle.",
           "c2_t": "Ekran görüntüleri ve notlar",
@@ -4155,7 +4173,7 @@
           "c3_t": "Gün ve seans dökümü",
           "c3_d": "Sana para kaybettiren saatleri ve günleri bul.",
           "c4_t": "En iyi ve en kötü işlemler",
-          "c4_d": "Aykırı işlemleri unutma, onlardan öğren."
+          "cal_d": "Yeşil ve kırmızı günler, her biri kendi K/Z’siyle."
         },
         "b": {
           "more": "Backtest tekrarı nasıl çalışır →",
@@ -4166,7 +4184,10 @@
           "s2_t": "Tekrar oynat ve işlem yap",
           "s2_d": "Mum mum ilerle ya da 10 katına kadar hızda oynat. Lot, zarar durdur ve kâr al ile simüle al-sat emirleri ver. Hiçbir emir aracı kurumuna gitmez.",
           "s3_t": "Günlüğünde incele",
-          "s3_d": "Her işlem bağlı günlüğe kaydedilir. İstatistiklerini ayrı ya da canlı işlemlerle birleşik gör."
+          "s3_d": "Her işlem bağlı günlüğe kaydedilir. İstatistiklerini ayrı ya da canlı işlemlerle birleşik gör.",
+          "bal": "Bakiye",
+          "open": "Açık K/Z",
+          "saved": "Günlüğüne kaydedildi"
         },
         "c": {
           "more": "AI koçun yapabildiği her şey →",
@@ -4301,8 +4322,9 @@
           "a8": "Doğrusu Wawe Journal: w ile yazılır, “wave” (dalga) gibi okunur. İsim, piyasadaki dalgalara bir göndermedir. Bizi her zaman wawejournal.com adresinde bulursun; benzer isimli diğer ürünlerle bir bağlantımız yok."
         },
         "cta": {
-          "title_h": "Kaderini yeniden yaz.<br><span class=\"soft\">Günlüğünü şimdi oluştur.</span>",
-          "btn": "Ücretsiz başla →"
+          "title_h": "<span class=\"shine\">Kaderini yeniden yaz.</span><br><span class=\"soft\">Günlüğünü şimdi oluştur.</span>",
+          "btn": "Ücretsiz başla →",
+          "note": "Starter planı süresiz ücretsiz. Kart gerekmez."
         },
         "ft": {
           "resources": "KAYNAKLAR",
@@ -6385,12 +6407,19 @@
           "ct_more": "So funktioniert der cTrader-Sync →",
           "title_h": "Der einfache Weg, deine Trades zu journalen. <span class=\"dim\">Kontoauszug importieren oder cTrader verbinden, fertig.</span>",
           "cta": "Kostenlos testen",
-          "dash_tag": "DASHBOARD",
-          "dash_t": "Dein ganzer Trading-Monat auf einem Bildschirm.",
-          "dash_d": "Gesamt-P&L, Gewinnquote, kumulative Kurve, beste und schlechteste Trades und dein Monatsziel.",
-          "ct_tag": "CTRADER-SYNC",
           "ct_status": "Verbunden · nur Lesezugriff",
           "ct_d": "Geschlossene Positionen landen automatisch in deinem Journal. Wir platzieren oder schließen niemals Orders.",
+          "sync_t": "Deine Trades tragen sich selbst ein.",
+          "note_ex": "Retest abgewartet, Einstieg zum 15-Minuten-Schluss. Dem Kurs nicht hinterhergelaufen.",
+          "tg1": "London-Eröffnung",
+          "tg2": "Plan befolgt",
+          "tg3": "Rache-Trade",
+          "tg4": "Nach den News",
+          "tg5": "Stop verschoben",
+          "ot_trades": "Trades heute",
+          "ot_loss": "Tagesverlust",
+          "ot_warn": "Tägliches Trade-Limit überschritten. Zeit aufzuhören.",
+          "acc1": "Live-Konto",
           "c1_t": "Tags & Strategien",
           "c1_d": "Versieh jeden Trade mit Setup, Session und Fehlern.",
           "c2_t": "Screenshots & Notizen",
@@ -6416,7 +6445,7 @@
           "c3_t": "Tages- & Session-Auswertung",
           "c3_d": "Finde die Stunden und Tage, die dich Geld kosten.",
           "c4_t": "Beste & schlechteste Trades",
-          "c4_d": "Lerne aus den Ausreißern, statt sie zu vergessen."
+          "cal_d": "Grüne und rote Tage, jeder mit seinem P&L."
         },
         "b": {
           "more": "So funktioniert das Backtest-Replay →",
@@ -6427,7 +6456,10 @@
           "s2_t": "Abspielen und handeln",
           "s2_d": "Gehe Kerze für Kerze vor oder spiele bis zu 10× schneller ab. Platziere simulierte Kauf- und Verkaufsorders mit Lotgröße, Stop-Loss und Take-Profit. Nichts wird an deinen Broker gesendet.",
           "s3_t": "Im Journal auswerten",
-          "s3_d": "Jeder Trade wird im verknüpften Journal gespeichert. Sieh die Statistiken getrennt oder zusammen mit dem Live-Trading."
+          "s3_d": "Jeder Trade wird im verknüpften Journal gespeichert. Sieh die Statistiken getrennt oder zusammen mit dem Live-Trading.",
+          "bal": "Kontostand",
+          "open": "Offener P&L",
+          "saved": "In deinem Journal gespeichert"
         },
         "c": {
           "more": "Alles, was der KI-Coach kann →",
@@ -6562,8 +6594,9 @@
           "a8": "Richtig ist Wawe Journal: mit w geschrieben und wie „wave“ ausgesprochen. Der Name spielt auf die Wellen der Märkte an. Du findest uns immer unter wawejournal.com; mit anderen Produkten ähnlichen Namens haben wir nichts zu tun."
         },
         "cta": {
-          "title_h": "Schreib dein Schicksal neu.<br><span class=\"soft\">Erstelle jetzt dein Journal.</span>",
-          "btn": "Kostenlos starten →"
+          "title_h": "<span class=\"shine\">Schreib dein Schicksal neu.</span><br><span class=\"soft\">Erstelle jetzt dein Journal.</span>",
+          "btn": "Kostenlos starten →",
+          "note": "Starter ist dauerhaft kostenlos. Keine Karte nötig."
         },
         "ft": {
           "resources": "RESSOURCEN",
