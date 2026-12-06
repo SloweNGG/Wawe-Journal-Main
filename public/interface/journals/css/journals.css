@@ -1863,8 +1863,10 @@ body:not(.light-theme) #journal-modal .journal-btn-cancel:hover { border-color: 
 .mt5-note.info { border-color: color-mix(in srgb, var(--accent, var(--ac)) 40%, transparent); background: color-mix(in srgb, var(--accent, var(--ac)) 7%, transparent); color: var(--text); }
 .mt5-note.warn { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.07); color: #f59e0b; }
 .mt5-note.ok { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); color: #4ade80; }
-.mt5-note.safe { border-color: rgba(6, 182, 212, 0.25); background: rgba(6, 182, 212, 0.06); color: #67e8f9; margin-top: 0.25rem; }
-body.light-theme .mt5-note.safe { color: #0e7490; }
+/* güvenlik notu: cTrader adımındaki gibi sade bir satır (eskiden turkuaz kutu, paletin dışındaydı) */
+.mt5-note.safe { display: flex; gap: 8px; align-items: flex-start; border: 0; background: none; padding: 0; margin: 0.35rem 0 0.85rem; color: var(--muted); font-size: 0.76rem; }
+.mt5-note.safe svg { flex-shrink: 0; margin-top: 1px; color: #22c55e; }
+body.light-theme .mt5-note.safe svg { color: #16a34a; }
 body.light-theme .mt5-note.ok { color: #15803d; }
 body.light-theme .mt5-note.warn { color: #b45309; }
 
@@ -1872,7 +1874,7 @@ body.light-theme .mt5-note.warn { color: #b45309; }
 .mt5-step { display: flex; gap: 0.75rem; padding: 0.8rem 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface, transparent); }
 .mt5-step-n {
   flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 0.75rem; font-weight: 700; color: #fff; background: #8B5CF6;
+  font-size: 0.75rem; font-weight: 700; color: var(--ac-on, #fff); background: var(--accent, var(--ac));
 }
 .mt5-step-main { min-width: 0; flex: 1; }
 .mt5-step-title { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 0.25rem; }
@@ -1890,18 +1892,18 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-platform img { border-radius: 4px; }
 .mt5-platform:hover { color: var(--text); }
 .mt5-platform.active { background: var(--surface2, rgba(255, 255, 255, 0.06)); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
-.mt5-platform:focus-visible { outline: 2px solid #8B5CF6; outline-offset: 2px; }
+.mt5-platform:focus-visible { outline: 2px solid var(--accent, var(--ac)); outline-offset: 2px; }
 
 .mt5-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; padding: 0.45rem 1rem; border-radius: 999px; cursor: pointer;
+  min-height: 36px; padding: 0.45rem 1rem; border-radius: 10px; cursor: pointer;
   font-family: var(--font); font-size: 0.8rem; font-weight: 600; text-decoration: none;
   border: 1px solid var(--border); background: transparent; color: var(--text);
   transition: opacity 0.15s, border-color 0.15s, background 0.15s;
 }
-.mt5-btn:hover { border-color: #8B5CF6; }
-.mt5-btn.primary { background: #8B5CF6; border-color: #8B5CF6; color: #fff; }
-.mt5-btn.primary:hover { opacity: 0.92; }
+.mt5-btn:hover { border-color: color-mix(in srgb, var(--text) 30%, transparent); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.mt5-btn.primary { background: var(--accent, var(--ac)); border-color: var(--accent, var(--ac)); color: var(--ac-on, #fff); }
+.mt5-btn.primary:hover { background: var(--accent, var(--ac)); filter: brightness(1.08); }
 .mt5-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .mt5-btn.small { min-height: 30px; padding: 0.3rem 0.8rem; font-size: 0.75rem; }
 .mt5-btn.wide { width: 100%; margin-top: 0.75rem; }
@@ -1914,11 +1916,11 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 
 .mt5-code-form { display: flex; gap: 8px; align-items: stretch; }
 .mt5-code {
-  flex: 1; min-width: 0; max-width: 220px; height: 48px; padding: 0 0.9rem; border-radius: 12px;
+  flex: 1; min-width: 0; max-width: 220px; height: 48px; padding: 0 0.9rem; border-radius: 10px;
   font-family: var(--font-mono); font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; text-align: center;
   color: var(--text); background: var(--input-bg, transparent); border: 1px solid var(--border);
 }
-.mt5-code:focus { outline: none; border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+.mt5-code:focus { outline: none; border-color: var(--accent, var(--ac)); box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.2); }
 .mt5-code-form .mt5-btn { min-height: 48px; padding: 0 1.4rem; }
 .mt5-err { margin-top: 0.5rem; font-size: 0.78rem; color: #f87171; }
 
@@ -1939,7 +1941,7 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-wait-steps li.active { color: var(--text); font-weight: 600; }
 .mt5-wait-steps li.done { color: var(--text); }
 .mt5-wait-ic { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; position: relative; }
-.mt5-wait-steps li.active .mt5-wait-ic { border-color: #8B5CF6; border-top-color: transparent; animation: card-sync-spin 0.9s linear infinite; }
+.mt5-wait-steps li.active .mt5-wait-ic { border-color: var(--accent, var(--ac)); border-top-color: transparent; animation: card-sync-spin 0.9s linear infinite; }
 .mt5-wait-steps li.done .mt5-wait-ic { border-color: #22c55e; background: #22c55e; }
 .mt5-wait-steps li.done .mt5-wait-ic::after {
   content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px;
@@ -2106,6 +2108,22 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 /* açık temada yeşil etiket beyaz zeminde okunsun (sihirbaz + bu pencere) */
 body.light-theme .broker-choice-tag { color: #15803d; background: rgba(34, 197, 94, 0.13); }
 body.light-theme .broker-modal-note svg, body.light-theme .broker-modal-note i { color: #16a34a; }
+
+/* koyu tema: cTrader hesap kartları (sihirbaz + bu pencere) ve MetaTrader penceresi saf siyah, nötr beyaz çizgiler.
+   Eskiden --surface / --surface2 (morumsu gri) kalıyordu. */
+body:not(.light-theme) .ct-pick-item { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .ct-pick-item:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); }
+body:not(.light-theme) .ct-pick-item.selected { background: color-mix(in srgb, var(--accent, var(--ac)) 8%, var(--card-bg)); border-color: var(--accent, var(--ac)); }
+body:not(.light-theme) .ct-pick-item.pending { border-color: #f59e0b; }
+body:not(.light-theme) .ct-pick-warn { background: var(--card-bg); }
+body:not(.light-theme) .mt5-step { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-platforms { border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-platform.active { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body:not(.light-theme) .mt5-copy code { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-code { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.14); }
+body:not(.light-theme) .mt5-btn:not(.primary) { border-color: rgba(255, 255, 255, 0.14); }
+body:not(.light-theme) .mt5-note:not(.safe) { background: var(--card-bg); }
+body:not(.light-theme) .mt5-others { border-top-color: rgba(255, 255, 255, 0.1); }
 
 /* koyu tema: sihirbaz penceresiyle aynı siyah yüzeyler */
 body:not(.light-theme) #broker-modal .broker-choice-card,
