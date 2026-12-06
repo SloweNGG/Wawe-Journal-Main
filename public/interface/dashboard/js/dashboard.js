@@ -405,6 +405,9 @@ function wwAccent() {
             lastW = rect.width;
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
+              // Bu arada grafik kaldırıldıysa (sayfa geçişi, tema değişimi → destroyAllCharts) dokunma: kaldırılmış
+              // Lightweight Charts grafiğine applyOptions "Object is disposed" hatası veriyordu
+              if (resizeObservers[containerId] !== observer) return;
               try {
                 var isMobile = window.innerWidth < 768;
                 var targetH;
@@ -1955,7 +1958,7 @@ function wwAccent() {
 
   var renderAttempts = 0;
   function renderCharts(trades) {
-    if (!isPageVisible) return;
+    if (!isPageVisible || !PAGE.alive) return;
     if (!trades || !trades.length) {
       destroyAllCharts();
       return;
@@ -3232,6 +3235,9 @@ function wwAccent() {
   // Sayfadan çıkarken grafikleri (ve kendi resize dinleyicilerini) yok et
   PAGE.onLeave(function () {
     if (window.WwChartViewer) window.WwChartViewer.close(); // açık büyütülmüş grafik varsa onu da yok eder
+    // Tema değişiminden (resetChartsForTheme) sıraya alınmış çizim çıkıştan sonra çalışmasın: yeni sayfada kopmuş
+    // kapsayıcıya grafik kurup Lightweight Charts'tan "Object is disposed" hatası veriyordu
+    if (chartRafId) { cancelAnimationFrame(chartRafId); chartRafId = null; }
     destroyAllCharts();
   });
 
