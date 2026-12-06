@@ -28,7 +28,7 @@ GELMEMELİ. `88317825` yalnızca backtest/strategies/perf dosyalarına dokunuyor
 4. Smoke (`run.mjs` kendi sunucusunu açar):
    `npm run build`, `python tests/smoke/make.py` (macOS: `python3`), sonra
    `PP_DIR="$(cd ../perf-tools && pwd)" CHROME="<Chrome yolu>" node tests/smoke/run.mjs`.
-   Önceden var olan 7 hata: layout-free, layout-pro, look-free, fixes-free, fixes-pro, draw-tools, draw-tools-en.
+   Önceden var olan 7 hata 2026-12-07'de giderildi: smoke tamamen geçmeli (aşağıdaki "Smoke'ta önceden kalan 7 hata").
    Başka hata çıkarsa dur ve bildir.
 5. Bu makinede önce/sonra ölç: "önce" = `origin/master` derlemesi, "sonra" = bu dal; ikisi de 4 çalıştırma, sahte
    oturum, canlıya istek 0. Başka makinenin sayılarıyla karşılaştırma. Sunucuyu arka planda açık tut:
@@ -245,12 +245,15 @@ koydu. Bu commit yalnızca backtest/strategies/perf dosyalarına dokunuyor, prop
       temiz, smoke'ta yalnız bilinen 7 hata, canlı istek 0). Kullanıcı onayı bekleniyor; sonra birleştir + push.
       prop commit'i (`26d25e38`) master'a gelmemeli.
 
-**Smoke'ta önceden kalan 7 hata** (HEAD `6b242c65`'te de birebir aynı değerlerle çıkıyor, bu işten değil):
-- [ ] `layout-free`, `layout-pro`: tam ekranda "açık pozisyonlar" penceresi çizim çubuğunun altında kalıyor
-      (`left 60 < çizim çubuğu sağı 91`).
-- [ ] `look-free`: hesap yeniden açılınca `#bt-chart table td canvas` bulunamıyor (`bgPixel` null).
-- [ ] `fixes-free`, `fixes-pro`: "holding → still steps repeatedly" (-30102).
-- [ ] `draw-tools`, `draw-tools-en`: kanal orta tutamacı genişletmiyor (değer değişmiyor).
+**Smoke'ta önceden kalan 7 hata: 2026-12-07'de hepsi giderildi** (smoke artık tamamen geçiyor):
+- [x] `layout-free`, `layout-pro`: çizim çubuğu 18 araçla iki sütun (sağ kenarı 91 px); açık pozisyonlar penceresinin ilk
+      yeri %5'te (60 px) kalıp üstüne biniyordu. `bt-fsedit.js` `beside`/`clearOf`: kayıtlı yer yoksa dikey çubuğun sağından başlar.
+- [x] `look-free`: listeye dönünce `data-replay` 'ready' kalıyordu; hesap yeniden açılırken (işlemler çekilene kadar) grafik
+      yokken hazır görünüyordu. `closeReplayState` artık 'loading' yazar (uygulama hatası).
+- [x] `fixes-free`, `fixes-pro`: uygulama doğruydu (basılı → saat ilerliyor); yeni aya geçince yüklü pencere kayıp indeks
+      küçülüyordu. Test indeksi değil saati karşılaştırıyor.
+- [x] `draw-tools`, `draw-tools-en`: uygulama doğruydu; orta tutamaç ekranda iki ucun ortasında çizilir, test zamanın
+      ortasına tıklıyordu (arada mumsuz boşluk varsa farklı yer, gövde sürükleniyordu). Test ekran ortasını kullanıyor.
 
 **Sıradaki hız işleri:**
 - [ ] Her sayfada yüklenen ortak scriptleri ertele: ai-coach (~31 KB), econ-calendar (~15 KB), prop-* (~11 KB),

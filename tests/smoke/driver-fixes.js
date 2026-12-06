@@ -55,11 +55,13 @@
     await pp({ op: 'key', key: ' ', type: 'up' }); await sleep(100);
     ok('holding Space toggles play once', flips === 1, flips);
     if (R().playing) { $('bt-play-btn').click(); await sleep(100); }
-    var steps = R().k;
+    // compared by the clock, not by the index: stepping into a new month slides the loaded window (older months dropped), so
+    // the index can drop while the replay moves forward
+    var clockBefore = R().win.t[R().k];
     await pp({ op: 'key', key: 'ArrowRight', type: 'down' });
     for (i = 0; i < 3; i++) { await pp({ op: 'key', key: 'ArrowRight', type: 'down' }); await sleep(60); }
     await pp({ op: 'key', key: 'ArrowRight', type: 'up' }); await sleep(300);
-    ok('holding → still steps repeatedly', R().k > steps, R().k - steps);
+    ok('holding → still steps repeatedly', R().win.t[R().k] > clockBefore, (R().win.t[R().k] - clockBefore) / 60 + ' min');
 
     // ---------------- the upgrade window (free plan: a Premium theme) pauses the replay and takes the replay keys
     if (!pro) {

@@ -90,7 +90,10 @@
     var expectOff = priceAt(P(0.5, 0.42)) - priceAt(P(0.5, 0.55));
     ok('channel: three points, the third above the first', ch.tool === 'channel' && ch.pts.length === 3 && ch.pts[2].t === ch.pts[0].t && T().draw().tool() === 'cursor', J(ch.pts));
     ok('channel: width from the third click (price)', Math.abs(D.channelOffset(ch) - expectOff) < Math.abs(expectOff) * 0.08, D.channelOffset(ch) + ' vs ' + expectOff);
-    var mh = xy((ch.pts[0].t + ch.pts[1].t) / 2, (ch.pts[0].p + ch.pts[1].p) / 2 + D.channelOffset(ch));
+    // the middle handle is drawn halfway between the parallel line's ends ON SCREEN (bt-draw handlesOf); halfway in time is a
+    // different place when a gap without bars (weekend) lies between the ends, and the drag then caught the body instead
+    var e0 = xy(ch.pts[0].t, ch.pts[0].p + D.channelOffset(ch)), e1 = xy(ch.pts[1].t, ch.pts[1].p + D.channelOffset(ch));
+    var mh = { x: (e0.x + e1.x) / 2, y: (e0.y + e1.y) / 2 };
     var off0 = D.channelOffset(ch);
     await drag(mh, { x: mh.x, y: mh.y - 40 });
     ok('channel: the middle handle widens it', D.channelOffset(get(ch.id)) > off0 * 1.1, D.channelOffset(get(ch.id)) + ' > ' + off0);
