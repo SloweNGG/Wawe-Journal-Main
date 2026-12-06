@@ -1297,6 +1297,7 @@ function wwAccent() {
     series._lines = [];
     var chips = [];
     function positionChips() {
+      if (removed) return;
       chips.forEach(function (c) {
         var y = series.priceToCoordinate(c.price);
         if (y === null || y < 4 || y > height - 24) { c.el.style.display = 'none'; return; }
@@ -1371,7 +1372,7 @@ function wwAccent() {
     });
 
     function fitCumulative() {
-      if (!chart || !chart.timeScale) return;
+      if (removed || !chart || !chart.timeScale) return;
       if (seriesData.length >= 2) {
         // a little room on the right so the line does not touch the card edge
         chart.timeScale().setVisibleLogicalRange({ from: 0, to: seriesData.length - 1 + Math.max(0.35, seriesData.length * 0.03) });
@@ -1379,6 +1380,12 @@ function wwAccent() {
         chart.timeScale().fitContent();
       }
     }
+
+    // Aşağıdaki gecikmeli fit/konumlandırma çağrıları grafik bu arada kaldırılınca (tema değişimi, sayfa geçişi) kaldırılmış
+    // grafiğe gidiyor, Lightweight Charts da çizim planlayıp "Object is disposed" atıyordu: kaldırılınca hiçbir şey yapma
+    var removed = false;
+    var removeChart = chart.remove.bind(chart);
+    chart.remove = function () { removed = true; return removeChart(); };
 
     chart.timeScale().subscribeVisibleLogicalRangeChange(function () { requestAnimationFrame(positionChips); });
     fitCumulative();
