@@ -1,0 +1,274 @@
+/* Komut paleti (CommandPalette.jsx). Bileşen ilk kurulduğunda <head>'e <style id="ww-cmdk-style"> olarak eklenir.
+   Kural: koyu temada saf siyah zemin + nötr beyaz çizgiler, açık temada beyaz (PROJECT_OVERVIEW §7.1). */
+
+.ww-cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay, 1000);
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: ww-cmdk-fade 140ms ease-out;
+}
+
+.ww-cmdk-dialog {
+  position: fixed;
+  z-index: calc(var(--z-modal-overlay, 1000) + 1);
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 24px));
+  outline: none;
+  animation: ww-cmdk-pop 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ww-cmdk {
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 76vh);
+  overflow: hidden;
+  background: #000;
+  color: var(--text, #f1f1f8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 24px 80px -12px rgba(0, 0, 0, 0.85);
+  font-family: var(--font, system-ui, sans-serif);
+}
+
+.ww-cmdk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ww-cmdk-search-icon {
+  flex-shrink: 0;
+  color: var(--muted, #a0a0b8);
+}
+
+.ww-cmdk-input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+
+.ww-cmdk-input::placeholder {
+  color: var(--muted, #a0a0b8);
+  opacity: 0.8;
+}
+
+.ww-cmdk kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted, #a0a0b8);
+  font-family: var(--font, system-ui, sans-serif);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ww-cmdk-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  scroll-padding: 6px;
+}
+
+.ww-cmdk-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted, #a0a0b8);
+  font-size: 13px;
+}
+
+.ww-cmdk-group [cmdk-group-heading] {
+  padding: 10px 10px 6px;
+  color: var(--muted, #a0a0b8);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.ww-cmdk-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text, #f1f1f8);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 80ms ease;
+}
+
+.ww-cmdk-item[data-selected='true'] {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ww-cmdk-item[data-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent, #8b5cf6);
+}
+
+.ww-cmdk-item[data-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ww-cmdk-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex-shrink: 0;
+  color: var(--muted, #a0a0b8);
+}
+
+.ww-cmdk-item[data-selected='true'] .ww-cmdk-icon {
+  color: var(--text, #f1f1f8);
+}
+
+.ww-cmdk-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+.ww-cmdk-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ww-cmdk-hint {
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted, #a0a0b8);
+  font-family: var(--font, system-ui, sans-serif);
+  font-size: 12px;
+}
+
+.ww-cmdk-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--muted, #a0a0b8);
+  font-size: 12px;
+}
+
+.ww-cmdk-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ww-cmdk-foot-key {
+  margin-left: auto;
+}
+
+/* Açık tema */
+body.light-theme .ww-cmdk-overlay {
+  background: rgba(15, 23, 42, 0.28);
+}
+
+body.light-theme .ww-cmdk {
+  background: #fff;
+  color: var(--text, #0f172a);
+  border-color: #e2e2ea;
+  box-shadow: 0 24px 70px -16px rgba(15, 23, 42, 0.35);
+}
+
+body.light-theme .ww-cmdk-head,
+body.light-theme .ww-cmdk-foot {
+  border-color: #ececf2;
+}
+
+body.light-theme .ww-cmdk kbd {
+  border-color: #e2e2ea;
+  background: #f4f4f9;
+}
+
+body.light-theme .ww-cmdk-item[data-selected='true'] {
+  background: #f1f1f6;
+}
+
+body.light-theme .ww-cmdk-dot {
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+/* Telefon: üstten biraz aşağıda, ekranın çoğunu kaplar; kısayol ipuçları gizli */
+@media (max-width: 640px) {
+  .ww-cmdk-dialog {
+    top: 8px;
+  }
+
+  .ww-cmdk {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .ww-cmdk-foot,
+  .ww-cmdk-head .ww-cmdk-kbd {
+    display: none;
+  }
+
+  .ww-cmdk-item {
+    height: 44px;
+  }
+}
+
+@keyframes ww-cmdk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ww-cmdk-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-cmdk-overlay,
+  .ww-cmdk-dialog {
+    animation: none;
+  }
+}

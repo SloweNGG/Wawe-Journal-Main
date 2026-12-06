@@ -1,7 +1,7 @@
 /* ============================================================
    CALENDAR SAYFASI ÖZEL STİLLER
    ⭐ FAZ 2.1: z-index değerleri değişkenlerle değiştirildi
-   ⭐ FONT: metin var(--font) (Geist); semboller (pt-symbol) var(--font-mono) (Geist Mono)
+   ⭐ FONT: metin var(--font) (Geist); semboller (pt-symbol) var(--font-mono) (artık Geist; Geist Mono kaldırıldı)
    ⭐ FONT SIZE: Tüm metinler büyütüldü (okunabilirlik)
    ⭐ MOBIL FIX: 7 sütun grid taşması önlendi, tam responsive
    ⭐ MODAL: Strateji paneli ile birebir aynı modern popup tasarımı
@@ -831,7 +831,7 @@ body.light-theme .calendar-summary-skeleton .skeleton-stat::after {
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   margin-bottom: 0.25rem;
 }
 
@@ -891,7 +891,7 @@ table.detail-table thead th {
   text-align: left;
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   white-space: nowrap;
   z-index: 1;
 }

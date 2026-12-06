@@ -887,7 +887,7 @@ body.light-theme .skeleton-row .skeleton-cell::after {
   color: var(--muted);
 }
 .trade-card-field span {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--text);
   word-break: break-word;

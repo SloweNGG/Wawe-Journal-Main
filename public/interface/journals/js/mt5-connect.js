@@ -255,8 +255,9 @@
     ui.title.textContent = pt(p, 'mt5.title', 'MetaTrader 5 bağla');
     if (ui.logo) ui.logo.src = P.logo;
 
-    var html = platformSwitchHtml(p);
-    html += '<p class="mt5-lead">' + pt(p, 'mt5.lead', '<b>{journal}</b> defterine MT5 hesabınızı bağlayın. Kapanan işlemleriniz kendiliğinden aktarılır.', { journal: esc(journalName) }) + '</p>';
+    // geniş ekranda: üstte sekmeler + açıklama tek satır, adımlar 2×2, altta önceki hesaplar + yardım yan yana (kaydırma yok)
+    var html = '<div class="mt5-top">' + platformSwitchHtml(p);
+    html += '<p class="mt5-lead">' + pt(p, 'mt5.lead', '<b>{journal}</b> defterine MT5 hesabınızı bağlayın. Kapanan işlemleriniz kendiliğinden aktarılır.', { journal: esc(journalName) }) + '</p></div>';
     if (existing) {
       html += '<div class="mt5-note info">' + esc(pt(platformOf(existing), 'mt5.existing','Bu deftere bağlı MT5 hesabı: #{login} ({broker}). Yeni bir kod girerseniz yerine o hesap bağlanır.', {
         login: existing.login, broker: existing.broker_name || existing.server })) + '</div>';
@@ -283,8 +284,10 @@
       '<div class="mt5-err" data-mt5-err hidden></div>');
     html += '</ol>';
 
-    html += '<div class="mt5-note safe">🔒 ' + esc(pt(p, 'mt5.safe', 'WaweSync yalnızca işlem geçmişinizi okur: işlem açamaz, kapatamaz ve MT5 şifrenizi istemez.')) + '</div>';
+    // cTrader adımındaki güvenlik notuyla aynı: yeşil kalkan (lucide shield-check) + sade metin
+    html += '<div class="mt5-note safe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>' + esc(pt(p, 'mt5.safe', 'WaweSync yalnızca işlem geçmişinizi okur: işlem açamaz, kapatamaz ve MT5 şifrenizi istemez.')) + '</span></div>';
 
+    html += '<div class="mt5-foot">';
     if (others.length) {
       html += '<div class="mt5-others"><div class="mt5-others-title">' + esc(t('mt5.others', 'Daha önce bağladığınız MT5 hesapları').replace(/MT5/g, 'MetaTrader')) + '</div>';
       others.forEach(function (a) {
@@ -303,7 +306,7 @@
       '<li>' + esc(t('mt5.help.expired', 'Kodun süresi 15 dakika; dolunca grafikte kendiliğinden yenisi çıkar.')) + '</li>' +
       (p === 'mt4' ? '<li>' + esc(t('mt4.help.weekend', 'Piyasa kapalıyken (ör. hafta sonu) kurduysanız ilk işlemler, MT4\'e ilk fiyat geldiğinde aktarılır.')) + '</li>' : '') +
       '<li>' + esc(pt(p, 'mt5.help.mobile','Telefondaki MT5 uygulamasında EA çalışmaz; WaweSync\'i bilgisayardaki ya da VPS\'teki MT5\'e ekleyin.')) + '</li>' +
-      '</ul></details>';
+      '</ul></details></div>';
 
     ui.body.innerHTML = html;
     wireGuide();
@@ -376,7 +379,12 @@
   async function linkExisting(accountId, fromJournal, btn) {
     var s = session;
     if (!s || !accountId) return;
-    if (fromJournal && !global.confirm(t('mt5.move_confirm', 'Bu hesap "{name}" defterinden ayrılıp bu deftere bağlanacak. Devam edilsin mi?', { name: fromJournal }))) return;
+    if (fromJournal) {
+      var moveMsg = t('mt5.move_confirm', 'Bu hesap "{name}" defterinden ayrılıp bu deftere bağlanacak. Devam edilsin mi?', { name: fromJournal });
+      // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+      var moveOk = typeof global.wwConfirm === 'function' ? await global.wwConfirm({ message: moveMsg }) : global.confirm(moveMsg);
+      if (!moveOk) return;
+    }
     if (btn) btn.disabled = true;
     try {
       var res = await s.sb.rpc('link_mt5_account', { p_account_id: accountId, p_journal_id: s.journalId });

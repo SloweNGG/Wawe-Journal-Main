@@ -132,7 +132,7 @@ function sizeBars(options, container) {
   var cats = (options.xaxis && options.xaxis.categories) || (options.series && options.series[0] && options.series[0].data) || [];
   var size = bar.horizontal ? container.clientHeight : container.clientWidth;
   var thickness = W ? W.barSize(size, cats.length) : (bar.horizontal ? '55%' : '45%');
-  bar.borderRadius = W ? W.BAR.borderRadius : 4;
+  bar.borderRadius = W ? (W.barRadius ? W.barRadius(size, cats.length) : W.BAR.borderRadius) : 4;
   bar.borderRadiusApplication = 'end';
   if (bar.horizontal) bar.barHeight = thickness;
   else bar.columnWidth = thickness;

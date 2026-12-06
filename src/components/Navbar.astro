@@ -74,6 +74,9 @@ const isActive = (page: string) => {
   </div>
 
   <div class="nav-right">
+    <button type="button" class="nav-bell-btn nav-cmdk-btn" data-cmdk-trigger aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Ara" title="Ara (Ctrl K)" data-i18n-aria-label="cmdk.trigger" data-i18n-title="cmdk.trigger_title">
+      <i data-lucide="search" class="nav-bell-icon"></i>
+    </button>
     <div class="nav-econ" id="nav-econ"></div>
     <div class="nav-bell-wrapper" id="nav-bell-wrapper">
       <button type="button" class="nav-bell-btn" id="overtrade-bell-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bell-panel" aria-label="Bildirimler" title="Bildirimler" data-i18n-aria-label="nav.notifications" data-i18n-title="nav.notifications" onclick="window.wwToggleBell && window.wwToggleBell(event, this)">
@@ -331,6 +334,19 @@ const isActive = (page: string) => {
         if (text) text.textContent = (lang === 'en' ? 'Free' : (lang === 'de' ? 'Kostenlos' : 'Ücretsiz'));
       }
     }
+    // Admin rozeti: oturum kaydındaki rolden (navbar.js wwIsAdminSession ile aynı kural)
+    try {
+      for (var ai = 0; ai < localStorage.length; ai++) {
+        var ak = localStorage.key(ai);
+        if (!ak || ak.indexOf('sb-') !== 0 || ak.indexOf('-auth-token') === -1) continue;
+        var as = JSON.parse(localStorage.getItem(ak) || 'null'), au = as && (as.user || (as.currentSession && as.currentSession.user));
+        if (au && au.app_metadata && au.app_metadata.role === 'admin') {
+          var ab = document.getElementById('plan-badge'), at = document.getElementById('plan-text');
+          if (ab) { ab.classList.add('admin'); ab.setAttribute('href', '/admin'); ab.setAttribute('aria-label', 'Admin'); }
+          if (at) at.textContent = 'Admin';
+        }
+      }
+    } catch (e) {}
 
     // 3. Aktif defter adı: üst çubuktaki seçiciyi kendi satır içi betiği yazar, burada yalnızca mobil menü
     var jName = localStorage.getItem('ww_active_journal_name');

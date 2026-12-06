@@ -416,7 +416,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -444,7 +444,7 @@
 
 .journal-field label {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -703,7 +703,7 @@ body.light-theme .journal-prop-section {
 }
 
 .journal-prop-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9px;
   padding: 2px 7px;
   border-radius: 4px;
@@ -958,7 +958,7 @@ body.light-theme .journal-prop-section {
 }
 
 .journal-custom-rules-header {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   color: var(--ac-l2);
@@ -1016,7 +1016,7 @@ body.light-theme .journal-prop-section {
 
 .journal-card-prop-badge .prop-badge-phase {
   color: var(--muted, #94a3b8);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 500;
 }
@@ -1213,10 +1213,9 @@ body.light-theme .journal-prop-inactive-tip {
 }
 
 .wizard-step-item.active .step-num {
-  background: linear-gradient(135deg, var(--accent, var(--ac)), #06B6D4);
+  background: var(--accent, var(--ac));
   border-color: transparent;
   color: var(--ac-on, #fff);
-  box-shadow: 0 0 12px rgba(var(--ac-rgb), 0.4);
 }
 
 .wizard-step-item.completed .step-num {
@@ -1241,7 +1240,7 @@ body.light-theme .journal-prop-inactive-tip {
 }
 
 .wizard-step-line.active {
-  background: linear-gradient(90deg, var(--ac), #06B6D4);
+  background: var(--accent, var(--ac));
 }
 
 .wizard-step-panel {
@@ -1447,7 +1446,7 @@ body.light-theme .journal-prop-inactive-tip {
 }
 .journal-card-ctrader-bar .ct-env.live { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
 .journal-card-ctrader-bar .ct-login {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
   color: var(--muted);
   white-space: nowrap;
@@ -1728,7 +1727,7 @@ select.ct-pick-native { display: none !important; }
   color: #fbbf24; background: rgba(245, 158, 11, 0.14);
 }
 .ct-pick-top .ct-env.live { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
-.ct-pick-login { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.ct-pick-login { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
 .ct-pick-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ct-pick-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; max-width: 45%; }
 .ct-pick-side > svg, .ct-pick-side > i { width: 15px; height: 15px; color: var(--muted); }
@@ -1766,7 +1765,9 @@ select.ct-pick-native { display: none !important; }
 #broker-modal #existing-ctrader-wrap .ct-pick { margin-bottom: 2px; }
 @media (max-width: 480px) {
   .ct-pick-item { flex-wrap: wrap; }
-  .ct-pick-side { flex-direction: row; align-items: center; max-width: 100%; margin-left: 26px; }
+  /* ana metin tam satır: bakiye ve etiket alt satıra iner (yoksa ana metin daralıp broker adı kayboluyordu) */
+  .ct-pick-main { flex: 1 1 calc(100% - 30px); }
+  .ct-pick-side { flex-direction: row; align-items: center; justify-content: space-between; max-width: 100%; width: calc(100% - 26px); margin-left: 26px; }
 }
 
 /* ============================================================
@@ -1839,6 +1840,85 @@ body:not(.light-theme) #journal-modal .journal-btn-cancel { border-color: rgba(2
 body:not(.light-theme) #journal-modal .journal-btn-cancel:hover { border-color: rgba(255, 255, 255, 0.35); }
 
 /* ============================================================
+   Oluştur / düzenle sihirbazı: sade düzen (2026-12-06)
+   Normal yazılı etiketler (daktilo fontu, büyük harf yok), adım sekmesini tekrar eden başlıklar yok, prop ayarları
+   iç içe kutusuz ve ızgarada, 3. adımda kartlar 2×2. Renkler yukarıdaki koyu tema kurallarından gelir.
+   ============================================================ */
+#journal-modal .wizard-step-panel > .journal-col-heading { display: none; }
+#journal-modal .journal-prop-toggle-sub { color: var(--muted); }
+#journal-modal .journal-prop-tag { font-family: var(--font); font-size: 10.5px; letter-spacing: 0.03em; }
+#journal-modal .journal-prop-toggle-info { min-width: 0; }
+#journal-modal .journal-prop-toggle-title { flex-wrap: wrap; row-gap: 4px; }
+#journal-modal .journal-prop-toggle-title > span:first-child { white-space: nowrap; }
+/* açık tema: başlık #f8fafc sabitti (beyaz zeminde görünmüyordu), prop seçim kutuları koyu kalıyordu */
+body.light-theme #journal-modal .journal-prop-toggle-title { color: var(--text); }
+body.light-theme #journal-modal .journal-prop-tag { color: var(--ac-d1); background: rgba(var(--ac-rgb), 0.1); border-color: rgba(var(--ac-rgb), 0.3); }
+body.light-theme #journal-modal .journal-prop-select,
+body.light-theme #journal-modal .journal-prop-input,
+body.light-theme #journal-modal .journal-field select { background: #fff; color: var(--text); border-color: #e2e2ea; }
+body.light-theme #journal-modal .journal-prop-select option,
+body.light-theme #journal-modal .journal-field select option { background: #fff; color: var(--text); }
+#journal-modal .journal-field label:not(.journal-scope-opt) {
+  font-family: var(--font); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--muted); margin-bottom: 6px;
+}
+#journal-modal .journal-field-hint { font-size: 11.5px; line-height: 1.45; }
+#journal-modal .journal-prop-select,
+#journal-modal .journal-prop-input,
+#journal-modal .journal-field select { min-height: 40px; border-radius: 10px; }
+
+/* prop: kutusuz, firma | faz | bakiye / tarih | saat dilimi */
+#journal-modal .journal-prop-section { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; margin-top: 16px; }
+#journal-modal .journal-prop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+#journal-modal .journal-prop-grid .journal-field-wide { grid-column: span 2; }
+#journal-modal .journal-prop-alert.warning,
+#journal-modal .journal-prop-alert.info {
+  background: none !important; border: 0 !important; border-left: 2px solid rgba(255, 255, 255, 0.25) !important; border-radius: 0;
+  padding: 2px 0 2px 10px; margin: 12px 0 0 !important; font-size: 12px; color: var(--muted);
+}
+#journal-modal .journal-prop-alert.warning { border-left-color: #f59e0b !important; }
+body.light-theme #journal-modal .journal-prop-alert.info { border-left-color: rgba(15, 23, 42, 0.25) !important; }
+
+/* gelişmiş kurallar: tek satırlık açılır başlık; içinde saat kaydırma + kural ızgarası */
+#journal-modal .journal-custom-rules-box { margin-top: 16px !important; padding: 0; border-radius: 12px; box-shadow: none; }
+#journal-modal .journal-custom-rules-header {
+  list-style: none; padding: 12px 14px; margin: 0; cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text);
+}
+#journal-modal .journal-custom-rules-header::-webkit-details-marker { display: none; }
+#journal-modal .journal-custom-rules-header::after {
+  content: ''; width: 7px; height: 7px; margin-left: 10px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px); transition: transform 0.2s;
+}
+#journal-modal .journal-custom-rules-box[open] .journal-custom-rules-header::after { transform: rotate(225deg) translate(-2px, -2px); }
+#journal-modal .journal-custom-rules-box > :not(summary) { margin-left: 14px; margin-right: 14px; }
+#journal-modal .journal-custom-rules-box > :last-child { margin-bottom: 14px; }
+#journal-modal .journal-custom-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#journal-modal .journal-shift-field { padding-top: 2px; }
+
+/* prop kapalı: kesik çizgili kutu, ikon ve ipucu satırı yok; kısa bir açıklama */
+#journal-modal .journal-prop-inactive-box { background: none !important; border: 0 !important; text-align: left; padding: 12px 2px 0; margin-top: 0; }
+#journal-modal .journal-prop-inactive-icon,
+#journal-modal .journal-prop-inactive-tip { display: none; }
+#journal-modal .journal-prop-inactive-title { font-family: var(--font); font-size: 13px; margin-bottom: 2px; }
+#journal-modal .journal-prop-inactive-desc { margin: 0; font-size: 12.5px; }
+
+/* 3. adım: "Yakında" kartı gizli (eskiden [hidden] display:flex ile eziliyordu), kartlar 2×2 ve kompakt */
+#journal-modal .broker-choice-card[hidden] { display: none; }
+#journal-modal .broker-choice-card { padding: 12px 14px; gap: 12px; }
+#journal-modal .broker-choice-icon { width: 38px; height: 38px; border-radius: 10px; }
+#journal-modal .broker-choice-title { font-size: 0.9rem; }
+#journal-modal .broker-choice-desc { font-size: 12px; }
+@media (min-width: 760px) {
+  #journal-modal .broker-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 700px) {
+  #journal-modal .journal-prop-grid,
+  #journal-modal .journal-custom-grid { grid-template-columns: 1fr; }
+  #journal-modal .journal-prop-grid .journal-field-wide { grid-column: auto; }
+}
+
+/* ============================================================
    MetaTrader 5 (WaweSync EA): card strip + connect window (public/interface/journals/js/mt5-connect.js)
    ============================================================ */
 .mt5-bar .mt5-state {
@@ -1862,8 +1942,10 @@ body:not(.light-theme) #journal-modal .journal-btn-cancel:hover { border-color: 
 .mt5-note.info { border-color: color-mix(in srgb, var(--accent, var(--ac)) 40%, transparent); background: color-mix(in srgb, var(--accent, var(--ac)) 7%, transparent); color: var(--text); }
 .mt5-note.warn { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.07); color: #f59e0b; }
 .mt5-note.ok { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); color: #4ade80; }
-.mt5-note.safe { border-color: rgba(6, 182, 212, 0.25); background: rgba(6, 182, 212, 0.06); color: #67e8f9; margin-top: 0.25rem; }
-body.light-theme .mt5-note.safe { color: #0e7490; }
+/* güvenlik notu: cTrader adımındaki gibi sade bir satır (eskiden turkuaz kutu, paletin dışındaydı) */
+.mt5-note.safe { display: flex; gap: 8px; align-items: flex-start; border: 0; background: none; padding: 0; margin: 0.35rem 0 0.85rem; color: var(--muted); font-size: 0.76rem; }
+.mt5-note.safe svg { flex-shrink: 0; margin-top: 1px; color: #22c55e; }
+body.light-theme .mt5-note.safe svg { color: #16a34a; }
 body.light-theme .mt5-note.ok { color: #15803d; }
 body.light-theme .mt5-note.warn { color: #b45309; }
 
@@ -1871,7 +1953,7 @@ body.light-theme .mt5-note.warn { color: #b45309; }
 .mt5-step { display: flex; gap: 0.75rem; padding: 0.8rem 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface, transparent); }
 .mt5-step-n {
   flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 0.75rem; font-weight: 700; color: #fff; background: #8B5CF6;
+  font-size: 0.75rem; font-weight: 700; color: var(--ac-on, #fff); background: var(--accent, var(--ac));
 }
 .mt5-step-main { min-width: 0; flex: 1; }
 .mt5-step-title { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 0.25rem; }
@@ -1889,18 +1971,18 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-platform img { border-radius: 4px; }
 .mt5-platform:hover { color: var(--text); }
 .mt5-platform.active { background: var(--surface2, rgba(255, 255, 255, 0.06)); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
-.mt5-platform:focus-visible { outline: 2px solid #8B5CF6; outline-offset: 2px; }
+.mt5-platform:focus-visible { outline: 2px solid var(--accent, var(--ac)); outline-offset: 2px; }
 
 .mt5-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; padding: 0.45rem 1rem; border-radius: 999px; cursor: pointer;
+  min-height: 36px; padding: 0.45rem 1rem; border-radius: 10px; cursor: pointer;
   font-family: var(--font); font-size: 0.8rem; font-weight: 600; text-decoration: none;
   border: 1px solid var(--border); background: transparent; color: var(--text);
   transition: opacity 0.15s, border-color 0.15s, background 0.15s;
 }
-.mt5-btn:hover { border-color: #8B5CF6; }
-.mt5-btn.primary { background: #8B5CF6; border-color: #8B5CF6; color: #fff; }
-.mt5-btn.primary:hover { opacity: 0.92; }
+.mt5-btn:hover { border-color: color-mix(in srgb, var(--text) 30%, transparent); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.mt5-btn.primary { background: var(--accent, var(--ac)); border-color: var(--accent, var(--ac)); color: var(--ac-on, #fff); }
+.mt5-btn.primary:hover { background: var(--accent, var(--ac)); filter: brightness(1.08); }
 .mt5-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .mt5-btn.small { min-height: 30px; padding: 0.3rem 0.8rem; font-size: 0.75rem; }
 .mt5-btn.wide { width: 100%; margin-top: 0.75rem; }
@@ -1908,16 +1990,16 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mt5-copy code {
   flex: 1; min-width: 0; padding: 0.45rem 0.6rem; border-radius: 8px; overflow-x: auto; white-space: nowrap;
-  font-family: var(--font-mono); font-size: 0.74rem; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.74rem; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .mt5-code-form { display: flex; gap: 8px; align-items: stretch; }
 .mt5-code {
-  flex: 1; min-width: 0; max-width: 220px; height: 48px; padding: 0 0.9rem; border-radius: 12px;
-  font-family: var(--font-mono); font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; text-align: center;
+  flex: 1; min-width: 0; max-width: 220px; height: 48px; padding: 0 0.9rem; border-radius: 10px;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; text-align: center;
   color: var(--text); background: var(--input-bg, transparent); border: 1px solid var(--border);
 }
-.mt5-code:focus { outline: none; border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+.mt5-code:focus { outline: none; border-color: var(--accent, var(--ac)); box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.2); }
 .mt5-code-form .mt5-btn { min-height: 48px; padding: 0 1.4rem; }
 .mt5-err { margin-top: 0.5rem; font-size: 0.78rem; color: #f87171; }
 
@@ -1931,14 +2013,30 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-help summary { cursor: pointer; font-weight: 600; color: var(--text); }
 .mt5-help ul { margin: 0.5rem 0 0; padding-left: 1.1rem; line-height: 1.5; }
 
+/* Geniş ekran: pencere yatay, kaydırmadan sığar. Sekmeler + açıklama tek satır, 4 adım 2×2, önceki hesaplar + yardım
+   yan yana. Dar ekranda (ve telefonda) eski alt alta düzen. */
+@media (min-width: 900px) {
+  .mt5-modal { max-width: 960px; max-height: 94vh; }
+  .mt5-modal .mt5-body { padding-top: 1rem; padding-bottom: 1rem; }
+  .mt5-step { padding: 0.7rem 0.8rem; }
+  .mt5-step p { margin-bottom: 0.45rem; }
+  .mt5-top { display: flex; align-items: center; gap: 18px; margin: 0 0 1rem; }
+  .mt5-top .mt5-platforms { flex: 0 0 340px; margin: 0; }
+  .mt5-top .mt5-lead { margin: 0; }
+  .mt5-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .mt5-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  .mt5-foot > .mt5-others { margin-top: 0; }
+  .mt5-foot > .mt5-help { margin-top: 0; }
+}
+
 .mt5-wait { padding: 0.25rem 0; }
-.mt5-wait-acc { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 0.85rem; }
+.mt5-wait-acc { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.85rem; }
 .mt5-wait-steps { list-style: none; margin: 0 0 0.85rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 .mt5-wait-steps li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
 .mt5-wait-steps li.active { color: var(--text); font-weight: 600; }
 .mt5-wait-steps li.done { color: var(--text); }
 .mt5-wait-ic { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; position: relative; }
-.mt5-wait-steps li.active .mt5-wait-ic { border-color: #8B5CF6; border-top-color: transparent; animation: card-sync-spin 0.9s linear infinite; }
+.mt5-wait-steps li.active .mt5-wait-ic { border-color: var(--accent, var(--ac)); border-top-color: transparent; animation: card-sync-spin 0.9s linear infinite; }
 .mt5-wait-steps li.done .mt5-wait-ic { border-color: #22c55e; background: #22c55e; }
 .mt5-wait-steps li.done .mt5-wait-ic::after {
   content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px;
@@ -2048,17 +2146,40 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .broker-choice-go { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; transition: transform 0.15s, color 0.15s; }
 #broker-modal .broker-choice-card:hover .broker-choice-go { color: var(--text); transform: translateX(2px); }
 
-.broker-modal-existing {
-  margin-top: 1rem; padding: 1rem; border-radius: 12px;
-  background: var(--surface2); border: 1px solid var(--border);
+/* cTrader adımı (#bm-view-ct): geri, başlık, hesap listesi, tek ana düğme */
+.bm-view[hidden] { display: none; }
+.bm-back {
+  display: inline-flex; align-items: center; gap: 4px; margin: -4px 0 12px -6px; padding: 4px 8px 4px 4px;
+  border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted);
+}
+.bm-back:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.bm-back svg, .bm-back i { width: 16px; height: 16px; }
+.bm-ct-head { display: flex; align-items: center; gap: 12px; }
+.bm-ct-head-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bm-ct-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; color: var(--text); }
+.bm-ct-sub { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-ct-sub strong { color: var(--text); font-weight: 600; }
+.bm-label { display: block; margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.bm-revoked-note { margin: 8px 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--muted); }
+#broker-modal .ct-pick-list { max-height: 264px; }
+
+.broker-modal-existing { margin-top: 1.1rem; }
+/* düğmeler: ana = düz vurgu rengi, ikincil = çerçeveli; renk geçişi ve renkli gölge yok */
+.broker-modal-btn-primary,
+.broker-modal-btn-secondary {
+  width: 100%; height: 44px; margin-top: 12px; padding: 0 1rem; border-radius: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 0.88rem; font-weight: 600;
+  transition: background-color 0.15s, border-color 0.15s, filter 0.15s, opacity 0.15s;
 }
 .broker-modal-btn-secondary {
-  width: 100%; margin-top: 10px; padding: 0.65rem; border-radius: 10px; cursor: pointer;
-  font: inherit; font-size: 0.86rem; font-weight: 600; color: #fff;
-  background: var(--accent, var(--ac)); border: 0; transition: filter 0.15s, opacity 0.15s;
+  color: var(--text); background: transparent; border: 1px solid var(--border);
 }
-.broker-modal-btn-secondary:hover:not(:disabled) { filter: brightness(1.08); }
-.broker-modal-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+.broker-modal-btn-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 5%, transparent); border-color: color-mix(in srgb, var(--text) 22%, transparent); }
+.broker-modal-btn-secondary:disabled, .broker-modal-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.broker-modal-btn-secondary svg, .broker-modal-btn-secondary i { width: 16px; height: 16px; color: var(--muted); }
+.broker-modal-btn-secondary:focus-visible { outline: 2px solid var(--accent, var(--ac)); outline-offset: 2px; }
 .broker-modal-or {
   display: flex; align-items: center; gap: 10px; margin: 12px 0 0;
   font-size: 0.74rem; color: var(--muted); text-align: center;
@@ -2066,25 +2187,16 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .broker-modal-or::before, .broker-modal-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
 .broker-modal-note {
-  display: flex; gap: 10px; align-items: flex-start;
-  margin-top: 1rem; padding: 0.75rem 0.9rem; border-radius: 10px;
-  background: color-mix(in srgb, #22c55e 7%, transparent);
-  border: 1px solid color-mix(in srgb, #22c55e 22%, transparent);
-  font-size: 0.8rem; line-height: 1.45; color: var(--muted);
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-top: 14px; padding: 0;
+  font-size: 0.76rem; line-height: 1.45; color: var(--muted);
 }
 .broker-modal-note strong { color: var(--text); font-weight: 700; }
-.broker-modal-note svg, .broker-modal-note i { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: #22c55e; }
+.broker-modal-note svg, .broker-modal-note i { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; color: #22c55e; }
 
-.broker-modal-btn-primary {
-  width: 100%; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 12px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font: inherit; font-size: 0.92rem; font-weight: 700; color: #fff; border: 0;
-  background: linear-gradient(90deg, var(--accent, var(--ac)), #06b6d4);
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent, var(--ac)) 70%, transparent);
-  transition: filter 0.15s, transform 0.15s;
-}
-.broker-modal-btn-primary svg { width: 17px; height: 17px; }
-.broker-modal-btn-primary:hover { filter: brightness(1.06); }
+.broker-modal-btn-primary { color: var(--ac-on, #fff); background: var(--accent, var(--ac)); border: 1px solid transparent; }
+.broker-modal-btn-primary svg, .broker-modal-btn-primary i { width: 16px; height: 16px; }
+.broker-modal-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .broker-modal-btn-primary:active { transform: translateY(1px); }
 .broker-modal-btn-primary:focus-visible { outline: 2px solid var(--accent, var(--ac)); outline-offset: 2px; }
 
@@ -2092,10 +2204,26 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 body.light-theme .broker-choice-tag { color: #15803d; background: rgba(34, 197, 94, 0.13); }
 body.light-theme .broker-modal-note svg, body.light-theme .broker-modal-note i { color: #16a34a; }
 
+/* koyu tema: cTrader hesap kartları (sihirbaz + bu pencere) ve MetaTrader penceresi saf siyah, nötr beyaz çizgiler.
+   Eskiden --surface / --surface2 (morumsu gri) kalıyordu. */
+body:not(.light-theme) .ct-pick-item { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .ct-pick-item:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); }
+body:not(.light-theme) .ct-pick-item.selected { background: color-mix(in srgb, var(--accent, var(--ac)) 8%, var(--card-bg)); border-color: var(--accent, var(--ac)); }
+body:not(.light-theme) .ct-pick-item.pending { border-color: #f59e0b; }
+body:not(.light-theme) .ct-pick-warn { background: var(--card-bg); }
+body:not(.light-theme) .mt5-step { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-platforms { border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-platform.active { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body:not(.light-theme) .mt5-copy code { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) .mt5-code { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.14); }
+body:not(.light-theme) .mt5-btn:not(.primary) { border-color: rgba(255, 255, 255, 0.14); }
+body:not(.light-theme) .mt5-note:not(.safe) { background: var(--card-bg); }
+body:not(.light-theme) .mt5-others { border-top-color: rgba(255, 255, 255, 0.1); }
+
 /* koyu tema: sihirbaz penceresiyle aynı siyah yüzeyler */
 body:not(.light-theme) #broker-modal .broker-choice-card,
-body:not(.light-theme) #broker-modal .broker-modal-existing,
 body:not(.light-theme) #broker-modal .broker-modal-target { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }
+body:not(.light-theme) #broker-modal .broker-modal-btn-secondary { border-color: rgba(255, 255, 255, 0.14); }
 body:not(.light-theme) #broker-modal .broker-choice-card.active { background: var(--card-bg); border-color: var(--accent, var(--ac)); }
 body:not(.light-theme) #broker-modal .broker-choice-card:hover:not(.active) { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.25); }
 body:not(.light-theme) #broker-modal .broker-choice-icon { background: var(--card-bg); border-color: rgba(255, 255, 255, 0.1); }

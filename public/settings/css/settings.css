@@ -834,7 +834,7 @@ body.light-theme .panel-glow.overtrade-glow {
   background: transparent;
   border: none;
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   font-weight: 600;
   text-align: right;
@@ -1092,7 +1092,7 @@ body.light-theme .panel-glow.overtrade-glow {
 .pro-badge {
   font-size: 9.5px;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   background: rgba(var(--ac-rgb), 0.15);
   color: var(--accent2);
@@ -1232,7 +1232,7 @@ body.light-theme .panel-glow.overtrade-glow {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 4px 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text);
   text-align: center;
@@ -1262,7 +1262,7 @@ body.light-theme .panel-glow.overtrade-glow {
   gap: 6px;
 }
 .font-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   color: var(--accent2);
@@ -1351,7 +1351,7 @@ body.light-theme .panel-glow.overtrade-glow {
   height: 14px;
   font-size: 9.5px;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   margin-top: 4px;
 }
 .slider-marks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
@@ -1389,7 +1389,7 @@ body.light-theme .panel-glow.overtrade-glow {
   color: inherit;
 }
 .mini-trade-dir.long {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 600;
   padding: 2px 6px;
@@ -1398,7 +1398,7 @@ body.light-theme .panel-glow.overtrade-glow {
   color: var(--green, #22c55e);
 }
 .mini-trade-pnl.positive {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--green, #22c55e);
@@ -3450,7 +3450,7 @@ body.light-theme .pro-teaser-overlay .theme-pro-locked-card {
 }
 
 .dcf-address-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
   word-break: break-all;
   color: #f1f5f9;
@@ -4401,7 +4401,7 @@ body.light-theme .extend-wizard-wrapper {
 /* sayı kutusu: [ 5 ] işlem  /  $ [ 1000 ] */
 .ot-num { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px 10px; transition: border-color 0.2s, box-shadow 0.2s; }
 .ot-num:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--ac-rgb), 0.18); }
-.ot-num-input { width: 52px; background: transparent; border: none; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 600; text-align: right; padding: 4px 0; outline: none !important; -moz-appearance: textfield; appearance: textfield; }
+.ot-num-input { width: 52px; background: transparent; border: none; color: var(--text); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; text-align: right; padding: 4px 0; outline: none !important; -moz-appearance: textfield; appearance: textfield; }
 .ot-num-input.ot-num-wide { width: 80px; text-align: left; }
 .ot-num-input::-webkit-outer-spin-button, .ot-num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ot-num-affix { font-size: 11.5px; font-weight: 500; color: var(--muted); user-select: none; }
@@ -4590,7 +4590,7 @@ body.light-theme .wj-ambient-backdrop {
   color: var(--muted);
 }
 .time-preview-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
@@ -4742,7 +4742,7 @@ body.light-theme .wj-ambient-backdrop {
   width: 88px;
   padding-inline: 8px;
   text-align: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
 
@@ -4901,7 +4901,7 @@ body.light-theme .wj-ambient-backdrop {
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px dashed var(--border);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -4921,7 +4921,7 @@ body.light-theme .wj-ambient-backdrop {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 12px;
   text-transform: uppercase;
   outline: none;

@@ -200,6 +200,11 @@
       (defaultFallback && defaultFallback[key]) ||
       key;
 
+    // Sözlük henüz inmeden (sayfa açılışı) bulunamayan anahtar için anahtarın kendisi değil boş metin: ekranda bir an
+    // "dashboard.card.best_trade" gibi ham anahtar görünüyordu. Çağıranların çoğu `t(k) || 'yedek'` ya da
+    // `v && v !== key` yazar; boş metinde yedek metinleri devreye girer. Sözlük yüklendikten sonra eskisi gibi anahtar döner.
+    if (text === key && !this._isReady) return '';
+
     if (params && typeof params === 'object') {
       var keys = Object.keys(params);
       for (var i = 0; i < keys.length; i++) {
@@ -288,7 +293,7 @@
       }
 
       var text = self.t(key, params);
-      if (text !== key && el.textContent !== text) el.textContent = text;
+      if (text && text !== key && el.textContent !== text) el.textContent = text;
     }
 
     // data-i18n-html → innerHTML
@@ -305,7 +310,7 @@
       }
 
       var textH = self.t(keyH, paramsH);
-      if (textH !== keyH && elH.innerHTML !== textH) elH.innerHTML = textH;
+      if (textH && textH !== keyH && elH.innerHTML !== textH) elH.innerHTML = textH;
     }
 
     // data-i18n-placeholder → placeholder
@@ -315,7 +320,7 @@
       var keyP = elP.getAttribute('data-i18n-placeholder');
       if (!keyP) continue;
       var textP = self.t(keyP);
-      if (textP !== keyP && elP.placeholder !== textP) elP.placeholder = textP;
+      if (textP && textP !== keyP && elP.placeholder !== textP) elP.placeholder = textP;
     }
 
     // data-i18n-title → title attribute
@@ -325,7 +330,7 @@
       var keyT = elT.getAttribute('data-i18n-title');
       if (!keyT) continue;
       var textT = self.t(keyT);
-      if (textT !== keyT && elT.title !== textT) elT.title = textT;
+      if (textT && textT !== keyT && elT.title !== textT) elT.title = textT;
     }
 
     // data-i18n-aria-label → aria-label (ikonlu düğmelerin ekran okuyucu adı)
@@ -335,7 +340,7 @@
       var keyA = elA.getAttribute('data-i18n-aria-label');
       if (!keyA) continue;
       var textA = self.t(keyA);
-      if (textA !== keyA && elA.getAttribute('aria-label') !== textA) elA.setAttribute('aria-label', textA);
+      if (textA && textA !== keyA && elA.getAttribute('aria-label') !== textA) elA.setAttribute('aria-label', textA);
     }
 
     if (typeof wwLog !== 'undefined' && wwLog.log) {

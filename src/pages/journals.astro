@@ -91,7 +91,7 @@ import Layout from '../layouts/Layout.astro';
 
 <!-- Create / Edit Modal (3 Adımlı Wizard) -->
 <div class="journal-modal-overlay" id="journal-modal">
-  <div class="journal-modal" style="max-width: 680px;">
+  <div class="journal-modal" style="max-width: 820px;">
     <div class="journal-modal-header">
       <h3 id="journal-modal-title" data-i18n="journal.create_title">Yeni Hesap Oluştur</h3>
       <button class="journal-modal-close" onclick="closeModal()"><i data-lucide="x"></i></button>
@@ -225,8 +225,8 @@ import Layout from '../layouts/Layout.astro';
         <div id="journal-prop-section" class="journal-prop-section">
           <input type="hidden" id="prop-account-id" value="">
 
-          <!-- Şablon & Faz -->
-          <div class="journal-prop-row">
+          <!-- Firma | Faz | Bakiye  /  Başlangıç tarihi | Gün sonu saat dilimi (geniş) -->
+          <div class="journal-prop-grid">
             <div class="journal-field" style="margin-bottom:0;">
               <label data-i18n="prop.firm_template">Prop Firması / Şablon</label>
               <select id="prop-template-select" class="journal-prop-select">
@@ -239,10 +239,6 @@ import Layout from '../layouts/Layout.astro';
                 <!-- JS fills based on template -->
               </select>
             </div>
-          </div>
-
-          <!-- Bakiye & Başlangıç Tarihi -->
-          <div class="journal-prop-row">
             <div class="journal-field" style="margin-bottom:0;">
               <label data-i18n="prop.starting_balance">Başlangıç Bakiyesi ($)</label>
               <select id="prop-balance-select" class="journal-prop-select">
@@ -265,46 +261,25 @@ import Layout from '../layouts/Layout.astro';
                 <button type="button" class="journal-start-note-btn" id="prop-start-date-note-btn"></button>
               </div>
             </div>
-          </div>
+            <div class="journal-field journal-field-wide" style="margin-bottom:0;">
+              <label data-i18n="prop.reset_tz">Gün Sonu / Reset Saat Dilimi</label>
+              <select id="prop-reset-tz-select" class="journal-prop-select">
+                <option value="" data-i18n="prop.tz_select">-- Saat Dilimi Seçiniz --</option>
+                <option value="Europe/Prague" data-i18n="prop.tz_prague">Europe/Prague (FTMO — CET/CEST Gece Yarısı)</option>
+                <option value="Etc/GMT-3" data-i18n="prop.tz_gmt3">Etc/GMT-3 (FundingPips — UTC+3 Gece Yarısı)</option>
+                <option value="Etc/GMT-2" data-i18n="prop.tz_gmt2">Etc/GMT-2 (UTC+2 Gece Yarısı)</option>
+                <option value="America/New_York|17" data-i18n="prop.tz_ny17">New York 17:00 (forex günü / MT5 sunucu saati, ABD yaz saati — UTC+2/+3)</option>
+                <option value="Europe/Athens" data-i18n="prop.tz_athens">Europe/Athens (MT5 sunucu saati, AB yaz saati — UTC+2/+3)</option>
+                <option value="America/New_York|18" data-i18n="prop.tz_ny18">New York 18:00 (futures — Apex, MFFU, TPT)</option>
+                <option value="America/Chicago|17" data-i18n="prop.tz_chicago17">Chicago 17:00 (futures — Topstep, Tradeify)</option>
+                <option value="UTC" data-i18n="prop.tz_utc">UTC (Evrensel Gece Yarısı)</option>
+                <option value="America/New_York" data-i18n="prop.tz_ny">America/New_York (ABD Doğu Saati)</option>
+                <option value="America/Chicago" data-i18n="prop.tz_chicago">America/Chicago (Futures — CT Gece Yarısı)</option>
+                <option value="Europe/London" data-i18n="prop.tz_london">Europe/London (GMT/BST)</option>
+                <option value="Asia/Dubai" data-i18n="prop.tz_dubai">Asia/Dubai (GST - UTC+4)</option>
+              </select>
+            </div>
 
-          <!-- Reset Saat Dilimi -->
-          <div class="journal-field" style="margin-bottom:0.75rem;">
-            <label data-i18n="prop.reset_tz">Gün Sonu / Reset Saat Dilimi</label>
-            <select id="prop-reset-tz-select" class="journal-prop-select">
-              <option value="" data-i18n="prop.tz_select">-- Saat Dilimi Seçiniz --</option>
-              <option value="Europe/Prague" data-i18n="prop.tz_prague">Europe/Prague (FTMO — CET/CEST Gece Yarısı)</option>
-              <option value="Etc/GMT-3" data-i18n="prop.tz_gmt3">Etc/GMT-3 (FundingPips — UTC+3 Gece Yarısı)</option>
-              <option value="Etc/GMT-2" data-i18n="prop.tz_gmt2">Etc/GMT-2 (UTC+2 Gece Yarısı)</option>
-              <option value="America/New_York|17" data-i18n="prop.tz_ny17">New York 17:00 (forex günü / MT5 sunucu saati, ABD yaz saati — UTC+2/+3)</option>
-              <option value="Europe/Athens" data-i18n="prop.tz_athens">Europe/Athens (MT5 sunucu saati, AB yaz saati — UTC+2/+3)</option>
-              <option value="America/New_York|18" data-i18n="prop.tz_ny18">New York 18:00 (futures — Apex, MFFU, TPT)</option>
-              <option value="America/Chicago|17" data-i18n="prop.tz_chicago17">Chicago 17:00 (futures — Topstep, Tradeify)</option>
-              <option value="UTC" data-i18n="prop.tz_utc">UTC (Evrensel Gece Yarısı)</option>
-              <option value="America/New_York" data-i18n="prop.tz_ny">America/New_York (ABD Doğu Saati)</option>
-              <option value="America/Chicago" data-i18n="prop.tz_chicago">America/Chicago (Futures — CT Gece Yarısı)</option>
-              <option value="Europe/London" data-i18n="prop.tz_london">Europe/London (GMT/BST)</option>
-              <option value="Asia/Dubai" data-i18n="prop.tz_dubai">Asia/Dubai (GST - UTC+4)</option>
-            </select>
-          </div>
-
-          <!-- Broker Saat Kaydırma -->
-          <div class="journal-field" style="margin-bottom:0.75rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <label data-i18n="prop.time_shift_hours" style="margin-bottom:0;">Saat Kaydırma (Time Shift)</label>
-              <span id="prop-time-shift-display" style="font-weight:600;font-size:0.8rem;color:var(--accent);">0</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.75rem;">
-              <input type="range" id="prop-time-shift" min="-14" max="14" step="0.5" value="0" class="journal-prop-slider" style="flex:1;">
-              <input type="number" id="prop-time-shift-num" min="-14" max="14" step="0.5" value="0" class="journal-prop-input" style="width:65px;text-align:center;padding:0.35rem 0.5rem;">
-            </div>
-            <div class="journal-field-hint" style="font-size:0.75rem;color:var(--muted);margin-top:4px;" data-i18n="prop.time_shift_hint">Broker sunucu saatiniz ile yerel saat arasındaki fark (-14 ile +14).</div>
-            
-            <div id="prop-time-shift-preview" class="journal-prop-time-preview">
-              <div class="journal-prop-time-preview-title" id="prop-time-shift-preview-title" data-i18n="prop.time_shift_preview_title">Son 3 işlemin saati önizlemesi:</div>
-              <div id="prop-time-shift-preview-list" class="journal-prop-time-preview-list">
-                <div data-i18n="prop.time_shift_no_trades">Henüz işlem bulunmuyor (örnek önizleme: 14:00 ➔ 16:00 UTC+2)</div>
-              </div>
-            </div>
           </div>
 
           <!-- Uyarılar -->
@@ -324,6 +299,26 @@ import Layout from '../layouts/Layout.astro';
               <span data-i18n="prop.advanced_rules">Gelişmiş Kural Ayarları</span>
               <span id="prop-customized-badge" style="display:none;font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:12px;background:rgba(var(--ac-b1-rgb), 0.2);color:var(--accent);border:1px solid rgba(var(--ac-b1-rgb), 0.3);" data-i18n="prop.customized">Özelleştirildi</span>
             </summary>
+            <!-- Saat kaydırma (nadiren gerekir): broker sunucu saati ile yerel saat farkı -->
+            <div class="journal-field journal-shift-field" style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label data-i18n="prop.time_shift_hours" style="margin-bottom:0;">Saat Kaydırma (Time Shift)</label>
+                <span id="prop-time-shift-display" style="font-weight:600;font-size:0.8rem;color:var(--accent);">0</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <input type="range" id="prop-time-shift" min="-14" max="14" step="0.5" value="0" class="journal-prop-slider" style="flex:1;">
+                <input type="number" id="prop-time-shift-num" min="-14" max="14" step="0.5" value="0" class="journal-prop-input" style="width:65px;text-align:center;padding:0.35rem 0.5rem;">
+              </div>
+              <div class="journal-field-hint" style="font-size:0.75rem;color:var(--muted);margin-top:4px;" data-i18n="prop.time_shift_hint">Broker sunucu saatiniz ile yerel saat arasındaki fark (-14 ile +14).</div>
+            
+              <div id="prop-time-shift-preview" class="journal-prop-time-preview">
+                <div class="journal-prop-time-preview-title" id="prop-time-shift-preview-title" data-i18n="prop.time_shift_preview_title">Son 3 işlemin saati önizlemesi:</div>
+                <div id="prop-time-shift-preview-list" class="journal-prop-time-preview-list">
+                  <div data-i18n="prop.time_shift_no_trades">Henüz işlem bulunmuyor (örnek önizleme: 14:00 ➔ 16:00 UTC+2)</div>
+                </div>
+              </div>
+            </div>
+
             <div class="journal-custom-grid" style="margin-top:0.75rem;cursor:default;">
               <div class="journal-field" style="margin-bottom:0;">
                 <label data-i18n="prop.profit_target">Kâr Hedefi (%)</label>
@@ -542,6 +537,8 @@ import Layout from '../layouts/Layout.astro';
       <button type="button" class="journal-modal-close" onclick="closeBrokerModal()" data-i18n-aria-label="common.close" aria-label="Kapat"><i data-lucide="x"></i></button>
     </div>
     <div class="journal-modal-body broker-modal-body">
+      <!-- 1) platform seçimi: üç kart da aynı davranır (sağda ok, tıklayınca o platformun adımı) -->
+      <div class="bm-view" id="bm-view-pick">
       <div class="broker-modal-target">
         <span class="broker-modal-target-label" data-i18n="journal.broker.target">Hesap</span>
         <strong id="broker-modal-journal-name"></strong>
@@ -549,13 +546,13 @@ import Layout from '../layouts/Layout.astro';
       <p class="broker-modal-intro" data-i18n="journal.broker.intro">Bir platform seçin; kapanan işlemleriniz bu hesaba kendiliğinden aktarılır.</p>
 
       <div class="broker-choice-grid broker-modal-grid">
-        <button type="button" class="broker-choice-card active" id="bm-choice-ctrader" aria-pressed="true">
+        <button type="button" class="broker-choice-card" id="bm-choice-ctrader">
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/ctrader_icon.png" alt="" width="28" height="28" /></span>
           <span class="broker-choice-info">
             <span class="broker-choice-title"><span>cTrader</span><span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
             <span class="broker-choice-desc" data-i18n="journal.broker.ct_desc">cTrader ile giriş yapıp izin verin, geçmiş işlemleriniz tek tıkla gelir.</span>
           </span>
-          <span class="broker-choice-radio"></span>
+          <i class="broker-choice-go" data-lucide="chevron-right"></i>
         </button>
         <button type="button" class="broker-choice-card" id="bm-choice-mt5">
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/mt5.png" alt="" width="28" height="28" /></span>
@@ -575,24 +572,39 @@ import Layout from '../layouts/Layout.astro';
         </button>
       </div>
 
-      <!-- Bağlı cTrader hesapları varsa: biriyle eşle -->
-      <div id="existing-ctrader-wrap" class="broker-modal-existing" style="display:none;">
-        <label class="journal-ct-label" for="existing-ctrader-select" data-i18n="journal.wiz.existing_label">Mevcut cTrader Hesaplarınızdan Biriyle Eşleyin:</label>
-        <select id="existing-ctrader-select" class="journal-ct-select"></select>
-        <div id="broker-ct-pick" class="ct-pick" hidden></div>
-        <button type="button" class="broker-modal-btn-secondary" id="btn-link-existing-ctrader" data-i18n="journal.broker.link_existing">Bu Hesabı Deftere Bağla</button>
-        <div class="broker-modal-or"><span data-i18n="journal.broker.or_new">veya yeni bir cTrader hesabı yetkilendirin</span></div>
       </div>
 
-      <div class="broker-modal-note">
-        <i data-lucide="shield-check"></i>
-        <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişiniz okunur. Adınıza işlem açılamaz, paranıza erişilemez.</span></span>
-      </div>
+      <!-- 2) cTrader adımı: mevcut hesaplardan biri (tek ana düğme) ya da yeni hesap yetkilendirme -->
+      <div class="bm-view" id="bm-view-ct" hidden>
+        <button type="button" class="bm-back" id="bm-back"><i data-lucide="chevron-left"></i><span data-i18n="journal.broker.back">Tüm platformlar</span></button>
+        <div class="bm-ct-head">
+          <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/ctrader_icon.png" alt="" width="28" height="28" /></span>
+          <span class="bm-ct-head-text">
+            <span class="bm-ct-title">cTrader <span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
+            <span class="bm-ct-sub"><span data-i18n="journal.broker.target">Hesap</span>: <strong id="bm-ct-journal-name"></strong></span>
+          </span>
+        </div>
 
-      <button type="button" id="btn-oauth-ctrader" class="broker-modal-btn-primary">
-        <i data-lucide="external-link"></i>
-        <span data-i18n="journal.broker.oauth">cTrader ile Yetkilendir ve Bağla</span>
-      </button>
+        <!-- Bağlı cTrader hesapları varsa: biriyle eşle (erişimi kalkanlar listede yok, altta not) -->
+        <div id="existing-ctrader-wrap" class="broker-modal-existing" style="display:none;">
+          <label class="bm-label" for="existing-ctrader-select" data-i18n="journal.broker.existing_title">Mevcut cTrader hesaplarınız</label>
+          <select id="existing-ctrader-select" class="journal-ct-select"></select>
+          <div id="broker-ct-pick" class="ct-pick" hidden></div>
+          <p class="bm-revoked-note" id="bm-revoked-note" hidden></p>
+          <button type="button" class="broker-modal-btn-primary" id="btn-link-existing-ctrader" data-i18n="journal.broker.link_existing">Bu Hesabı Deftere Bağla</button>
+          <div class="broker-modal-or"><span data-i18n="journal.broker.or">veya</span></div>
+        </div>
+
+        <button type="button" id="btn-oauth-ctrader" class="broker-modal-btn-primary">
+          <i data-lucide="external-link"></i>
+          <span id="btn-oauth-ctrader-label" data-i18n="journal.broker.oauth">cTrader ile Yetkilendir ve Bağla</span>
+        </button>
+
+        <div class="broker-modal-note">
+          <i data-lucide="shield-check"></i>
+          <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişiniz okunur. Adınıza işlem açılamaz, paranıza erişilemez.</span></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

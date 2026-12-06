@@ -93,7 +93,9 @@
         foreColor: c.muted,
         background: 'transparent',
         toolbar: { show: false },
-        zoom: { enabled: false }
+        zoom: { enabled: false },
+        // bars: after drawing, the corner is fitted to the real bar thickness (fitBarRadius)
+        events: { mounted: fitBarRadius, updated: fitBarRadius }
       },
       theme: { mode: isLight() ? 'light' : 'dark' },
       grid: {
@@ -128,6 +130,10 @@
       states: {
         hover: { filter: { type: 'lighten', value: 0.06 } },
         active: { filter: { type: 'none' } }
+      },
+      // every bar chart: the same rounded end (BAR.borderRadius); a chart can still set its own
+      plotOptions: {
+        bar: { borderRadius: BAR.borderRadius, borderRadiusApplication: 'end', borderRadiusWhenStacked: 'last' }
       }
     };
   }
@@ -153,8 +159,9 @@
 
   function apex(options) { return mergeDeep(apexBase(), options || {}); }
 
-  // Bars: one corner and one maximum thickness for every bar chart.
-  var BAR = { columnWidth: '45%', barHeight: '55%', borderRadius: 4, maxPx: 44 };
+  // Bars: one corner and one maximum thickness for every bar chart (ApexCharts and the Lightweight Charts histogram
+  // below). The corner is only on the bar's end (top for a gain, bottom for a loss), like borderRadiusApplication 'end'.
+  var BAR = { columnWidth: '45%', barHeight: '55%', borderRadius: 6, maxPx: 44 };
 
   /* Bar thickness as the percentage ApexCharts wants, capped at BAR.maxPx so a chart
      with two or three categories does not draw slabs. size = the plot's width (vertical
@@ -165,6 +172,37 @@
     if (slot <= 0) return BAR.columnWidth;
     var pct = Math.min(parseFloat(BAR.columnWidth), (BAR.maxPx / slot) * 100);
     return Math.max(8, Math.round(pct)) + '%';
+  }
+
+  /* The bar's corner for its real thickness: BAR.borderRadius, but never more than a third of the bar. ApexCharts draws
+     a broken shape (one corner round, the other square) once the radius reaches half the bar, e.g. 30 daily bars of
+     ~12px with a 6px corner. Same arguments as barSize(); or barRadius(null, null, px) with the thickness in px. */
+  function radiusFor(px) { return Math.max(0, Math.min(BAR.borderRadius, Math.floor((Number(px) || 0) / 3))); }
+  /* ApexCharts mounted / updated: measure the drawn bars and fit the corner to the thinnest one (radiusFor). The size a
+     chart guesses before drawing can be wrong (a hidden or not yet laid out box is 0 px; axes and padding take room), and
+     a too large corner breaks the bar's shape. Runs again only when the corner changes, so it cannot loop. */
+  function fitBarRadius(ctx) {
+    try {
+      var w = ctx && ctx.w, el = ctx && ctx.el;
+      if (!w || !el || w.config.chart.type !== 'bar') return;
+      var bar = w.config.plotOptions && w.config.plotOptions.bar;
+      if (!bar) return;
+      var paths = el.querySelectorAll('.apexcharts-bar-area'), min = Infinity;
+      for (var i = 0; i < paths.length; i++) {
+        var b = paths[i].getBBox(), t = bar.horizontal ? b.height : b.width;
+        if (t > 0 && t < min) min = t;
+      }
+      if (!isFinite(min)) return;
+      var r = radiusFor(min);
+      if (r !== bar.borderRadius) ctx.updateOptions({ plotOptions: { bar: { borderRadius: r } } }, false, false);
+    } catch (e) { /* a chart without bars or already destroyed */ }
+  }
+  function barRadius(size, count, px) {
+    if (px != null) return radiusFor(px);
+    var n = Math.max(1, Number(count) || 1);
+    var slot = (Number(size) || 0) / n;
+    if (slot <= 0) return BAR.borderRadius;
+    return radiusFor(slot * parseFloat(barSize(size, n)) / 100);
   }
 
   /* Lightweight Charts defaults (merge into createChart options):
@@ -195,11 +233,74 @@
 
   function lwc(options) { return mergeDeep(lwcBase(), options || {}); }
 
+  /* Lightweight Charts histogram with rounded bar ends (its own histogram has square corners only), as a custom series
+     (Lightweight Charts 4.1+). Same data as addHistogramSeries: { time, value, color? }. Falls back to the plain
+     histogram on an older library.
+       var s = WwChart.roundedHistogram(chart, { lastValueVisible: false, priceFormat: {...} }); s.setData(rows); */
+  function roundedPath(ctx, x, y, w, h, r, up) {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    ctx.beginPath();
+    if (up) {                                 // a gain: corners on top, flat on the zero line
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.arcTo(x, y, x + r, y, r);
+      ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h);
+    } else {                                  // a loss: flat on the zero line, corners at the bottom
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + r, y + h);
+      ctx.arcTo(x, y + h, x, y + h - r, r);
+    }
+    ctx.closePath();
+  }
+  function RoundedHistogramRenderer() { this._data = null; this._options = null; }
+  RoundedHistogramRenderer.prototype.update = function (data, options) { this._data = data; this._options = options; };
+  RoundedHistogramRenderer.prototype.draw = function (target, priceToCoordinate) {
+    var data = this._data, opt = this._options;
+    if (!data || !data.bars.length || !data.visibleRange) return;
+    target.useBitmapCoordinateSpace(function (scope) {
+      var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio;
+      var zero = priceToCoordinate(0);
+      if (zero === null) return;
+      var zeroY = Math.round(zero * vr);
+      // bar width: a share of the spacing, never wider than BAR.maxPx (like barSize() for ApexCharts)
+      var w = Math.max(1, Math.floor(Math.min(data.barSpacing * opt.widthRatio, BAR.maxPx) * hr));
+      var r = radiusFor(w / hr) * hr;
+      for (var i = data.visibleRange.from; i < data.visibleRange.to; i++) {
+        var bar = data.bars[i], d = bar && bar.originalData;
+        if (!d || typeof d.value !== 'number' || !d.value) continue;
+        var y = priceToCoordinate(d.value);
+        if (y === null) continue;
+        var top = Math.round(y * vr), up = d.value > 0;
+        var h = Math.max(1, Math.abs(zeroY - top));
+        var x = Math.round(bar.x * hr - w / 2);
+        ctx.fillStyle = d.color || bar.barColor || opt.color;
+        roundedPath(ctx, x, up ? top : zeroY, w, h, r, up);
+        ctx.fill();
+      }
+    });
+  };
+  function RoundedHistogramView() { this._renderer = new RoundedHistogramRenderer(); }
+  RoundedHistogramView.prototype.renderer = function () { return this._renderer; };
+  RoundedHistogramView.prototype.update = function (data, options) { this._renderer.update(data, options); };
+  RoundedHistogramView.prototype.priceValueBuilder = function (row) { return [0, row.value]; };   // autoscale keeps 0 in view
+  RoundedHistogramView.prototype.isWhitespace = function (row) { return typeof row.value !== 'number'; };
+  RoundedHistogramView.prototype.defaultOptions = function () { return { color: colors().muted, widthRatio: 0.6 }; };
+  function roundedHistogram(chart, options) {
+    if (chart && typeof chart.addCustomSeries === 'function') return chart.addCustomSeries(new RoundedHistogramView(), options || {});
+    return chart.addHistogramSeries(options || {});
+  }
+
   global.WwChart = {
     FONT: FONT,
     SIZE: SIZE,
     BAR: BAR,
     barSize: barSize,
+    barRadius: barRadius,
     isLight: isLight,
     colors: colors,
     esc: esc,
@@ -210,6 +311,7 @@
     apex: apex,
     lwcBase: lwcBase,
     lwc: lwc,
+    roundedHistogram: roundedHistogram,
     mergeDeep: mergeDeep
   };
 })(typeof window !== 'undefined' ? window : this);

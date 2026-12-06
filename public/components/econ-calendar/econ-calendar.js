@@ -7,9 +7,12 @@
 // market site (EnergyExch for USOIL, MetalsMine for XAU/USD, CryptoCraft for BTC/USD) in its currency or global ("ALL").
 //   - Badge (#nav-econ, in Navbar.astro and navbar.js getNavbarHTML): the next event that passes the filters, the member's
 //     pair it moves and a live countdown ("EUR/USD · USD Retail Sales · 42 dk"); "now" for 2 minutes after the time.
-//   - Panel: same look as the notification panel (header, tab rows, body, footer; its own class names because navbar.js
-//     drives every .bell-tab-btn on the page). Impact tabs with counts; pair chips: "My pairs" (default, from the trades),
-//     "All", or any pairs picked (a pair = the news of both its currencies). Each event lists the pairs it moves.
+//   - Panel: same look as the notification panel (header, tab row, body; its own class names because navbar.js drives
+//     every .bell-tab-btn on the page). One filter row: impact tabs with counts + a pairs button that opens the pair chips:
+//     "My pairs" (default, from the trades), "All", or any pairs picked (a pair = the news of both its currencies).
+//     Released events stay behind "Show released (n)". The gear opens the settings view (alerts, lead times, desktop /
+//     push, sources) with Display options per member: forecast / previous on the rows (on), the pairs an event moves on
+//     each row (off), the week strip (on) — prefs showVals / showHits / showWeek.
 //   - Filters, alert settings: this browser (localStorage ww_econ_prefs). pairs null = my pairs, [] = all, [..] = picked.
 //     star / mute per release kind ("USD|CPI m/m", buttons in the detail): starred always shown and alerted, muted never
 //     (the week strip can show them again for the open panel).
@@ -52,6 +55,7 @@
   var SVG_X = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var SVG_STAR = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
   var SVG_MUTE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17.9 17.9 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M2 2l20 20"/></svg>';
+  var SVG_GEAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   var SVG_SPARK ='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 
   // ---------------------------------------------------------------- helpers
@@ -106,6 +110,10 @@
       mute: cleanMarks(p.mute),
       push: p.push === true,
       brief: p.brief === true,
+      // display (settings > Display): forecast / previous on the rows, the pairs an event moves on each row, the week strip
+      showVals: p.showVals !== false,
+      showHits: p.showHits === true,
+      showWeek: p.showWeek !== false,
       ts: typeof p.ts === 'number' && isFinite(p.ts) ? p.ts : 0,
     };
   }
@@ -623,20 +631,33 @@
     var countFor = function (imp) { var x = cleanPrefs(pr); x.impact = imp; return week.filter(function (e) { return passes(e, x, ps) && Date.parse(e.event_at) > now - NOW_WINDOW_MS; }).length; };
     if (!S.perf && !S.perfP && Date.now() - S.perfTried > PERF_MS) loadPerf(false);
 
-    var h = '<div class="econ-panel-header"><div class="econ-title-wrap"><h3>' + esc(_t('econ.title_long', 'Ekonomik takvim')) + '</h3>' +
-      '<span class="econ-src" title="' + esc(Object.keys(SOURCE_NAMES).map(function (k) { return SOURCE_NAMES[k]; }).join(' · ')) + '">Forex Factory +3</span></div><div class="econ-head-actions">' +
-      (ask ? '<button type="button" class="econ-ask econ-ask-week" data-act="ask-week" title="' + esc(weekQuestion()) + '" aria-label="' + esc(askLabel()) + '">' + SVG_SPARK + '<span>' + esc(askLabel()) + '</span></button>' : '') +
+    var setTxt = _t('econ.settings', 'Ayarlar');
+    var h = '<div class="econ-panel-header"><div class="econ-title-wrap"><h3>' + esc(_t('econ.title_long', 'Ekonomik takvim')) + '</h3></div><div class="econ-head-actions">' +
+      (ask && !S.settings ? '<button type="button" class="econ-ask econ-ask-week" data-act="ask-week" title="' + esc(weekQuestion()) + '" aria-label="' + esc(askLabel()) + '">' + SVG_SPARK + '<span>' + esc(askLabel()) + '</span></button>' : '') +
+      '<button type="button" class="econ-close econ-gear' + (S.settings ? ' on' : '') + '" data-act="settings" aria-pressed="' + !!S.settings + '" aria-label="' + esc(setTxt) + '" title="' + esc(setTxt) + '">' + SVG_GEAR + '</button>' +
       '<button type="button" class="econ-close" data-act="close" aria-label="' + esc(_t('econ.close', 'Kapat')) + '" title="' + esc(_t('econ.close', 'Kapat')) + '">' + SVG_X + '</button></div></div>';
 
-    h += '<div class="econ-tabs" role="tablist">' + [['high', _t('econ.f_high', 'Yüksek')], ['medium', _t('econ.f_medium', 'Yüksek + Orta')], ['all', _t('econ.f_all', 'Tümü')]].map(function (o) {
-      return '<button type="button" class="econ-tab' + (pr.impact === o[0] ? ' active' : '') + '" data-act="impact" data-v="' + o[0] + '">' + esc(o[1]) + '<span class="econ-count">' + countFor(o[0]) + '</span></button>';
-    }).join('') + '</div>';
+    // settings view (the gear): alerts, display options, sources; the gear again or "back" returns to the list
+    if (S.settings) {
+      p.innerHTML = h + '<div class="econ-panel-body econ-settings">' + settingsHtml() + '</div>';
+      return;
+    }
+
+    var picked0 = ps.map(function (x) { return x.label; });
+    var pairsTxt = pr.pairs === null && S.mine.length ? _t('econ.my_pairs', 'Paritelerim')
+      : !ps.length ? _t('econ.all_pairs', 'Tüm pariteler')
+      : picked0.length === 1 ? picked0[0] : _t('econ.n_pairs', '{n} parite', { n: picked0.length });
+    h += '<div class="econ-tabs econ-filter" role="group">' + [['high', _t('econ.f_high', 'Yüksek')], ['medium', _t('econ.f_medium_s', '+ Orta')], ['all', _t('econ.f_all', 'Tümü')]].map(function (o) {
+      return '<button type="button" class="econ-tab' + (pr.impact === o[0] ? ' active' : '') + '" data-act="impact" data-v="' + o[0] + '"' + (o[0] === 'medium' ? ' title="' + esc(_t('econ.f_medium', 'Yüksek + Orta')) + '"' : '') + '>' + esc(o[1]) + '<span class="econ-count">' + countFor(o[0]) + '</span></button>';
+    }).join('') +
+      '<button type="button" class="econ-tab econ-pairs-btn' + (S.pairsOpen ? ' open' : '') + '" data-act="pairs-toggle" aria-expanded="' + !!S.pairsOpen + '" title="' + esc(_t('econ.pairs', 'Pariteler')) + '">' +
+        '<span>' + esc(pairsTxt) + '</span><span class="econ-chev" aria-hidden="true"></span></button></div>';
 
     // pair chips: my pairs (when the member has trades), all, then the member's and the popular pairs
     var labels = [], allPairs = S.mine.concat(S.catalog);
     allPairs.forEach(function (x) { if (labels.indexOf(x.label) < 0) labels.push(x.label); });
     var picked = ps.map(function (x) { return x.label; });
-    h += '<div class="econ-tabs econ-pairs" role="group" aria-label="' + esc(_t('econ.pairs', 'Pariteler')) + '">' +
+    if (S.pairsOpen) h += '<div class="econ-tabs econ-pairs" role="group" aria-label="' + esc(_t('econ.pairs', 'Pariteler')) + '">' +
       (S.mine.length ? '<button type="button" class="econ-tab' + (pr.pairs === null ? ' active' : '') + '" data-act="mine">' + esc(_t('econ.my_pairs', 'Paritelerim')) + '</button>' : '') +
       '<button type="button" class="econ-tab' + (!ps.length ? ' active' : '') + '" data-act="allpairs">' + esc(_t('econ.all_pairs', 'Tüm pariteler')) + '</button>' +
       labels.map(function (l) {
@@ -646,14 +667,14 @@
 
     h += '<div class="econ-panel-body">';
     // the week strip: what is left this week (filtered list) and how the member does on news
-    if (S.events.length && !S.error) {
+    if (S.events.length && !S.error && (pr.showWeek || mutedN)) {
       var ws = weekSummary(list, now, dayKey), bits = [];
-      bits.push('<span>' + esc(ws.high ? _t('econ.w_high', 'Bu hafta {n} yüksek etkili haber kaldı', { n: ws.high }) : _t('econ.w_none', 'Bu hafta yüksek etkili haber kalmadı')) + '</span>');
-      if (ws.busiest) {
+      if (pr.showWeek) bits.push('<span>' + esc(ws.high ? _t('econ.w_high', 'Bu hafta {n} yüksek etkili haber kaldı', { n: ws.high }) : _t('econ.w_none', 'Bu hafta yüksek etkili haber kalmadı')) + '</span>');
+      if (pr.showWeek && ws.busiest) {
         var bt = Date.parse(list.filter(function (e) { return dayKey(Date.parse(e.event_at)) === ws.busiest.day; })[0].event_at);
         bits.push('<span>' + esc(_t('econ.w_busiest', 'En yoğun: {day} ({n})', { day: dayLabel(bt, now), n: ws.busiest.n })) + '</span>');
       }
-      if (S.perf && S.perf.news && S.perf.news.n >= NEWS_MIN_N) {
+      if (pr.showWeek && S.perf && S.perf.news && S.perf.news.n >= NEWS_MIN_N) {
         var nb = S.perf.news, ob = S.perf.other;
         bits.push('<span class="econ-w-perf ' + (nb.pnl < 0 ? 'neg' : 'pos') + '" title="' + esc(_t('econ.h_rule', 'Haberden 15 dk önce ile 30 dk sonra arasında kapanan ya da açık olan işlemlerin. Saati olmayan işlemler sayılmaz.')) + '">' +
           esc(_t('econ.w_perf', 'Haber işlemlerin: {txt}', { txt: bucketText(nb) }) +
@@ -671,8 +692,9 @@
       var row = function (e) {
         var t = Date.parse(e.event_at), past = t <= now - NOW_WINDOW_MS, isNext = next && next.at === t, hit = affects(shown, e), mk = marketOf(e);
         var vals = [], k = kindKey(e), starred = pr.star.indexOf(k) >= 0, muted = pr.mute.indexOf(k) >= 0, off = offHours(e, S.hours);
-        if (e.forecast) vals.push(_t('econ.forecast', 'Bkl') + ' ' + e.forecast);
-        if (e.previous) vals.push(_t('econ.previous', 'Önc') + ' ' + e.previous);
+        if (pr.showVals && e.forecast) vals.push(_t('econ.forecast', 'Bkl') + ' ' + e.forecast);
+        if (pr.showVals && e.previous) vals.push(_t('econ.previous', 'Önc') + ' ' + e.previous);
+        if (!pr.showHits) hit = [];
         var open = S.openId === e.id;
         return '<div class="econ-row imp-' + e.impact + (past ? ' past' : '') + (isNext ? ' next' : '') + (open ? ' open' : '') + (off ? ' off' : '') + (muted ? ' muted' : '') + '" data-act="detail" data-v="' + esc(e.id) + '" role="button" tabindex="0" aria-expanded="' + open + '"' + (off ? ' title="' + esc(offTip) + '"' : '') + '>' +
           '<span class="econ-time">' + (e.impact === 'holiday' ? esc(_t('econ.allday', 'Tatil')) : esc(fmtTime(t))) + '</span>' +
@@ -710,17 +732,18 @@
         });
         flush();
       };
-      h += '<div class="econ-sect">' + esc(_t('econ.upcoming', 'Yaklaşan')) + '<span class="econ-count">' + parts.upcoming.length + '</span></div>';
       if (parts.upcoming.length) byDay(parts.upcoming);
       else h += '<div class="econ-empty econ-empty-sm">' + esc(_t('econ.none_left', 'Bu hafta filtrene uyan haber kalmadı.')) + '</div>';
       if (S.coversUntil && Date.parse(S.coversUntil) < now + 7 * 86400e3) h += '<div class="econ-note">' + esc(_t('econ.week_end', 'Gelecek haftanın takvimi henüz yayınlanmadı.')) + '</div>';
-      if (parts.released.length) {
-        h += '<div class="econ-sect econ-sect-done">' + esc(_t('econ.released', 'Açıklananlar')) + '<span class="econ-count">' + parts.released.length + '</span></div>';
+      if (parts.released.length && !S.showReleased) {
+        h += '<button type="button" class="econ-released-btn" data-act="released" aria-expanded="false">' + esc(_t('econ.show_released', 'Açıklananları göster ({n})', { n: parts.released.length })) + '</button>';
+      } else if (parts.released.length) {
+        h += '<div class="econ-sect econ-sect-done">' + esc(_t('econ.released', 'Açıklananlar')) + '<span class="econ-count">' + parts.released.length + '</span>' +
+          '<button type="button" class="econ-sect-hide" data-act="released" aria-expanded="true">' + esc(_t('econ.hide_released', 'Gizle')) + '</button></div>';
         byDay(parts.released);
       }
     }
     h += '</div>';
-    h += footerHtml();
     var sc = p.querySelector('.econ-panel-body'), keep = sc && S.listScroll != null ? S.listScroll : null;
     p.innerHTML = h;
     sc = p.querySelector('.econ-panel-body');
@@ -730,7 +753,20 @@
     S.listScroll = sc.scrollTop;
     sc.addEventListener('scroll', function () { S.listScroll = sc.scrollTop; }, { passive: true });
   }
-  // footer: alerts on/off, lead times (up to ALERTS_MAX, e.g. 60 + 5 minutes), only inside my trading hours, desktop
+  // settings view (the gear): alerts, display options, sources. "Back" (or the gear again) returns to the list.
+  function settingsHtml() {
+    var pr = S.prefs;
+    var sw = function (act, on, txt) { return '<label class="econ-sw"><input type="checkbox" data-act="' + act + '"' + (on ? ' checked' : '') + '> ' + esc(txt) + '</label>'; };
+    return '<button type="button" class="econ-back" data-act="settings"><span aria-hidden="true">‹</span> ' + esc(_t('econ.back', 'Takvime dön')) + '</button>' +
+      '<div class="econ-set-title">' + esc(_t('econ.s_alerts', 'Uyarılar')) + '</div>' + footerHtml() +
+      '<div class="econ-set-title">' + esc(_t('econ.s_view', 'Görünüm')) + '</div>' +
+      '<div class="econ-set-list">' +
+        sw('v-vals', pr.showVals, _t('econ.v_vals', 'Beklenti ve önceki değerler')) +
+        sw('v-hits', pr.showHits, _t('econ.v_hits', 'Etkilediği pariteler (her satırda)')) +
+        sw('v-week', pr.showWeek, _t('econ.v_week', 'Haftalık özet')) +
+      '</div>';
+  }
+  // alerts on/off, lead times (up to ALERTS_MAX, e.g. 60 + 5 minutes), only inside my trading hours, desktop
   function footerHtml() {
     var pr = S.prefs, perm = global.Notification ? global.Notification.permission : 'unsupported', dis = pr.alert ? '' : ' disabled';
     var h = '<div class="econ-panel-footer"><div class="econ-foot-row"><label class="econ-sw"><input type="checkbox" data-act="alert"' + (pr.alert ? ' checked' : '') + '> ' +
@@ -812,6 +848,9 @@
       return;
     }
     if (act === 'group') { S.expanded[v] = !S.expanded[v]; renderPanel(); return; }
+    if (act === 'settings') { S.settings = !S.settings; S.listScroll = null; renderPanel(); return; }
+    if (act === 'pairs-toggle') { S.pairsOpen = !S.pairsOpen; renderPanel(); return; }
+    if (act === 'released') { S.showReleased = !S.showReleased; renderPanel(); return; }
     if (act === 'push-test') {
       pushFn('test').then(function (r) { toast(r.sent ? _t('econ.push_test_ok', 'Deneme bildirimi gönderildi.') : _t('econ.push_failed', 'Bildirim açılamadı. Biraz sonra tekrar dene.'), r.sent ? 'success' : 'error'); },
         function () { toast(_t('econ.push_failed', 'Bildirim açılamadı. Biraz sonra tekrar dene.'), 'error'); });
@@ -839,6 +878,9 @@
     if (act === 'hours') S.prefs.hoursOnly = t.checked;
     if (act === 'push') { if (t.checked) enablePush(); else disablePush(); return; }
     if (act === 'brief') S.prefs.brief = t.checked;
+    if (act === 'v-vals') S.prefs.showVals = t.checked;
+    if (act === 'v-hits') S.prefs.showHits = t.checked;
+    if (act === 'v-week') S.prefs.showWeek = t.checked;
     if (act === 'desktop') {
       if (!t.checked) S.prefs.desktop = false;
       else if (global.Notification) {

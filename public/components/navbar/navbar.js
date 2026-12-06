@@ -2010,6 +2010,22 @@ async function loadNavbarAvatar() {
   }
 }
 
+// Admin mi? Supabase'in tarayıcıdaki oturum kaydından (sb-<ref>-auth-token → user.app_metadata.role) okunur: her zaman o an
+// giriş yapmış kullanıcıya aittir ve çıkışta silinir. Yetki yine sunucuda (public.is_admin()); bu yalnızca rozet içindir.
+function wwIsAdminSession() {
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k || k.indexOf('sb-') !== 0 || k.indexOf('-auth-token') === -1) continue;
+      var s = JSON.parse(localStorage.getItem(k) || 'null');
+      var u = s && (s.user || (s.currentSession && s.currentSession.user));
+      if (u && u.app_metadata && u.app_metadata.role === 'admin') return true;
+    }
+  } catch (e) {}
+  return false;
+}
+window.wwIsAdminSession = wwIsAdminSession;
+
 function updateBadgeUI(isPro, expiresAt) {
   var badge = document.getElementById('plan-badge');
   var text = document.getElementById('plan-text');
@@ -2101,6 +2117,25 @@ function updateBadgeUI(isPro, expiresAt) {
     if (planTextEl) {
       planTextEl.textContent = isPro ? proText : freeText;
       planTextEl.style.color = isPro ? 'var(--accent2)' : 'var(--green)';
+    }
+  }
+
+  // Admin: rozet "Admin" (kehribar) ve admin paneline gider; plan bilgisi ipucunda kalır
+  var isAdm = wwIsAdminSession();
+  var admText = t('nav.admin', 'Admin');
+  if (badge) {
+    badge.classList.toggle('admin', isAdm);
+    badge.setAttribute('href', isAdm ? '/admin' : '/settings#panel-plan');
+    badge.setAttribute('aria-label', isAdm ? admText : t('nav.plan', 'Abonelik planı'));
+  }
+  if (isAdm) {
+    if (text) text.textContent = admText;
+    if (tipTitle) tipTitle.textContent = admText + ' · ' + (isPro ? proText : freeText);
+    if (menuPlan) {
+      menuPlan.classList.add('is-admin');
+      var mDot = menuPlan.querySelector('.plan-dot'), mText = menuPlan.querySelector('.plan-text');
+      if (mDot) { mDot.style.background = 'var(--yellow)'; mDot.style.boxShadow = '0 0 8px rgba(251,191,36,0.4)'; }
+      if (mText) { mText.textContent = admText; mText.style.color = 'var(--yellow)'; }
     }
   }
 }
@@ -2357,6 +2392,7 @@ function initNavEvents() {
       localStorage.removeItem('ww_last_active_push');
       try {
         sessionStorage.removeItem('ww_user_plan');
+        sessionStorage.removeItem('ww_user_is_admin');
         sessionStorage.removeItem('ww_avatar_url');
         sessionStorage.removeItem('ww_user_display_name');
         sessionStorage.removeItem('ww_active_journal_id');

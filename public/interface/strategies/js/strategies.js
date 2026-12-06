@@ -700,8 +700,14 @@ function renderStrategiesGrid() {
   deleteBtns.forEach(function(btn) {
     btn.addEventListener('click', async function(e) {
       e.stopPropagation();
-      if (confirm(i18n.t('strategies.delete_confirm'))) {
-        var ok = await deleteStrategy(this.dataset.id);
+      var sid = this.dataset.id;
+      var msg = i18n.t('strategies.delete_confirm');
+      // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+      var yes = typeof window.wwConfirm === 'function'
+        ? await window.wwConfirm({ message: msg, confirmText: i18n.t('common.delete'), danger: true })
+        : confirm(msg);
+      if (yes) {
+        var ok = await deleteStrategy(sid);
         if (window.wwCache) window.wwCache.invalidate('strategies');
         try { window.dispatchEvent(new CustomEvent('strategy-deleted')); } catch(ev) {}
         if (ok) await loadAllData();

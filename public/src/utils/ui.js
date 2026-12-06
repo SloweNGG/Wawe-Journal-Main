@@ -13,7 +13,11 @@ const LUCIDE_ICONS = {
 
 const LUCIDE_CLOSE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
-export function showToast(message, type) {
+// Bildirim. Uygulama sayfalarında Sonner'a (Feedback adası, src/components/feedback) gider: köprü
+// (window.wwFeedbackRequest, Layout.astro) adayı ilk bildirimde yükletir; zamanında hazır olmazsa ya da köprü yoksa
+// (giriş/kayıt sayfaları) aşağıdaki eski toast kullanılır.
+// opts (isteğe bağlı, yalnızca Sonner): { description, duration, id, action: { label, onClick } }
+export function showToast(message, type, opts) {
   type = type ? String(type).toLowerCase() : 'success';
   if (!LUCIDE_ICONS[type]) type = 'success';
 
@@ -37,6 +41,18 @@ export function showToast(message, type) {
       cleanText = type === 'error' ? 'Bir hata oluştu.' : 'İşlem tamamlandı.';
     }
 
+    const sonner = () => window.wwFeedback.toast(cleanText, type, opts);
+    if (window.wwFeedback) { sonner(); return; }
+    if (typeof window.wwFeedbackRequest === 'function' && window.wwFeedbackRequest(sonner, () => legacyToast(cleanText, type))) return;
+    legacyToast(cleanText, type);
+  } catch (e) {
+    console.error('[showToast] Error displaying toast:', e);
+  }
+}
+
+// Eski toast (yedek): Sonner yüklenemezse ya da köprünün olmadığı sayfalarda
+function legacyToast(cleanText, type) {
+  try {
     let container = document.getElementById('ww-toast-container');
     if (!container) {
       container = document.createElement('div');

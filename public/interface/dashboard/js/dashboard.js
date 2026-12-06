@@ -405,6 +405,9 @@ function wwAccent() {
             lastW = rect.width;
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
+              // Bu arada grafik kaldırıldıysa (sayfa geçişi, tema değişimi → destroyAllCharts) dokunma: kaldırılmış
+              // Lightweight Charts grafiğine applyOptions "Object is disposed" hatası veriyordu
+              if (resizeObservers[containerId] !== observer) return;
               try {
                 var isMobile = window.innerWidth < 768;
                 var targetH;
@@ -1498,8 +1501,9 @@ function wwAccent() {
       }
     }));
 
-    // Eksen kısa etiketli ($500, $1K); son değer rozeti ve fiyat çizgisi gizli (sağda gri "+$0,00" kalıyordu)
-    var histSeries = chart.addHistogramSeries({
+    // Eksen kısa etiketli ($500, $1K); son değer rozeti ve fiyat çizgisi gizli (sağda gri "+$0,00" kalıyordu).
+    // Çubuk uçları diğer grafiklerdeki gibi yuvarlak (WwChart.roundedHistogram, köşe WwChart.BAR.borderRadius)
+    var histOpts = {
       lastValueVisible: false,
       priceLineVisible: false,
       priceFormat: {
@@ -1509,7 +1513,10 @@ function wwAccent() {
           return window.WwChart ? window.WwChart.money(price) : formatCompactCurrency(price);
         }
       }
-    });
+    };
+    var histSeries = window.WwChart && window.WwChart.roundedHistogram
+      ? window.WwChart.roundedHistogram(chart, histOpts)
+      : chart.addHistogramSeries(histOpts);
 
     histSeries.setData(dailyData);
 
@@ -1734,7 +1741,7 @@ function wwAccent() {
       },
       plotOptions: {
         bar: {
-          borderRadius: 4,
+          borderRadius: window.WwChart && window.WwChart.barRadius ? window.WwChart.barRadius(plotHeight, sortedSymbols.length) : 4,
           borderRadiusApplication: 'end',
           horizontal: true,
           barHeight: wwBarSize(plotHeight, sortedSymbols.length, '60%'),
@@ -1955,7 +1962,7 @@ function wwAccent() {
 
   var renderAttempts = 0;
   function renderCharts(trades) {
-    if (!isPageVisible) return;
+    if (!isPageVisible || !PAGE.alive) return;
     if (!trades || !trades.length) {
       destroyAllCharts();
       return;
@@ -3203,6 +3210,12 @@ function wwAccent() {
       // Setup donut carousel scroll listener
       setupDonutCarousel();
 
+      // Mini takvim özetleri ("Bugün: …", "Bu hafta: …") ilk çizimde sözlük henüz inmemiş olabilir (t() boş döner);
+      // sözlük hazır olunca yalnızca onları yeniden çiz (dil dinleyicisi tüm verileri yeniden çektiği için burada değil)
+      if (window.i18nReady && typeof i18n !== 'undefined' && !i18n._isReady) {
+        window.i18nReady.then(function () { if (PAGE.alive) renderMiniCalendar(); });
+      }
+
       if (typeof i18n !== 'undefined' && i18n.onChange) {
         PAGE.onI18nChange(function () {
           // ⭐ DEĞİŞTİ: i18n.apply() tamamlandıktan sonra refresh et
@@ -3232,6 +3245,9 @@ function wwAccent() {
   // Sayfadan çıkarken grafikleri (ve kendi resize dinleyicilerini) yok et
   PAGE.onLeave(function () {
     if (window.WwChartViewer) window.WwChartViewer.close(); // açık büyütülmüş grafik varsa onu da yok eder
+    // Tema değişiminden (resetChartsForTheme) sıraya alınmış çizim çıkıştan sonra çalışmasın: yeni sayfada kopmuş
+    // kapsayıcıya grafik kurup Lightweight Charts'tan "Object is disposed" hatası veriyordu
+    if (chartRafId) { cancelAnimationFrame(chartRafId); chartRafId = null; }
     destroyAllCharts();
   });
 

@@ -282,7 +282,7 @@ body.light-theme .nav::after {
 .plan-tooltip-sub {
   font-size: 10px;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 
@@ -421,7 +421,7 @@ body.light-theme .nav-bell-btn.has-alert {
   border-radius: 99px;
   background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
   color: #ffffff;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9.5px;
   font-weight: 700;
   display: flex;
@@ -691,7 +691,7 @@ body.light-theme .bell-tab-btn.active {
 }
 
 .bell-tab-btn .tab-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9.5px;
   font-weight: 700;
   padding: 1px 5px;
@@ -1131,6 +1131,7 @@ body.light-theme .nav-menu {
   width: fit-content;
 }
 
+.user-card-plan.is-admin { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
 .user-card-plan .plan-dot {
   width: 5px;
   height: 5px;
@@ -1895,6 +1896,33 @@ body.light-theme .wj-journal-transit-dot {
   transform: translateY(-1px) scale(1.04);
 }
 
+/* 8) Admin rozeti: kehribar (--yellow), plan rozetinin yerinde; Pro/Free rengini ve nabzını ezer */
+.nav .plan-badge.admin {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--yellow);
+}
+.nav .plan-badge.admin:hover {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+.nav .plan-badge.admin .plan-dot {
+  background: var(--yellow);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+.nav .plan-badge.admin .plan-tooltip-title { color: var(--yellow); }
+@keyframes badgeAdminPulseSoft {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.08), 0 0 6px rgba(251, 191, 36, 0.12); }
+  50%      { box-shadow: 0 0 0 5px rgba(251, 191, 36, 0),   0 0 14px rgba(251, 191, 36, 0.3); }
+}
+.nav .plan-badge.admin:not(.badge-upgrade-pulse) {
+  animation: badgeAdminPulseSoft 3s ease-in-out infinite !important;
+}
+body.light-theme .nav .plan-badge.admin {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
 /* 10) prefers-reduced-motion: tüm plan-badge animasyonlarını kapat */
 @media (prefers-reduced-motion: reduce) {
   .nav .plan-badge,
@@ -1916,7 +1944,7 @@ body.light-theme .wj-journal-transit-dot {
 
 .nav-prop-tag {
   display: inline-block;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9px;
   font-weight: 700;
   padding: 1px 5px;
@@ -2134,7 +2162,7 @@ body.light-theme .journal-menu-header {
 }
 
 .journal-menu-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9.5px;
   font-weight: 700;
   padding: 1px 6px;
@@ -2257,7 +2285,7 @@ body.light-theme .journal-item.active {
 }
 
 .journal-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--muted);
 }
@@ -2351,7 +2379,7 @@ body.light-theme .journal-manage-link:hover {
   min-width: 0;
 }
 .menu-journal-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2524,7 +2552,7 @@ body.light-theme .noti-item.unread {
 }
 
 .noti-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2602,7 +2630,7 @@ body.light-theme .noti-item.unread {
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 2px 6px;
   border-radius: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   letter-spacing: -0.01em;
   color: var(--text);

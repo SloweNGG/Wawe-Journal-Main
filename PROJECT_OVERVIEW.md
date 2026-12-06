@@ -15,6 +15,7 @@ Bu belge projeye yeni katılan geliştiriciler için hazırlanmıştır. Gizli b
 |---|---|---|
 | Astro | ^7.4.12 (lockfile 7.4.12) | Statik çıktı, adaptör yok. 4.16'dan 7.4'e geçiş: commit `c7dcc30` |
 | esbuild | ^0.21.5 (`devDependencies`) | `astro.config.mjs` bundle ve küçültme için doğrudan kullanır |
+| React + `@astrojs/react` | 19 / ^7.1.9 | **Yalnızca adalar** (`.jsx` bileşenleri, 2026-12-06'dan beri). Sitenin geri kalanı vanilla JS. İlk ada: komut paleti (cmdk, lucide-react). Yükleme `client:intent` ile (`src/directives/intent.js`): sayfa açılışında hiçbir React kodu inmez |
 | Node.js | >=22.23.4 | `package.json` → `engines` |
 
 `package.json` script'leri: `dev`, `build`, `preview`, `test` (`node --test tests/*.test.js`).
@@ -115,7 +116,7 @@ Edge Function sırları Supabase'in Deno ortamındadır (`supabase secrets set`)
 │  ├─ buttons.css, pages.css, page-chrome.css, tools.css, landing-preview.css, landing-glass.css
 │  ├─ robots.txt, llms.txt, _headers, _redirects, site.webmanifest
 │  ├─ downloads/           WaweSync.ex5, WaweSync.ex4 (derlenmiş EA'lar, /downloads/... ile indirilir)
-│  ├─ fonts/               Kendi sunucumuzdan Geist, Geist Mono, Syne (fonts.css) + pdf/ (DM Sans TTF)
+│  ├─ fonts/               Kendi sunucumuzdan Geist, Syne (fonts.css) + pdf/ (DM Sans TTF)
 │  ├─ src/                 Ortak uygulama modülleri → bundle.js (esbuild)
 │  │  ├─ script.js          Giriş noktası; modülleri window'a açar
 │  │  ├─ bundle.js          Derleme çıktısı (elle düzenlenmez)
@@ -564,7 +565,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | Font | Değişken | Kullanım |
 |---|---|---|
 | **Geist** | `--font` | Gövde metni ve tüm grafik metinleri (`chart-theme.js` → `FONT`) |
-| **Geist Mono** | `--font-mono` | Sayısal alanlar |
+| ~~Geist Mono~~ | `--font-mono` | **2026-12-06'da kaldırıldı** (kullanıcı: "aşırı kötü duruyor"). `--font-mono` ve tanıtım sayfalarındaki `--mono` artık Geist'i gösterir; bu değişkeni kullanan kurallara `tabular-nums` eklendi (rakamlar hizalı kalır). Yeni kodda eşit genişlikli font kullanma; sayılarda `var(--font)` + `font-variant-numeric: tabular-nums` |
 | **Syne** | `--font-display` | Başlıklar |
 | DM Sans | — | Yalnızca PDF raporlarına gömülür (`public/fonts/pdf`, dashboard ve analytics PDF'leri) |
 
@@ -574,7 +575,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | Bileşen | Nerede | Ne yapar |
 |---|---|---|
 | Navbar | `src/components/Navbar.astro` + `public/components/navbar/` | Menü, defter seçici, bildirim zili, ekonomik takvim rozeti, plan rozeti, çıkış |
-| Toast | `public/src/utils/ui.js` → `showToast(msg, type)` | Kısa bildirim |
+| Toast | `public/src/utils/ui.js` → `showToast(msg, type, opts)` | Kısa bildirim. Navbar'lı sayfalarda **Sonner**'a gider (aşağıda "Bildirim + onay"); köprü yoksa (giriş/kayıt) ya da ada 2,5 sn'de hazır olmazsa eski toast. `opts`: `{ description, duration, id, action: { label, onClick } }` (ör. "Geri al" düğmesi). Admin sayfası kendi `showToast`'ını kullanır |
 | Modal, iskelet, boş durum | `styles.css` (`.modal-overlay`/`.modal-box`, `.skeleton*`, `.empty-state`) | Ortak CSS sınıfları |
 | Quick Add | `public/interface/quick-add/` | Hızlı işlem ekleme; broker CSV/XLSX/HTML algılama ve eşleştirme |
 | Yükseltme penceresi | `src/components/UpgradeModal.astro` | Pro'ya geçiş (kart veya kripto) |
@@ -595,10 +596,21 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | `wwCache` | `public/cache.js` | 2 dakikalık veri önbelleği |
 | `wwLog` | `BaseHead.astro` | Sessiz logger (`localStorage.ww_debug = 'true'` ile açılır; hatalar her zaman görünür) |
 | `wwPage` / `wwSpa` | `BaseHead.astro` / `SpaRouter.astro` | SPA sayfa yaşam döngüsü ve geçişler |
+| **Bildirim + onay** | `src/components/feedback/` (React adası `Feedback.jsx` + köprü `FeedbackBridge.astro`, `Layout.astro`) | Sonner bildirimleri ve temaya uyan onay penceresi (Radix AlertDialog, shadcn deseni). `await window.wwConfirm({ title, message, confirmText, cancelText, danger })` → `true/false`; odak İptal'de başlar, Esc = hayır. Ada ilk `showToast`/`wwConfirm`'de yüklenir (`client:intent="feedback"`, ~92 KB gzip, React palet ile ortak). Yüklenemezse eski toast / tarayıcı `confirm()` (onay 5 sn bekler). Uygulamadaki `confirm()` çağrılarının hepsi buna geçti (koç, defter/cTrader/MT5, strateji, ödeme, admin); Ayarlar'daki `showConfirmModal` yerinde kaldı |
+| **Komut paleti** | `src/components/command-palette/` (React adası, `Layout.astro`) | Ctrl/Cmd+K veya navbar'daki arama düğmesi (`[data-cmdk-trigger]`): sayfalar, yeni işlem, tema, hesap değiştirme, ayarlar, "Koça sor" (yazılan metin `WwAiCoach.ask`'e gider). Kendi kopyasını yazmaz; navbar bağlantılarına tıklar, `wwOpenAddTrade`, `#journal-dropdown`, `WwAiCoach`, `WWTheme` kullanır. `#app-scroll-container` dışında olduğu için SPA geçişlerinde kalıcı. İlk açılışta ~91 KB gzip (React ~65 + palet ~26). Ctrl+K eskiden AI koçu açıyordu |
+
+**React adaları (2026-12-06 kararı):** Yeni ve etkileşimli parçalar React bileşeni (`.jsx`) olarak yazılabilir; eski vanilla kod çalıştığı sürece taşınmaz. Kurallar:
+- Ada, SPA geçişinde kalıcı olacaksa `#app-scroll-container` dışına; sayfaya özelse sayfa içeriğine konur.
+- Sayfa açılışını yavaşlatmasın: `client:intent` (kullanıcı isteyince), `client:visible` ya da `client:idle`; `client:load` kullanma. Tanıtım/SEO sayfalarında efektler önce yalnız CSS ile denenir; React adası gerekiyorsa önce/sonra hız ölçülür.
+- Bileşen sunucuda da çizilir (derleme): `window`/`document` yalnızca effect'lerin içinde ya da bileşen kapalıyken `return null`.
+- Stil: koyu temada saf siyah kuralı geçerli; site değişkenleri (`--text`, `--muted`, `--accent`, `--font`) kullanılır. Stil `<head>`'e `data-runtime` ile eklenir (SPA head karşılaştırması ve `upgrade-modal.css` kaskad sırası bozulmasın).
+- Metinler `window.i18n.t` + `public/i18n/locales/{tr,en,de}.js` (anahtar testi `tests/i18n-keys.test.js`).
+- Yapılanlar: komut paleti (cmdk), bildirim + onay (Sonner, Radix AlertDialog). Sıradakiler (plan): Vaul mobil alt pencere, NumberFlow dashboard rakamları, ana sayfa için hafif Magic UI/Aceternity efektleri (ana sayfa hızı korunarak).
 
 **Yeni bir grafik eklerken:**
 - ApexCharts için `WwChart.apex({...})` kullan.
 - Lightweight Charts için `WwChart.lwc({...})` kullan.
+- Çubuklar: köşe tek yerden gelir (`WwChart.BAR.borderRadius` = 6, yalnızca çubuğun ucu, ama hiçbir zaman çubuk kalınlığının üçte birinden büyük değil: `WwChart.barRadius()`; ApexCharts yarı kalınlığa ulaşan köşede çubuğu bozuk çiziyordu). `WwChart.apex` çizimden sonra gerçek çubuk kalınlığını ölçüp köşeyi düzeltir (`fitBarRadius`, mounted/updated). ApexCharts çubukları bunu `WwChart.apex` ile kendiliğinden alır; Lightweight Charts'ta histogram yerine `WwChart.roundedHistogram(chart, opts)` kullan (düz histogramın köşesi yuvarlanmaz). Backtest mum grafiğinin hacim çubukları bilerek düz.
 - Özel tooltip için `WwChart.tipHtml(...)` kullan.
 - Büyütülmüş görünüm için `WwChartViewer.open(...)` kullan.
 

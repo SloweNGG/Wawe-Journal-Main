@@ -93,6 +93,13 @@ var ADMIN_TOAST_ICONS = {
   info: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
 };
 
+// Silme onayı: temaya uyan pencere (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+function adminConfirm(msg) {
+  if (typeof window.wwConfirm === 'function') return window.wwConfirm({ message: msg, confirmText: 'Sil', danger: true });
+  return Promise.resolve(confirm(msg));
+}
+window.adminConfirm = adminConfirm;
+
 function showToast(msg, type) {
   type = type ? String(type).toLowerCase() : 'success';
   if (!ADMIN_TOAST_ICONS[type]) type = 'info';

@@ -226,8 +226,7 @@
     panel.addEventListener('drop', function (e) { R.drop.hidden = true; if (hasFile(e)) { e.preventDefault(); attach(e.dataTransfer.files[0]); } });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && S.open && document.activeElement && R.panel.contains(document.activeElement)) setOpen(false);
-      // Ctrl/Cmd+K opens or closes the coach from anywhere
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); setOpen(!S.open); }
+      // Ctrl/Cmd+K is the command palette now (src/components/command-palette): "Ask the coach" there opens this panel
     });
     try { if (global.i18n && typeof global.i18n.onChange === 'function') global.i18n.onChange(texts); } catch (e) { /* ignore */ }
     global.addEventListener('ww:coach-alert', function (e) { if (e && e.detail) showAlert(e.detail); });
@@ -243,12 +242,10 @@
   function isMac() { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || ''); }
   function texts() {
     if (!R.panel) return;
-    var mac = isMac();
     var cur = coach(), open = _t('aiCoach.open', '{coach} · AI Koç', { coach: cur.def.name });
     renderFab();
     R.fab.setAttribute('aria-label', open);
-    R.fab.title = open + ' (' + (mac ? '⌘' : 'Ctrl+') + 'K)';
-    R.fab.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+    R.fab.title = open;
     R.panel.querySelector('.wwai-journal-label').textContent = _t('aiCoach.journal', 'Defter') + ':';
     R.panel.setAttribute('aria-label', open);
     R.panel.querySelector('.wwai-title-text').textContent = S.view === 'history' ? _t('aiCoach.history', 'Geçmiş sohbetler')
@@ -1856,11 +1853,19 @@
     h += '</div>';
 
     var keys = '<kbd>' + (isMac() ? '⌘' : 'Ctrl') + '</kbd><kbd>K</kbd>';
-    h += '<p class="wwai-hint">' + esc(_t('aiCoach.set.tip', 'İpucu: {keys} ile koçu aç / kapat')).split('{keys}').join(keys) + '</p>';
+    h += '<p class="wwai-hint">' + esc(_t('aiCoach.set.tip', 'İpucu: {keys} ile komut paletini aç, “Koça sor” ile soruyu doğrudan koça gönder')).split('{keys}').join(keys) + '</p>';
     R.settings.innerHTML = h;
   }
+  // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+  function ask(message) {
+    var o = { message: message, confirmText: _t('common.delete', 'Sil'), danger: true };
+    return typeof global.wwConfirm === 'function' ? global.wwConfirm(o) : Promise.resolve(global.confirm(message));
+  }
   function deleteAll() {
-    if (!global.sb || !global.confirm(_t('aiCoach.set.delete_all_confirm', 'Tüm sohbetlerin kalıcı olarak silinsin mi? Bu geri alınamaz.'))) return;
+    if (!global.sb) return;
+    ask(_t('aiCoach.set.delete_all_confirm', 'Tüm sohbetlerin kalıcı olarak silinsin mi? Bu geri alınamaz.')).then(function (ok) { if (ok) deleteAllNow(); });
+  }
+  function deleteAllNow() {
     session().then(function (s) {
       if (!s || !s.user) throw new Error('session');
       return global.sb.from('ai_conversations').delete().eq('user_id', s.user.id);
@@ -1914,7 +1919,10 @@
     });
   }
   function deleteConversation(id) {
-    if (!global.sb || !global.confirm(_t('aiCoach.delete_confirm', 'Bu sohbet silinsin mi?'))) return;
+    if (!global.sb) return;
+    ask(_t('aiCoach.delete_confirm', 'Bu sohbet silinsin mi?')).then(function (ok) { if (ok) deleteConversationNow(id); });
+  }
+  function deleteConversationNow(id) {
     global.sb.from('ai_conversations').delete().eq('id', id).then(function (r) {
       if (r && r.error) { toast(_t('aiCoach.err.generic', 'AI şu an cevap veremedi. Birazdan tekrar dene.'), 'error'); return; }
       if (S.conversationId === id) { S.conversationId = null; S.messages = []; save({ open: S.open, conversationId: null }); }

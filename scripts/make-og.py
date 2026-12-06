@@ -137,7 +137,8 @@ def render(title, label, path, lang):
     img.paste(logo, (80, 76), logo)
     brand = Face("geist", 34, 600)
     brand.draw(d, (168, 92), "Wawe Journal", (240, 240, 245))
-    lab = Face("geist-mono", 24, 500)
+    # etiket ve adres de Geist: sitede eşit genişlikli font yok (Geist Mono 2026-12-06'da kaldırıldı)
+    lab = Face("geist", 24, 600)
     lab.draw(d, (82, 214), upper(label, lang), (185, 175, 255))
     # Başlık: sığana kadar küçült (en fazla 3 satır, alt satırdaki adrese değmeden: y ≤ 500)
     # Tek bir uzun kelime (ör. "Drawdown-Recovery-Rechner") bölünemez: her satırın genişliği de sığmalı.
@@ -151,7 +152,7 @@ def render(title, label, path, lang):
     for line in lines[:3]:
         face.draw(d, (80, y), line, (250, 250, 252))
         y += int(size * 1.16)
-    foot = Face("geist-mono", 22, 400)
+    foot = Face("geist", 22, 500)
     foot.draw(d, (82, H - 96), "wawejournal.com", (150, 150, 165))
     out = OUT / (path + ".jpg")
     out.parent.mkdir(parents=True, exist_ok=True)
