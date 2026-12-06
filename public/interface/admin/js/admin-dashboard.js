@@ -568,7 +568,7 @@ window.editReferralCode = function(id) {
 };
 
 window.delReferralCode = async function(id) {
-  if (!confirm('Bu referans kodunu kalıcı olarak silmek istediğinizden emin misiniz?')) return;
+  if (!(await adminConfirm('Bu referans kodunu kalıcı olarak silmek istediğinizden emin misiniz?'))) return;
   if (typeof deleteReferralCode === 'function') {
     var ok = await deleteReferralCode(id);
     if (ok) {
@@ -1529,14 +1529,14 @@ async function confirmPartnerAppAction() {
   }
 }
 
-function confirmDeletePartnerApp(appId, userId, userEmail) {
+async function confirmDeletePartnerApp(appId, userId, userEmail) {
   var userText = userEmail ? ('"' + userEmail + '" kullanıcısının ') : 'Bu ';
   var msg = userText + 'partner başvurusunu ve bağlı tüm kazanç/referans kodu kayıtlarını silmek istediğinize emin misiniz?\n\n' +
     'Dikkat:\n' +
     '1. Kullanıcının tanımlanmış referans kodu ve kazanç tablosu silinecektir.\n' +
     '2. Kullanıcı /my-earnings sayfasından tekrar sıfırdan başvuru yapabilecek konuma gelecektir.';
 
-  if (!confirm(msg)) return;
+  if (!(await adminConfirm(msg))) return;
 
   if (typeof window.deletePartnerApplication === 'function') {
     window.deletePartnerApplication(appId, userId || null);

@@ -376,7 +376,12 @@
   async function linkExisting(accountId, fromJournal, btn) {
     var s = session;
     if (!s || !accountId) return;
-    if (fromJournal && !global.confirm(t('mt5.move_confirm', 'Bu hesap "{name}" defterinden ayrılıp bu deftere bağlanacak. Devam edilsin mi?', { name: fromJournal }))) return;
+    if (fromJournal) {
+      var moveMsg = t('mt5.move_confirm', 'Bu hesap "{name}" defterinden ayrılıp bu deftere bağlanacak. Devam edilsin mi?', { name: fromJournal });
+      // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+      var moveOk = typeof global.wwConfirm === 'function' ? await global.wwConfirm({ message: moveMsg }) : global.confirm(moveMsg);
+      if (!moveOk) return;
+    }
     if (btn) btn.disabled = true;
     try {
       var res = await s.sb.rpc('link_mt5_account', { p_account_id: accountId, p_journal_id: s.journalId });

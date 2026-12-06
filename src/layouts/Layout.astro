@@ -4,6 +4,8 @@ import BaseHead from '../components/BaseHead.astro';
 import UpgradeModal from '../components/UpgradeModal.astro';
 import SpaRouter from '../components/SpaRouter.astro';
 import CommandPalette from '../components/command-palette/CommandPalette.jsx';
+import Feedback from '../components/feedback/Feedback.jsx';
+import FeedbackBridge from '../components/feedback/FeedbackBridge.astro';
 
 export interface Props {
   lang?: string;
@@ -95,6 +97,10 @@ const {
   {/* Komut paleti (Ctrl/Cmd+K): React adası. #app-scroll-container dışında olduğu için SPA geçişlerinde kalıcı.
       client:intent → sayfa açılışında hiçbir şey yüklenmez; ilk Ctrl+K'da ya da navbar'daki arama düğmesinde yüklenir */}
   {showNavbar && <CommandPalette client:intent />}
+
+  {/* Bildirim + onay: köprü (FeedbackBridge.astro, window.showToast / window.wwConfirm) + Sonner adası */}
+  {showNavbar && <FeedbackBridge />}
+  {showNavbar && <Feedback client:intent="feedback" />}
 
   {isAppPage && (
     <script src="/interface/dashboard/js/onboarding-gate.js" is:inline defer></script>

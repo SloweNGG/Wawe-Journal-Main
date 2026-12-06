@@ -1856,8 +1856,16 @@
     h += '<p class="wwai-hint">' + esc(_t('aiCoach.set.tip', 'İpucu: {keys} ile komut paletini aç, “Koça sor” ile soruyu doğrudan koça gönder')).split('{keys}').join(keys) + '</p>';
     R.settings.innerHTML = h;
   }
+  // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+  function ask(message) {
+    var o = { message: message, confirmText: _t('common.delete', 'Sil'), danger: true };
+    return typeof global.wwConfirm === 'function' ? global.wwConfirm(o) : Promise.resolve(global.confirm(message));
+  }
   function deleteAll() {
-    if (!global.sb || !global.confirm(_t('aiCoach.set.delete_all_confirm', 'Tüm sohbetlerin kalıcı olarak silinsin mi? Bu geri alınamaz.'))) return;
+    if (!global.sb) return;
+    ask(_t('aiCoach.set.delete_all_confirm', 'Tüm sohbetlerin kalıcı olarak silinsin mi? Bu geri alınamaz.')).then(function (ok) { if (ok) deleteAllNow(); });
+  }
+  function deleteAllNow() {
     session().then(function (s) {
       if (!s || !s.user) throw new Error('session');
       return global.sb.from('ai_conversations').delete().eq('user_id', s.user.id);
@@ -1911,7 +1919,10 @@
     });
   }
   function deleteConversation(id) {
-    if (!global.sb || !global.confirm(_t('aiCoach.delete_confirm', 'Bu sohbet silinsin mi?'))) return;
+    if (!global.sb) return;
+    ask(_t('aiCoach.delete_confirm', 'Bu sohbet silinsin mi?')).then(function (ok) { if (ok) deleteConversationNow(id); });
+  }
+  function deleteConversationNow(id) {
     global.sb.from('ai_conversations').delete().eq('id', id).then(function (r) {
       if (r && r.error) { toast(_t('aiCoach.err.generic', 'AI şu an cevap veremedi. Birazdan tekrar dene.'), 'error'); return; }
       if (S.conversationId === id) { S.conversationId = null; S.messages = []; save({ open: S.open, conversationId: null }); }

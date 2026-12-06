@@ -294,6 +294,9 @@ export async function cancelPro() {
       const warning = t('settings.cancel_pro_warning', { date: expiryDate }, 'Pro erişiminiz ' + expiryDate + ' tarihine kadar devam eder; sonraki dönem için ücret alınmaz.');
       if (typeof window.showConfirmModal === 'function') {
         window.showConfirmModal(title, message, warning, function() { resolve(true); }, function() { resolve(false); });
+      } else if (typeof window.wwConfirm === 'function') {
+        // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm)
+        window.wwConfirm({ title: title, message: message + '\n\n' + warning, danger: true }).then(resolve);
       } else {
         resolve(confirm(title + '\n\n' + message + '\n\n' + warning));
       }

@@ -575,7 +575,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | Bileşen | Nerede | Ne yapar |
 |---|---|---|
 | Navbar | `src/components/Navbar.astro` + `public/components/navbar/` | Menü, defter seçici, bildirim zili, ekonomik takvim rozeti, plan rozeti, çıkış |
-| Toast | `public/src/utils/ui.js` → `showToast(msg, type)` | Kısa bildirim |
+| Toast | `public/src/utils/ui.js` → `showToast(msg, type, opts)` | Kısa bildirim. Navbar'lı sayfalarda **Sonner**'a gider (aşağıda "Bildirim + onay"); köprü yoksa (giriş/kayıt) ya da ada 2,5 sn'de hazır olmazsa eski toast. `opts`: `{ description, duration, id, action: { label, onClick } }` (ör. "Geri al" düğmesi). Admin sayfası kendi `showToast`'ını kullanır |
 | Modal, iskelet, boş durum | `styles.css` (`.modal-overlay`/`.modal-box`, `.skeleton*`, `.empty-state`) | Ortak CSS sınıfları |
 | Quick Add | `public/interface/quick-add/` | Hızlı işlem ekleme; broker CSV/XLSX/HTML algılama ve eşleştirme |
 | Yükseltme penceresi | `src/components/UpgradeModal.astro` | Pro'ya geçiş (kart veya kripto) |
@@ -596,6 +596,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | `wwCache` | `public/cache.js` | 2 dakikalık veri önbelleği |
 | `wwLog` | `BaseHead.astro` | Sessiz logger (`localStorage.ww_debug = 'true'` ile açılır; hatalar her zaman görünür) |
 | `wwPage` / `wwSpa` | `BaseHead.astro` / `SpaRouter.astro` | SPA sayfa yaşam döngüsü ve geçişler |
+| **Bildirim + onay** | `src/components/feedback/` (React adası `Feedback.jsx` + köprü `FeedbackBridge.astro`, `Layout.astro`) | Sonner bildirimleri ve temaya uyan onay penceresi (Radix AlertDialog, shadcn deseni). `await window.wwConfirm({ title, message, confirmText, cancelText, danger })` → `true/false`; odak İptal'de başlar, Esc = hayır. Ada ilk `showToast`/`wwConfirm`'de yüklenir (`client:intent="feedback"`, ~92 KB gzip, React palet ile ortak). Yüklenemezse eski toast / tarayıcı `confirm()` (onay 5 sn bekler). Uygulamadaki `confirm()` çağrılarının hepsi buna geçti (koç, defter/cTrader/MT5, strateji, ödeme, admin); Ayarlar'daki `showConfirmModal` yerinde kaldı |
 | **Komut paleti** | `src/components/command-palette/` (React adası, `Layout.astro`) | Ctrl/Cmd+K veya navbar'daki arama düğmesi (`[data-cmdk-trigger]`): sayfalar, yeni işlem, tema, hesap değiştirme, ayarlar, "Koça sor" (yazılan metin `WwAiCoach.ask`'e gider). Kendi kopyasını yazmaz; navbar bağlantılarına tıklar, `wwOpenAddTrade`, `#journal-dropdown`, `WwAiCoach`, `WWTheme` kullanır. `#app-scroll-container` dışında olduğu için SPA geçişlerinde kalıcı. İlk açılışta ~91 KB gzip (React ~65 + palet ~26). Ctrl+K eskiden AI koçu açıyordu |
 
 **React adaları (2026-12-06 kararı):** Yeni ve etkileşimli parçalar React bileşeni (`.jsx`) olarak yazılabilir; eski vanilla kod çalıştığı sürece taşınmaz. Kurallar:
@@ -604,7 +605,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 - Bileşen sunucuda da çizilir (derleme): `window`/`document` yalnızca effect'lerin içinde ya da bileşen kapalıyken `return null`.
 - Stil: koyu temada saf siyah kuralı geçerli; site değişkenleri (`--text`, `--muted`, `--accent`, `--font`) kullanılır. Stil `<head>`'e `data-runtime` ile eklenir (SPA head karşılaştırması ve `upgrade-modal.css` kaskad sırası bozulmasın).
 - Metinler `window.i18n.t` + `public/i18n/locales/{tr,en,de}.js` (anahtar testi `tests/i18n-keys.test.js`).
-- Sıradakiler (plan): Sonner toast + temaya uyan onay penceresi (9 `confirm()`), Vaul mobil alt pencere, NumberFlow dashboard rakamları, ana sayfa için hafif Magic UI/Aceternity efektleri (ana sayfa hızı korunarak).
+- Yapılanlar: komut paleti (cmdk), bildirim + onay (Sonner, Radix AlertDialog). Sıradakiler (plan): Vaul mobil alt pencere, NumberFlow dashboard rakamları, ana sayfa için hafif Magic UI/Aceternity efektleri (ana sayfa hızı korunarak).
 
 **Yeni bir grafik eklerken:**
 - ApexCharts için `WwChart.apex({...})` kullan.

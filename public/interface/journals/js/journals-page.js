@@ -1044,13 +1044,19 @@
     wrap.style.display = 'block';
   }
 
+  // Temaya uyan onay penceresi (Layout.astro → window.wwConfirm); yoksa tarayıcının confirm()'ü
+  function askDisconnect(message) {
+    var o = { message: message, confirmText: jt('feedback.disconnect', 'Bağlantıyı kes'), danger: true };
+    return typeof window.wwConfirm === 'function' ? window.wwConfirm(o) : Promise.resolve(window.confirm(message));
+  }
+
   window.unlinkCurrentJournalCtrader = async function() {
     var jId = document.getElementById('journal-id')?.value;
     if (!jId) return;
     var linkedAcc = (window._allCtraderAccounts || []).find(function(a) { return a.journal_id === jId; });
     if (!linkedAcc) return;
 
-    if (!confirm(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğinize emin misiniz? (İşlemleriniz silinmez)'))) {
+    if (!(await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğinize emin misiniz? (İşlemleriniz silinmez)')))) {
       return;
     }
 
@@ -1611,7 +1617,7 @@
           e.stopPropagation();
           dropdown.classList.remove('open');
           var acid = btnUnlink.dataset.acid;
-          if (confirm('Bu defterin cTrader bağlantısını kesmek istediğinize emin misiniz?')) {
+          if (await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğinize emin misiniz? (İşlemleriniz silinmez)'))) {
             try {
               await window.sb.rpc('unlink_ctrader_account', { p_account_id: acid });
               if (window.showToast) window.showToast('Bağlantı kesildi.', 'success');
@@ -1644,7 +1650,7 @@
         btnMt5Disc.onclick = async function(e) {
           e.stopPropagation();
           dropdown.classList.remove('open');
-          if (!confirm(mt5Text(mt5Acc, 'mt5.menu.disconnect_confirm', 'MT5 bağlantısı kesilsin mi? WaweSync bu hesaptan işlem göndermeyi bırakır; aktarılmış işlemler defterde kalır.'))) return;
+          if (!(await askDisconnect(mt5Text(mt5Acc, 'mt5.menu.disconnect_confirm', 'MT5 bağlantısı kesilsin mi? WaweSync bu hesaptan işlem göndermeyi bırakır; aktarılmış işlemler defterde kalır.')))) return;
           try {
             await window.WwMt5.disconnect(window.sb, btnMt5Disc.dataset.acid);
             if (window.showToast) window.showToast(mt5Text(mt5Acc, 'mt5.menu.disconnected', 'MT5 bağlantısı kesildi.'), 'success');

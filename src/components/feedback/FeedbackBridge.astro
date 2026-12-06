@@ -1,0 +1,48 @@
+---
+// Bildirim + onay köprüsü. window.showToast (public/src/utils/ui.js) ve window.wwConfirm buradan geçer: ilk istek
+// Feedback adasını (Sonner + onay penceresi) yükletir, istekler ada hazır olunca ona aktarılır. Ada zamanında
+// hazır olmazsa (ağ yok / yavaş) her istek kendi yedeğine döner: eski toast ya da tarayıcının confirm()'ü.
+// Navbar'sız sayfalarda (giriş/kayıt) köprü yok: showToast eski toast'ı, wwConfirm yoksa çağıran confirm()'ü kullanır.
+---
+<script is:inline>
+  (function (w) {
+    if (w.wwFeedbackRequest) return;
+    var failed = false;
+    var queue = [];
+    function settle(item, ready) {
+      if (item.done) return;
+      item.done = true;
+      clearTimeout(item.timer);
+      try { (ready ? item.ready : item.fail)(); } catch (e) { console.error('[feedback]', e); }
+    }
+    w.addEventListener('ww:feedback-ready', function () {
+      failed = false;
+      var list = queue; queue = [];
+      list.forEach(function (it) { settle(it, true); });
+    });
+    // ready: ada hazırken çalışır; fail: süre dolarsa yedek. false dönerse çağıran kendi yedeğini hemen kullanır.
+    w.wwFeedbackRequest = function (ready, fail, waitMs) {
+      if (w.wwFeedback) { ready(); return true; }
+      if (failed) return false;
+      var item = { ready: ready, fail: fail, done: false };
+      item.timer = setTimeout(function () {
+        failed = true;
+        queue = queue.filter(function (x) { return x !== item; });
+        settle(item, false);
+      }, waitMs || 2500);
+      queue.push(item);
+      (w.__wwIntent = w.__wwIntent || {}).feedback = true;
+      try { w.dispatchEvent(new CustomEvent('ww:intent', { detail: 'feedback' })); } catch (e) {}
+      return true;
+    };
+    // await wwConfirm({ title, message, confirmText, cancelText, danger }) → true / false
+    w.wwConfirm = function (o) {
+      o = typeof o === 'string' ? { message: o } : (o || {});
+      return new Promise(function (resolve) {
+        function native() { resolve(w.confirm([o.title, o.message].filter(Boolean).join('\n\n'))); }
+        var ok = w.wwFeedbackRequest(function () { w.wwFeedback.confirm(o).then(resolve, native); }, native, 5000);
+        if (!ok) native();
+      });
+    };
+  })(window);
+</script>

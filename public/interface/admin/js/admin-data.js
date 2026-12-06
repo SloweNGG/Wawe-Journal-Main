@@ -678,7 +678,7 @@ function editReference(id) {
 }
 
 async function deleteReference(id) {
-  if (!confirm('Bu referansı silmek istediğinizden emin misiniz?')) return;
+  if (!(await adminConfirm('Bu referansı silmek istediğinizden emin misiniz?'))) return;
   var client = getSbClient();
   if (!client) {
     if (typeof showToast === 'function') showToast('Veritabanı bağlantısı yok!', 'error');
