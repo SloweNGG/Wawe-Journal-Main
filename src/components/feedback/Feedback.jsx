@@ -34,8 +34,8 @@ function t(key) {
 const isLight = () =>
   document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme');
 
-// Hata ve uyarılar biraz daha uzun kalır (okunacak metin daha uzun olur)
-const DURATION = { success: 4000, info: 4000, warning: 6000, error: 6000 };
+// Süreler eski toast'a yakın (3,5 sn); hata ve uyarılar biraz daha uzun kalır (okunacak metin daha uzun olur)
+const DURATION = { success: 3500, info: 3500, warning: 5000, error: 5000 };
 
 function injectStyles() {
   if (document.getElementById('ww-feedback-style')) return;
@@ -73,12 +73,16 @@ export default function Feedback() {
       toast(text, type, opts) {
         const kind = DURATION[type] ? type : 'success';
         const o = opts || {};
-        return toast[kind](String(text), {
+        const duration = o.duration || DURATION[kind];
+        const id = toast[kind](String(text), {
           description: o.description,
-          duration: o.duration || DURATION[kind],
+          duration,
           id: o.id,
           action: o.action,
         });
+        // Sonner fare üstündeyken ya da sekme arka plandayken süreyi durdurur; bildirim yine de süresi dolunca kapansın
+        setTimeout(() => toast.dismiss(id), duration);
+        return id;
       },
       confirm(opts) {
         const o = typeof opts === 'string' ? { message: opts } : opts || {};
