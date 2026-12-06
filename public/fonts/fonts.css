@@ -2,8 +2,7 @@
    KENDİ SUNUCUMUZDAN FONTLAR — uygulama ve giriş sayfaları (BaseHead.astro)
    ============================================================
    Google Fonts'un aynı dosyaları (Geist v5, Syne v24; SIL OFL 1.1, lisanslar bu klasörde). Geist Mono 2026-12-06'da
-   kaldırıldı (kullanıcı kararı: eşit genişlikli font yok); dosyaları yalnızca scripts/make-og.py için klasörde duruyor,
-   site onları yüklemez.
+   kaldırıldı (kullanıcı kararı: eşit genişlikli font yok); dosyaları da silindi (paylaşım görselleri de Geist).
    yalnızca latin + latin-ext (TR: ç ğ ı İ ö ş ü, DE: ä ö ü ß ẞ). unicode-range Google'ınkiyle aynı: tarayıcı yalnızca
    sayfada geçen karakterlerin dosyasını indirir. url() adreslerine derleme ?v=<build> ekler (scripts/asset-version.mjs);
    /fonts/* immutable önbelleklenir. Kritik dosyalar sayfa başında preload edilir (BaseHead.astro / index / PageLayout).

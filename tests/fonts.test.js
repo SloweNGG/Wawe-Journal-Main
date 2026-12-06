@@ -146,6 +146,6 @@ describe('fontlar: preload ve font yığınları', () => {
   });
 
   it('OFL lisansları fontların yanında', () => {
-    for (const f of ['OFL-Geist.txt', 'OFL-GeistMono.txt', 'OFL-Syne.txt']) assert.match(fs.readFileSync('public/fonts/' + f, 'utf8'), /SIL Open Font License/);
+    for (const f of ['OFL-Geist.txt', 'OFL-Syne.txt']) assert.match(fs.readFileSync('public/fonts/' + f, 'utf8'), /SIL Open Font License/);
   });
 });

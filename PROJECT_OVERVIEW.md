@@ -116,7 +116,7 @@ Edge Function sırları Supabase'in Deno ortamındadır (`supabase secrets set`)
 │  ├─ buttons.css, pages.css, page-chrome.css, tools.css, landing-preview.css, landing-glass.css
 │  ├─ robots.txt, llms.txt, _headers, _redirects, site.webmanifest
 │  ├─ downloads/           WaweSync.ex5, WaweSync.ex4 (derlenmiş EA'lar, /downloads/... ile indirilir)
-│  ├─ fonts/               Kendi sunucumuzdan Geist, Syne (fonts.css; Geist Mono dosyaları yalnızca make-og.py için) + pdf/ (DM Sans TTF)
+│  ├─ fonts/               Kendi sunucumuzdan Geist, Syne (fonts.css) + pdf/ (DM Sans TTF)
 │  ├─ src/                 Ortak uygulama modülleri → bundle.js (esbuild)
 │  │  ├─ script.js          Giriş noktası; modülleri window'a açar
 │  │  ├─ bundle.js          Derleme çıktısı (elle düzenlenmez)
