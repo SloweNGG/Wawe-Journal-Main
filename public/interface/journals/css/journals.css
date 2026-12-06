@@ -1934,6 +1934,22 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-help summary { cursor: pointer; font-weight: 600; color: var(--text); }
 .mt5-help ul { margin: 0.5rem 0 0; padding-left: 1.1rem; line-height: 1.5; }
 
+/* Geniş ekran: pencere yatay, kaydırmadan sığar. Sekmeler + açıklama tek satır, 4 adım 2×2, önceki hesaplar + yardım
+   yan yana. Dar ekranda (ve telefonda) eski alt alta düzen. */
+@media (min-width: 900px) {
+  .mt5-modal { max-width: 960px; max-height: 94vh; }
+  .mt5-modal .mt5-body { padding-top: 1rem; padding-bottom: 1rem; }
+  .mt5-step { padding: 0.7rem 0.8rem; }
+  .mt5-step p { margin-bottom: 0.45rem; }
+  .mt5-top { display: flex; align-items: center; gap: 18px; margin: 0 0 1rem; }
+  .mt5-top .mt5-platforms { flex: 0 0 340px; margin: 0; }
+  .mt5-top .mt5-lead { margin: 0; }
+  .mt5-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .mt5-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  .mt5-foot > .mt5-others { margin-top: 0; }
+  .mt5-foot > .mt5-help { margin-top: 0; }
+}
+
 .mt5-wait { padding: 0.25rem 0; }
 .mt5-wait-acc { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 0.85rem; }
 .mt5-wait-steps { list-style: none; margin: 0 0 0.85rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
