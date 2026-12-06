@@ -37,10 +37,9 @@ describe('fontlar: Google Fonts yok', () => {
 });
 
 describe('fontlar: fonts.css', () => {
-  it('Geist, Geist Mono ve Syne için latin + latin-ext yüzleri, ağırlıklar önceki Google isteğiyle aynı', () => {
+  it('Geist ve Syne için latin + latin-ext yüzleri, ağırlıklar önceki Google isteğiyle aynı (Geist Mono 2026-12-06\'da kaldırıldı)', () => {
     const got = webFaces.map((f) => `${f.family}|${f.weight}|${f.src.match(/\/fonts\/([^)?]+)/)[1]}`).sort();
     assert.deepEqual(got, [
-      'Geist Mono|400 700|geist-mono-latin-ext.woff2', 'Geist Mono|400 700|geist-mono-latin.woff2',
       'Geist|400 800|geist-latin-ext.woff2', 'Geist|400 800|geist-latin.woff2',
       'Syne|600 800|syne-latin-ext.woff2', 'Syne|600 800|syne-latin.woff2',
     ].sort());
@@ -65,19 +64,19 @@ describe('fontlar: fonts.css', () => {
       const [a, b] = r.trim().replace(/^U\+/i, '').split('-').map((h) => parseInt(h, 16));
       return cp >= a && cp <= (b ?? a);
     });
-    for (const fam of ['Geist', 'Geist Mono', 'Syne']) {
+    for (const fam of ['Geist', 'Syne']) {
       const ranges = webFaces.filter((f) => f.family === fam).map((f) => f.range).join(',');
       for (const ch of 'çğıİöşüÇĞÖŞÜäöüßÄÖÜẞ') assert.ok(inRange(ranges, ch.codePointAt(0)), fam + ' ' + ch);
     }
   });
 
   it('her aile için ölçülmüş yedek yüz: size-adjust, ascent/descent/line-gap override, unicode-range', () => {
-    for (const fam of ['Geist Fallback', 'Geist Mono Fallback', 'Syne Fallback']) {
+    for (const fam of ['Geist Fallback', 'Syne Fallback']) {
       const list = fallbackFaces.filter((f) => f.family === fam);
       assert.ok(list.length > 0, fam);
       for (const f of list) {
         for (const k of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) assert.match(f.body, new RegExp(k + ':\\s*[0-9.]+%'), fam + ' ' + k);
-        assert.match(f.src, fam === 'Geist Mono Fallback' ? /local\('Courier New'\)/ : /local\('Arial/, fam);
+        assert.match(f.src, /local\('Arial/, fam);
         assert.ok(f.range.length > 0, fam + ' unicode-range');
         assert.equal(f.display, '', 'yedek yüz yerel, font-display gerekmez');
       }
@@ -97,12 +96,29 @@ describe('fontlar: fonts.css', () => {
   });
 
   it('yedek ağırlık aralıkları boşluksuz ve çakışmasız 100–900\'ü kapsıyor', () => {
-    for (const fam of ['Geist Fallback', 'Geist Mono Fallback', 'Syne Fallback']) {
+    for (const fam of ['Geist Fallback', 'Syne Fallback']) {
       const ranges = fallbackFaces.filter((f) => f.family === fam).map((f) => f.weight.split(/\s+/).map(Number)).sort((a, b) => a[0] - b[0]);
       assert.equal(ranges[0][0], 100, fam);
       assert.equal(ranges[ranges.length - 1][1], 900, fam);
       for (let i = 1; i < ranges.length; i++) assert.equal(ranges[i][0], ranges[i - 1][1] + 1, fam);
     }
+  });
+});
+
+describe('fontlar: eşit genişlikli font yok (kullanıcı kararı, 2026-12-06)', () => {
+  it('site CSS / JS / Astro dosyalarında Geist Mono, JetBrains Mono ya da düz monospace yazı tipi yok', () => {
+    const files = [...walk('src'), ...walk('public')]
+      .filter((f) => /\.(astro|css|m?js|jsx)$/.test(f))
+      .filter((f) => !/[\\/](node_modules|fonts)[\\/]/.test(f) && !/bundle\.js$/.test(f));
+    const hits = files.filter((f) => /'Geist Mono'|JetBrains Mono|DM Mono|font-family:\s*monospace|ui-monospace/.test(fs.readFileSync(f, 'utf8')));
+    assert.deepEqual(hits, []);
+  });
+  it('mono değişkenleri Geist\'i gösteriyor', () => {
+    for (const [file, re] of [
+      ['public/landing-glass.css', /--mono:\s*'Geist', 'Geist Fallback',/],
+      ['public/landing-preview.css', /--mono:\s*'Geist', 'Geist Fallback',/],
+      ['public/page-chrome.css', /--mono:\s*'Geist', 'Geist Fallback',/],
+    ]) assert.match(fs.readFileSync(file, 'utf8'), re, file);
   });
 });
 
@@ -116,7 +132,7 @@ describe('fontlar: preload ve font yığınları', () => {
   it('font değişkenlerinde yedek aile web fontunun hemen arkasında', () => {
     const stacks = [
       ['public/styles.css', /--font:\s*'Geist', 'Geist Fallback',/],
-      ['public/styles.css', /--font-mono:\s*'Geist Mono', 'Geist Mono Fallback',/],
+      ['public/styles.css', /--font-mono:\s*'Geist', 'Geist Fallback',/],
       ['public/styles.css', /--font-display:\s*'Syne', 'Syne Fallback', 'Geist',/],
       ['public/landing-glass.css', /--sans:\s*'Geist', 'Geist Fallback',/],
       ['public/landing-preview.css', /--sans:\s*'Geist', 'Geist Fallback',/],

@@ -116,7 +116,7 @@ Edge Function sırları Supabase'in Deno ortamındadır (`supabase secrets set`)
 │  ├─ buttons.css, pages.css, page-chrome.css, tools.css, landing-preview.css, landing-glass.css
 │  ├─ robots.txt, llms.txt, _headers, _redirects, site.webmanifest
 │  ├─ downloads/           WaweSync.ex5, WaweSync.ex4 (derlenmiş EA'lar, /downloads/... ile indirilir)
-│  ├─ fonts/               Kendi sunucumuzdan Geist, Geist Mono, Syne (fonts.css) + pdf/ (DM Sans TTF)
+│  ├─ fonts/               Kendi sunucumuzdan Geist, Syne (fonts.css; Geist Mono dosyaları yalnızca make-og.py için) + pdf/ (DM Sans TTF)
 │  ├─ src/                 Ortak uygulama modülleri → bundle.js (esbuild)
 │  │  ├─ script.js          Giriş noktası; modülleri window'a açar
 │  │  ├─ bundle.js          Derleme çıktısı (elle düzenlenmez)
@@ -565,7 +565,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | Font | Değişken | Kullanım |
 |---|---|---|
 | **Geist** | `--font` | Gövde metni ve tüm grafik metinleri (`chart-theme.js` → `FONT`) |
-| **Geist Mono** | `--font-mono` | Sayısal alanlar |
+| ~~Geist Mono~~ | `--font-mono` | **2026-12-06'da kaldırıldı** (kullanıcı: "aşırı kötü duruyor"). `--font-mono` ve tanıtım sayfalarındaki `--mono` artık Geist'i gösterir; bu değişkeni kullanan kurallara `tabular-nums` eklendi (rakamlar hizalı kalır). Yeni kodda eşit genişlikli font kullanma; sayılarda `var(--font)` + `font-variant-numeric: tabular-nums` |
 | **Syne** | `--font-display` | Başlıklar |
 | DM Sans | — | Yalnızca PDF raporlarına gömülür (`public/fonts/pdf`, dashboard ve analytics PDF'leri) |
 

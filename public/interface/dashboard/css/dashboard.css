@@ -454,7 +454,7 @@
   border: none;
   padding: 0.75rem 1rem 0.75rem 2.2rem;
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
   font-weight: 700;
   outline: none;
@@ -485,7 +485,7 @@
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -658,7 +658,7 @@ body.light-theme .goal-btn-cancel:hover {
 }
 
 .trade-symbol {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: 13px;
   color: var(--text);
@@ -847,7 +847,7 @@ body.light-theme .goal-btn-cancel:hover {
 }
 
 .mini-cal-day .day-name {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: clamp(8px, 1.6vw, 10px);
   font-weight: 700;
   color: var(--muted);
@@ -988,7 +988,7 @@ body.light-theme .mini-cal-day.loss:hover {
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 0.75rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1010,7 +1010,7 @@ body.light-theme .mini-cal-day.loss:hover {
   padding: 0.25rem 0.7rem;
   margin: 0.2rem;
   font-size: clamp(9px, 2vw, 11px);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   transition: all 0.2s;
 }
 
@@ -1836,7 +1836,7 @@ body.light-theme .expand-summary-empty {
 }
 
 .prop-card-phase-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
@@ -1960,7 +1960,7 @@ body.light-theme .expand-summary-empty {
 }
 
 .prop-card-phase-pct {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
   font-weight: 700;
   color: #818cf8;
@@ -2041,7 +2041,7 @@ body.light-theme .expand-summary-empty {
 }
 
 .prop-card-box-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.2;
@@ -2600,7 +2600,7 @@ body.light-theme .prop-card-spinner { border-color: rgba(15, 23, 42, 0.12); bord
   background: linear-gradient(135deg, rgba(var(--ac-b1-rgb), 0.22), rgba(var(--ac-p2-rgb), 0.15));
   border: 1px solid rgba(var(--ac-b1-rgb), 0.45);
   color: var(--ac-l2);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2672,7 +2672,7 @@ body.light-theme .prop-card-spinner { border-color: rgba(15, 23, 42, 0.12); bord
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 1.05em;
   font-weight: 700;
   letter-spacing: -0.01em;

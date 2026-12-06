@@ -12,7 +12,7 @@
   --v-xl: #c4b5fd;
   --v-tag: #b49cfc;
   --sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
-  --mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --mono: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;  /* eskiden Geist Mono (2026-12-06'da kaldırıldı) */
   --wrap: 1120px;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -21,7 +21,7 @@ a { color: var(--v-xl); text-decoration: none; }
 a:hover { color: #ddd6fe; }
 img { max-width: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.mono { font-family: var(--mono); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 .lp { position: relative; width: 100%; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 .lp h1, .lp h2, .lp h3, .lp p { margin: 0; }

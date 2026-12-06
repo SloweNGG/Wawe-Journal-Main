@@ -416,7 +416,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -444,7 +444,7 @@
 
 .journal-field label {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -703,7 +703,7 @@ body.light-theme .journal-prop-section {
 }
 
 .journal-prop-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 9px;
   padding: 2px 7px;
   border-radius: 4px;
@@ -958,7 +958,7 @@ body.light-theme .journal-prop-section {
 }
 
 .journal-custom-rules-header {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   color: var(--ac-l2);
@@ -1016,7 +1016,7 @@ body.light-theme .journal-prop-section {
 
 .journal-card-prop-badge .prop-badge-phase {
   color: var(--muted, #94a3b8);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 500;
 }
@@ -1446,7 +1446,7 @@ body.light-theme .journal-prop-inactive-tip {
 }
 .journal-card-ctrader-bar .ct-env.live { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
 .journal-card-ctrader-bar .ct-login {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
   color: var(--muted);
   white-space: nowrap;
@@ -1727,7 +1727,7 @@ select.ct-pick-native { display: none !important; }
   color: #fbbf24; background: rgba(245, 158, 11, 0.14);
 }
 .ct-pick-top .ct-env.live { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
-.ct-pick-login { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.ct-pick-login { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
 .ct-pick-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ct-pick-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; max-width: 45%; }
 .ct-pick-side > svg, .ct-pick-side > i { width: 15px; height: 15px; color: var(--muted); }
@@ -1990,13 +1990,13 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 .mt5-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mt5-copy code {
   flex: 1; min-width: 0; padding: 0.45rem 0.6rem; border-radius: 8px; overflow-x: auto; white-space: nowrap;
-  font-family: var(--font-mono); font-size: 0.74rem; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.74rem; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .mt5-code-form { display: flex; gap: 8px; align-items: stretch; }
 .mt5-code {
   flex: 1; min-width: 0; max-width: 220px; height: 48px; padding: 0 0.9rem; border-radius: 10px;
-  font-family: var(--font-mono); font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; text-align: center;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; text-align: center;
   color: var(--text); background: var(--input-bg, transparent); border: 1px solid var(--border);
 }
 .mt5-code:focus { outline: none; border-color: var(--accent, var(--ac)); box-shadow: 0 0 0 3px rgba(var(--ac-rgb), 0.2); }
@@ -2030,7 +2030,7 @@ body.light-theme .mt5-step p.mt5-step-tip { color: #b45309; }
 }
 
 .mt5-wait { padding: 0.25rem 0; }
-.mt5-wait-acc { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 0.85rem; }
+.mt5-wait-acc { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.85rem; }
 .mt5-wait-steps { list-style: none; margin: 0 0 0.85rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 .mt5-wait-steps li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
 .mt5-wait-steps li.active { color: var(--text); font-weight: 600; }

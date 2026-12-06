@@ -12,7 +12,7 @@
 .tl-fs{min-width:0;margin:0;padding:0;border:0}
 .tl-fs ~ .tl-fs{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
 .tl-panel > h2 + p + .tl-fs,.tl-panel > h2 + .tl-fs{margin-top:18px}
-.tl-fs legend{float:left;width:100%;margin-bottom:12px;padding:0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tl-fs legend{float:left;width:100%;margin-bottom:12px;padding:0;font-family:var(--mono); font-variant-numeric: tabular-nums;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .tl-fs legend + *{clear:both}
 .tl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tl-span2{grid-column:1/-1}
@@ -33,10 +33,10 @@
 .tl-rules{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
 .tl-rules > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 10px;padding:12px 14px;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
 .tl-rules > summary::-webkit-details-marker{display:none}
-.tl-rules > summary::after{content:'+';grid-column:2;grid-row:1;color:var(--accent);font-family:var(--mono);transition:transform .2s}
+.tl-rules > summary::after{content:'+';grid-column:2;grid-row:1;color:var(--accent);font-family:var(--mono); font-variant-numeric: tabular-nums;transition:transform .2s}
 .tl-rules-sum{grid-column:1/-1;grid-row:2}
 .tl-rules[open] > summary::after{transform:rotate(45deg)}
-.tl-rules-sum{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted)}
+.tl-rules-sum{font-family:var(--mono); font-variant-numeric: tabular-nums;font-size:12px;font-weight:400;color:var(--muted)}
 .tl-rules > .tl-grid{padding:4px 14px 16px}
 .tl-hint{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--faint)}
 
@@ -47,14 +47,14 @@
 /* results */
 .tl-out{display:flex;flex-direction:column}
 .tl-kpi{padding:2px 0 18px;border-bottom:1px solid var(--line)}
-.tl-kpi-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tl-kpi-label{font-family:var(--mono); font-variant-numeric: tabular-nums;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .tl-kpi-val{margin-top:6px;font-family:var(--mono);font-size:clamp(30px,8vw,40px);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tl-kpi-sub{margin-top:8px;font-size:14px;color:var(--muted)}
 .tl-card{padding:16px 0;border-bottom:1px solid var(--line)}
 .tl-card:last-child{border-bottom:0;padding-bottom:0}
 .tl-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .tl-card h3{font-size:14px;font-weight:500;color:var(--ink)}
-.tl-badge{flex-shrink:0;padding:2px 9px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
+.tl-badge{flex-shrink:0;padding:2px 9px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono); font-variant-numeric: tabular-nums;font-size:11px;letter-spacing:.04em;color:var(--muted)}
 .tl-badge.ok{border-color:rgba(139,123,255,.45);color:#b9afff}
 .tl-badge.warn{border-color:rgba(245,185,74,.5);color:#f5b94a}
 .tl-badge.bad{border-color:rgba(255,107,107,.55);color:#ff8a8a}
@@ -77,8 +77,8 @@
 .tl-risk{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px}
 .tl-risk th,.tl-risk td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .tl-risk th:first-child,.tl-risk td:first-child{text-align:left}
-.tl-risk th{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-.tl-risk td{font-family:var(--mono);color:var(--muted)}
+.tl-risk th{font-family:var(--mono); font-variant-numeric: tabular-nums;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tl-risk td{font-family:var(--mono); font-variant-numeric: tabular-nums;color:var(--muted)}
 .tl-risk tr.cur td{color:var(--ink)}
 .tl-risk tr:last-child td{border-bottom:0}
 .tl-busy{opacity:.55;transition:opacity .2s}

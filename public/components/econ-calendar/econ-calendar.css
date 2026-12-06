@@ -107,7 +107,7 @@ body.light-theme .econ-tabs { background: rgba(0, 0, 0, 0.015); border-bottom: 1
 body.light-theme .econ-tab:hover { background: rgba(0, 0, 0, 0.04); }
 .econ-tab.active { background: rgba(var(--ac-rgb), 0.16); border-color: rgba(var(--ac-rgb), 0.35); color: var(--ac-l2); font-weight: 600; }
 body.light-theme .econ-tab.active { background: rgba(var(--ac-rgb), 0.12); border-color: rgba(var(--ac-rgb), 0.3); color: var(--ac-d1); }
-.econ-count { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); color: inherit; opacity: 0.8; }
+.econ-count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); color: inherit; opacity: 0.8; }
 body.light-theme .econ-count { background: rgba(0,0,0,0.05); }
 .econ-tab.active .econ-count { background: rgba(var(--ac-rgb), 0.3); opacity: 1; }
 .econ-chip { font-family: var(--font-mono, var(--font)); font-size: 10.5px; border-color: rgba(127,127,127,.18); }

@@ -805,7 +805,7 @@ body.light-theme .time-filter-btn:not(.active):hover { background: rgba(15, 23, 
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   margin-bottom: 0.25rem;
 }
 .detail-metric-val {
@@ -852,7 +852,7 @@ table.detail-table thead th {
   text-align: left;
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 table.detail-table tbody td {
   padding: 0.45rem 0.7rem;
