@@ -20,7 +20,7 @@
     { id: 'order', sel: '#bt-order-form' },
     { id: 'draw', sel: '#bt-draw-bar', keepSize: true },
     { id: 'legend', sel: '#bt-chart-card .bt-chart-top' },
-    { id: 'open', win: 'open', size: [560, 220], at: { x: 0.05, y: 1 }, wide: true, fit: 336 },
+    { id: 'open', win: 'open', size: [560, 220], at: { x: 0.05, y: 1 }, wide: true, fit: 336, beside: '#bt-draw-bar' },
     { id: 'orders', win: 'orders', size: [600, 210], at: { x: 0.5, y: 0.82 } },
     { id: 'history', win: 'history', size: [720, 300], at: { x: 0.3, y: 0.45 } },
     { id: 'statsw', win: 'stats', size: [560, 460], at: { x: 0.55, y: 0.3 } }
@@ -95,6 +95,17 @@
       if (size) { e.style.width = size.w + 'px'; e.style.height = size.h + 'px'; }
       e.setAttribute('data-fs-placed', '1');
     }
+    // first place only (nothing stored yet): a window that would lie over a vertical bar (the drawing bar, two columns wide with
+    // 18 tools) starts right of it, narrowed to fit the screen if needed. A horizontal bar (phones) or a bar elsewhere is left alone.
+    function clearOf(sel, p, s, f, vw) {
+      var b = document.querySelector(sel); if (!b || !visible(b)) return;
+      var r = b.getBoundingClientRect(); if (r.height <= r.width) return;
+      var bl = r.left - f.x, br = r.right - f.x, bt = r.top - f.y, bb = r.bottom - f.y;
+      var overlaps = p.left < br && p.left + s.w > bl && p.top < bb && p.top + s.h > bt;
+      if (!overlaps) return;
+      p.left = Math.round(br + M);
+      s.w = Math.max(MIN_W, Math.min(s.w, vw - M - p.left));
+    }
     // a hide button in the title bar of a floating window (added once)
     function headX(it, e) {
       var head = e.querySelector('.bt-win-head'); if (!head || head.querySelector('.bt-fs-x')) return;
@@ -117,6 +128,7 @@
           e.classList.toggle('bt-fs-float', fl);
           if (!fl) { e.removeAttribute('data-fs-placed'); if (ro && observed[it.id]) { ro.unobserve(e); observed[it.id] = false; } return; }
           var s = winSize(it, state.pos[it.id], vw, vh), p = fromRatio(state.pos[it.id] || it.at, s.w, s.h, vw, vh);
+          if (!state.pos[it.id] && it.beside) clearOf(it.beside, p, s, f, vw);
           place(it, e, f.x + p.left, f.y + p.top, s);
           headX(it, e);
           if (ro && !observed[it.id]) { ro.observe(e); observed[it.id] = true; }

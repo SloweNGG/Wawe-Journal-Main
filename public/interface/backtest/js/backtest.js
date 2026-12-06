@@ -1271,6 +1271,9 @@
     destroyCharts();
     (R.extra || []).forEach(function (v) { if (v.cell) v.cell.remove(); }); R.extra = [];
     R = null;
+    // the chart is gone: the replay is no longer "ready". Reopening an account fetches its trades before it sets 'loading', and
+    // the old 'ready' made it look loaded in the meantime (replay buttons, smoke look-free reading a canvas that did not exist yet)
+    var rv = $('bt-view-replay'); if (rv) rv.setAttribute('data-replay', 'loading');
     window.clearTimeout(chipTimer);
   }
   async function backToList() {
