@@ -1131,6 +1131,7 @@ body.light-theme .nav-menu {
   width: fit-content;
 }
 
+.user-card-plan.is-admin { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
 .user-card-plan .plan-dot {
   width: 5px;
   height: 5px;
@@ -1893,6 +1894,33 @@ body.light-theme .wj-journal-transit-dot {
 }
 .nav .plan-badge:hover {
   transform: translateY(-1px) scale(1.04);
+}
+
+/* 8) Admin rozeti: kehribar (--yellow), plan rozetinin yerinde; Pro/Free rengini ve nabzını ezer */
+.nav .plan-badge.admin {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--yellow);
+}
+.nav .plan-badge.admin:hover {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+.nav .plan-badge.admin .plan-dot {
+  background: var(--yellow);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+.nav .plan-badge.admin .plan-tooltip-title { color: var(--yellow); }
+@keyframes badgeAdminPulseSoft {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.08), 0 0 6px rgba(251, 191, 36, 0.12); }
+  50%      { box-shadow: 0 0 0 5px rgba(251, 191, 36, 0),   0 0 14px rgba(251, 191, 36, 0.3); }
+}
+.nav .plan-badge.admin:not(.badge-upgrade-pulse) {
+  animation: badgeAdminPulseSoft 3s ease-in-out infinite !important;
+}
+body.light-theme .nav .plan-badge.admin {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
 }
 
 /* 10) prefers-reduced-motion: tüm plan-badge animasyonlarını kapat */

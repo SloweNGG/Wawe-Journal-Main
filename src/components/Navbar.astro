@@ -334,6 +334,19 @@ const isActive = (page: string) => {
         if (text) text.textContent = (lang === 'en' ? 'Free' : (lang === 'de' ? 'Kostenlos' : 'Ücretsiz'));
       }
     }
+    // Admin rozeti: oturum kaydındaki rolden (navbar.js wwIsAdminSession ile aynı kural)
+    try {
+      for (var ai = 0; ai < localStorage.length; ai++) {
+        var ak = localStorage.key(ai);
+        if (!ak || ak.indexOf('sb-') !== 0 || ak.indexOf('-auth-token') === -1) continue;
+        var as = JSON.parse(localStorage.getItem(ak) || 'null'), au = as && (as.user || (as.currentSession && as.currentSession.user));
+        if (au && au.app_metadata && au.app_metadata.role === 'admin') {
+          var ab = document.getElementById('plan-badge'), at = document.getElementById('plan-text');
+          if (ab) { ab.classList.add('admin'); ab.setAttribute('href', '/admin'); ab.setAttribute('aria-label', 'Admin'); }
+          if (at) at.textContent = 'Admin';
+        }
+      }
+    } catch (e) {}
 
     // 3. Aktif defter adı: üst çubuktaki seçiciyi kendi satır içi betiği yazar, burada yalnızca mobil menü
     var jName = localStorage.getItem('ww_active_journal_name');
