@@ -3210,6 +3210,12 @@ function wwAccent() {
       // Setup donut carousel scroll listener
       setupDonutCarousel();
 
+      // Mini takvim özetleri ("Bugün: …", "Bu hafta: …") ilk çizimde sözlük henüz inmemiş olabilir (t() boş döner);
+      // sözlük hazır olunca yalnızca onları yeniden çiz (dil dinleyicisi tüm verileri yeniden çektiği için burada değil)
+      if (window.i18nReady && typeof i18n !== 'undefined' && !i18n._isReady) {
+        window.i18nReady.then(function () { if (PAGE.alive) renderMiniCalendar(); });
+      }
+
       if (typeof i18n !== 'undefined' && i18n.onChange) {
         PAGE.onI18nChange(function () {
           // ⭐ DEĞİŞTİ: i18n.apply() tamamlandıktan sonra refresh et

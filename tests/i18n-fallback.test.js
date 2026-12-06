@@ -72,6 +72,18 @@ describe('i18n.js: only the active language is loaded', () => {
   });
 });
 
+describe('i18n.js: before the dictionary loads, a missing key is empty (no raw key on screen)', () => {
+  it('t() is "" for an unknown key until i18nReady, the key afterwards; known critical keys work at once', async () => {
+    const { win, i18n } = boot({ saved: 'tr', dicts: DICTS });
+    assert.equal(i18n.t('dashboard.card.best_trade'), '');           // eskiden ekranda "dashboard.card.best_trade"
+    assert.equal(i18n.t('dashboard.card.best_trade') || 'En İyi İşlem', 'En İyi İşlem'); // `|| yedek` artık çalışır
+    assert.equal(i18n.t('nav.trades'), 'İşlemler');                   // kritik sözlük beklemeden
+    await win.i18nReady;
+    assert.equal(i18n.t('a.both'), 'İkisi TR');
+    assert.equal(i18n.t('missing.everywhere'), 'missing.everywhere'); // yüklendikten sonra eskisi gibi anahtar
+  });
+});
+
 describe('i18n.js: t() fallback order is unchanged', () => {
   it('active dict → en (if loaded) → critical fallback → key', async () => {
     const { win, i18n } = boot({ saved: 'tr', dicts: DICTS });
