@@ -15,6 +15,7 @@ Bu belge projeye yeni katılan geliştiriciler için hazırlanmıştır. Gizli b
 |---|---|---|
 | Astro | ^7.4.12 (lockfile 7.4.12) | Statik çıktı, adaptör yok. 4.16'dan 7.4'e geçiş: commit `c7dcc30` |
 | esbuild | ^0.21.5 (`devDependencies`) | `astro.config.mjs` bundle ve küçültme için doğrudan kullanır |
+| React + `@astrojs/react` | 19 / ^7.1.9 | **Yalnızca adalar** (`.jsx` bileşenleri, 2026-12-06'dan beri). Sitenin geri kalanı vanilla JS. İlk ada: komut paleti (cmdk, lucide-react). Yükleme `client:intent` ile (`src/directives/intent.js`): sayfa açılışında hiçbir React kodu inmez |
 | Node.js | >=22.23.4 | `package.json` → `engines` |
 
 `package.json` script'leri: `dev`, `build`, `preview`, `test` (`node --test tests/*.test.js`).
@@ -595,6 +596,15 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 | `wwCache` | `public/cache.js` | 2 dakikalık veri önbelleği |
 | `wwLog` | `BaseHead.astro` | Sessiz logger (`localStorage.ww_debug = 'true'` ile açılır; hatalar her zaman görünür) |
 | `wwPage` / `wwSpa` | `BaseHead.astro` / `SpaRouter.astro` | SPA sayfa yaşam döngüsü ve geçişler |
+| **Komut paleti** | `src/components/command-palette/` (React adası, `Layout.astro`) | Ctrl/Cmd+K veya navbar'daki arama düğmesi (`[data-cmdk-trigger]`): sayfalar, yeni işlem, tema, hesap değiştirme, ayarlar, "Koça sor" (yazılan metin `WwAiCoach.ask`'e gider). Kendi kopyasını yazmaz; navbar bağlantılarına tıklar, `wwOpenAddTrade`, `#journal-dropdown`, `WwAiCoach`, `WWTheme` kullanır. `#app-scroll-container` dışında olduğu için SPA geçişlerinde kalıcı. İlk açılışta ~91 KB gzip (React ~65 + palet ~26). Ctrl+K eskiden AI koçu açıyordu |
+
+**React adaları (2026-12-06 kararı):** Yeni ve etkileşimli parçalar React bileşeni (`.jsx`) olarak yazılabilir; eski vanilla kod çalıştığı sürece taşınmaz. Kurallar:
+- Ada, SPA geçişinde kalıcı olacaksa `#app-scroll-container` dışına; sayfaya özelse sayfa içeriğine konur.
+- Sayfa açılışını yavaşlatmasın: `client:intent` (kullanıcı isteyince), `client:visible` ya da `client:idle`; `client:load` kullanma. Tanıtım/SEO sayfalarında efektler önce yalnız CSS ile denenir; React adası gerekiyorsa önce/sonra hız ölçülür.
+- Bileşen sunucuda da çizilir (derleme): `window`/`document` yalnızca effect'lerin içinde ya da bileşen kapalıyken `return null`.
+- Stil: koyu temada saf siyah kuralı geçerli; site değişkenleri (`--text`, `--muted`, `--accent`, `--font`) kullanılır. Stil `<head>`'e `data-runtime` ile eklenir (SPA head karşılaştırması ve `upgrade-modal.css` kaskad sırası bozulmasın).
+- Metinler `window.i18n.t` + `public/i18n/locales/{tr,en,de}.js` (anahtar testi `tests/i18n-keys.test.js`).
+- Sıradakiler (plan): Sonner toast + temaya uyan onay penceresi (9 `confirm()`), Vaul mobil alt pencere, NumberFlow dashboard rakamları, ana sayfa için hafif Magic UI/Aceternity efektleri (ana sayfa hızı korunarak).
 
 **Yeni bir grafik eklerken:**
 - ApexCharts için `WwChart.apex({...})` kullan.

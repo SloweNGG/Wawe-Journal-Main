@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import esbuild from 'esbuild';
+import react from '@astrojs/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assetVersionIntegration } from './scripts/asset-version.mjs';
@@ -50,6 +51,18 @@ function bundleAppScript() {
   };
 }
 
+// client:intent → React adası ilk Ctrl/Cmd+K'da ya da tetikleyiciye tıklanınca yüklenir (bkz. src/directives/intent.js)
+function intentDirective() {
+  return {
+    name: 'ww-client-intent',
+    hooks: {
+      'astro:config:setup': ({ addClientDirective }) => {
+        addClientDirective({ name: 'intent', entrypoint: './src/directives/intent.js' });
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://wawejournal.com',
   outDir: 'dist',
@@ -60,6 +73,9 @@ export default defineConfig({
   // → i18n eksik anahtar doldurma (scripts/i18n-fill.mjs) → asset-version.
   // localize (/tr/, /de/ kopyaları) damgalanmış HTML'den üretir → asset-version'dan sonra; sitemap onları da görsün → sitemap'ten önce.
   integrations: [
+    // React adaları (yalnızca .jsx bileşenleri; sitenin geri kalanı vanilla JS kalır)
+    react(),
+    intentDirective(),
     bundleAppScript(),
     minifyDistAssets(),
     i18nFallbackFill(),

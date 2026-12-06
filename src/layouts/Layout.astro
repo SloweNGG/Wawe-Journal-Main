@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar.astro';
 import BaseHead from '../components/BaseHead.astro';
 import UpgradeModal from '../components/UpgradeModal.astro';
 import SpaRouter from '../components/SpaRouter.astro';
+import CommandPalette from '../components/command-palette/CommandPalette.jsx';
 
 export interface Props {
   lang?: string;
@@ -90,6 +91,10 @@ const {
   {/* Yükseltme penceresi yalnızca uygulama sayfalarında: herkese açık sayfalarda çağıran yok (eskiden her sayfada ~25 KB
       işaretleme + satır içi script; /support'taki analiz ekran görüntüsü linki de yanlışlıkla pencereyi açıyordu) */}
   {isAppPage && <UpgradeModal />}
+
+  {/* Komut paleti (Ctrl/Cmd+K): React adası. #app-scroll-container dışında olduğu için SPA geçişlerinde kalıcı.
+      client:intent → sayfa açılışında hiçbir şey yüklenmez; ilk Ctrl+K'da ya da navbar'daki arama düğmesinde yüklenir */}
+  {showNavbar && <CommandPalette client:intent />}
 
   {isAppPage && (
     <script src="/interface/dashboard/js/onboarding-gate.js" is:inline defer></script>

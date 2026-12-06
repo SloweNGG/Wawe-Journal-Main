@@ -226,8 +226,7 @@
     panel.addEventListener('drop', function (e) { R.drop.hidden = true; if (hasFile(e)) { e.preventDefault(); attach(e.dataTransfer.files[0]); } });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && S.open && document.activeElement && R.panel.contains(document.activeElement)) setOpen(false);
-      // Ctrl/Cmd+K opens or closes the coach from anywhere
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); setOpen(!S.open); }
+      // Ctrl/Cmd+K is the command palette now (src/components/command-palette): "Ask the coach" there opens this panel
     });
     try { if (global.i18n && typeof global.i18n.onChange === 'function') global.i18n.onChange(texts); } catch (e) { /* ignore */ }
     global.addEventListener('ww:coach-alert', function (e) { if (e && e.detail) showAlert(e.detail); });
@@ -243,12 +242,10 @@
   function isMac() { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || ''); }
   function texts() {
     if (!R.panel) return;
-    var mac = isMac();
     var cur = coach(), open = _t('aiCoach.open', '{coach} · AI Koç', { coach: cur.def.name });
     renderFab();
     R.fab.setAttribute('aria-label', open);
-    R.fab.title = open + ' (' + (mac ? '⌘' : 'Ctrl+') + 'K)';
-    R.fab.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+    R.fab.title = open;
     R.panel.querySelector('.wwai-journal-label').textContent = _t('aiCoach.journal', 'Defter') + ':';
     R.panel.setAttribute('aria-label', open);
     R.panel.querySelector('.wwai-title-text').textContent = S.view === 'history' ? _t('aiCoach.history', 'Geçmiş sohbetler')
@@ -1856,7 +1853,7 @@
     h += '</div>';
 
     var keys = '<kbd>' + (isMac() ? '⌘' : 'Ctrl') + '</kbd><kbd>K</kbd>';
-    h += '<p class="wwai-hint">' + esc(_t('aiCoach.set.tip', 'İpucu: {keys} ile koçu aç / kapat')).split('{keys}').join(keys) + '</p>';
+    h += '<p class="wwai-hint">' + esc(_t('aiCoach.set.tip', 'İpucu: {keys} ile komut paletini aç, “Koça sor” ile soruyu doğrudan koça gönder')).split('{keys}').join(keys) + '</p>';
     R.settings.innerHTML = h;
   }
   function deleteAll() {
