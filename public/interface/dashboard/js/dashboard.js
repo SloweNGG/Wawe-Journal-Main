@@ -1501,8 +1501,9 @@ function wwAccent() {
       }
     }));
 
-    // Eksen kısa etiketli ($500, $1K); son değer rozeti ve fiyat çizgisi gizli (sağda gri "+$0,00" kalıyordu)
-    var histSeries = chart.addHistogramSeries({
+    // Eksen kısa etiketli ($500, $1K); son değer rozeti ve fiyat çizgisi gizli (sağda gri "+$0,00" kalıyordu).
+    // Çubuk uçları diğer grafiklerdeki gibi yuvarlak (WwChart.roundedHistogram, köşe WwChart.BAR.borderRadius)
+    var histOpts = {
       lastValueVisible: false,
       priceLineVisible: false,
       priceFormat: {
@@ -1512,7 +1513,10 @@ function wwAccent() {
           return window.WwChart ? window.WwChart.money(price) : formatCompactCurrency(price);
         }
       }
-    });
+    };
+    var histSeries = window.WwChart && window.WwChart.roundedHistogram
+      ? window.WwChart.roundedHistogram(chart, histOpts)
+      : chart.addHistogramSeries(histOpts);
 
     histSeries.setData(dailyData);
 
@@ -1737,7 +1741,7 @@ function wwAccent() {
       },
       plotOptions: {
         bar: {
-          borderRadius: 4,
+          borderRadius: window.WwChart ? window.WwChart.BAR.borderRadius : 6,
           borderRadiusApplication: 'end',
           horizontal: true,
           barHeight: wwBarSize(plotHeight, sortedSymbols.length, '60%'),

@@ -128,6 +128,10 @@
       states: {
         hover: { filter: { type: 'lighten', value: 0.06 } },
         active: { filter: { type: 'none' } }
+      },
+      // every bar chart: the same rounded end (BAR.borderRadius); a chart can still set its own
+      plotOptions: {
+        bar: { borderRadius: BAR.borderRadius, borderRadiusApplication: 'end', borderRadiusWhenStacked: 'last' }
       }
     };
   }
@@ -153,8 +157,9 @@
 
   function apex(options) { return mergeDeep(apexBase(), options || {}); }
 
-  // Bars: one corner and one maximum thickness for every bar chart.
-  var BAR = { columnWidth: '45%', barHeight: '55%', borderRadius: 4, maxPx: 44 };
+  // Bars: one corner and one maximum thickness for every bar chart (ApexCharts and the Lightweight Charts histogram
+  // below). The corner is only on the bar's end (top for a gain, bottom for a loss), like borderRadiusApplication 'end'.
+  var BAR = { columnWidth: '45%', barHeight: '55%', borderRadius: 6, maxPx: 44 };
 
   /* Bar thickness as the percentage ApexCharts wants, capped at BAR.maxPx so a chart
      with two or three categories does not draw slabs. size = the plot's width (vertical
@@ -195,6 +200,68 @@
 
   function lwc(options) { return mergeDeep(lwcBase(), options || {}); }
 
+  /* Lightweight Charts histogram with rounded bar ends (its own histogram has square corners only), as a custom series
+     (Lightweight Charts 4.1+). Same data as addHistogramSeries: { time, value, color? }. Falls back to the plain
+     histogram on an older library.
+       var s = WwChart.roundedHistogram(chart, { lastValueVisible: false, priceFormat: {...} }); s.setData(rows); */
+  function roundedPath(ctx, x, y, w, h, r, up) {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    ctx.beginPath();
+    if (up) {                                 // a gain: corners on top, flat on the zero line
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.arcTo(x, y, x + r, y, r);
+      ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h);
+    } else {                                  // a loss: flat on the zero line, corners at the bottom
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + r, y + h);
+      ctx.arcTo(x, y + h, x, y + h - r, r);
+    }
+    ctx.closePath();
+  }
+  function RoundedHistogramRenderer() { this._data = null; this._options = null; }
+  RoundedHistogramRenderer.prototype.update = function (data, options) { this._data = data; this._options = options; };
+  RoundedHistogramRenderer.prototype.draw = function (target, priceToCoordinate) {
+    var data = this._data, opt = this._options;
+    if (!data || !data.bars.length || !data.visibleRange) return;
+    target.useBitmapCoordinateSpace(function (scope) {
+      var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio;
+      var zero = priceToCoordinate(0);
+      if (zero === null) return;
+      var zeroY = Math.round(zero * vr);
+      // bar width: a share of the spacing, never wider than BAR.maxPx (like barSize() for ApexCharts)
+      var w = Math.max(1, Math.floor(Math.min(data.barSpacing * opt.widthRatio, BAR.maxPx) * hr));
+      var r = BAR.borderRadius * hr;
+      for (var i = data.visibleRange.from; i < data.visibleRange.to; i++) {
+        var bar = data.bars[i], d = bar && bar.originalData;
+        if (!d || typeof d.value !== 'number' || !d.value) continue;
+        var y = priceToCoordinate(d.value);
+        if (y === null) continue;
+        var top = Math.round(y * vr), up = d.value > 0;
+        var h = Math.max(1, Math.abs(zeroY - top));
+        var x = Math.round(bar.x * hr - w / 2);
+        ctx.fillStyle = d.color || bar.barColor || opt.color;
+        roundedPath(ctx, x, up ? top : zeroY, w, h, r, up);
+        ctx.fill();
+      }
+    });
+  };
+  function RoundedHistogramView() { this._renderer = new RoundedHistogramRenderer(); }
+  RoundedHistogramView.prototype.renderer = function () { return this._renderer; };
+  RoundedHistogramView.prototype.update = function (data, options) { this._renderer.update(data, options); };
+  RoundedHistogramView.prototype.priceValueBuilder = function (row) { return [0, row.value]; };   // autoscale keeps 0 in view
+  RoundedHistogramView.prototype.isWhitespace = function (row) { return typeof row.value !== 'number'; };
+  RoundedHistogramView.prototype.defaultOptions = function () { return { color: colors().muted, widthRatio: 0.6 }; };
+  function roundedHistogram(chart, options) {
+    if (chart && typeof chart.addCustomSeries === 'function') return chart.addCustomSeries(new RoundedHistogramView(), options || {});
+    return chart.addHistogramSeries(options || {});
+  }
+
   global.WwChart = {
     FONT: FONT,
     SIZE: SIZE,
@@ -210,6 +277,7 @@
     apex: apex,
     lwcBase: lwcBase,
     lwc: lwc,
+    roundedHistogram: roundedHistogram,
     mergeDeep: mergeDeep
   };
 })(typeof window !== 'undefined' ? window : this);
