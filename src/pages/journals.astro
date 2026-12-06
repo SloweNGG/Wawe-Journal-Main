@@ -539,6 +539,8 @@ import Layout from '../layouts/Layout.astro';
       <button type="button" class="journal-modal-close" onclick="closeBrokerModal()" data-i18n-aria-label="common.close" aria-label="Kapat"><i data-lucide="x"></i></button>
     </div>
     <div class="journal-modal-body broker-modal-body">
+      <!-- 1) platform seçimi: üç kart da aynı davranır (sağda ok, tıklayınca o platformun adımı) -->
+      <div class="bm-view" id="bm-view-pick">
       <div class="broker-modal-target">
         <span class="broker-modal-target-label" data-i18n="journal.broker.target">Hesap</span>
         <strong id="broker-modal-journal-name"></strong>
@@ -546,13 +548,13 @@ import Layout from '../layouts/Layout.astro';
       <p class="broker-modal-intro" data-i18n="journal.broker.intro">Bir platform seçin; kapanan işlemleriniz bu hesaba kendiliğinden aktarılır.</p>
 
       <div class="broker-choice-grid broker-modal-grid">
-        <button type="button" class="broker-choice-card active" id="bm-choice-ctrader" aria-pressed="true">
+        <button type="button" class="broker-choice-card" id="bm-choice-ctrader">
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/ctrader_icon.png" alt="" width="28" height="28" /></span>
           <span class="broker-choice-info">
             <span class="broker-choice-title"><span>cTrader</span><span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
             <span class="broker-choice-desc" data-i18n="journal.broker.ct_desc">cTrader ile giriş yapıp izin verin, geçmiş işlemleriniz tek tıkla gelir.</span>
           </span>
-          <span class="broker-choice-radio"></span>
+          <i class="broker-choice-go" data-lucide="chevron-right"></i>
         </button>
         <button type="button" class="broker-choice-card" id="bm-choice-mt5">
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/mt5.png" alt="" width="28" height="28" /></span>
@@ -572,24 +574,39 @@ import Layout from '../layouts/Layout.astro';
         </button>
       </div>
 
-      <!-- Bağlı cTrader hesapları varsa: biriyle eşle -->
-      <div id="existing-ctrader-wrap" class="broker-modal-existing" style="display:none;">
-        <label class="journal-ct-label" for="existing-ctrader-select" data-i18n="journal.wiz.existing_label">Mevcut cTrader Hesaplarınızdan Biriyle Eşleyin:</label>
-        <select id="existing-ctrader-select" class="journal-ct-select"></select>
-        <div id="broker-ct-pick" class="ct-pick" hidden></div>
-        <button type="button" class="broker-modal-btn-secondary" id="btn-link-existing-ctrader" data-i18n="journal.broker.link_existing">Bu Hesabı Deftere Bağla</button>
-        <div class="broker-modal-or"><span data-i18n="journal.broker.or_new">veya yeni bir cTrader hesabı yetkilendirin</span></div>
       </div>
 
-      <div class="broker-modal-note">
-        <i data-lucide="shield-check"></i>
-        <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişiniz okunur. Adınıza işlem açılamaz, paranıza erişilemez.</span></span>
-      </div>
+      <!-- 2) cTrader adımı: mevcut hesaplardan biri (tek ana düğme) ya da yeni hesap yetkilendirme -->
+      <div class="bm-view" id="bm-view-ct" hidden>
+        <button type="button" class="bm-back" id="bm-back"><i data-lucide="chevron-left"></i><span data-i18n="journal.broker.back">Tüm platformlar</span></button>
+        <div class="bm-ct-head">
+          <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/ctrader_icon.png" alt="" width="28" height="28" /></span>
+          <span class="bm-ct-head-text">
+            <span class="bm-ct-title">cTrader <span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
+            <span class="bm-ct-sub"><span data-i18n="journal.broker.target">Hesap</span>: <strong id="bm-ct-journal-name"></strong></span>
+          </span>
+        </div>
 
-      <button type="button" id="btn-oauth-ctrader" class="broker-modal-btn-primary">
-        <i data-lucide="external-link"></i>
-        <span data-i18n="journal.broker.oauth">cTrader ile Yetkilendir ve Bağla</span>
-      </button>
+        <!-- Bağlı cTrader hesapları varsa: biriyle eşle (erişimi kalkanlar listede yok, altta not) -->
+        <div id="existing-ctrader-wrap" class="broker-modal-existing" style="display:none;">
+          <label class="bm-label" for="existing-ctrader-select" data-i18n="journal.broker.existing_title">Mevcut cTrader hesaplarınız</label>
+          <select id="existing-ctrader-select" class="journal-ct-select"></select>
+          <div id="broker-ct-pick" class="ct-pick" hidden></div>
+          <p class="bm-revoked-note" id="bm-revoked-note" hidden></p>
+          <button type="button" class="broker-modal-btn-primary" id="btn-link-existing-ctrader" data-i18n="journal.broker.link_existing">Bu Hesabı Deftere Bağla</button>
+          <div class="broker-modal-or"><span data-i18n="journal.broker.or">veya</span></div>
+        </div>
+
+        <button type="button" id="btn-oauth-ctrader" class="broker-modal-btn-primary">
+          <i data-lucide="external-link"></i>
+          <span id="btn-oauth-ctrader-label" data-i18n="journal.broker.oauth">cTrader ile Yetkilendir ve Bağla</span>
+        </button>
+
+        <div class="broker-modal-note">
+          <i data-lucide="shield-check"></i>
+          <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişiniz okunur. Adınıza işlem açılamaz, paranıza erişilemez.</span></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

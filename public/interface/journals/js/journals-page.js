@@ -2194,32 +2194,43 @@
     // ⭐ cTrader Broker Modal İşlemleri
     var currentBrokerJournalId = null;
 
-    window.openBrokerModal = function(journalId, journalName) {
-      currentBrokerJournalId = journalId;
-      window.__wwBrokerJournalId = journalId;
-      applyMt5Beta();
-      var modal = document.getElementById('broker-modal');
-      var nameEl = document.getElementById('broker-modal-journal-name');
-      if (nameEl) nameEl.textContent = journalName || '';
+    // İki görünüm: 'pick' (platform kartları) ve 'ct' (cTrader adımı). MT5/MT4 kartları kendi penceresini açar (applyMt5Beta).
+    function showBrokerView(view) {
+      var pick = document.getElementById('bm-view-pick'), ct = document.getElementById('bm-view-ct');
+      if (pick) pick.hidden = view !== 'pick';
+      if (ct) ct.hidden = view !== 'ct';
+      if (view === 'ct') renderBrokerCt();
+      var focus = view === 'ct' ? document.getElementById('bm-back') : document.getElementById('bm-choice-ctrader');
+      if (focus) try { focus.focus({ preventScroll: true }); } catch (e) {}
+    }
 
+    // cTrader adımı: erişimi olan hesaplar listede; erişimi kalkanlar tek satır not. Tek ana düğme: mevcut hesap varsa
+    // "Bu hesabı bağla" ana, yeni hesap yetkilendirme çerçeveli ikincil; hiç hesap yoksa yetkilendirme ana düğme.
+    function renderBrokerCt() {
+      var journalId = currentBrokerJournalId;
       var existingWrap = document.getElementById('existing-ctrader-wrap');
       var existingSelect = document.getElementById('existing-ctrader-select');
+      var oauthBtn = document.getElementById('btn-oauth-ctrader');
+      var oauthLabel = document.getElementById('btn-oauth-ctrader-label');
+      var revokedNote = document.getElementById('bm-revoked-note');
       var accounts = window._allCtraderAccounts || [];
       var journals = window._allJournalsList || [];
-
       var usable = accounts.filter(function(a) { return a.access_revoked !== true; });
-      if (usable.length > 0 && existingSelect && existingWrap) {
+      var revokedN = accounts.length - usable.length;
+      var hasExisting = usable.length > 0 && !!existingSelect && !!existingWrap;
+
+      if (hasExisting) {
         var linkBtn = document.getElementById('btn-link-existing-ctrader');
         // varsayılan: bu deftere bağlı hesap, yoksa ilk boştaki hesap; ikisi de yoksa seçim yok (başka deftere bağlı
         // bir hesap ancak onaylanarak seçilir)
         renderCtPicker({
           select: existingSelect,
           host: document.getElementById('broker-ct-pick'),
-          accounts: accounts,
+          accounts: usable,
           journals: journals,
           journalId: journalId,
           includeNew: false,
-          defaultValue: ctPickerDefault(accounts, journalId, function() {
+          defaultValue: ctPickerDefault(usable, journalId, function() {
             var free = usable.find(function(a) { return !a.journal_id; });
             return free ? free.id : '';
           }),
@@ -2229,8 +2240,38 @@
       } else if (existingWrap) {
         existingWrap.style.display = 'none';
       }
+      if (revokedNote) {
+        revokedNote.hidden = !(hasExisting && revokedN > 0);
+        if (!revokedNote.hidden) revokedNote.textContent = jt('journal.broker.revoked_note', '{n} hesabın erişim izni kalkmış. Yeni hesap yetkilendirerek geri getirebilirsin.', { n: revokedN });
+      }
+      if (oauthBtn) {
+        oauthBtn.className = hasExisting ? 'broker-modal-btn-secondary' : 'broker-modal-btn-primary';
+      }
+      if (oauthLabel) {
+        var key = hasExisting ? 'journal.broker.oauth_new' : 'journal.broker.oauth';
+        oauthLabel.setAttribute('data-i18n', key);
+        oauthLabel.textContent = hasExisting ? jt(key, 'Yeni bir cTrader hesabı yetkilendir') : jt(key, 'cTrader ile Yetkilendir ve Bağla');
+      }
+      if (typeof lucide !== 'undefined') try { lucide.createIcons(); } catch (e) {}
+    }
+
+    window.openBrokerModal = function(journalId, journalName) {
+      currentBrokerJournalId = journalId;
+      window.__wwBrokerJournalId = journalId;
+      applyMt5Beta();
+      var modal = document.getElementById('broker-modal');
+      var nameEl = document.getElementById('broker-modal-journal-name');
+      if (nameEl) nameEl.textContent = journalName || '';
+      var ctNameEl = document.getElementById('bm-ct-journal-name');
+      if (ctNameEl) ctNameEl.textContent = journalName || '';
+
+      var ctCard = document.getElementById('bm-choice-ctrader');
+      if (ctCard) ctCard.onclick = function() { showBrokerView('ct'); };
+      var back = document.getElementById('bm-back');
+      if (back) back.onclick = function() { showBrokerView('pick'); };
 
       if (modal) modal.classList.add('active');
+      showBrokerView('pick');
       if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
