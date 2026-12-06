@@ -93,7 +93,9 @@
         foreColor: c.muted,
         background: 'transparent',
         toolbar: { show: false },
-        zoom: { enabled: false }
+        zoom: { enabled: false },
+        // bars: after drawing, the corner is fitted to the real bar thickness (fitBarRadius)
+        events: { mounted: fitBarRadius, updated: fitBarRadius }
       },
       theme: { mode: isLight() ? 'light' : 'dark' },
       grid: {
@@ -172,6 +174,37 @@
     return Math.max(8, Math.round(pct)) + '%';
   }
 
+  /* The bar's corner for its real thickness: BAR.borderRadius, but never more than a third of the bar. ApexCharts draws
+     a broken shape (one corner round, the other square) once the radius reaches half the bar, e.g. 30 daily bars of
+     ~12px with a 6px corner. Same arguments as barSize(); or barRadius(null, null, px) with the thickness in px. */
+  function radiusFor(px) { return Math.max(0, Math.min(BAR.borderRadius, Math.floor((Number(px) || 0) / 3))); }
+  /* ApexCharts mounted / updated: measure the drawn bars and fit the corner to the thinnest one (radiusFor). The size a
+     chart guesses before drawing can be wrong (a hidden or not yet laid out box is 0 px; axes and padding take room), and
+     a too large corner breaks the bar's shape. Runs again only when the corner changes, so it cannot loop. */
+  function fitBarRadius(ctx) {
+    try {
+      var w = ctx && ctx.w, el = ctx && ctx.el;
+      if (!w || !el || w.config.chart.type !== 'bar') return;
+      var bar = w.config.plotOptions && w.config.plotOptions.bar;
+      if (!bar) return;
+      var paths = el.querySelectorAll('.apexcharts-bar-area'), min = Infinity;
+      for (var i = 0; i < paths.length; i++) {
+        var b = paths[i].getBBox(), t = bar.horizontal ? b.height : b.width;
+        if (t > 0 && t < min) min = t;
+      }
+      if (!isFinite(min)) return;
+      var r = radiusFor(min);
+      if (r !== bar.borderRadius) ctx.updateOptions({ plotOptions: { bar: { borderRadius: r } } }, false, false);
+    } catch (e) { /* a chart without bars or already destroyed */ }
+  }
+  function barRadius(size, count, px) {
+    if (px != null) return radiusFor(px);
+    var n = Math.max(1, Number(count) || 1);
+    var slot = (Number(size) || 0) / n;
+    if (slot <= 0) return BAR.borderRadius;
+    return radiusFor(slot * parseFloat(barSize(size, n)) / 100);
+  }
+
   /* Lightweight Charts defaults (merge into createChart options):
        LightweightCharts.createChart(el, WwChart.lwc({ width, height, ... })) */
   function lwcBase() {
@@ -236,7 +269,7 @@
       var zeroY = Math.round(zero * vr);
       // bar width: a share of the spacing, never wider than BAR.maxPx (like barSize() for ApexCharts)
       var w = Math.max(1, Math.floor(Math.min(data.barSpacing * opt.widthRatio, BAR.maxPx) * hr));
-      var r = BAR.borderRadius * hr;
+      var r = radiusFor(w / hr) * hr;
       for (var i = data.visibleRange.from; i < data.visibleRange.to; i++) {
         var bar = data.bars[i], d = bar && bar.originalData;
         if (!d || typeof d.value !== 'number' || !d.value) continue;
@@ -267,6 +300,7 @@
     SIZE: SIZE,
     BAR: BAR,
     barSize: barSize,
+    barRadius: barRadius,
     isLight: isLight,
     colors: colors,
     esc: esc,

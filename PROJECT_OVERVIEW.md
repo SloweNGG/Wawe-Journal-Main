@@ -610,7 +610,7 @@ Uygulama ve giriş sayfalarının fontları kendi sunucumuzdan gelir (`public/fo
 **Yeni bir grafik eklerken:**
 - ApexCharts için `WwChart.apex({...})` kullan.
 - Lightweight Charts için `WwChart.lwc({...})` kullan.
-- Çubuklar: köşe tek yerden gelir (`WwChart.BAR.borderRadius` = 6, yalnızca çubuğun ucu). ApexCharts çubukları bunu `WwChart.apex` ile kendiliğinden alır; Lightweight Charts'ta histogram yerine `WwChart.roundedHistogram(chart, opts)` kullan (düz histogramın köşesi yuvarlanmaz). Backtest mum grafiğinin hacim çubukları bilerek düz.
+- Çubuklar: köşe tek yerden gelir (`WwChart.BAR.borderRadius` = 6, yalnızca çubuğun ucu, ama hiçbir zaman çubuk kalınlığının üçte birinden büyük değil: `WwChart.barRadius()`; ApexCharts yarı kalınlığa ulaşan köşede çubuğu bozuk çiziyordu). `WwChart.apex` çizimden sonra gerçek çubuk kalınlığını ölçüp köşeyi düzeltir (`fitBarRadius`, mounted/updated). ApexCharts çubukları bunu `WwChart.apex` ile kendiliğinden alır; Lightweight Charts'ta histogram yerine `WwChart.roundedHistogram(chart, opts)` kullan (düz histogramın köşesi yuvarlanmaz). Backtest mum grafiğinin hacim çubukları bilerek düz.
 - Özel tooltip için `WwChart.tipHtml(...)` kullan.
 - Büyütülmüş görünüm için `WwChartViewer.open(...)` kullan.
 

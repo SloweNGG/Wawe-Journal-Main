@@ -1741,7 +1741,7 @@ function wwAccent() {
       },
       plotOptions: {
         bar: {
-          borderRadius: window.WwChart ? window.WwChart.BAR.borderRadius : 6,
+          borderRadius: window.WwChart && window.WwChart.barRadius ? window.WwChart.barRadius(plotHeight, sortedSymbols.length) : 4,
           borderRadiusApplication: 'end',
           horizontal: true,
           barHeight: wwBarSize(plotHeight, sortedSymbols.length, '60%'),
