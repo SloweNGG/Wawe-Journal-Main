@@ -7,7 +7,7 @@
 //   2. The journal feed keeps receiving "synced" trades while it is on screen.
 //   3. The equity tile redraws for the chosen period (1M / 3M / 1Y).
 //   4. The backtest replay plays candle by candle, opens a long, reaches its take profit and starts over.
-//   5. Bento tiles get a pointer spotlight (desktop only).
+//   5. Bento tiles, pricing cards and the "why" columns get a pointer spotlight (desktop only).
 // prefers-reduced-motion: nothing here runs except the period switch (without the redraw), so every widget stays
 // in its finished state. Loaded with defer; the page is not an SPA, so there is nothing to clean up.
 // ============================================================
@@ -163,9 +163,9 @@
 
   // ---------------------------------------------------------------- 5. pointer spotlight
   if (!still && mm('(hover: hover)')) {
-    $$('.bento').forEach(function (grid) {
+    $$('.bento, .plans, .trust-cols').forEach(function (grid) {
       grid.addEventListener('pointermove', function (e) {
-        var t = e.target.closest ? e.target.closest('.tile') : null;
+        var t = e.target.closest ? e.target.closest('.tile, .plan, .trust-col') : null;
         if (!t) return;
         var r = t.getBoundingClientRect();
         t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
@@ -174,11 +174,11 @@
     });
   }
 
-  // marquee, rays and the pulsing dots rest while off screen (same switch landing-page.js uses for its own loops)
+  // marquee, rays, the pulsing dots, the Pro card's beam and badge shimmer rest while off screen (same switch landing-page.js uses for its own loops)
   if (hasIO) {
     var rest = new IntersectionObserver(function (es) {
       es.forEach(function (e) { e.target.classList.toggle('anim-off', !e.isIntersecting); });
     }, { rootMargin: '200px 0px' });
-    $$('.marquee-track, .cta-rays, .pulse-dot, .caret, .eq-halo').forEach(function (el) { rest.observe(el); });
+    $$('.marquee-track, .cta-rays, .pulse-dot, .caret, .eq-halo, .beam, .plan-badge').forEach(function (el) { rest.observe(el); });
   }
 })();
