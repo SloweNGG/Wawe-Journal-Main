@@ -7,6 +7,7 @@ import CommandPalette from '../components/command-palette/CommandPalette.jsx';
 import Feedback from '../components/feedback/Feedback.jsx';
 import FeedbackBridge from '../components/feedback/FeedbackBridge.astro';
 import Sheet from '../components/sheet/Sheet.jsx';
+import NumberFlowHost from '../components/number-flow/NumberFlowHost.jsx';
 
 export interface Props {
   lang?: string;
@@ -106,6 +107,10 @@ const {
   {/* Telefonda alttan açılan pencere (Vaul): ilk isteyen (haber paneli) 'ww:intent' ('sheet') gönderince yüklenir.
       Kullanım ve yedek davranış: src/components/sheet/Sheet.jsx */}
   {showNavbar && <Sheet client:intent="sheet" />}
+
+  {/* Dashboard rakamları (NumberFlow): dashboard.js ilk rakamları yazdıktan sonra boş bir anda 'numbers' isteği gönderir;
+      başka sayfalarda hiç yüklenmez. Hareket azaltma açıksa istenmez. */}
+  {isAppPage && <NumberFlowHost client:intent="numbers" />}
 
   {isAppPage && (
     <script src="/interface/dashboard/js/onboarding-gate.js" is:inline defer></script>
