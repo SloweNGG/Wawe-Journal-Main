@@ -383,3 +383,54 @@
   border-color: var(--ac-d2) !important;
   color: var(--ac-d4) !important;
 }
+
+/* ------------------------------------------------------------
+   "Connect to a platform" window, MetaTrader window and the confirm dialog
+   (React island) join the shared style: black fill + purple outline pill.
+   The confirm dialog's delete button (.is-danger) stays red.
+   ------------------------------------------------------------ */
+.broker-modal-btn-primary,
+.broker-modal-btn-secondary,
+.mt5-btn.primary,
+.mt5-btn.ghost,
+.ww-confirm-btn:not(.is-danger) {
+  background: #000 !important;
+  background-image: none !important;
+  color: #f4f4f5 !important;
+  border: 1px solid var(--ac-d1) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border-radius: 999px !important;
+}
+.broker-modal-btn-primary:hover:not(:disabled),
+.broker-modal-btn-secondary:hover:not(:disabled),
+.mt5-btn.primary:hover:not(:disabled),
+.mt5-btn.ghost:hover:not(:disabled),
+.ww-confirm-btn:not(.is-danger):hover {
+  background: #0d0618 !important;
+  border-color: var(--ac-l1) !important;
+  color: #fff !important;
+}
+.broker-modal-btn-primary svg, .broker-modal-btn-primary i,
+.broker-modal-btn-secondary svg, .broker-modal-btn-secondary i { color: inherit !important; }
+.ww-confirm-btn.is-danger { border-radius: 999px !important; }
+.light-theme .broker-modal-btn-primary,
+.light-theme .broker-modal-btn-secondary,
+.light-theme .mt5-btn.primary,
+.light-theme .mt5-btn.ghost,
+.light-theme .ww-confirm-btn:not(.is-danger),
+body.light-theme .ww-confirm-btn:not(.is-danger) {
+  background: #fff !important;
+  color: #1a1033 !important;
+  border-color: var(--ac-d1) !important;
+}
+.light-theme .broker-modal-btn-primary:hover:not(:disabled),
+.light-theme .broker-modal-btn-secondary:hover:not(:disabled),
+.light-theme .mt5-btn.primary:hover:not(:disabled),
+.light-theme .mt5-btn.ghost:hover:not(:disabled),
+.light-theme .ww-confirm-btn:not(.is-danger):hover,
+body.light-theme .ww-confirm-btn:not(.is-danger):hover {
+  background: #f5f0ff !important;
+  border-color: var(--ac-d2) !important;
+  color: var(--ac-d4) !important;
+}
