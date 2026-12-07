@@ -7,6 +7,8 @@
 // Çıktı: promo-captures/<sayfa>@2x.png — 1920x945 görüntü alanı, deviceScaleFactor 2 (3840x1890), koyu tema,
 // yalnızca görünen alan. Toast, kaydırma çubuğu, "+" butonu gizli; ağ boşta + 1,5 sn beklenir.
 // Önkoşul: npx astro build && node scripts/seed-demo.mjs. Canlıya istek çıkmaz (scripts/demo/browser.mjs).
+// --landing: ana sayfa vitrini için 1800x947 görüntü alanında çeker (2x), 1800x947 webp'ye küçültüp
+// public/images/landing/screen-<sayfa>.webp'ye yazar. Sonra: node scripts/resize-images.mjs (srcset sürümleri).
 // ============================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +17,8 @@ import { launch, login, credentials, settle, ROOT } from './browser.mjs';
 const OUT = path.join(ROOT, 'promo-captures');
 const ALL = ['dashboard', 'trades', 'strategies', 'calendar', 'backtest', 'analytics'];
 const args = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+const LANDING = process.argv.includes('--landing');
+const VIEW = LANDING ? { width: 1800, height: 947 } : { width: 1920, height: 945 };
 const pages = args.length ? args : ALL;
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -55,15 +59,15 @@ const PREP = {
     await page.click('#bt-play-btn');           // duraklat: kare sabit kalsın
     await page.fill('#bt-sl', '');
     await page.fill('#bt-tp', '');
-    await page.mouse.move(1900, 940);           // fare grafiğin dışında (artı imleci görünmesin)
+    await page.mouse.move(VIEW.width - 20, VIEW.height - 5); // fare grafiğin dışında (artı imleci görünmesin)
   },
   async analytics(page) {
     // içgörü kartları dönüyorsa ilk karttan başlasın
-    await page.mouse.move(1900, 940);
+    await page.mouse.move(VIEW.width - 20, VIEW.height - 5);
   }
 };
 
-const env = await launch({ viewport: { width: 1920, height: 945 }, deviceScaleFactor: 2, hideToasts: true });
+const env = await launch({ viewport: VIEW, deviceScaleFactor: 2, hideToasts: true });
 const page = await env.context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -80,6 +84,12 @@ try {
     await page.screenshot({ path: file, fullPage: false, animations: 'disabled', caret: 'hide' });
     const png = fs.readFileSync(file);
     console.log(`${name}@2x.png: ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+    if (LANDING) {
+      const { default: sharp } = await import('sharp');
+      const out = path.join(ROOT, 'public/images/landing/screen-' + name + '.webp');
+      await sharp(file).resize({ width: VIEW.width, height: VIEW.height }).webp({ quality: 80, effort: 6 }).toFile(out);
+      console.log(`  → ${path.relative(ROOT, out)} ${(fs.statSync(out).size / 1024).toFixed(1)} KB`);
+    }
     if (errors.length) console.warn('  sayfa hataları:', errors.slice(0, 3).join(' | '));
   }
   if (env.blocked.size) console.log('engellenen dış istekler:', [...env.blocked].join(', '));
