@@ -6,6 +6,7 @@ import SpaRouter from '../components/SpaRouter.astro';
 import CommandPalette from '../components/command-palette/CommandPalette.jsx';
 import Feedback from '../components/feedback/Feedback.jsx';
 import FeedbackBridge from '../components/feedback/FeedbackBridge.astro';
+import Sheet from '../components/sheet/Sheet.jsx';
 
 export interface Props {
   lang?: string;
@@ -101,6 +102,10 @@ const {
   {/* Bildirim + onay: köprü (FeedbackBridge.astro, window.showToast / window.wwConfirm) + Sonner adası */}
   {showNavbar && <FeedbackBridge />}
   {showNavbar && <Feedback client:intent="feedback" />}
+
+  {/* Telefonda alttan açılan pencere (Vaul): ilk isteyen (haber paneli) 'ww:intent' ('sheet') gönderince yüklenir.
+      Kullanım ve yedek davranış: src/components/sheet/Sheet.jsx */}
+  {showNavbar && <Sheet client:intent="sheet" />}
 
   {isAppPage && (
     <script src="/interface/dashboard/js/onboarding-gate.js" is:inline defer></script>
