@@ -76,7 +76,7 @@ const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY') || '';
 const OPENROUTER_MODELS = OPENROUTER_API_KEY
   ? openRouterChain(Deno.env.get('OPENROUTER_MODELS') || 'nvidia/nemotron-3-ultra-550b-a55b:free') : [];
 const OPENROUTER_VISION_MODELS = OPENROUTER_API_KEY
-  ? openRouterChain(Deno.env.get('OPENROUTER_VISION_MODELS') || 'particle-ai/particle-1:free,nvidia/nemotron-3.5-super-vl:free') : [];
+  ? openRouterChain(Deno.env.get('OPENROUTER_VISION_MODELS') || 'google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free') : [];
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse';
 const GEMINI_REVISION = '2026-05-20';
 // a model may accept the request and then stay silent (seen on the free tier: 100 s without a word): give up on it and

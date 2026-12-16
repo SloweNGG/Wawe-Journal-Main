@@ -94,6 +94,34 @@ describe('model chain: time to the first word (simulated free tier)', () => {
     assert.deepEqual(calls, MODELS.slice(0, 2));
     assert.equal(r.got, null); assert.equal(r.lastStatus, 400); assert.equal(resets, 1);
   });
+  it('a model that no longer exists is skipped, and a busy one still gets its second round (2026-12-16: both reads failed)', async () => {
+    const health = modelHealth(() => 0), calls = [];
+    health.failed('gemini', 503);                        // busy a moment ago: the withdrawn model comes first
+    const r = await runChain(['gemini', 'gone', 'spare'], async (m) => { calls.push(m); return m === 'spare' ? { ok: true, status: 200, forwarded: false } : { ok: false, status: m === 'gone' ? 404 : 503, forwarded: false }; },
+      { health, now: () => 0, sleep: async () => {} });
+    assert.deepEqual(calls, ['gone', 'spare']); assert.equal(r.used, 'spare');
+
+    const again = []; let n = 0;
+    const s = await runChain(['gemini', 'gone'], async (m) => { again.push(m); return m === 'gone' ? { ok: false, status: 404, forwarded: false } : n++ ? { ok: true, status: 200, forwarded: false } : { ok: false, status: 503, forwarded: false }; },
+      { sleep: async () => {} });
+    assert.deepEqual(again, ['gemini', 'gone', 'gemini']); assert.equal(s.used, 'gemini');
+
+    const b = await runChain(['gemini', 'gone'], async (m) => ({ ok: false, status: m === 'gone' ? 404 : 503, forwarded: false }), { sleep: async () => {} });
+    assert.equal(b.lastStatus, 503);                     // the member is told "busy", not "could not answer"
+    const g = await runChain(['gone'], async () => ({ ok: false, status: 404, forwarded: false }), { sleep: async () => {} });
+    assert.equal(g.lastStatus, 404); assert.equal(g.attempts.length, 1);
+  });
+  it('a model listed several times is asked again before the others', async () => {
+    const calls = [], pauses = []; let n = 0;
+    const r = await runChain(['lite', 'lite', 'lite', 'spare'], async (m) => { calls.push(m); return ++n < 3 ? { ok: false, status: 503, forwarded: false } : { ok: true, status: 200, forwarded: false }; },
+      { health: modelHealth(() => 0, 0), now: () => 0, sleep: async (ms) => { pauses.push(ms); } });
+    assert.deepEqual(calls, ['lite', 'lite', 'lite']); assert.equal(r.used, 'lite'); assert.deepEqual(pauses, [1000, 1000]);
+  });
+  it('no new attempt starts once the time is used up', async () => {
+    let t = 0;
+    const r = await runChain(MODELS, async () => { t += 30_000; return { ok: false, status: 503, forwarded: false }; }, { now: () => t, sleep: async () => {} });
+    assert.equal(r.attempts.length, 3);
+  });
   it('the edge function uses the chain and logs only timings', async () => {
     const fs = await import('node:fs');
     const src = fs.readFileSync('supabase/functions/ai-coach/index.ts', 'utf8');
