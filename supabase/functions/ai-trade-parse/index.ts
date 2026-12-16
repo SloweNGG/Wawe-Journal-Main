@@ -3,7 +3,9 @@
 // Nothing is saved here: the browser puts one trade into the trade form, several into the import preview, and the trader
 // confirms (public/interface/quick-add/js/quick-add.js). Instruction and cleaning: _shared/trade-extract.ts.
 //
-//   POST { text?: string (<= 2000), image?: { mimeType: png|jpeg|webp, data: base64 }, lang?: tr|en|de, tz?, recentSymbols?: string[] }
+//   POST { v?: 2, text?: string (<= 2000), images?: [{ mimeType: png|jpeg|webp, data: base64 }] (<= 4; "image" = one), lang?: tr|en|de,
+//          tz?, recentSymbols?: string[] }
+//   v 2: trades the screen shows only in part (no side / entry / symbol) are returned too; without it only complete ones.
 //   -> 200 { ok, trades: ExtractedTrade[], note, usage: { used, limit, premium } }
 //   POST { action: "map", headers: string[], sample: string[][] (<= 5 rows), lang? }   CSV column mapping for a file the
 //   parser did not recognise -> 200 { ok, mapping: { field: columnIndex }, fillBased, note, usage }. The browser's parser
@@ -26,7 +28,8 @@ import { safeTimeZone } from '../_shared/trade-summary.ts';
 import { takeSseEvents, createStepBuilder } from '../_shared/gemini-stream.ts';
 import { runChain, modelHealth } from '../_shared/model-chain.ts';
 import { OPENROUTER_URL, isOpenRouter, openRouterChain, chatRequest, createChatBuilder, chatOutcome } from '../_shared/openrouter-stream.ts';
-import { extractInstruction, extractUserText, readExtraction, cleanRecentSymbols, MAX_TEXT,
+import { normalizeUsage } from '../_shared/token-usage.ts';
+import { extractInstruction, extractUserText, readExtraction, cleanRecentSymbols, isCompleteTrade, MAX_TEXT, MAX_IMAGES,
   mappingInstruction, mappingUserText, readMapping, cleanHeaders, cleanSample } from '../_shared/trade-extract.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
@@ -45,8 +48,12 @@ const GEMINI_REVISION = '2026-05-20';
 const IDLE_MS = 20_000;
 const HEALTH = modelHealth();
 
+// a screenshot takes Gemini Flash-Lite 1.5-7.5 s to the first word (mostly, once 14 s; measured 2026-12-16): more than the default of 8 s
+const IMAGE_FIRST_WORD_MS = 18_000;
+
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
-const MAX_IMAGE_B64 = 7 * 1024 * 1024;
+const MAX_IMAGE_B64 = 7 * 1024 * 1024;            // all images of one request together
+const MAX_OUTPUT_TOKENS = 16384;                  // 50 trades + thinking; a cut-off answer counts as a failed model
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const LANGS = ['tr', 'en', 'de'];
 
@@ -60,7 +67,8 @@ function todayIn(tz: string): string {
   return `${g('year')}-${g('month')}-${g('day')}`;
 }
 
-type Got = { ok: boolean; status: number; forwarded: boolean; text: string };
+type Img = { mime_type: string; data: string };
+type Got = { ok: boolean; status: number; forwarded: boolean; text: string; usage?: unknown };
 
 // reads a whole SSE answer; onEvent returns the text delta of one event. firstWordMs until the first text, then IDLE_MS.
 async function collect(res: Response, onEvent: (ev: any) => string, arm: (ms: number) => void): Promise<boolean> {
@@ -89,21 +97,21 @@ async function withTimer<T>(firstWordMs: number, fn: (signal: AbortSignal, arm: 
 
 // a reply that is not the JSON asked for is treated like a busy model (503): the next model is tried
 type Judge = (text: string) => boolean;
-function judged(text: string, valid: Judge): Got {
-  return valid(text) ? { ok: true, status: 200, forwarded: false, text } : { ok: false, status: 503, forwarded: false, text: '' };
+function judged(text: string, valid: Judge, usage?: unknown): Got {
+  return valid(text) ? { ok: true, status: 200, forwarded: false, text, usage } : { ok: false, status: 503, forwarded: false, text: '' };
 }
 
-function callGemini(model: string, system: string, userText: string, image: { mime_type: string; data: string } | null, firstWordMs: number, valid: Judge): Promise<Got> {
+function callGemini(model: string, system: string, userText: string, images: Img[], firstWordMs: number, valid: Judge): Promise<Got> {
   return withTimer(firstWordMs, async (signal, arm) => {
     let res: Response;
     const content: any[] = [{ type: 'text', text: userText }];
-    if (image) content.push({ type: 'image', data: image.data, mime_type: image.mime_type });
+    for (const im of images) content.push({ type: 'image', data: im.data, mime_type: im.mime_type });
     try {
       res = await fetch(GEMINI_URL, {
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY, 'Api-Revision': GEMINI_REVISION },
         body: JSON.stringify({ model, system_instruction: system, input: [{ type: 'user_input', content }],
-          generation_config: { thinking_level: 'low', max_output_tokens: 8192 }, store: false, stream: true }),
+          generation_config: { thinking_level: 'low', max_output_tokens: MAX_OUTPUT_TOKENS }, store: false, stream: true }),
       });
     } catch (_) {
       console.error('ai-trade-parse gemini error:', model, signal.aborted ? 'timeout' : 'network');
@@ -124,14 +132,14 @@ function callGemini(model: string, system: string, userText: string, image: { mi
       console.error('ai-trade-parse stream error:', model, r.error ? r.error.code.slice(0, 40) : (r.text ? 'cut off' : 'empty'));
       return { ok: false, status: busy ? 503 : 400, forwarded: false, text: '' };
     }
-    return judged(r.text, valid);
+    return judged(r.text, valid, (r as any).usage);
   });
 }
 
-function callOpenRouter(model: string, system: string, userText: string, image: { mime_type: string; data: string } | null, firstWordMs: number, valid: Judge): Promise<Got> {
+function callOpenRouter(model: string, system: string, userText: string, images: Img[], firstWordMs: number, valid: Judge): Promise<Got> {
   return withTimer(firstWordMs, async (signal, arm) => {
-    const last = image
-      ? [{ type: 'text', text: userText }, { type: 'image_url', image_url: { url: `data:${image.mime_type};base64,${image.data}` } }]
+    const last = images.length
+      ? [{ type: 'text', text: userText }, ...images.map((im) => ({ type: 'image_url', image_url: { url: `data:${im.mime_type};base64,${im.data}` } }))]
       : userText;
     let res: Response;
     try {
@@ -154,7 +162,7 @@ function callOpenRouter(model: string, system: string, userText: string, image: 
     }
     const r = b.result();
     if (chatOutcome(r) !== 200) return { ok: false, status: chatOutcome(r), forwarded: false, text: '' };
-    return judged(r.text, valid);
+    return judged(r.text, valid, (r as any).usage);
   });
 }
 
@@ -180,7 +188,7 @@ serve(async (req: Request) => {
   const tz = safeTimeZone(body?.tz);
   const isMap = body?.action === 'map';
   const text = !isMap && typeof body?.text === 'string' ? body.text.trim() : '';
-  let image: { mime_type: string; data: string } | null = null;
+  const images: Img[] = [];
   let headers: string[] | null = null, sample: string[][] = [];
   if (isMap) {
     // CSV column mapping: header row + a few data rows of a file the parser did not recognise
@@ -189,12 +197,16 @@ serve(async (req: Request) => {
     sample = cleanSample(body?.sample, headers.length);
   } else {
     if (text.length > MAX_TEXT) return fail('BAD_REQUEST', 'Text must be at most ' + MAX_TEXT + ' characters.', 400, cors);
-    if (body?.image) {
-      const mt = String(body.image.mimeType || ''), data = String(body.image.data || '');
-      if (!IMAGE_TYPES.includes(mt) || !data || data.length > MAX_IMAGE_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return fail('BAD_IMAGE', 'Unsupported or too large image.', 400, cors);
-      image = { mime_type: mt, data };
+    const sent = Array.isArray(body?.images) ? body.images : body?.image ? [body.image] : [];
+    if (sent.length > MAX_IMAGES) return fail('BAD_REQUEST', 'At most ' + MAX_IMAGES + ' images.', 400, cors);
+    let total = 0;
+    for (const im of sent) {
+      const mt = String(im?.mimeType || ''), data = String(im?.data || '');
+      total += data.length;
+      if (!IMAGE_TYPES.includes(mt) || !data || total > MAX_IMAGE_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return fail('BAD_IMAGE', 'Unsupported or too large image.', 400, cors);
+      images.push({ mime_type: mt, data });
     }
-    if (!text && !image) return fail('BAD_REQUEST', 'Send a screenshot or a description.', 400, cors);
+    if (!text && !images.length) return fail('BAD_REQUEST', 'Send a screenshot or a description.', 400, cors);
   }
 
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -212,8 +224,8 @@ serve(async (req: Request) => {
       const valid: Judge = (t) => !!readMapping(t, cols);
       const system = mappingInstruction(lang), userText = mappingUserText(headers!, sample);
       const chained = await runChain([...GEMINI_MODELS, ...OPENROUTER_MODELS], (model, firstWordMs) => isOpenRouter(model)
-        ? callOpenRouter(model, system, userText, null, firstWordMs, valid)
-        : callGemini(model, system, userText, null, firstWordMs, valid), { health: HEALTH });
+        ? callOpenRouter(model, system, userText, [], firstWordMs, valid)
+        : callGemini(model, system, userText, [], firstWordMs, valid), { health: HEALTH });
       const m = chained.got ? readMapping(chained.got.text, cols) : null;
       console.log('ai-trade-parse map ' + JSON.stringify({ ms: Date.now() - t0, model: chained.used || null, attempts: chained.attempts,
         columns: cols, rows: sample.length, mapped: m ? Object.keys(m.mapping).length : null }));
@@ -229,17 +241,20 @@ serve(async (req: Request) => {
     }
 
     const system = extractInstruction(lang, todayIn(tz), cleanRecentSymbols(body?.recentSymbols));
-    const userText = extractUserText(text, !!image);
-    const models = [...GEMINI_MODELS, ...(image ? OPENROUTER_VISION_MODELS : OPENROUTER_MODELS)];
+    const userText = extractUserText(text, images.length);
+    const models = [...GEMINI_MODELS, ...(images.length ? OPENROUTER_VISION_MODELS : OPENROUTER_MODELS)];
     const valid: Judge = (t) => !!readExtraction(t);
     const chained = await runChain(models, (model, firstWordMs) => isOpenRouter(model)
-      ? callOpenRouter(model, system, userText, image, firstWordMs, valid)
-      : callGemini(model, system, userText, image, firstWordMs, valid), { health: HEALTH });
+      ? callOpenRouter(model, system, userText, images, firstWordMs, valid)
+      : callGemini(model, system, userText, images, firstWordMs, valid),
+      { health: HEALTH, firstWordMs: images.length ? IMAGE_FIRST_WORD_MS : undefined });
     const { got, used, lastStatus } = chained;
     const out = got ? readExtraction(got.text) : null;
+    if (out && !(Number(body?.v) >= 2)) out.trades = out.trades.filter(isCompleteTrade);
     // timings and counts only (no content, no user id)
-    console.log('ai-trade-parse ' + JSON.stringify({ ms: Date.now() - t0, model: used || null, attempts: chained.attempts, image: !!image,
-      text_chars: text.length, trades: out ? out.trades.length : null, dropped: out ? out.dropped : null }));
+    console.log('ai-trade-parse ' + JSON.stringify({ ms: Date.now() - t0, model: used || null, attempts: chained.attempts, images: images.length,
+      text_chars: text.length, trades: out ? out.trades.length : null, partial: out ? out.trades.filter((x) => !isCompleteTrade(x)).length : null,
+      dropped: out ? out.dropped : null, tokens: normalizeUsage(got?.usage) }));
     if (!got || !out) {
       await refund();
       if (lastStatus === 429 || lastStatus === 503) return fail('BUSY', 'The AI service is busy. Try again in a minute.', 503, cors, { usage: refunded });

@@ -2247,7 +2247,8 @@ body.light-theme .qa-comm-btn-cancel:hover {
   border: 1px solid var(--qa-border);
   border-radius: var(--qa-r-md);
 }
-.qa-ai-thumb[hidden] { display: none; }
+.qa-ai-thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.qa-ai-thumbs[hidden] { display: none; }
 .qa-ai-thumb img {
   width: 72px;
   height: 48px;
@@ -2337,6 +2338,11 @@ body.light-theme .qa-comm-btn-cancel:hover {
   border-color: rgba(var(--ac-b1-rgb), 0.7);
   box-shadow: 0 0 0 3px var(--qa-accent-tint);
 }
+/* emin olunamayan alan: kullanıcı değiştirene kadar sarı */
+.quick-add-modal input.qa-ai-doubt {
+  border-color: #f5b942;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.18);
+}
 @media (prefers-reduced-motion: reduce) {
   #quick-ai-btn.is-busy svg { animation: none; }
 }
@@ -2413,6 +2419,26 @@ body.light-theme .qa-comm-btn-cancel:hover {
   font-size: 12px;
   outline: none;
 }
+.qa-map-field input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 0.55rem;
+  background: var(--qa-surface);
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-sm);
+  color: var(--qa-text);
+  font-family: var(--qa-font-mono);
+  font-size: 12px;
+  outline: none;
+}
+/* ekranda bir alanı görünmeyen AI işlemleri (quick-add.js renderTradeFixer) */
+.qa-fix { margin-bottom: 0.75rem; }
+.qa-fix-row { padding-top: 0.65rem; border-top: 1px solid var(--qa-border); }
+.qa-fix-facts { margin-bottom: 0.45rem; font-family: var(--qa-font-mono); font-size: 11.5px; color: var(--qa-text); }
+.qa-fix-row.is-done .qa-fix-facts { color: var(--qa-green, #22c55e); }
+.qa-map-field input:focus,
 .qa-map-field select:focus { border-color: var(--qa-accent); box-shadow: 0 0 0 3px var(--qa-accent-tint-strong); }
 .qa-map-field.is-missing select { border-color: var(--qa-red); }
 .qa-map-field.is-off { opacity: 0.45; }

@@ -72,6 +72,7 @@
     '/interface/quick-add/js/broker-detector.js?v=__WW_BUILD_ID__',
     '/interface/quick-add/js/fill-pairing.js?v=__WW_BUILD_ID__',
     '/interface/quick-add/js/parser-v2.js?v=__WW_BUILD_ID__',
+    '/interface/quick-add/js/trade-text.js?v=__WW_BUILD_ID__',
     '/interface/quick-add/js/quick-modal-i18n.js?v=__WW_BUILD_ID__',
     '/components/note-tools/note-tools.js?v=__WW_BUILD_ID__',
     '/interface/quick-add/js/quick-add.js?v=__WW_BUILD_ID__'

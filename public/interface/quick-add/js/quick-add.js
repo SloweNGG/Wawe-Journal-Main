@@ -964,6 +964,7 @@ async function fileToCsvText(file) {
 
                 <div class="quick-import-log" id="quick-csv-log" style="display:none;"></div>
                 <div id="qa-map-container" style="display:none;"></div>
+                <div id="qa-fix-container" style="display:none;"></div>
                 <div id="csv-preview-container" style="display:none;"></div>
               </div>
             </div>
@@ -1000,12 +1001,8 @@ async function fileToCsvText(file) {
                   <p data-quick-i18n="quickmodal.ai_drop_desc">MT4/MT5, cTrader, TradingView, broker uygulaması ya da prop firma paneli. Ctrl+V ile de yapıştırabilirsin.</p>
                   <button type="button" class="quick-import-btn" id="qa-ai-pick">${ICONS.image}<span data-quick-i18n="quickmodal.ai_choose_image">Görsel Seç</span></button>
                 </div>
-                <div class="qa-ai-thumb" id="qa-ai-thumb" hidden>
-                  <img id="qa-ai-thumb-img" alt="">
-                  <span class="qa-ai-thumb-name" id="qa-ai-thumb-name"></span>
-                  <button type="button" class="qa-ai-thumb-x" id="qa-ai-thumb-x" data-quick-i18n-title="quickmodal.ai_remove_image" title="Görseli kaldır" aria-label="Görseli kaldır">${ICONS.close}</button>
-                </div>
-                <input type="file" id="qa-ai-file" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="qa-ai-thumbs" id="qa-ai-thumbs" hidden></div>
+                <input type="file" id="qa-ai-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
                 <label class="qa-ai-label" for="qa-ai-text" data-quick-i18n="quickmodal.ai_text_label">veya yazarak anlat</label>
                 <textarea id="qa-ai-text" rows="3" maxlength="2000" data-quick-i18n-placeholder="quickmodal.ai_text_placeholder" placeholder="örn: Altın 0.5 lot long, 2350'den girdim 2365'te kapattım, stop 2340"></textarea>
                 <div class="qa-ai-meta">
@@ -2560,7 +2557,8 @@ async function fileToCsvText(file) {
     return (s && s !== key ? s : fallback).replace(/\s*\*\s*$/, '');
   }
 
-  function showBrokerPreview(rows, detected, errors) {
+  function showBrokerPreview(rows, detected, errors, maxNotes) {
+    maxNotes = maxNotes || 3;
     const container = el('csv-preview-container');
     if (!container) return;
 
@@ -2575,11 +2573,11 @@ async function fileToCsvText(file) {
 
     if (errors && errors.length > 0) {
       html += '<div class="qa-csv-errors">';
-      errors.slice(0, 3).forEach(function(e) {
+      errors.slice(0, maxNotes).forEach(function(e) {
         html += '<div>' + ICONS.alert + '<span>' + escapeHtml(e) + '</span></div>';
       });
-      if (errors.length > 3) {
-        html += '<div class="qa-csv-errors-more">' + escapeHtml(t('quickmodal.more_errors', { count: errors.length - 3 })) + '</div>';
+      if (errors.length > maxNotes) {
+        html += '<div class="qa-csv-errors-more">' + escapeHtml(t('quickmodal.more_errors', { count: errors.length - maxNotes })) + '</div>';
       }
       html += '</div>';
     }
@@ -2827,6 +2825,7 @@ async function fileToCsvText(file) {
   function hideMappingEditor() {
     mapState = null;
     mapBusy = false;
+    hideTradeFixer();
     const c = el('qa-map-container');
     if (c) { c.style.display = 'none'; c.innerHTML = ''; }
   }
@@ -4011,7 +4010,8 @@ async function fileToCsvText(file) {
   const AI_FALLBACK_URL = 'https://odasapyhtdopbnlfhwde.supabase.co';
   const AI_MAX_SIDE = 2000;   // tablo ekran görüntülerinde küçük rakamlar okunabilsin
   const AI_JPEG_Q = 0.88;
-  let aiImage = null;         // { mimeType, data (base64), url (önizleme) }
+  const AI_MAX_IMAGES = 4;    // trade-extract.ts MAX_IMAGES
+  let aiImages = [];          // [{ mimeType, data (base64), url (önizleme), name }]
   let aiBusy = false;
   let aiUsage = null;         // { used, limit, premium }
 
@@ -4059,7 +4059,7 @@ async function fileToCsvText(file) {
     const btn = el('quick-ai-btn');
     if (!btn) return;
     const text = (el('qa-ai-text')?.value || '').trim();
-    btn.disabled = aiBusy || (!aiImage && !text);
+    btn.disabled = aiBusy || (!aiImages.length && !text);
     btn.classList.toggle('is-busy', aiBusy);
     const label = btn.querySelector('span');
     if (label) label.textContent = aiBusy ? t('quickmodal.ai_reading') : t('quickmodal.ai_read');
@@ -4079,40 +4079,51 @@ async function fileToCsvText(file) {
     }
   }
 
-  async function setAiImage(file) {
-    try {
-      const img = await prepareAiImage(file);
-      if (aiImage && aiImage.url) URL.revokeObjectURL(aiImage.url);
-      aiImage = img;
-      const thumb = el('qa-ai-thumb');
-      const tImg = el('qa-ai-thumb-img');
-      const tName = el('qa-ai-thumb-name');
-      if (tImg) tImg.src = img.url;
-      if (tName) tName.textContent = img.name || t('quickmodal.ai_pasted_image');
-      if (thumb) thumb.hidden = false;
-      el('qa-ai-drop')?.classList.add('has-image');
-      setAiMsg('');
-    } catch (e) {
-      setAiMsg(escapeHtml(t('quickmodal.ai_bad_image')), 'error');
+  function renderAiThumbs() {
+    const box = el('qa-ai-thumbs');
+    el('qa-ai-drop')?.classList.toggle('has-image', aiImages.length > 0);
+    if (!box) return;
+    box.hidden = !aiImages.length;
+    box.innerHTML = aiImages.map(function(img, i) {
+      const rm = escapeHtml(t('quickmodal.ai_remove_image'));
+      return '<div class="qa-ai-thumb"><img src="' + escapeHtml(img.url) + '" alt="">' +
+        '<span class="qa-ai-thumb-name">' + escapeHtml(img.name || t('quickmodal.ai_pasted_image')) + '</span>' +
+        '<button type="button" class="qa-ai-thumb-x" data-i="' + i + '" title="' + rm + '" aria-label="' + rm + '">' + ICONS.close + '</button></div>';
+    }).join('');
+  }
+
+  // Yeni görseller var olanlara eklenir (en çok AI_MAX_IMAGES; hepsi tek istekte okunur)
+  async function addAiImages(files) {
+    const list = Array.prototype.slice.call(files || []);
+    let bad = false, full = false;
+    for (const f of list) {
+      if (aiImages.length >= AI_MAX_IMAGES) { full = true; break; }
+      try { aiImages.push(await prepareAiImage(f)); } catch (e) { bad = true; }
     }
+    renderAiThumbs();
+    setAiMsg(bad ? escapeHtml(t('quickmodal.ai_bad_image')) : full ? escapeHtml(t('quickmodal.ai_max_images', { count: AI_MAX_IMAGES })) : '', bad ? 'error' : undefined);
     syncAiBtn();
   }
 
-  function clearAiImage() {
-    if (aiImage && aiImage.url) URL.revokeObjectURL(aiImage.url);
-    aiImage = null;
-    const thumb = el('qa-ai-thumb');
-    if (thumb) thumb.hidden = true;
-    const tImg = el('qa-ai-thumb-img');
-    if (tImg) tImg.removeAttribute('src');
+  function removeAiImage(i) {
+    const gone = aiImages.splice(i, 1)[0];
+    if (gone && gone.url) URL.revokeObjectURL(gone.url);
+    renderAiThumbs();
+    syncAiBtn();
+  }
+
+  function clearAiImages() {
+    aiImages.forEach(function(img) { if (img.url) URL.revokeObjectURL(img.url); });
+    aiImages = [];
     const fi = el('qa-ai-file');
     if (fi) fi.value = '';
-    el('qa-ai-drop')?.classList.remove('has-image', 'qa-dragover');
+    el('qa-ai-drop')?.classList.remove('qa-dragover');
+    renderAiThumbs();
     syncAiBtn();
   }
 
   function resetAi() {
-    clearAiImage();
+    clearAiImages();
     const ta = el('qa-ai-text');
     if (ta) ta.value = '';
     aiBusy = false;
@@ -4146,32 +4157,47 @@ async function fileToCsvText(file) {
     return calc;
   }
 
-  function markAiFilled(ids) {
+  function markAiFilled(ids, cls) {
+    cls = cls || 'qa-ai-filled';
     ids.forEach(function(id) {
       const e = el(id);
       if (!e) return;
-      e.classList.add('qa-ai-filled');
-      e.addEventListener('input', function off() { e.classList.remove('qa-ai-filled'); e.removeEventListener('input', off); });
+      e.classList.add(cls);
+      e.addEventListener('input', function off() { e.classList.remove(cls); e.removeEventListener('input', off); });
     });
   }
 
+  function checkTrade(tr) {
+    return window.WwTradeText.check(tr, { instrument: guessInstrument(tr.symbol || ''), today: todayIso() });
+  }
+  const AI_FIELD_LABELS = { symbol: 'quickmodal.symbol', direction: 'quickmodal.side', lot: 'quickmodal.lot', entry: 'quickmodal.entry_price',
+    exit: 'quickmodal.exit_price', sl: 'quickmodal.stop_loss', tp: 'quickmodal.take_profit', pnl: 'quickmodal.map_pnl',
+    commission: 'quickmodal.commission', swap: 'quickmodal.swap', open_time: 'quickmodal.date', close_time: 'quickmodal.date' };
+  function aiFieldNames(fields) {
+    const names = fields.map(function(f) { return colLabel(AI_FIELD_LABELS[f], f); });
+    return names.filter(function(n, i) { return names.indexOf(n) === i; }).join(', ');
+  }
+
   // Tek işlem: formu doldur, kullanıcı kontrol edip kaydetsin
-  function fillPriceFormFromAi(tr, note) {
+  function fillPriceFormFromAi(raw, note, local) {
+    const checked = checkTrade(raw);
+    const tr = checked.trade;
     ['price-entry', 'price-exit', 'price-sl', 'price-tp', 'price-custom-multiplier', 'price-notes'].forEach(function(id) {
       const e = el(id); if (e) e.value = '';
     });
-    const qa = document.querySelectorAll('.qa-ai-filled');
-    qa.forEach(function(e) { e.classList.remove('qa-ai-filled'); });
+    const qa = document.querySelectorAll('.qa-ai-filled, .qa-ai-doubt');
+    qa.forEach(function(e) { e.classList.remove('qa-ai-filled', 'qa-ai-doubt'); });
 
-    const filled = ['price-symbol', 'price-entry'];
+    const filled = [];
+    if (tr.symbol) filled.push('price-symbol');
     const sym = el('price-symbol');
-    if (sym) sym.value = tr.symbol;
+    if (sym) sym.value = tr.symbol || '';
     setSide(tr.direction === 'SHORT' ? 'SELL' : 'BUY');
     instrumentTouched = false;
     // önce sembolün bilinen/kaydedilmiş enstrümanı; tanınmayan sembol "Diğer" olur ve çarpanı kullanıcı girer
-    applyInstrumentFor(tr.symbol, true);
-    const guessed = guessInstrument(tr.symbol);
-    if ((guessed === 'other' || !MULTIPLIER_MAP[guessed]) && currentInstrument !== 'other') selectInstrument('other', 1);
+    if (tr.symbol) applyInstrumentFor(tr.symbol, true);
+    const guessed = guessInstrument(tr.symbol || '');
+    if (tr.symbol && (guessed === 'other' || !MULTIPLIER_MAP[guessed]) && currentInstrument !== 'other') selectInstrument('other', 1);
     const multEl = el('price-custom-multiplier');
     const needsMult = currentInstrument === 'other' && !(multEl && parseFloat(multEl.value) > 0);
 
@@ -4207,66 +4233,163 @@ async function fileToCsvText(file) {
     switchTab('price');
     updatePricePreview();
     markAiFilled(filled);
+    const DOUBT_IDS = { symbol: 'price-symbol', lot: 'price-lot', entry: 'price-entry', exit: 'price-exit', sl: 'price-sl', tp: 'price-tp',
+      commission: 'price-commission', swap: 'price-swap', close_time: 'price-date' };
+    markAiFilled(checked.flags.map(function(f) { return DOUBT_IDS[f]; }).filter(Boolean), 'qa-ai-doubt');
 
-    const hints = [t('quickmodal.ai_filled')];
+    const hints = [t(local ? 'quickmodal.text_filled' : 'quickmodal.ai_filled')];
     if (tr.exit == null) hints.push(t('quickmodal.ai_no_exit'));
     if (tr.lot == null) hints.push(t('quickmodal.ai_no_lot_single'));
+    const lost = checked.missing.filter(function(f) { return f !== 'exit' && f !== 'lot'; });
+    if (lost.length) hints.push(t('quickmodal.ai_missing', { fields: aiFieldNames(lost) }));
+    if (checked.size && tr.lot != null) hints.push(t('quickmodal.ai_size_converted'));
+    const doubt = checked.flags.filter(function(f) { return f !== 'open_time' && !(f === 'lot' && checked.size); });
+    if (doubt.length) hints.push(t('quickmodal.ai_uncertain', { fields: aiFieldNames(doubt) }));
     if (needsMult) hints.push(t('quickmodal.ai_check_multiplier'));
     const mm = aiPnlMismatch(tr);
     if (mm != null) hints.push(t('quickmodal.ai_pnl_mismatch', { n: 1, symbol: tr.symbol, pnl: tr.pnl.toFixed(2), calc: mm.toFixed(2) }));
     if (note) hints.push(note);
     showToast(hints.join(' '), hints.length > 1 ? 'info' : 'success');
-    const focusId = tr.exit == null ? 'price-exit' : (needsMult ? 'price-custom-multiplier' : null);
+    const focusId = !tr.symbol ? 'price-symbol' : tr.entry == null ? 'price-entry' : tr.exit == null ? 'price-exit' : (needsMult ? 'price-custom-multiplier' : null);
     if (focusId) setTimeout(function() { el(focusId)?.focus(); }, 50);
   }
 
-  // Birden fazla işlem: CSV önizlemesine koy, "İçe Aktar" mevcut akışla kaydeder
-  function previewManyFromAi(trades, note) {
+  // Birden fazla işlem: CSV önizlemesine koy, "İçe Aktar" mevcut akışla kaydeder. Ekranda bir alanı görünmeyen işlemler
+  // önizlemenin üstünde durur (qa-fix-container); kullanıcı eksiği yazınca listeye katılır, yazmazsa içe aktarılmaz.
+  let aiBatch = null;        // { items: [{ n, raw, open }], source, note }
+
+  function hideTradeFixer() {
+    aiBatch = null;
+    const c = el('qa-fix-container');
+    if (c) { c.style.display = 'none'; c.innerHTML = ''; }
+  }
+
+  function previewManyFromAi(trades, note, local) {
+    const items = trades.map(function(tr, i) { return { n: i + 1, raw: Object.assign({}, tr), open: checkTrade(tr).open }; });
+    const closed = items.filter(function(it) { return !it.open; });
+    if (!closed.length) {
+      setAiMsg(escapeHtml(t('quickmodal.ai_open_skipped', { count: items.length }) + (note ? ' ' + note : '')), 'error');
+      return;
+    }
+    csvFile = null;
+    csvCash = null;
+    switchTab('csv');
+    hideMappingEditor();
+    aiBatch = { items: items, source: local ? 'TXT' : 'AI', note: note || null };
+    const statusEl = el('quick-csv-status');
+    const filenameEl = el('quick-csv-filename');
+    const badgeEl = el('quick-csv-badge');
+    if (statusEl) statusEl.style.display = 'flex';
+    if (filenameEl) filenameEl.textContent = t(local ? 'quickmodal.text_found_many' : 'quickmodal.ai_found_many', { count: closed.length });
+    if (badgeEl) badgeEl.innerHTML = badgeIcon('success');
+    renderCSVLog([]);
+    renderTradeFixer();
+    refreshAiBatch();
+  }
+
+  function renderTradeFixer() {
+    const c = el('qa-fix-container');
+    if (!c || !aiBatch) return;
+    const items = aiBatch.items.filter(function(it) { return !it.open && checkTrade(it.raw).missing.length; });
+    c.style.display = items.length ? 'block' : 'none';
+    if (!items.length) { c.innerHTML = ''; return; }
+    let html = '<div class="qa-map qa-fix"><div class="qa-map-head"><div><div class="qa-map-title">' + escapeHtml(t('quickmodal.fix_title')) + '</div>' +
+      '<p>' + escapeHtml(t('quickmodal.fix_desc')) + '</p></div></div>';
+    items.forEach(function(it) {
+      const ck = checkTrade(it.raw);
+      const tr = ck.trade;
+      const facts = [tr.symbol, tr.direction, tr.lot, tr.entry, tr.exit].filter(function(v) { return v != null; });
+      if (tr.pnl != null) facts.push('P&L ' + tr.pnl);
+      html += '<div class="qa-fix-row" data-n="' + it.n + '"><div class="qa-fix-facts">#' + it.n + ' ' + escapeHtml(facts.join(' · ')) + '</div><div class="qa-map-grid">';
+      ck.missing.forEach(function(f) {
+        html += '<label class="qa-map-field is-req"><span>' + escapeHtml(aiFieldNames([f])) + '</span>';
+        html += f === 'direction'
+          ? '<select data-f="direction"><option value="">—</option><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select>'
+          : '<input type="text" data-f="' + f + '" autocomplete="off"' + (f === 'symbol' ? '' : ' inputmode="decimal"') + '>';
+        html += '</label>';
+      });
+      html += '</div></div>';
+    });
+    c.innerHTML = html + '</div>';
+    c.oninput = function(e) {
+      const f = e.target.dataset && e.target.dataset.f;
+      const row = e.target.closest('.qa-fix-row');
+      const it = f && row && aiBatch ? aiBatch.items.find(function(x) { return x.n === Number(row.dataset.n); }) : null;
+      if (!it) return;
+      const v = e.target.value.trim();
+      if (f === 'symbol') it.raw.symbol = v.toUpperCase() || null;
+      else if (f === 'direction') it.raw.direction = v || null;
+      else {
+        const num = /^\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : 0;
+        it.raw[f] = num > 0 ? num : null;
+        if (f === 'lot') it.raw.unit = null;                     // kullanıcı lotu kendisi yazdı: çevirme
+      }
+      row.classList.toggle('is-done', !checkTrade(it.raw).missing.length);
+      refreshAiBatch();
+    };
+  }
+
+  function refreshAiBatch() {
+    if (!aiBatch) return;
     const rows = [];
     const notes = [];
-    let open = 0, noDate = 0;
-    trades.forEach(function(tr, i) {
-      if (tr.exit == null) { open++; return; }
-      if (tr.lot == null) { notes.push(t('quickmodal.ai_no_lot', { n: i + 1, symbol: tr.symbol })); return; }
+    let noDate = 0, waiting = 0, converted = false;
+    const open = aiBatch.items.filter(function(it) { return it.open; }).length;
+    aiBatch.items.forEach(function(it) {
+      if (it.open) return;
+      const ck = checkTrade(it.raw);
+      const tr = ck.trade;
+      if (ck.missing.length) { waiting++; return; }
       const mm = aiPnlMismatch(tr);
-      if (mm != null) notes.push(t('quickmodal.ai_pnl_mismatch', { n: i + 1, symbol: tr.symbol, pnl: tr.pnl.toFixed(2), calc: mm.toFixed(2) }));
+      if (mm != null) notes.push(t('quickmodal.ai_pnl_mismatch', { n: it.n, symbol: tr.symbol, pnl: tr.pnl.toFixed(2), calc: mm.toFixed(2) }));
+      const doubt = ck.flags.filter(function(f) { return f !== 'open_time' && !(f === 'lot' && ck.size); });
+      if (doubt.length) notes.push('#' + it.n + ' ' + tr.symbol + ': ' + t('quickmodal.ai_uncertain', { fields: aiFieldNames(doubt) }));
+      if (ck.size) converted = true;
       let date = aiTradeDate(tr);
       if (!date) { noDate++; date = todayIso(); }
       rows.push({
         symbol: tr.symbol, direction: tr.direction, lot: tr.lot,
         entry_price: tr.entry, exit_price: tr.exit, stop_loss: tr.sl, take_profit: tr.tp,
-        trade_date: date, notes: tr.notes || 'AI', pnl: tr.pnl, gross_pnl: null,
+        trade_date: date, notes: tr.notes || (aiBatch.source === 'TXT' ? '' : 'AI'), pnl: tr.pnl, gross_pnl: tr.gross_pnl,
         commission: tr.commission != null ? Math.abs(tr.commission) : 0, swap: tr.swap != null ? tr.swap : 0, ticket: null
       });
     });
+    if (waiting) notes.unshift(t('quickmodal.fix_waiting', { count: waiting }));
     if (open) notes.unshift(t('quickmodal.ai_open_skipped', { count: open }));
+    if (converted) notes.push(t('quickmodal.ai_size_converted'));
     if (noDate) notes.push(t('quickmodal.ai_no_date', { count: noDate }));
-    if (note) notes.push(note);
-
-    if (!rows.length) {
-      setAiMsg(escapeHtml(notes.join(' ') || t('quickmodal.ai_none')), 'error');
-      return;
-    }
-
-    csvFile = null;
-    csvCash = null;
-    switchTab('csv');
-    const statusEl = el('quick-csv-status');
-    const filenameEl = el('quick-csv-filename');
-    const badgeEl = el('quick-csv-badge');
-    if (statusEl) statusEl.style.display = 'flex';
-    if (filenameEl) filenameEl.textContent = t('quickmodal.ai_found_many', { count: rows.length });
-    if (badgeEl) badgeEl.innerHTML = badgeIcon('success');
-    renderCSVLog([]);
-    showBrokerPreview(rows, 'AI', notes);
-    csvPreviewData = { isBrokerParsed: true, parsed: { rows: rows }, rawText: '', detected: 'AI' };
+    if (aiBatch.note) notes.push(aiBatch.note);
+    showBrokerPreview(rows, aiBatch.source, notes, 8);   // notların çoğu tek bir işlemi gösterir: daha azı kesilsin
+    csvPreviewData = rows.length ? { isBrokerParsed: true, parsed: { rows: rows }, rawText: '', detected: aiBatch.source } : null;
     syncImportBtn();
+  }
+
+  // Yapıştırılan broker tablosu: CSV okuyucusu okur (AI hakkı harcanmaz). Okuyamazsa false döner, yazı AI'a kalır.
+  function readTableLocally(text) {
+    if (!window.WwTradeText || !window.WwTradeText.looksLikeTable(text) || typeof window.parseCsvByBroker !== 'function') return false;
+    const parsed = window.parseCsvByBroker(text, null);
+    const known = Object.values(parsed.suggestedMapping || {}).filter(function(v) { return v != null && v >= 0; }).length;
+    const mappable = parsed.needsManualMapping && parsed.headers && parsed.headers.length >= 3 && known >= 2;
+    if (!(parsed.rows && parsed.rows.length) && !mappable) return false;
+    switchTab('csv');
+    handleCsvFileSelect(new File([text], t('quickmodal.pasted_table') + '.txt', { type: 'text/plain' }));
+    return true;
+  }
+
+  // Tamamı kurallarla anlaşılan kısa yazı (trade-text.js): sunucuya gitmez
+  function readTextLocally(text) {
+    const trades = window.WwTradeText ? window.WwTradeText.parse(text, { recentSymbols: recentSymbols || [], today: todayIso() }) : null;
+    if (!trades) return false;
+    if (trades.length === 1) fillPriceFormFromAi(trades[0], null, true);
+    else previewManyFromAi(trades, null, true);
+    return true;
   }
 
   async function runAiRead() {
     if (aiBusy) return;
     const text = (el('qa-ai-text')?.value || '').trim();
-    if (!aiImage && !text) { setAiMsg(escapeHtml(t('quickmodal.ai_need_input')), 'error'); return; }
+    if (!aiImages.length && !text) { setAiMsg(escapeHtml(t('quickmodal.ai_need_input')), 'error'); return; }
+    if (!aiImages.length && (readTableLocally(text) || readTextLocally(text))) { setAiMsg(''); return; }
 
     const session = (window.sb && window.sb.auth) ? (await window.sb.auth.getSession().catch(function() { return null; })) : null;
     const token = session && session.data && session.data.session ? session.data.session.access_token : null;
@@ -4276,8 +4399,10 @@ async function fileToCsvText(file) {
     setAiMsg('');
     syncAiBtn();
     try {
-      const body = { text: text, lang: aiLang(), tz: aiTz(), recentSymbols: (recentSymbols || []).slice(0, 12) };
-      if (aiImage) body.image = { mimeType: aiImage.mimeType, data: aiImage.data };
+      const body = { v: 2, text: text, lang: aiLang(), tz: aiTz(), recentSymbols: (recentSymbols || []).slice(0, 12) };
+      const shots = aiImages.map(function(img) { return { mimeType: img.mimeType, data: img.data }; });
+      if (shots.length === 1) body.image = shots[0];
+      else if (shots.length) body.images = shots;
       const res = await fetch(aiEndpoint() + '/functions/v1/ai-trade-parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': aiAnonKey() },
@@ -4295,7 +4420,11 @@ async function fileToCsvText(file) {
       }
       const trades = Array.isArray(j.trades) ? j.trades : [];
       if (!trades.length) { setAiMsg(escapeHtml(j.note || t('quickmodal.ai_none')), 'error'); return; }
-      if (trades.length === 1) fillPriceFormFromAi(trades[0], j.note);
+      // Tek işlem forma gider. Çarpanı bilinmeyen enstrümanda (hisse, vadeli...) form K/Z'yi hesaplayamaz: ekrandaki K/Z
+      // korunsun diye önizlemeye.
+      const one = trades.length === 1 ? checkTrade(trades[0]) : null;
+      const keepPnl = one && !one.open && !one.missing.length && one.trade.pnl != null && guessInstrument(one.trade.symbol) === 'other';
+      if (one && !keepPnl) fillPriceFormFromAi(trades[0], j.note);
       else previewManyFromAi(trades, j.note);
     } catch (e) {
       wwLog.warn('AI okuma hatası:', e);
@@ -4312,20 +4441,22 @@ async function fileToCsvText(file) {
     const pick = el('qa-ai-pick');
     const ta = el('qa-ai-text');
     const btn = el('quick-ai-btn');
-    const x = el('qa-ai-thumb-x');
     if (!drop || !fileInput) return;
 
-    if (x) {
-      x.title = t('quickmodal.ai_remove_image');
-      x.setAttribute('aria-label', t('quickmodal.ai_remove_image'));
-      x.addEventListener('click', clearAiImage);
-    }
+    el('qa-ai-thumbs')?.addEventListener('click', function(e) {
+      const x = e.target.closest('.qa-ai-thumb-x');
+      if (x) removeAiImage(parseInt(x.dataset.i, 10));
+    });
     if (pick) pick.addEventListener('click', function(e) { e.stopPropagation(); fileInput.click(); });
     drop.addEventListener('click', function() { fileInput.click(); });
     drop.addEventListener('keydown', function(e) {
       if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileInput.click(); }
     });
-    fileInput.addEventListener('change', function() { if (this.files && this.files[0]) setAiImage(this.files[0]); });
+    fileInput.addEventListener('change', function() {
+      const files = Array.prototype.slice.call(this.files || []);
+      this.value = '';                                           // aynı dosya yeniden seçilebilsin
+      if (files.length) addAiImages(files);
+    });
 
     let depth = 0;
     const isFiles = function(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
@@ -4336,26 +4467,30 @@ async function fileToCsvText(file) {
       if (!isFiles(e)) return;
       e.preventDefault(); e.stopPropagation();
       depth = 0; drop.classList.remove('qa-dragover');
-      const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) setAiImage(f);
+      if (e.dataTransfer.files && e.dataTransfer.files.length) addAiImages(e.dataTransfer.files);
     });
 
     // Pencere açıkken panodaki görsel: "Fiyattan Hesapla" ya da AI sekmesindeyken yapıştırınca AI sekmesine alınır
     document.addEventListener('paste', function(e) {
       const overlay = el('quick-add-overlay');
       if (!overlay || !overlay.classList.contains('active')) return;
-      if (currentTab !== 'ai' && currentTab !== 'price') return;
+      if (currentTab !== 'ai' && currentTab !== 'price' && currentTab !== 'csv') return;
       const items = (e.clipboardData && e.clipboardData.items) || [];
+      const shots = [];
       for (let i = 0; i < items.length; i++) {
-        if (items[i].kind === 'file' && /^image\//.test(items[i].type)) {
-          const f = items[i].getAsFile();
-          if (!f) continue;
-          e.preventDefault();
-          if (currentTab !== 'ai') switchTab('ai');
-          setAiImage(f);
-          return;
-        }
+        const f = items[i].kind === 'file' && /^image\//.test(items[i].type) ? items[i].getAsFile() : null;
+        if (f) shots.push(f);
       }
+      if (shots.length) {
+        e.preventDefault();
+        if (currentTab !== 'ai') switchTab('ai');
+        addAiImages(shots);
+        return;
+      }
+      // Panodaki broker tablosu doğrudan önizlemeye gider; formda bir alana yapıştırılan yazıya dokunulmaz
+      const inField = e.target && e.target.closest && e.target.closest('input, textarea') && e.target.id !== 'qa-ai-text';
+      const text = !inField && e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+      if (text && readTableLocally(text)) e.preventDefault();
     });
 
     if (ta) {
