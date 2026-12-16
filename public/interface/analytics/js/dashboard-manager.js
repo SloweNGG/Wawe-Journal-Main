@@ -748,7 +748,7 @@ function strategyRowHtml(row, rank, isUnassigned) {
 }
 
 function renderStrategyCardsDOM(strategiesList, trades, section) {
-  var closed = trades.filter(function(t) { return t.exit_price; });
+  var closed = trades.filter(function(t) { return window.WwMetrics.isClosed(t); });
   var unassignedTrades = closed.filter(function(t) { return !t.strategy_id; });
 
   if (!strategiesList.length) {
@@ -961,7 +961,7 @@ export function exportCSV(trades) {
         t.exit_price || '',
         t.stop_loss || '',
         t.take_profit || '',
-        t.exit_price ? pnl.toFixed(2) : '',
+        window.WwMetrics.isClosed(t) ? pnl.toFixed(2) : '',
         t.rr_ratio || '',
         WT.csvDate(t.trade_date),
         t.notes || ''

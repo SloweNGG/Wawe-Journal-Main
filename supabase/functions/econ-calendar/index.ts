@@ -56,7 +56,7 @@ serve(async (req: Request) => {
       const since = new Date(Date.parse(NEWS_HISTORY_FROM) - 7 * 86400e3).toISOString();
       const [events, trades, { data: props }] = await Promise.all([
         loadHighEvents(admin, NEWS_HISTORY_FROM),
-        readPaged((a, b) => admin.from('trades').select('id, journal_id, symbol, trade_date, exit_date, pnl, exit_price, platform_source').eq('user_id', user.id)
+        readPaged((a, b) => admin.from('trades').select('id, journal_id, symbol, trade_date, exit_date, pnl, entry_price, exit_price, platform_source').eq('user_id', user.id)
           .gte('trade_date', since).order('trade_date', { ascending: false }).range(a, b), 5000),
         admin.from('prop_accounts').select('id, journal_id, rules, start_date').eq('user_id', user.id).eq('is_active', true).limit(10),
       ]);

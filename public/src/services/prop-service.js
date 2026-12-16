@@ -530,7 +530,9 @@
     // verilmemişse (yalnızca {id, trade_date, pnl} geçen çağıranlar) kayıtlı pnl'i olan satır kapanmış sayılır.
     trades = trades.filter(function (t) {
       if (!t) return false;
-      if ('exit_price' in t) return t.exit_price !== null && t.exit_price !== undefined && t.exit_price !== '';
+      // fiyatsız, yalnızca sonucuyla kaydedilen işlem de kapanmıştır (trade-metrics.js isClosed)
+      var blank = function (v) { return v === null || v === undefined || v === ''; };
+      if ('exit_price' in t && !(t.entry_price === null && blank(t.exit_price) && !blank(t.pnl))) return !blank(t.exit_price);
       return t.pnl !== null && t.pnl !== undefined && !isNaN(Number(t.pnl));
     });
 

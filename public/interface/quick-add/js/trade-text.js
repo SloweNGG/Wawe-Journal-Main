@@ -187,7 +187,10 @@
     var flags = (tr.uncertain || []).slice();
     var flag = function (f) { if (flags.indexOf(f) < 0) flags.push(f); };
 
-    if (has('lot') && t.unit === 'units' && LOT_UNITS[o.instrument]) {
+    // İkili opsiyon: lot = yatırılan tutar, çevrilmez. Fiyatsız (bare) işlem yalnızca sonucuyla kaydedilir.
+    var binary = t.kind === 'binary', bare = binary || t.result_only === true;
+    if (binary) { /* yatırım tutarı olduğu gibi */ }
+    else if (has('lot') && t.unit === 'units' && LOT_UNITS[o.instrument]) {
       t.lot = Number((t.lot / LOT_UNITS[o.instrument]).toPrecision(8)); size = 'units'; flag('lot');
     } else if (has('lot') && t.unit === 'money') {
       // USDT değeri → coin adedi; başka piyasada (ör. ikili opsiyon yatırımı) tutar bir boyut değildir
@@ -215,9 +218,27 @@
     ['open_time', 'close_time'].forEach(function (f) { if (has(f) && o.today && String(t[f]).slice(0, 10) > o.today) flag(f); });
     if (has('open_time') && has('close_time') && t.close_time.length === t.open_time.length && t.close_time < t.open_time) flag('close_time');
 
-    var need = open ? ['symbol', 'direction', 'lot', 'entry'] : ['symbol', 'direction', 'lot', 'entry', 'exit'];
+    var need = bare && !open && !(has('entry') && has('exit') && !binary) ? ['symbol', 'direction', 'lot', 'pnl'] : open ? ['symbol', 'direction', 'lot', 'entry'] : ['symbol', 'direction', 'lot', 'entry', 'exit'];
     return { trade: t, open: open, missing: need.filter(function (f) { return !has(f); }), flags: flags.filter(has), size: size };
   }
 
-  global.WwTradeText = { parse: parse, looksLikeTable: looksLikeTable, check: check };
+  // Kapanmış işlemde giriş ve çıkıştan yalnızca biri ekranda yoksa K/Z'den hesaplanır: fiyat farkı = K/Z / (lot × çarpan).
+  // tr = check() çıktısındaki işlem (lot çevrilmiş), multiplier = çarpanı KESİN bilinen enstrümanın çarpanı (quick-add.js
+  // aiSpec). Sonuç bir öneridir: kullanıcıya "K/Z'den hesaplandı" diye gösterilir. Brüt K/Z bilinmiyorsa komisyon kadar sapar.
+  function derivePrice(tr, multiplier) {
+    var has = function (f) { return tr[f] !== null && tr[f] !== undefined && tr[f] !== ''; };
+    var up = tr.direction === 'LONG' ? 1 : tr.direction === 'SHORT' ? -1 : 0;
+    if (tr.status !== 'closed' || !up || !(multiplier > 0) || !(tr.lot > 0) || !has('pnl') || has('entry') === has('exit')) return null;
+    var cost = Math.abs(Number(tr.commission) || 0), swap = Number(tr.swap) || 0;
+    var gross = tr.gross_pnl !== null && tr.gross_pnl !== undefined ? tr.gross_pnl : tr.pnl_net === true ? tr.pnl + cost - swap : tr.pnl;
+    var move = gross / (tr.lot * multiplier) * up;                 // fiyatın girişten çıkışa gittiği yol
+    var known = has('entry') ? tr.entry : tr.exit;
+    var value = has('entry') ? known + move : known - move;
+    if (!(known > 0) || !isFinite(value) || value <= 0 || value > known * 3 || value < known / 3) return null;
+    // bilinen fiyat kadar hane; 1.085 gibi sonu sıfır biten fiyat yanıltmasın diye büyüklüğe göre alt sınır
+    var decimals = Math.min(8, Math.max((String(known).split('.')[1] || '').length, known < 10 ? 5 : known < 1000 ? 3 : 2));
+    return { field: has('entry') ? 'exit' : 'entry', value: Number(value.toFixed(decimals)) };
+  }
+
+  global.WwTradeText = { parse: parse, looksLikeTable: looksLikeTable, check: check, derivePrice: derivePrice };
 })(typeof window !== 'undefined' ? window : this);

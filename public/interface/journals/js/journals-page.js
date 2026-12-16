@@ -365,12 +365,12 @@
 
     if (startNoteTrades.jid !== jId) {
       try {
-        var res = await window.WwTrades.fetchAll({ journalId: jId, columns: 'trade_date,exit_price', scope: 'live', ascending: true });
+        var res = await window.WwTrades.fetchAll({ journalId: jId, columns: 'trade_date,entry_price,exit_price,pnl', scope: 'live', ascending: true });
         if (seq !== startNoteSeq) return;
         // Prop yalnızca kapanmış işlemleri sayar (prop-service.js ile aynı tanım)
         startNoteTrades = {
           jid: jId,
-          list: res.error ? [] : (res.data || []).filter(function (t) { return t.exit_price !== null && t.exit_price !== undefined && t.exit_price !== ''; })
+          list: res.error ? [] : (res.data || []).filter(function (t) { return window.WwMetrics.isClosed(t); })
         };
       } catch (e) {
         if (seq === startNoteSeq) note.hidden = true;

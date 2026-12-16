@@ -5,7 +5,7 @@
 // Only today's trades (member's time zone) count, and only when the newest one closed in the last hours: a history
 // backfill raises nothing. Each kind fires at most once per journal and day (prop_failed once per account).
 // detectAlerts is pure (Node tests); runCoachAlerts does the I/O.
-import { rMultiple } from './trade-summary.ts';
+import { isClosed, rMultiple } from './trade-summary.ts';
 import { checkTrades, cleanPlan } from './discipline.ts';
 
 export interface AlertTrade {
@@ -33,7 +33,7 @@ const closeMs = (t: AlertTrade) => Date.parse(t.exit_date || t.trade_date);
 export function detectAlerts(input: { trades: AlertTrade[]; prop?: any; plan?: any; tz: string; now: number; journalId: string; journalName?: string | null }): Alert[] {
   const { tz, now, journalId } = input;
   const journal = input.journalName || '';
-  const closed = (input.trades || []).filter((t) => t && t.platform_source !== 'backtest' && Number.isFinite(num(t.exit_price)) && Number.isFinite(num(t.pnl)) && Number.isFinite(closeMs(t)))
+  const closed = (input.trades || []).filter((t) => t && t.platform_source !== 'backtest' && isClosed(t) && Number.isFinite(num(t.pnl)) && Number.isFinite(closeMs(t)))
     .sort((a, b) => closeMs(a) - closeMs(b));
   if (!closed.length) return [];
   const newest = closed[closed.length - 1];

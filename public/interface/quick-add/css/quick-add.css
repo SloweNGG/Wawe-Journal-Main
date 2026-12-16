@@ -2280,6 +2280,32 @@ body.light-theme .qa-comm-btn-cancel:hover {
 }
 .qa-ai-thumb-x:hover { color: var(--qa-red); border-color: var(--qa-red); }
 .qa-ai-thumb-x svg { width: 14px; height: 14px; }
+/* "Hangi ekranı çekmeliyim?" (quick-add.js renderAiGuide, veri: ai-platforms.js) */
+.qa-ai-guide { font-family: var(--qa-font-body); font-size: 12px; color: var(--qa-muted); }
+.qa-ai-guide summary { cursor: pointer; width: fit-content; color: var(--qa-accent-light); font-weight: 600; }
+.qa-ai-guide summary:focus-visible { outline: 2px solid var(--qa-accent); outline-offset: 3px; border-radius: 4px; }
+.qa-ai-guide-lead { margin: 0.5rem 0; line-height: 1.5; }
+#qa-ai-guide-q {
+  width: 100%;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 0.7rem;
+  background: var(--qa-surface2);
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-sm);
+  color: var(--qa-text);
+  font-family: var(--qa-font-body);
+  font-size: 12.5px;
+  outline: none;
+}
+#qa-ai-guide-q:focus { border-color: var(--qa-accent); box-shadow: 0 0 0 3px var(--qa-accent-tint-strong); }
+.qa-ai-guide-list { max-height: 190px; margin-top: 0.4rem; overflow-y: auto; overscroll-behavior: contain; }
+.qa-ai-guide-row { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 2px 10px; padding: 0.45rem 0; border-top: 1px solid var(--qa-border); line-height: 1.45; }
+.qa-ai-guide-row:first-child { border-top: 0; }
+.qa-ai-guide-row b { color: var(--qa-text); font-weight: 600; }
+.qa-ai-guide-row span { color: var(--qa-text); font-family: var(--qa-font-mono); font-size: 11.5px; overflow-wrap: anywhere; }
+.qa-ai-guide-row em { grid-column: 2; font-style: normal; }
+.qa-ai-guide-none { margin: 0.5rem 0 0; line-height: 1.5; }
 .qa-ai-label {
   font-family: var(--qa-font-body);
   font-size: 10px;
@@ -2438,6 +2464,14 @@ body.light-theme .qa-comm-btn-cancel:hover {
 .qa-fix-row { padding-top: 0.65rem; border-top: 1px solid var(--qa-border); }
 .qa-fix-facts { margin-bottom: 0.45rem; font-family: var(--qa-font-mono); font-size: 11.5px; color: var(--qa-text); }
 .qa-fix-row.is-done .qa-fix-facts { color: var(--qa-green, #22c55e); }
+.qa-fix-all { padding-bottom: 0.2rem; }
+.qa-fix-all .qa-map-field { grid-column: 1 / -1; }
+.qa-fix-check { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 12.5px; line-height: 1.45; color: var(--qa-text); cursor: pointer; }
+.qa-fix-check input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--qa-accent); }
+/* ekranda olmayan fiyat K/Z'den hesaplandı: kullanıcı değiştirene kadar sarı (qa-ai-doubt ile aynı renk) */
+.qa-fix-calc { display: none; margin-left: 0.4rem; font-style: normal; color: #f5b942; }
+.qa-map-field.is-calc .qa-fix-calc { display: inline; }
+.qa-map-field.is-calc input { border-color: #f5b942; box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.18); }
 .qa-map-field input:focus,
 .qa-map-field select:focus { border-color: var(--qa-accent); box-shadow: 0 0 0 3px var(--qa-accent-tint-strong); }
 .qa-map-field.is-missing select { border-color: var(--qa-red); }

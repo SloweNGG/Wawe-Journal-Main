@@ -3,6 +3,7 @@
 // (prop-calculator.js, a byte-identical copy of public/src/utils/prop-calculator.js; tests/ai-coach.test.js keeps the two
 // equal) on the same input the prop card uses (live, closed trades of the journal: id, trade_date, pnl). So the coach quotes
 // the numbers the member sees on the card. Pure (Node tests).
+import { isClosed } from './trade-summary.ts';
 import './prop-calculator.js';
 import './prop-montecarlo.js';
 import { readPaged } from './paged.ts';
@@ -25,7 +26,7 @@ const r2 = (v: number) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null
 // whole history as the trader's result distribution)
 export function propContext(acc: PropAccountRow, journalName: string | null, rows: PropTradeRow[], opts: { currentDate?: string; runs?: number } = {}) {
   // same input as prop-service.js syncPropAccountStatus: live rows only, closed only (exit price set), stored pnl
-  const trades = (rows || []).filter((t) => t && t.platform_source !== 'backtest' && t.exit_price !== null && t.exit_price !== undefined && t.exit_price !== '')
+  const trades = (rows || []).filter((t) => t && t.platform_source !== 'backtest' && isClosed(t))
     .map((t) => ({ id: t.id, trade_date: t.trade_date, pnl: Number(t.pnl) || 0 }));
   let st: any;
   try { st = PC.calculatePropStatus({ account: acc, trades, ...(opts.currentDate ? { currentDate: opts.currentDate } : {}) }); } catch (_) { return null; }
@@ -110,7 +111,7 @@ export async function loadPropContexts(admin: any, userId: string, journalId: st
   const list = await Promise.all(props.map(async (p: any) => {
     // the journal's trades with the columns the prop card uses: the calculator keeps the phase's own, the pass
     // probability uses all of them as the trader's results
-    const rows = await readPaged((a, b) => admin.from('trades').select('id, trade_date, pnl, exit_price, platform_source')
+    const rows = await readPaged((a, b) => admin.from('trades').select('id, trade_date, pnl, entry_price, exit_price, platform_source')
       .eq('user_id', userId).eq('journal_id', p.journal_id)
       .order('trade_date', { ascending: false }).order('id', { ascending: false }).range(a, b), MAX_PROP_TRADES);
     return rows ? propContext(p, names!.get(p.journal_id) || null, rows) : null;

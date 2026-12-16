@@ -12,6 +12,7 @@
 //     other trades), so "other" is the same period without news.
 //   - Results below NEWS_MIN_N trades are returned but marked thin (the client and the coach do not quote them).
 
+import { isClosed } from './trade-summary.ts';
 import { moves, pairLabel, pairOf, symbolCurrencies, type EconEvent } from './econ-calendar.ts';
 
 export const NEWS_BEFORE_MS = 15 * 60e3;
@@ -33,7 +34,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 // closed, live, with a real time of day
 export function timedTrade(t: PerfTrade): boolean {
   if (!t || !t.symbol || String(t.platform_source || '') === 'backtest') return false;
-  if (!Number.isFinite(num(t.exit_price))) return false;
+  if (!isClosed(t)) return false;
   const a = Date.parse(String(t.trade_date || ''));
   if (!Number.isFinite(a) || a % 86400000 === 0) return false;
   return true;

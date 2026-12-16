@@ -492,7 +492,7 @@ export function renderWinLossChart(trades) {
   // Win rate paydası tüm kapanmış işlemlerdir (diğer sayfalarla aynı tanım).
   var wins = 0, losses = 0, breakeven = 0;
   trades.forEach(function(t) {
-    if (!t.exit_price) return;
+    if (!window.WwMetrics.isClosed(t)) return;
     var p = calcTradePnL(t);
     if (p > 0) wins++;
     else if (p < 0) losses++;
@@ -563,7 +563,7 @@ export function renderDirectionChart(trades) {
   // K/Z, ortalama ve win rate: kapanmış işlemler üzerinden Long vs Short karşılaştırması
   var groups = [[], []];
   trades.forEach(function(t) {
-    if (!t.exit_price) return;
+    if (!window.WwMetrics.isClosed(t)) return;
     var isLong = t.direction === 'LONG' || t.direction === 'BUY';
     groups[isLong ? 0 : 1].push(calcTradePnL(t));
   });
@@ -710,7 +710,7 @@ export function renderSymbolChart(trades) {
   var metric = widgetOpt('symbol', 'metric');
   var symbolMap = {};
   trades.forEach(function(t) {
-    if (t.exit_price) {
+    if (window.WwMetrics.isClosed(t)) {
       var sym = (t.symbol || 'OTHER').trim().toUpperCase();
       (symbolMap[sym] = symbolMap[sym] || []).push(calcTradePnL(t));
     }
@@ -751,7 +751,7 @@ export function renderHourlyChart(trades) {
   var hasData = false;
 
   trades.forEach(function(t) {
-    if (t.exit_price) {
+    if (window.WwMetrics.isClosed(t)) {
       // Saat, Ayarlar'daki saat dilimine göre. Saati bilinmeyen (sadece-tarih) işlemler bu grafiğe girmez
       // (eskiden hepsi cihaz saat farkı kadar sahte bir saat dilimine yığılıyordu).
       var hour = window.WwTime.hourOf(t.trade_date);
@@ -807,7 +807,7 @@ export function renderDowChart(trades) {
 
   var hasData = false;
   trades.forEach(function(t) {
-    if (t.exit_price) {
+    if (window.WwMetrics.isClosed(t)) {
       // Haftanın günü işlem gününden (saat dilimi + gün başlangıcı) hesaplanır; sadece-tarih değerler kaymaz
       var dow = window.WwTime.dowOf(t.trade_date);
       if (dow === null) return;
@@ -928,7 +928,7 @@ export function renderLotChart(trades) {
   if (!container) return;
 
   var metric = widgetOpt('lot', 'metric');
-  var closed = trades.filter(function(t) { return t.exit_price; });
+  var closed = trades.filter(function(t) { return window.WwMetrics.isClosed(t); });
 
   if (closed.length === 0) {
     showEmptyChart(containerId, 'empty.no_lot');

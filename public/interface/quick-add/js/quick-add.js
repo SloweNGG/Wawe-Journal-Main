@@ -1003,6 +1003,12 @@ async function fileToCsvText(file) {
                 </div>
                 <div class="qa-ai-thumbs" id="qa-ai-thumbs" hidden></div>
                 <input type="file" id="qa-ai-file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+                <details class="qa-ai-guide" id="qa-ai-guide">
+                  <summary data-quick-i18n="quickmodal.ai_guide_title">Hangi ekranı çekmeliyim?</summary>
+                  <p class="qa-ai-guide-lead" data-quick-i18n="quickmodal.ai_guide_lead">En iyi sonuç kapanmış işlemler listesinden gelir: sembol, yön, lot, giriş, çıkış ve K/Z görünsün.</p>
+                  <input type="search" id="qa-ai-guide-q" autocomplete="off" data-quick-i18n-placeholder="quickmodal.ai_guide_search" placeholder="Platform ara: MT5, Binance, Tradovate…">
+                  <div class="qa-ai-guide-list" id="qa-ai-guide-list"></div>
+                </details>
                 <label class="qa-ai-label" for="qa-ai-text" data-quick-i18n="quickmodal.ai_text_label">veya yazarak anlat</label>
                 <textarea id="qa-ai-text" rows="3" maxlength="2000" data-quick-i18n-placeholder="quickmodal.ai_text_placeholder" placeholder="örn: Altın 0.5 lot long, 2350'den girdim 2365'te kapattım, stop 2340"></textarea>
                 <div class="qa-ai-meta">
@@ -3047,7 +3053,7 @@ async function fileToCsvText(file) {
             sb.from('trades')
               .select(backfill
                 ? 'id, symbol, direction, entry_price, exit_price, lot, trade_date, pnl, gross_pnl, commission'
-                : 'symbol, direction, entry_price, exit_price, lot, trade_date')
+                : 'symbol, direction, entry_price, exit_price, lot, trade_date, pnl')
               .eq('journal_id', journalId),
             'live'
           )
@@ -3066,7 +3072,7 @@ async function fileToCsvText(file) {
                           Number(et.entry_price || 0).toFixed(4) + '|' +
                           (et.exit_price != null ? Number(et.exit_price).toFixed(4) : '') + '|' +
                           Number(et.lot || 0).toFixed(4) + '|' +
-                          String(et.trade_date || '').substring(0, 10);
+                          (et.entry_price === null && et.pnl !== null ? noPriceKey(et) : String(et.trade_date || '').substring(0, 10));
               existingSignatures.set(sig, (existingSignatures.get(sig) || 0) + 1);
               if (backfill) {
                 if (!existingBySig.has(sig)) existingBySig.set(sig, []);
@@ -3098,7 +3104,8 @@ async function fileToCsvText(file) {
 
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
-          if (!r.symbol || !r.direction || !r.lot || !r.entry_price) {
+          const resultOnly = r.result_only === true && parseStoredPnl(r.pnl) !== null;
+          if (!r.symbol || !r.direction || !r.lot || (!r.entry_price && !resultOnly)) {
             log.push('<div>' + logTag('error') + ' — #' + (i + 1) + ' eksik alan</div>');
             failed++;
             continue;
@@ -3110,7 +3117,7 @@ async function fileToCsvText(file) {
                       Number(r.entry_price || 0).toFixed(4) + '|' +
                       (r.exit_price != null ? Number(r.exit_price).toFixed(4) : '') + '|' +
                       Number(r.lot || 0).toFixed(4) + '|' +
-                      String(r.trade_date || '').substring(0, 10);
+                      (resultOnly ? noPriceKey(r) : String(r.trade_date || '').substring(0, 10));
 
           if (existingSignatures.get(sig) > 0) {
             existingSignatures.set(sig, existingSignatures.get(sig) - 1);
@@ -3143,7 +3150,7 @@ async function fileToCsvText(file) {
                            Number(r.entry_price || 0).toFixed(4) + '|' +
                            (r.exit_price != null ? Number(r.exit_price).toFixed(4) : '') + '|' +
                            Number(r.lot || 0).toFixed(4) + '|' +
-                           String(r.trade_date || '').trim();
+                           String(r.trade_date || '').trim() + (resultOnly ? '|' + r.pnl : '');
           const occ = (sigOccurrences.get(baseHash) || 0) + 1;
           sigOccurrences.set(baseHash, occ);
           const importHash = baseHash + '|' + (r.ticket || r.order_id || r.id || occ);
@@ -3168,7 +3175,7 @@ async function fileToCsvText(file) {
             direction: r.direction,
             instrument: instrument,
             lot: r.lot,
-            entry_price: r.entry_price,
+            entry_price: r.entry_price || null,
             exit_price: r.exit_price != null ? r.exit_price : null,
             stop_loss: r.stop_loss != null ? r.stop_loss : null,
             take_profit: r.take_profit != null ? r.take_profit : null,
@@ -4143,13 +4150,48 @@ async function fileToCsvText(file) {
     return s.slice(0, 10);
   }
 
-  // Okunan K/Z fiyatlardan hesaplananla tutuyor mu? Yalnızca USD kotasyonlu forex/altın/kriptoda (çarpan kesin) bakılır.
+  // AI'ın okuduğu işlemin enstrümanı ve çarpanı. Boyut birimi sembol tahmininden fazlasını söyler: 6 harfli bir hisse
+  // kodu (MARUTI, 50 adet) forex değildir; vadeli kontratın (MNQZ5, ESH6, "ES" + kontrat) puan değeri parser-v2
+  // tablosundadır. sure: çarpan kesin, yani fiyat farkı × lot × çarpan ekrandaki K/Z ile aynı para birimindedir.
+  const AI_FIAT = 'EUR|USD|GBP|JPY|CHF|CAD|AUD|NZD|TRY|ZAR|MXN|SEK|NOK|PLN|SGD|HKD|CNH|CZK|HUF|DKK|THB|ILS|RUB|CNY';
+  const AI_FIAT_PAIR = new RegExp('^(' + AI_FIAT + ')(' + AI_FIAT + ')$');
+  function aiFutures(sym) {
+    const fx = window.ParserV2 && window.ParserV2._internal;
+    if (!fx || !fx.FUTURES_POINT_VALUES) return null;
+    const s = sym.replace(/^[@\/]/, '');
+    // MNQZ5 · MNQZ2025 · MNQDEC25 · NQ1 (TradingView NQ1!)
+    const roots = [fx.futuresRoot(s), s.replace(/[FGHJKMNQUVXZ]20\d{2}$/, ''), s.replace(/(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d{2,4}$/, ''), s.replace(/[12]$/, '')];
+    for (let i = 0; i < roots.length; i++) {
+      if (roots[i] !== s && fx.FUTURES_POINT_VALUES[roots[i]]) return { value: fx.FUTURES_POINT_VALUES[roots[i]], dated: true };
+    }
+    return fx.FUTURES_POINT_VALUES[s] ? { value: fx.FUTURES_POINT_VALUES[s], dated: false } : null;
+  }
+  function aiSpec(tr) {
+    if (tr.kind === 'binary') return { instrument: 'other', multiplier: 1, sure: false };
+    const sym = String(tr.symbol || '').toUpperCase();
+    const letters = sym.replace(/[^A-Z]/g, '');
+    const guess = guessInstrument(sym);
+    const fut = aiFutures(sym);
+    const contracts = tr.unit === 'contracts' && guess !== 'crypto';   // kripto borsalarının "Cont" boyutu vadeli kontrat değil
+    if (fut && (fut.dated || contracts)) return { instrument: 'other', multiplier: fut.value, sure: true };
+    if (contracts) return { instrument: 'other', multiplier: null, sure: false };          // opsiyon, tablodaki olmayan kontrat
+    if (guess === 'forex') {
+      const pair = AI_FIAT_PAIR.test(letters.slice(0, 6));
+      if (!pair && tr.unit === 'units') return { instrument: 'other', multiplier: null, sure: true };   // hisse adedi
+      return { instrument: 'forex', multiplier: MULTIPLIER_MAP.forex, sure: pair && letters.slice(3, 6) === accountCurrencyCode() };
+    }
+    if (guess === 'gold') return { instrument: 'gold', multiplier: MULTIPLIER_MAP.gold, sure: /^XAUUSD/.test(letters) && accountCurrencyCode() === 'USD' };
+    if (guess === 'crypto') return { instrument: 'crypto', multiplier: 1, sure: /(USDT|USDC|USD)$/.test(letters) && tr.unit !== 'contracts' };
+    if (guess === 'other') return { instrument: 'other', multiplier: null, sure: tr.unit === 'units' };  // hisse: adet × fiyat farkı
+    return { instrument: guess, multiplier: MULTIPLIER_MAP[guess] || null, sure: false };                // endeks CFD'si: broker'a göre değişir
+  }
+
+  // Okunan K/Z fiyatlardan hesaplananla tutuyor mu? Yalnızca çarpanı kesin enstrümanlarda bakılır (aiSpec).
   function aiPnlMismatch(tr) {
-    if (tr.pnl == null || tr.exit == null || tr.lot == null) return null;
-    const sym = String(tr.symbol || '');
-    const inst = guessInstrument(sym);
-    if (['forex', 'gold', 'crypto'].indexOf(inst) < 0 || !/USDT?$/.test(sym)) return null;
-    const mult = MULTIPLIER_MAP[inst] || 1;
+    if (tr.pnl == null || tr.exit == null || tr.entry == null || tr.lot == null) return null;
+    const spec = aiSpec(tr);
+    if (!spec.sure) return null;
+    const mult = spec.multiplier || 1;
     const calc = (tr.direction === 'LONG' ? tr.exit - tr.entry : tr.entry - tr.exit) * tr.lot * mult;
     const gross = Math.abs(tr.pnl);
     // komisyon/swap farkına pay bırakılır: %20 ya da 2 birim
@@ -4168,7 +4210,19 @@ async function fileToCsvText(file) {
   }
 
   function checkTrade(tr) {
-    return window.WwTradeText.check(tr, { instrument: guessInstrument(tr.symbol || ''), today: todayIso() });
+    return window.WwTradeText.check(tr, { instrument: aiSpec(tr).instrument, today: todayIso() });
+  }
+  // Kapanmış işlemin ekranda olmayan tek fiyatı (giriş ya da çıkış) K/Z'den hesaplanabiliyorsa raw'a yazar ve alanın adını
+  // döndürür: kullanıcıya "K/Z'den hesaplandı" diye gösterilir, değiştirebilir. Çarpanı kesin olmayan enstrümanda dokunmaz.
+  function fillDerivedPrice(raw) {
+    const ck = checkTrade(raw);
+    if (ck.open || ck.missing.length !== 1) return null;
+    const spec = aiSpec(raw);
+    if (!spec.sure) return null;
+    const d = window.WwTradeText.derivePrice(ck.trade, spec.multiplier || 1);
+    if (!d || d.field !== ck.missing[0]) return null;
+    raw[d.field] = d.value;
+    return d.field;
   }
   const AI_FIELD_LABELS = { symbol: 'quickmodal.symbol', direction: 'quickmodal.side', lot: 'quickmodal.lot', entry: 'quickmodal.entry_price',
     exit: 'quickmodal.exit_price', sl: 'quickmodal.stop_loss', tp: 'quickmodal.take_profit', pnl: 'quickmodal.map_pnl',
@@ -4179,7 +4233,9 @@ async function fileToCsvText(file) {
   }
 
   // Tek işlem: formu doldur, kullanıcı kontrol edip kaydetsin
-  function fillPriceFormFromAi(raw, note, local) {
+  function fillPriceFormFromAi(source, note, local) {
+    const raw = Object.assign({}, source);
+    const calc = fillDerivedPrice(raw);
     const checked = checkTrade(raw);
     const tr = checked.trade;
     ['price-entry', 'price-exit', 'price-sl', 'price-tp', 'price-custom-multiplier', 'price-notes'].forEach(function(id) {
@@ -4196,9 +4252,14 @@ async function fileToCsvText(file) {
     instrumentTouched = false;
     // önce sembolün bilinen/kaydedilmiş enstrümanı; tanınmayan sembol "Diğer" olur ve çarpanı kullanıcı girer
     if (tr.symbol) applyInstrumentFor(tr.symbol, true);
-    const guessed = guessInstrument(tr.symbol || '');
+    const spec = aiSpec(raw);
+    const guessed = spec.instrument;
     if (tr.symbol && (guessed === 'other' || !MULTIPLIER_MAP[guessed]) && currentInstrument !== 'other') selectInstrument('other', 1);
     const multEl = el('price-custom-multiplier');
+    // vadeli kontratın puan değeri (MNQ 2, ES 50…) ya da hisse (1): kullanıcı daha önce bu sembole çarpan kaydetmediyse yazılır
+    if (multEl && currentInstrument === 'other' && guessed === 'other' && !(parseFloat(multEl.value) > 0) && (spec.multiplier || spec.sure)) {
+      multEl.value = String(spec.multiplier || 1);
+    }
     const needsMult = currentInstrument === 'other' && !(multEl && parseFloat(multEl.value) > 0);
 
     const setNum = function(id, v) { const e = el(id); if (e && v != null) { e.value = String(v); filled.push(id); } };
@@ -4235,11 +4296,12 @@ async function fileToCsvText(file) {
     markAiFilled(filled);
     const DOUBT_IDS = { symbol: 'price-symbol', lot: 'price-lot', entry: 'price-entry', exit: 'price-exit', sl: 'price-sl', tp: 'price-tp',
       commission: 'price-commission', swap: 'price-swap', close_time: 'price-date' };
-    markAiFilled(checked.flags.map(function(f) { return DOUBT_IDS[f]; }).filter(Boolean), 'qa-ai-doubt');
+    markAiFilled(checked.flags.concat(calc ? [calc] : []).map(function(f) { return DOUBT_IDS[f]; }).filter(Boolean), 'qa-ai-doubt');
 
     const hints = [t(local ? 'quickmodal.text_filled' : 'quickmodal.ai_filled')];
     if (tr.exit == null) hints.push(t('quickmodal.ai_no_exit'));
     if (tr.lot == null) hints.push(t('quickmodal.ai_no_lot_single'));
+    if (calc) hints.push(t('quickmodal.ai_price_calc', { fields: aiFieldNames([calc]) }));
     const lost = checked.missing.filter(function(f) { return f !== 'exit' && f !== 'lot'; });
     if (lost.length) hints.push(t('quickmodal.ai_missing', { fields: aiFieldNames(lost) }));
     if (checked.size && tr.lot != null) hints.push(t('quickmodal.ai_size_converted'));
@@ -4256,7 +4318,25 @@ async function fileToCsvText(file) {
 
   // Birden fazla işlem: CSV önizlemesine koy, "İçe Aktar" mevcut akışla kaydeder. Ekranda bir alanı görünmeyen işlemler
   // önizlemenin üstünde durur (qa-fix-container); kullanıcı eksiği yazınca listeye katılır, yazmazsa içe aktarılmaz.
-  let aiBatch = null;        // { items: [{ n, raw, open }], source, note }
+  // Açık pozisyon da orada bekler: günlük kapanmış işlem tutar, çıkış fiyatı yazılınca kapanmış sayılır.
+  let aiBatch = null;        // { items: [{ n, raw, wasOpen, symAll, calc, typed }], source, note }   calc: K/Z'den hesaplanan alan
+
+  function batchNeeds(it) {
+    const ck = checkTrade(it.raw);
+    if (ck.open && it.raw.kind === 'binary') return ck.missing.filter(function(f) { return f !== 'entry'; }).concat(['pnl']);   // sonucu yazılınca biter
+    return ck.open ? ck.missing.concat(['exit']) : ck.missing;
+  }
+
+  // Fiyatsız işlemde mükerrer kontrolü fiyata bakamaz: dakika ve sonuç ayırır (aynı gün aynı tutarla çok işlem olur)
+  function noPriceKey(x) {
+    return String(x.trade_date || '').replace(' ', 'T').substring(0, 16) + '|' + Number(x.pnl).toFixed(2);
+  }
+
+  // Fiyatı ekranda olmayan ama sonucu görünen kapanmış işlem: kullanıcı isterse yalnızca K/Z'siyle kaydedilir
+  function canSkipPrices(it) {
+    const r = it.raw;
+    return r.status === 'closed' && r.kind !== 'binary' && !it.wasOpen && r.pnl != null && !it.calc && (r.entry == null || r.exit == null);
+  }
 
   function hideTradeFixer() {
     aiBatch = null;
@@ -4265,12 +4345,11 @@ async function fileToCsvText(file) {
   }
 
   function previewManyFromAi(trades, note, local) {
-    const items = trades.map(function(tr, i) { return { n: i + 1, raw: Object.assign({}, tr), open: checkTrade(tr).open }; });
-    const closed = items.filter(function(it) { return !it.open; });
-    if (!closed.length) {
-      setAiMsg(escapeHtml(t('quickmodal.ai_open_skipped', { count: items.length }) + (note ? ' ' + note : '')), 'error');
-      return;
-    }
+    const items = trades.map(function(tr, i) {
+      const raw = Object.assign({}, tr);
+      const calc = fillDerivedPrice(raw);
+      return { n: i + 1, raw: raw, wasOpen: checkTrade(raw).open, symAll: false, calc: calc, typed: {} };
+    });
     csvFile = null;
     csvCash = null;
     switchTab('csv');
@@ -4280,7 +4359,7 @@ async function fileToCsvText(file) {
     const filenameEl = el('quick-csv-filename');
     const badgeEl = el('quick-csv-badge');
     if (statusEl) statusEl.style.display = 'flex';
-    if (filenameEl) filenameEl.textContent = t(local ? 'quickmodal.text_found_many' : 'quickmodal.ai_found_many', { count: closed.length });
+    if (filenameEl) filenameEl.textContent = t(local ? 'quickmodal.text_found_many' : 'quickmodal.ai_found_many', { count: items.length });
     if (badgeEl) badgeEl.innerHTML = badgeIcon('success');
     renderCSVLog([]);
     renderTradeFixer();
@@ -4290,72 +4369,165 @@ async function fileToCsvText(file) {
   function renderTradeFixer() {
     const c = el('qa-fix-container');
     if (!c || !aiBatch) return;
-    const items = aiBatch.items.filter(function(it) { return !it.open && checkTrade(it.raw).missing.length; });
-    c.style.display = items.length ? 'block' : 'none';
-    if (!items.length) { c.innerHTML = ''; return; }
+    const items = aiBatch.items.filter(function(it) { return batchNeeds(it).length || it.calc; });
+    const priceless = aiBatch.items.filter(canSkipPrices).length;
+    c.style.display = items.length || priceless ? 'block' : 'none';
+    if (!items.length && !priceless) { c.innerHTML = ''; return; }
     let html = '<div class="qa-map qa-fix"><div class="qa-map-head"><div><div class="qa-map-title">' + escapeHtml(t('quickmodal.fix_title')) + '</div>' +
       '<p>' + escapeHtml(t('quickmodal.fix_desc')) + '</p></div></div>';
+    // Sembolü hiç yazmayan ekran (strateji test listesi, grafikteki pozisyon): bir kez yaz, hepsine uygulansın
+    const noSymbol = items.filter(function(it) { return !it.raw.symbol; }).length;
+    if (noSymbol > 1) {
+      html += '<div class="qa-fix-row qa-fix-all"><div class="qa-map-grid"><label class="qa-map-field"><span>' +
+        escapeHtml(t('quickmodal.fix_all_symbol', { count: noSymbol })) + '</span><input type="text" data-all="symbol" autocomplete="off"></label></div></div>';
+    }
+    if (priceless) {
+      html += '<div class="qa-fix-row qa-fix-all"><label class="qa-fix-check"><input type="checkbox" data-all="noprice"' + (aiBatch.noPrice ? ' checked' : '') + '><span>' +
+        escapeHtml(t('quickmodal.fix_no_price', { count: priceless })) + '</span></label></div>';
+    }
     items.forEach(function(it) {
       const ck = checkTrade(it.raw);
       const tr = ck.trade;
-      const facts = [tr.symbol, tr.direction, tr.lot, tr.entry, tr.exit].filter(function(v) { return v != null; });
+      const facts = [tr.symbol, tr.direction, tr.lot, it.calc === 'entry' ? null : tr.entry, it.calc === 'exit' ? null : tr.exit].filter(function(v) { return v != null; });
       if (tr.pnl != null) facts.push('P&L ' + tr.pnl);
-      html += '<div class="qa-fix-row" data-n="' + it.n + '"><div class="qa-fix-facts">#' + it.n + ' ' + escapeHtml(facts.join(' · ')) + '</div><div class="qa-map-grid">';
-      ck.missing.forEach(function(f) {
-        html += '<label class="qa-map-field is-req"><span>' + escapeHtml(aiFieldNames([f])) + '</span>';
+      if (ck.open) facts.push(t('quickmodal.fix_open'));
+      html += '<div class="qa-fix-row' + (batchNeeds(it).length ? '' : ' is-done') + '" data-n="' + it.n + '"><div class="qa-fix-facts">#' + it.n + ' ' + escapeHtml(facts.join(' · ')) + '</div><div class="qa-map-grid">';
+      // K/Z'den hesaplanan fiyat da burada durur (dolu gelir): kullanıcı görsün, isterse düzeltsin
+      batchNeeds(it).concat(it.calc ? [it.calc] : []).forEach(function(f) {
+        const calc = it.calc === f;
+        html += '<label class="qa-map-field is-req' + (calc ? ' is-calc' : '') + '"><span>' + escapeHtml(aiFieldNames([f])) +
+          '<em class="qa-fix-calc">' + escapeHtml(t('quickmodal.fix_calc')) + '</em></span>';
         html += f === 'direction'
           ? '<select data-f="direction"><option value="">—</option><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select>'
-          : '<input type="text" data-f="' + f + '" autocomplete="off"' + (f === 'symbol' ? '' : ' inputmode="decimal"') + '>';
+          : '<input type="text" data-f="' + f + '" autocomplete="off"' + (f === 'symbol' || f === 'pnl' ? '' : ' inputmode="decimal"') + (calc ? ' value="' + escapeHtml(String(it.raw[f])) + '"' : '') +
+            (f === 'exit' && ck.open && it.raw.mark != null ? ' placeholder="' + escapeHtml(String(it.raw.mark)) + '"' : '') + '>';
         html += '</label>';
       });
       html += '</div></div>';
     });
     c.innerHTML = html + '</div>';
     c.oninput = function(e) {
-      const f = e.target.dataset && e.target.dataset.f;
+      const data = e.target.dataset || {};
+      if (data.all === 'noprice' && aiBatch) {
+        aiBatch.noPrice = e.target.checked;
+        aiBatch.items.forEach(function(x) { x.raw.result_only = aiBatch.noPrice && canSkipPrices(x); });
+        renderTradeFixer();
+        c.querySelector('[data-all="noprice"]')?.focus();
+        refreshAiBatch();
+        return;
+      }
+      if (data.all === 'symbol' && aiBatch) {
+        const sym = e.target.value.trim().toUpperCase() || null;
+        aiBatch.items.forEach(function(x) {
+          if (x.raw.symbol && !x.symAll) return;
+          x.raw.symbol = sym; x.symAll = true;
+          const row = c.querySelector('.qa-fix-row[data-n="' + x.n + '"]');
+          const own = row && row.querySelector('[data-f="symbol"]');
+          if (own) own.value = sym || '';
+          if (row) { deriveInFixer(x, row); row.classList.toggle('is-done', !batchNeeds(x).length); }
+        });
+        refreshAiBatch();
+        return;
+      }
+      const f = data.f;
       const row = e.target.closest('.qa-fix-row');
       const it = f && row && aiBatch ? aiBatch.items.find(function(x) { return x.n === Number(row.dataset.n); }) : null;
       if (!it) return;
       const v = e.target.value.trim();
-      if (f === 'symbol') it.raw.symbol = v.toUpperCase() || null;
+      it.typed[f] = true;
+      if (it.calc === f) { it.calc = null; e.target.closest('.qa-map-field').classList.remove('is-calc'); }   // artık kullanıcının değeri
+      if (f === 'symbol') { it.raw.symbol = v.toUpperCase() || null; it.symAll = false; }
       else if (f === 'direction') it.raw.direction = v || null;
+      else if (f === 'pnl') {                                      // işaretli: "-25" kayıp
+        it.raw.pnl = /^[+-]?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : null;
+        if (it.wasOpen) it.raw.status = it.raw.pnl != null ? 'closed' : 'open';
+      }
       else {
         const num = /^\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : 0;
         it.raw[f] = num > 0 ? num : null;
         if (f === 'lot') it.raw.unit = null;                     // kullanıcı lotu kendisi yazdı: çevirme
+        if (f === 'exit' && it.wasOpen) closeOpenPosition(it);
       }
-      row.classList.toggle('is-done', !checkTrade(it.raw).missing.length);
+      deriveInFixer(it, row);
+      row.classList.toggle('is-done', !batchNeeds(it).length);
       refreshAiBatch();
     };
+  }
+
+  // Çıkışı yazılan açık pozisyon kapanmıştır. Ekrandaki K/Z o anki (gerçekleşmemiş) kâr/zarardı: kapanış fiyatıyla aynı
+  // değildir, saklanmaz. Çarpanı kesin enstrümanda K/Z fiyatlardan hesaplanır (elle girişteki gibi). Çarpan bilinmiyorsa
+  // ekrandaki K/Z fiyat yoluyla orantılanır: K/Z × (çıkış − giriş) / (son fiyat − giriş); para birimi de çarpan da gerekmez.
+  function closeOpenPosition(it) {
+    const raw = it.raw;
+    if (it.openPnl === undefined) it.openPnl = raw.pnl == null ? null : raw.pnl;
+    if (!raw.exit) { raw.status = 'open'; raw.pnl = it.openPnl; return; }
+    raw.status = 'closed';
+    raw.pnl = null;
+    raw.pnl_net = null;
+    const path = raw.mark != null && raw.entry != null ? raw.mark - raw.entry : 0;
+    const side = raw.direction === 'LONG' ? 1 : raw.direction === 'SHORT' ? -1 : 0;
+    if (!aiSpec(raw).sure && it.openPnl && path && path * side * it.openPnl > 0) {
+      raw.pnl = Number((it.openPnl * (raw.exit - raw.entry) / path).toFixed(2));
+    }
+  }
+
+  // Kullanıcı bir eksiği (sembol, yön, lot) yazınca geriye tek fiyat kaldıysa o da K/Z'den hesaplanır ve kutusuna yazılır.
+  // Kullanıcının elle dokunduğu fiyat kutusuna karışılmaz.
+  function deriveInFixer(it, row) {
+    if (it.calc) {
+      // hesap, sonradan değişen lot/yön ile eskidi: yeniden hesapla
+      const stale = it.calc;
+      it.raw[stale] = null; it.calc = null;
+      const again = fillDerivedPrice(it.raw);
+      const box = row.querySelector('[data-f="' + stale + '"]');
+      if (again === stale) { it.calc = stale; if (box) box.value = String(it.raw[stale]); return; }
+      if (box) { box.value = ''; box.closest('.qa-map-field').classList.remove('is-calc'); }
+      return;
+    }
+    const need = batchNeeds(it);
+    if (need.length !== 1 || it.typed[need[0]] || it.wasOpen) return;
+    const f = fillDerivedPrice(it.raw);
+    const box = f ? row.querySelector('[data-f="' + f + '"]') : null;
+    if (!f) return;
+    if (!box) { it.raw[f] = null; return; }
+    it.calc = f;
+    box.value = String(it.raw[f]);
+    box.closest('.qa-map-field').classList.add('is-calc');
   }
 
   function refreshAiBatch() {
     if (!aiBatch) return;
     const rows = [];
     const notes = [];
-    let noDate = 0, waiting = 0, converted = false;
-    const open = aiBatch.items.filter(function(it) { return it.open; }).length;
+    let noDate = 0, waiting = 0, open = 0, converted = false;
     aiBatch.items.forEach(function(it) {
-      if (it.open) return;
       const ck = checkTrade(it.raw);
       const tr = ck.trade;
+      if (ck.open) { open++; return; }
       if (ck.missing.length) { waiting++; return; }
       const mm = aiPnlMismatch(tr);
       if (mm != null) notes.push(t('quickmodal.ai_pnl_mismatch', { n: it.n, symbol: tr.symbol, pnl: tr.pnl.toFixed(2), calc: mm.toFixed(2) }));
       const doubt = ck.flags.filter(function(f) { return f !== 'open_time' && !(f === 'lot' && ck.size); });
       if (doubt.length) notes.push('#' + it.n + ' ' + tr.symbol + ': ' + t('quickmodal.ai_uncertain', { fields: aiFieldNames(doubt) }));
+      if (it.calc) notes.push('#' + it.n + ' ' + tr.symbol + ': ' + t('quickmodal.ai_price_calc', { fields: aiFieldNames([it.calc]) }));
       if (ck.size) converted = true;
+      const spec = aiSpec(it.raw);
       let date = aiTradeDate(tr);
       if (!date) { noDate++; date = todayIso(); }
+      // fiyatların ikisi de yoksa ikisi de boş kaydedilir (WwMetrics.isClosed); bilinen tek fiyat nota yazılır
+      const bare = (tr.kind === 'binary' || tr.result_only) && (tr.entry == null || tr.exit == null);
+      const known = bare ? (tr.entry != null ? t('quickmodal.entry_price') + ' ' + tr.entry : tr.exit != null ? t('quickmodal.exit_price') + ' ' + tr.exit : '') : '';
+      const label = [tr.notes || (aiBatch.source === 'TXT' ? '' : 'AI'), tr.kind === 'binary' ? t('quickmodal.ai_binary') : '', known.replace(' *', '')].filter(Boolean).join(' · ');
       rows.push({
-        symbol: tr.symbol, direction: tr.direction, lot: tr.lot,
-        entry_price: tr.entry, exit_price: tr.exit, stop_loss: tr.sl, take_profit: tr.tp,
-        trade_date: date, notes: tr.notes || (aiBatch.source === 'TXT' ? '' : 'AI'), pnl: tr.pnl, gross_pnl: tr.gross_pnl,
-        commission: tr.commission != null ? Math.abs(tr.commission) : 0, swap: tr.swap != null ? tr.swap : 0, ticket: null
+        symbol: tr.symbol, direction: tr.direction, lot: tr.lot, result_only: bare,
+        entry_price: bare ? null : tr.entry, exit_price: bare ? null : tr.exit, stop_loss: tr.sl, take_profit: tr.tp,
+        trade_date: date, notes: label, pnl: tr.pnl, gross_pnl: tr.gross_pnl,
+        commission: tr.commission != null ? Math.abs(tr.commission) : 0, swap: tr.swap != null ? tr.swap : 0, ticket: null,
+        instrument: spec.instrument, multiplier: spec.multiplier || null
       });
     });
     if (waiting) notes.unshift(t('quickmodal.fix_waiting', { count: waiting }));
-    if (open) notes.unshift(t('quickmodal.ai_open_skipped', { count: open }));
+    if (open) notes.unshift(t('quickmodal.ai_open_waiting', { count: open }));
     if (converted) notes.push(t('quickmodal.ai_size_converted'));
     if (noDate) notes.push(t('quickmodal.ai_no_date', { count: noDate }));
     if (aiBatch.note) notes.push(aiBatch.note);
@@ -4422,9 +4594,14 @@ async function fileToCsvText(file) {
       if (!trades.length) { setAiMsg(escapeHtml(j.note || t('quickmodal.ai_none')), 'error'); return; }
       // Tek işlem forma gider. Çarpanı bilinmeyen enstrümanda (hisse, vadeli...) form K/Z'yi hesaplayamaz: ekrandaki K/Z
       // korunsun diye önizlemeye.
-      const one = trades.length === 1 ? checkTrade(trades[0]) : null;
-      const keepPnl = one && !one.open && !one.missing.length && one.trade.pnl != null && guessInstrument(one.trade.symbol) === 'other';
-      if (one && !keepPnl) fillPriceFormFromAi(trades[0], j.note);
+      const single = trades.length === 1 ? Object.assign({}, trades[0]) : null;
+      if (single) fillDerivedPrice(single);
+      const one = single ? checkTrade(single) : null;
+      const oneSpec = single ? aiSpec(single) : null;
+      const keepPnl = one && !one.open && !one.missing.length && one.trade.pnl != null && oneSpec.instrument === 'other';
+      // form fiyatsız işlem kaydetmez: ikili opsiyon ve fiyatı hiç görünmeyen işlem önizlemeye
+      const priceless = single && (single.kind === 'binary' || (single.status === 'closed' && single.pnl != null && single.entry == null && single.exit == null));
+      if (one && !keepPnl && !priceless) fillPriceFormFromAi(trades[0], j.note);
       else previewManyFromAi(trades, j.note);
     } catch (e) {
       wwLog.warn('AI okuma hatası:', e);
@@ -4435,6 +4612,22 @@ async function fileToCsvText(file) {
     }
   }
 
+  // "Hangi ekranı çekmeliyim?": platformun en iyi okunan ekranı (ai-platforms.js). Arama boşken yaygın olanlar görünür.
+  function renderAiGuide() {
+    const list = el('qa-ai-guide-list');
+    if (!list) return;
+    const all = window.WwAiPlatforms || [];
+    const q = (el('qa-ai-guide-q')?.value || '').trim().toLowerCase();
+    const hits = (q ? all.filter(function(p) { return (p.n + ' ' + (p.a || '')).toLowerCase().indexOf(q) >= 0; })
+      : all.filter(function(p) { return p.top; })).slice(0, 12);
+    if (!hits.length) { list.innerHTML = '<p class="qa-ai-guide-none">' + escapeHtml(t('quickmodal.ai_guide_none')) + '</p>'; return; }
+    list.innerHTML = hits.map(function(p) {
+      return '<div class="qa-ai-guide-row"><b>' + escapeHtml(p.n) + '</b><span>' + escapeHtml(p.s) + '</span>' +
+        (p.t ? '<em>' + escapeHtml(t('quickmodal.guide_tip_' + p.t)) + '</em>' : '') +
+        (p.u ? '<em>' + escapeHtml(t('quickmodal.guide_untested')) + '</em>' : '') + '</div>';
+    }).join('');
+  }
+
   function initAiTab() {
     const drop = el('qa-ai-drop');
     const fileInput = el('qa-ai-file');
@@ -4442,6 +4635,11 @@ async function fileToCsvText(file) {
     const ta = el('qa-ai-text');
     const btn = el('quick-ai-btn');
     if (!drop || !fileInput) return;
+    const guide = el('qa-ai-guide');
+    if (guide) {
+      guide.addEventListener('toggle', function() { if (guide.open) renderAiGuide(); });
+      el('qa-ai-guide-q')?.addEventListener('input', renderAiGuide);
+    }
 
     el('qa-ai-thumbs')?.addEventListener('click', function(e) {
       const x = e.target.closest('.qa-ai-thumb-x');

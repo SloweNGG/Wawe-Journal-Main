@@ -23,7 +23,11 @@ const num = (v: unknown): number => { const n = typeof v === 'number' ? v : pars
 const r2 = (v: number) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
 
-export function isClosed(t: TradeRow) { return Number.isFinite(num(t.exit_price)); }
+// closed = an exit price, or a trade stored with its result only (no price at all: binary options,
+// some phone apps). entry_price undefined = not selected, which says nothing.
+export function isClosed(t: { entry_price?: unknown; exit_price?: unknown; pnl?: unknown }) {
+  return Number.isFinite(num(t.exit_price)) || (t.entry_price === null && Number.isFinite(num(t.pnl)));
+}
 export function dir(t: TradeRow) { const d = String(t.direction || '').toUpperCase(); return d === 'BUY' || d === 'LONG' ? 'LONG' : 'SHORT'; }
 function endTime(t: TradeRow) { return Date.parse(t.exit_date || t.trade_date); }
 

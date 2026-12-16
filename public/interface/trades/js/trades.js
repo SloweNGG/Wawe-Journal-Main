@@ -266,7 +266,7 @@
 
   function getTradePnL(t) {
     try {
-      if (!t.exit_price) return null;
+      if (!window.WwMetrics.isClosed(t)) return null;
 
       var storedPnl = parseFloat(t.pnl);
       if (t.pnl !== null && t.pnl !== undefined && !isNaN(storedPnl)) {
@@ -381,7 +381,7 @@
   
   function renderStats(trades) {
     try {
-      var closed = trades.filter(function(t) { return t.exit_price; });
+      var closed = trades.filter(function(t) { return window.WwMetrics.isClosed(t); });
       var pnls = closed.map(function(t) { return getTradePnL(t); });
       var total = pnls.reduce(function(s, v) { return s + (v || 0); }, 0);
       var wins = pnls.filter(function(v) { return v > 0; }).length;
@@ -796,9 +796,9 @@
       trades = applyExtraFilters(trades);
       
       if (dir !== 'all') trades = trades.filter(function(t) { return t.direction === dir; });
-      if (result === 'win') trades = trades.filter(function(t) { return t.exit_price && getTradePnL(t) > 0; });
-      else if (result === 'loss') trades = trades.filter(function(t) { return t.exit_price && getTradePnL(t) < 0; });
-      else if (result === 'open') trades = trades.filter(function(t) { return !t.exit_price; });
+      if (result === 'win') trades = trades.filter(function(t) { return getTradePnL(t) > 0; });
+      else if (result === 'loss') trades = trades.filter(function(t) { return getTradePnL(t) < 0; });
+      else if (result === 'open') trades = trades.filter(function(t) { return !window.WwMetrics.isClosed(t); });
       
       switch (sort) {
         case 'date_desc': 
@@ -868,7 +868,7 @@
       var t = trades[i];
       var pnl = getTradePnL(t);
       var isWin = pnl !== null && pnl > 0;
-      var isOpen = !t.exit_price;
+      var isOpen = !window.WwMetrics.isClosed(t);
       var indClass = isOpen ? 'open' : isWin ? 'win' : 'loss';
       if (grouping) {
         var dk = tradeDayKey(t);
@@ -928,7 +928,7 @@
       var t = trades[i];
       var pnl = getTradePnL(t);
       var isWin = pnl !== null && pnl > 0;
-      var isOpen = !t.exit_price;
+      var isOpen = !window.WwMetrics.isClosed(t);
       var indClass = isOpen ? 'open' : isWin ? 'win' : 'loss';
 
       var safeSymbol = sanitizeHTML(t.symbol || '—');
@@ -1791,7 +1791,10 @@
                 return; 
               }
             }
-            if (!symbol || !direction || !lot || !entry || !tradeDate) {
+            // fiyatsız, yalnızca K/Z'siyle kaydedilmiş işlem (WwMetrics.isClosed): fiyat yazılmadıkça sonucu korunur
+            var editedTrade = allTrades.find(function(x) { return x.id === id; });
+            var resultOnly = !!editedTrade && editedTrade.entry_price == null && editedTrade.pnl != null && !(entry && exit);
+            if (!symbol || !direction || !lot || (!entry && !resultOnly) || !tradeDate) {
               if (errEl) {
                 errEl.textContent = _t('trades.required_fields');
                 errEl.style.display = 'block';
@@ -1814,6 +1817,9 @@
             var swapUnchanged   = originalTrade && ((parseFloat(originalTrade.swap) || 0) === swap);
 
             if (originalTrade && originalTrade.pnl !== null && originalTrade.pnl !== undefined &&
+                !isNaN(storedPnl) && resultOnly) {
+              pnl = storedPnl;
+            } else if (originalTrade && originalTrade.pnl !== null && originalTrade.pnl !== undefined &&
                 !isNaN(storedPnl) && entryUnchanged && exitUnchanged && lotUnchanged && dirUnchanged && commUnchanged && swapUnchanged) {
               pnl = storedPnl;
             } else if (exit) {
@@ -1837,7 +1843,7 @@
               }
               var { error } = await sb.from('trades').update({
                 instrument: instrument, symbol: symbol, direction: direction, lot: lot, 
-                entry_price: entry, exit_price: exit,
+                entry_price: isNaN(entry) ? null : entry, exit_price: exit,
                 stop_loss: sl, take_profit: tp,
                 gross_pnl: gross_pnl, commission: commission, swap: swap,
                 trade_date: tradeDate, notes: notes || null,
@@ -1857,7 +1863,7 @@
                 // Object.assign: platform_source (ör. 'ctrader') ve diğer kolonlar korunur
                 allTrades[idx] = Object.assign({}, allTrades[idx], {
                   id: id, instrument: instrument, symbol: symbol, direction: direction, lot: lot,
-                  entry_price: entry, exit_price: exit, stop_loss: sl, take_profit: tp,
+                  entry_price: isNaN(entry) ? null : entry, exit_price: exit, stop_loss: sl, take_profit: tp,
                   gross_pnl: gross_pnl, commission: commission, swap: swap,
                   trade_date: tradeDate, notes: notes, pnl: pnl, rr_ratio: rr,
                   multiplier: mult, strategy_id: strategyId

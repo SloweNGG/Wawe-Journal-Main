@@ -118,7 +118,7 @@ function planScore(rawPlan: any, trades: any[], tz: string) {
 async function coachDaily(admin: any, userId: string, tz: string) {
   const { data: cs } = await admin.from('coach_settings').select('plan, updated_at').eq('user_id', userId).maybeSingle();
   const since = new Date(Date.now() - 35 * 864e5).toISOString();
-  const rows = await readPaged((a, b) => admin.from('trades').select('symbol, lot, trade_date, exit_date, pnl, exit_price, stop_loss, platform_source')
+  const rows = await readPaged((a, b) => admin.from('trades').select('symbol, lot, trade_date, exit_date, pnl, entry_price, exit_price, stop_loss, platform_source')
     .eq('user_id', userId).gte('trade_date', since).order('trade_date', { ascending: false }).range(a, b), 3000);
   if (!rows) return null;
   await settleOnce(admin, userId, cs || null, rows, tz);          // updates cs.plan when it settles

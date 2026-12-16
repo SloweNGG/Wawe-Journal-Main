@@ -4,6 +4,7 @@
 // The goal is one measurable behaviour for the week (coach_settings.plan.goal = { kind, target, week_start }), suggested
 // from last week's biggest leak and accepted by the member in the panel; the next review says whether it held.
 // weeklyReview / goalCheck / suggestGoal are pure (Node tests); runWeeklyReview does the I/O.
+import { isClosed } from './trade-summary.ts';
 
 export const GOAL_KINDS = ['stop_every_trade', 'max_trades_per_day', 'stop_after_losses', 'max_daily_loss', 'no_size_up_after_loss'] as const;
 export type GoalKind = typeof GOAL_KINDS[number];
@@ -25,7 +26,7 @@ export const addDays = (day: string, n: number) => new Date(Date.parse(day + 'T0
 export function weekStart(ms: number, tz: string) { const p = parts(ms, tz); return addDays(p.day, -p.wd); }
 
 function closedIn(trades: T[], tz: string, from: string, to: string) {
-  return (trades || []).filter((t) => t && t.platform_source !== 'backtest' && Number.isFinite(num(t.exit_price)) && Number.isFinite(Date.parse(t.trade_date)))
+  return (trades || []).filter((t) => t && t.platform_source !== 'backtest' && isClosed(t) && Number.isFinite(Date.parse(t.trade_date)))
     .map((t) => ({ t, open: Date.parse(t.trade_date), day: parts(Date.parse(t.trade_date), tz).day }))
     .filter((x) => x.day >= from && x.day <= to).sort((a, b) => a.open - b.open);
 }

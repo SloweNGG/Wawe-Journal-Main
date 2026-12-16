@@ -115,3 +115,72 @@ describe('trade-text: last check of what the AI read', () => {
     assert.equal(check({ ...base, exit: null }).open, false);
   });
 });
+
+describe('trade-text: a price the screen lacks, from the P&L shown', () => {
+  const derive = (t, m) => ctx.WwTradeText.derivePrice(ctx.WwTradeText.check(t, { instrument: 'other' }).trade, m);
+  const closed = { symbol: 'AAPL', direction: 'LONG', status: 'closed', lot: 10, unit: 'units' };
+
+  it('works out the one missing price in both directions', () => {
+    assert.deepEqual({ ...derive({ ...closed, entry: 100.25, pnl: 50 }, 1) }, { field: 'exit', value: 105.25 });
+    assert.deepEqual({ ...derive({ ...closed, exit: 105.25, pnl: 50 }, 1) }, { field: 'entry', value: 100.25 });
+    assert.deepEqual({ ...derive({ ...closed, direction: 'SHORT', entry: 100, pnl: 50 }, 1) }, { field: 'exit', value: 95 });
+    assert.deepEqual({ ...derive({ ...closed, direction: 'SHORT', exit: 95, pnl: -20 }, 1) }, { field: 'entry', value: 93 });
+    // 2 MNQ contracts at $2 a point; EURUSD lots at 100,000
+    assert.deepEqual({ ...derive({ ...closed, symbol: 'MNQZ6', unit: 'contracts', lot: 2, entry: 21500.25, pnl: -41 }, 2) }, { field: 'exit', value: 21490 });
+    assert.deepEqual({ ...derive({ ...closed, symbol: 'EURUSD', unit: 'lots', lot: 0.5, entry: 1.08512, pnl: 110 }, 100000) }, { field: 'exit', value: 1.08732 });
+  });
+
+  it('uses the gross result when the costs are known', () => {
+    assert.equal(derive({ ...closed, entry: 100, pnl: 50, pnl_net: false, commission: -5 }, 1).value, 105);   // 50 is gross
+    assert.equal(derive({ ...closed, entry: 100, pnl: 45, pnl_net: true, commission: -5 }, 1).value, 105);    // 45 is net
+  });
+
+  it('stays out when it cannot know', () => {
+    assert.equal(derive({ ...closed, entry: 100, exit: 105, pnl: 50 }, 1), null);                  // nothing missing
+    assert.equal(derive({ ...closed, pnl: 50 }, 1), null);                                         // both missing
+    assert.equal(derive({ ...closed, entry: 100 }, 1), null);                                      // no result
+    assert.equal(derive({ ...closed, entry: 100, pnl: 50, direction: null }, 1), null);
+    assert.equal(derive({ ...closed, entry: 100, pnl: 50, status: 'open' }, 1), null);             // a running result is no exit
+    assert.equal(derive({ ...closed, entry: 100, pnl: 50 }, null), null);                          // multiplier unknown
+    assert.equal(derive({ ...closed, entry: 100, pnl: -5000 }, 1), null);                          // would be a price below zero
+    assert.equal(derive({ ...closed, entry: 100, pnl: 9000 }, 1), null);                           // more than three times the entry
+  });
+});
+
+describe('trades saved with their result only', () => {
+  const check = (t) => ctx.WwTradeText.check(t, { instrument: 'other', today: '2026-12-16' });
+  it('need no price: binary options always, others when the user chose it', () => {
+    const b = { symbol: 'EURUSD', kind: 'binary', direction: 'LONG', status: 'closed', lot: 50, unit: 'money', pnl: 29 };
+    assert.deepEqual([...check(b).missing], []);
+    assert.equal(check(b).trade.lot, 50);
+    assert.deepEqual([...check({ ...b, pnl: null }).missing], ['pnl']);
+    const app = { symbol: 'XAUUSD', direction: 'LONG', status: 'closed', lot: 5, unit: 'lots', pnl: 84 };
+    assert.deepEqual([...check(app).missing], ['entry', 'exit']);
+    assert.deepEqual([...check({ ...app, result_only: true }).missing], []);
+  });
+  it('count as closed everywhere; an open trade and a row without the column do not', () => {
+    const m = {}; vm.createContext(m);
+    vm.runInContext(fs.readFileSync('public/interface/shared/trade-metrics.js', 'utf8'), Object.assign(m, { window: m }));
+    const W = m.WwMetrics;
+    assert.equal(W.isClosed({ entry_price: null, exit_price: null, pnl: 29 }), true);
+    assert.equal(W.tradePnL({ entry_price: null, exit_price: null, pnl: '-50' }), -50);
+    assert.equal(W.isClosed({ entry_price: 1.1, exit_price: null, pnl: 5 }), false);
+    assert.equal(W.isClosed({ exit_price: null, pnl: 5 }), false);
+    assert.equal(W.isClosed({ entry_price: null, exit_price: null, pnl: null }), false);
+  });
+});
+
+describe('the screenshot guide', () => {
+  it('has a tip text for every tip used and no platform twice', () => {
+    const g = {}; vm.createContext(g); g.window = g;
+    vm.runInContext(fs.readFileSync('public/interface/quick-add/js/ai-platforms.js', 'utf8'), g);
+    const i18n = fs.readFileSync('public/interface/quick-add/js/quick-modal-i18n.js', 'utf8');
+    const names = g.WwAiPlatforms.map((p) => p.n);
+    assert.equal(new Set(names).size, names.length);
+    for (const p of g.WwAiPlatforms) {
+      assert.ok(p.n && p.s && typeof p.a === 'string', p.n);
+      if (p.t) assert.equal(i18n.split(`"quickmodal.guide_tip_${p.t}"`).length, 4, p.t);
+    }
+    assert.ok(g.WwAiPlatforms.filter((p) => p.top).length >= 12);
+  });
+});

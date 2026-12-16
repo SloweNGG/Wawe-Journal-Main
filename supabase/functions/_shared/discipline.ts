@@ -9,6 +9,7 @@
 //   max_loss_per_trade   > 0       a trade that lost more than this (10 % tolerance for slippage) breaks it
 //   require_stop         boolean   a trade without a stop loss breaks it
 //   no_trading_after     0..23     a trade opened at or after this local hour breaks it
+import { isClosed } from './trade-summary.ts';
 
 export interface Plan { max_trades_per_day?: number; max_daily_loss?: number; max_loss_per_trade?: number; require_stop?: boolean; no_trading_after?: number }
 export const PLAN_RULES = ['max_trades_per_day', 'max_daily_loss', 'max_loss_per_trade', 'require_stop', 'no_trading_after'] as const;
@@ -44,7 +45,7 @@ export interface TradeLike { id?: string; trade_date: string; exit_date?: string
 
 // -> the rules each trade broke, in entry order: [{ trade, day, broken: string[] }]
 export function checkTrades(plan: Plan, trades: TradeLike[], tz: string) {
-  const list = (trades || []).filter((t) => t && t.platform_source !== 'backtest' && Number.isFinite(num(t.exit_price)) && Number.isFinite(Date.parse(t.trade_date)))
+  const list = (trades || []).filter((t) => t && t.platform_source !== 'backtest' && isClosed(t) && Number.isFinite(Date.parse(t.trade_date)))
     .map((t) => ({ t, open: Date.parse(t.trade_date), close: Date.parse(t.exit_date || t.trade_date) }))
     .sort((a, b) => a.open - b.open);
   const out: { trade: TradeLike; day: string; broken: string[] }[] = [];

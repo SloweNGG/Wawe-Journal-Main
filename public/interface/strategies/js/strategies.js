@@ -1491,7 +1491,7 @@ async function exportStrategyPDF(strategyId) {
     var pdf = strategyPdfLayout(doc, FONT, T);
     var y = pdf.header(i18n.t('strategies.title') + ': ' + sanitizeHTML(s.name));
 
-    var trades = allTradesForStats.filter(function(t) { return t.strategy_id === strategyId && t.exit_price; }).slice(0, 30);
+    var trades = allTradesForStats.filter(function(t) { return t.strategy_id === strategyId && window.WwMetrics.isClosed(t); }).slice(0, 30);
     var pnls = trades.map(getTradePnL);
     var tableData = trades.map(function(t, i) {
       return [

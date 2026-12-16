@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const PAGES = ['dashboard', 'analytics', 'calendar', 'strategies', 'trades'];
 // note-tools (not alanı çubuğu) de Hızlı Ekle ile iner; eskiden Layout her uygulama sayfasına ekliyordu
-const HEAVY = ['broker-dictionary', 'broker-detector', 'fill-pairing', 'parser-v2', 'trade-text', 'quick-modal-i18n', 'note-tools', 'quick-add'];
+const HEAVY = ['broker-dictionary', 'broker-detector', 'fill-pairing', 'parser-v2', 'trade-text', 'ai-platforms', 'quick-modal-i18n', 'note-tools', 'quick-add'];
 const boot = fs.readFileSync('public/interface/quick-add/js/quick-add-boot.js', 'utf8');
 const qa = fs.readFileSync('public/interface/quick-add/js/quick-add.js', 'utf8');
 

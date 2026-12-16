@@ -1102,7 +1102,7 @@ function wwAccent() {
 
       var dayPnl = 0;
       dayTrades.forEach(function (t) {
-        if (t.exit_price) {
+        if (window.WwMetrics.isClosed(t)) {
           var pnl = calcTradePnL(t);
           dayPnl += pnl;
         }
@@ -1138,7 +1138,7 @@ function wwAccent() {
       var todayTrades = miniCalendarTrades.filter(function (t) { return window.WwMetrics.dateKey(t) === todayStr2; });
       var todayPnl = 0;
       todayTrades.forEach(function (t) {
-        if (t.exit_price) todayPnl += calcTradePnL(t);
+        if (window.WwMetrics.isClosed(t)) todayPnl += calcTradePnL(t);
       });
       var pnlText2 = todayPnl !== 0 ? formatCurrency(todayPnl) : '0';
       todayInfo.textContent = i18n.t('dashboard.calendar.today', { count: todayTrades.length, pnl: pnlText2 });
@@ -1209,7 +1209,7 @@ function wwAccent() {
     }
     if (!container) return null;
 
-    var closedTrades = (trades || []).filter(function (t) { return t.exit_price; });
+    var closedTrades = (trades || []).filter(function (t) { return window.WwMetrics.isClosed(t); });
     if (!closedTrades.length) {
       container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-family:var(--font);">' + (i18n.t('dashboard.no_trades') || 'İşlem bulunamadı') + '</div>';
       return null;
@@ -1637,7 +1637,7 @@ function wwAccent() {
   function renderWinLossChart(trades) {
     // Break-even (pnl == 0) kayıp sayılmaz; ayrı nötr dilim. Payda = tüm kapanmış işlemler.
     var wins = 0, losses = 0, breakeven = 0;
-    var closedTrades = trades.filter(function (t) { return t.exit_price; });
+    var closedTrades = trades.filter(function (t) { return window.WwMetrics.isClosed(t); });
     closedTrades.forEach(function (t) {
       var p = calcTradePnL(t);
       if (p > 0) wins++;
@@ -1714,7 +1714,7 @@ function wwAccent() {
     var colors = getApexColors();
     var symbolMap = {};
     trades.forEach(function (t) {
-      if (t.exit_price) {
+      if (window.WwMetrics.isClosed(t)) {
         symbolMap[t.symbol] = (symbolMap[t.symbol] || 0) + calcTradePnL(t);
       }
     });
@@ -2218,7 +2218,7 @@ function wwAccent() {
 
   function renderExpandSummary(trades, container) {
     if (!container) return;
-    var closed = (trades || []).filter(function (t) { return t.exit_price; });
+    var closed = (trades || []).filter(function (t) { return window.WwMetrics.isClosed(t); });
     if (!closed.length) {
       container.innerHTML = '<div class="expand-summary-empty">' + (typeof i18n !== 'undefined' && i18n.t ? (i18n.t('dashboard.no_trades') || 'İşlem özeti bulunamadı.') : 'İşlem özeti bulunamadı.') + '</div>';
       return;
@@ -2356,7 +2356,7 @@ function wwAccent() {
         return [
           t.symbol || '', t.direction || '', WT.instrumentText(t), t.lot || '',
           t.entry_price || '', t.exit_price || '', t.stop_loss || '', t.take_profit || '',
-          t.exit_price ? pnl.toFixed(2) : '', t.rr_ratio || '', WT.csvDate(t.trade_date),
+          window.WwMetrics.isClosed(t) ? pnl.toFixed(2) : '', t.rr_ratio || '', WT.csvDate(t.trade_date),
           t.notes || ''
         ].map(WT.csvCell).join(',');
       });
@@ -2697,7 +2697,7 @@ function wwAccent() {
         cell(colBy.lot, t.lot !== null && t.lot !== undefined && t.lot !== '' ? String(t.lot) : '—', ty);
         cell(colBy.entry, t.entry_price ? String(t.entry_price) : '—', ty);
         if (isOpen) { color(C.accent); cell(colBy.exit, L.open, ty); }
-        else cell(colBy.exit, String(t.exit_price), ty);
+        else cell(colBy.exit, t.exit_price ? String(t.exit_price) : '—', ty);
         color(num(t.stop_loss) === '—' ? C.muted : C.text); cell(colBy.sl, num(t.stop_loss), ty);
         color(num(t.take_profit) === '—' ? C.muted : C.text); cell(colBy.tp, num(t.take_profit), ty);
         color(t.rr_ratio ? C.accent : C.muted); cell(colBy.rr, t.rr_ratio ? '1:' + t.rr_ratio : '—', ty);
@@ -3140,7 +3140,7 @@ function wwAccent() {
         var data = await loadTrades(dashUserId);
         if (seq !== reloadSeq || !PAGE.alive) return;
         allTrades = data || [];
-        allTradesFullStats = allTrades.filter(function (t) { return t.exit_price; });
+        allTradesFullStats = allTrades.filter(function (t) { return window.WwMetrics.isClosed(t); });
         window._allDashboardTrades = allTrades;
         await refresh(false);
       } catch (e) {
@@ -3268,7 +3268,7 @@ function wwAccent() {
       }
 
       allTrades = tradesData;
-      allTradesFullStats = allTrades.filter(function (t) { return t.exit_price; });
+      allTradesFullStats = allTrades.filter(function (t) { return window.WwMetrics.isClosed(t); });
       window._allDashboardTrades = allTrades;
       window._currentDashboardTrades = allTrades;
 

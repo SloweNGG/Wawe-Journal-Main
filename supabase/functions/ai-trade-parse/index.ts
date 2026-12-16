@@ -50,6 +50,7 @@ const HEALTH = modelHealth();
 
 // a screenshot takes Gemini Flash-Lite 1.5-7.5 s to the first word (mostly, once 14 s; measured 2026-12-16): more than the default of 8 s
 const IMAGE_FIRST_WORD_MS = 18_000;
+const IMAGE_RESOLUTION = 'ultra_high';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGE_B64 = 7 * 1024 * 1024;            // all images of one request together
@@ -105,7 +106,9 @@ function callGemini(model: string, system: string, userText: string, images: Img
   return withTimer(firstWordMs, async (signal, arm) => {
     let res: Response;
     const content: any[] = [{ type: 'text', text: userText }];
-    for (const im of images) content.push({ type: 'image', data: im.data, mime_type: im.mime_type });
+    // ultra_high: twice the image tokens (about 2,200 an image). Dense tables lost rows and small digits at the default
+    // resolution (Sterling executions: 15 of 16 rows, then 16 of 16; measured 2026-12-16)
+    for (const im of images) content.push({ type: 'image', data: im.data, mime_type: im.mime_type, resolution: IMAGE_RESOLUTION });
     try {
       res = await fetch(GEMINI_URL, {
         method: 'POST', signal,

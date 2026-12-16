@@ -21,7 +21,7 @@
   // display price without float noise (1.1099999999999999 -> 1.11)
   function clean(v) { return v === null ? null : +Number(v).toFixed(8); }
   function isLong(t) { var d = String(t && t.direction || '').toUpperCase(); return d === 'LONG' || d === 'BUY'; }
-  function isClosed(t) { return !!t && num(t.exit_price) !== null; }
+  function isClosed(t) { return !!t && (num(t.exit_price) !== null || (t.entry_price === null && num(t.pnl) !== null)); }
 
   function verifiedPlatform(t) {
     var s = String(t && t.platform_source || '').toLowerCase();

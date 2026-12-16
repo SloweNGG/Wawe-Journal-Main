@@ -20,9 +20,13 @@
     return isFinite(n) ? n : NaN;
   }
 
-  // Kapanmış işlem = geçerli bir çıkış fiyatı var
+  // Kapanmış işlem = geçerli bir çıkış fiyatı var. Fiyat göstermeyen platformdan (ikili opsiyon, bazı telefon uygulamaları)
+  // yalnızca sonucuyla kaydedilen işlemde giriş de çıkış da boştur, K/Z kayıtlıdır: o da kapanmıştır.
+  // (entry_price hiç yüklenmemişse undefined olur: bu bir şey söylemez, açık sayılır.)
+  // Aynı tanım: supabase/functions/_shared/trade-summary.ts isClosed
   function isClosed(t) {
-    return !!t && !isNaN(toNum(t.exit_price));
+    if (!t) return false;
+    return !isNaN(toNum(t.exit_price)) || (t.entry_price === null && !isNaN(toNum(t.pnl)));
   }
 
   function closedTrades(trades) {
