@@ -754,14 +754,14 @@ async function fileToCsvText(file) {
 
           <div class="quick-add-header">
             <h2 data-quick-i18n="quickmodal.title">İşlem Ekle</h2>
-            <button class="close-btn" id="quick-add-close" aria-label="Close">${ICONS.close}</button>
+            <button type="button" class="close-btn" id="quick-add-close" aria-label="Close">${ICONS.close}</button>
           </div>
 
           <div class="quick-add-tabs" id="quick-tabs">
-            <button class="quick-tab active" data-tab="price" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.edit}<span data-quick-i18n="quickmodal.tab_price">Fiyattan Hesapla</span></button>
-            <button class="quick-tab" data-tab="csv" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.file}<span data-quick-i18n="quickmodal.tab_csv">CSV İçe Aktar</span></button>
-            <button class="quick-tab" data-tab="bulk" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.list}<span data-quick-i18n="quickmodal.tab_bulk">Toplu Metin</span></button>
-            <button class="quick-tab qa-tab-ai" data-tab="ai" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.sparkle}<span data-quick-i18n="quickmodal.tab_ai">AI ile Ekle</span></button>
+            <button type="button" class="quick-tab active" data-tab="price" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.edit}<span data-quick-i18n="quickmodal.tab_price">Fiyattan Hesapla</span></button>
+            <button type="button" class="quick-tab" data-tab="csv" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.file}<span data-quick-i18n="quickmodal.tab_csv">CSV İçe Aktar</span></button>
+            <button type="button" class="quick-tab" data-tab="bulk" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.list}<span data-quick-i18n="quickmodal.tab_bulk">Toplu Metin</span></button>
+            <button type="button" class="quick-tab qa-tab-ai" data-tab="ai" data-quick-i18n-title="quickmodal.tab_reorder_hint">${ICONS.sparkle}<span data-quick-i18n="quickmodal.tab_ai">AI ile Ekle</span></button>
             <button type="button" class="qa-tab-order-btn" id="qa-tab-order-btn" aria-haspopup="true" aria-expanded="false" aria-controls="qa-tab-order-pop" data-quick-i18n-title="quickmodal.tab_order_title" title="Sekme sırası">${ICONS.reorder}</button>
           </div>
 
@@ -787,7 +787,7 @@ async function fileToCsvText(file) {
                 <div class="qa-col-left">
                   <div class="quick-add-row qa-row-sym-side">
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.symbol">Sembol *</label>
+                      <label for="price-symbol" data-quick-i18n="quickmodal.symbol">Sembol *</label>
                       <div class="qa-sym-wrap">
                         <input type="text" id="price-symbol" placeholder="EURUSD" style="text-transform:uppercase;" autofocus
                                autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qa-sym-list">
@@ -797,8 +797,8 @@ async function fileToCsvText(file) {
                     <div class="quick-add-field">
                       <label data-quick-i18n="quickmodal.side">Yön *</label>
                       <div class="quick-add-side-toggle">
-                        <button class="quick-add-side-btn active-buy" data-side="BUY" id="price-side-buy">${ICONS.buy}<span data-quick-i18n="quickmodal.buy">Alış</span></button>
-                        <button class="quick-add-side-btn" data-side="SELL" id="price-side-sell">${ICONS.sell}<span data-quick-i18n="quickmodal.sell">Satış</span></button>
+                        <button type="button" class="quick-add-side-btn active-buy" data-side="BUY" id="price-side-buy">${ICONS.buy}<span data-quick-i18n="quickmodal.buy">Alış</span></button>
+                        <button type="button" class="quick-add-side-btn" data-side="SELL" id="price-side-sell">${ICONS.sell}<span data-quick-i18n="quickmodal.sell">Satış</span></button>
                       </div>
                     </div>
                   </div>
@@ -806,16 +806,16 @@ async function fileToCsvText(file) {
                   <div class="quick-add-field">
                     <label data-quick-i18n="quickmodal.instrument">Enstrüman *</label>
                     <div class="quick-add-instrument-grid">
-                      <button class="quick-add-instrument-btn active" data-instrument="forex" data-multiplier="100000" data-quick-i18n="quickmodal.instrument_forex">Forex</button>
-                      <button class="quick-add-instrument-btn" data-instrument="gold" data-multiplier="100" data-quick-i18n="quickmodal.instrument_gold">Altın</button>
-                      <button class="quick-add-instrument-btn" data-instrument="index" data-multiplier="10" data-quick-i18n="quickmodal.instrument_index">Endeks</button>
-                      <button class="quick-add-instrument-btn" data-instrument="crypto" data-multiplier="1" data-quick-i18n="quickmodal.instrument_crypto">Kripto</button>
-                      <button class="quick-add-instrument-btn" data-instrument="other" data-multiplier="1" data-quick-i18n="quickmodal.instrument_other">Diğer</button>
+                      <button type="button" class="quick-add-instrument-btn active" data-instrument="forex" data-multiplier="100000" data-quick-i18n="quickmodal.instrument_forex">Forex</button>
+                      <button type="button" class="quick-add-instrument-btn" data-instrument="gold" data-multiplier="100" data-quick-i18n="quickmodal.instrument_gold">Altın</button>
+                      <button type="button" class="quick-add-instrument-btn" data-instrument="index" data-multiplier="10" data-quick-i18n="quickmodal.instrument_index">Endeks</button>
+                      <button type="button" class="quick-add-instrument-btn" data-instrument="crypto" data-multiplier="1" data-quick-i18n="quickmodal.instrument_crypto">Kripto</button>
+                      <button type="button" class="quick-add-instrument-btn" data-instrument="other" data-multiplier="1" data-quick-i18n="quickmodal.instrument_other">Diğer</button>
                     </div>
                   </div>
 
                   <div class="quick-add-field" id="price-custom-multiplier-wrap" style="display:none;">
-                    <label data-quick-i18n="quickmodal.custom_multiplier">Manuel Çarpan *</label>
+                    <label for="price-custom-multiplier" data-quick-i18n="quickmodal.custom_multiplier">Manuel Çarpan *</label>
                     <input type="text" inputmode="decimal" id="price-custom-multiplier" placeholder="1000">
                   </div>
 
@@ -832,7 +832,7 @@ async function fileToCsvText(file) {
                       </div>
                     </div>
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.date">Tarih</label>
+                      <label for="price-date" data-quick-i18n="quickmodal.date">Tarih</label>
                       <div class="qa-date-input-wrap">
                         <input type="text" id="price-date" readonly
                                data-iso="${today}"
@@ -850,7 +850,7 @@ async function fileToCsvText(file) {
                       <select id="price-strategy">
                         <option value="" data-quick-i18n="quickmodal.no_strategy">— Strateji Yok —</option>
                       </select>
-                      <button type="button" class="create-strategy-btn" id="price-create-strategy" title="+">${ICONS.plus}</button>
+                      <button type="button" class="create-strategy-btn" id="price-create-strategy" data-quick-i18n-title="quickmodal.create_strategy" title="Yeni">${ICONS.plus}</button>
                     </div>
                   </div>
                 </div>
@@ -859,22 +859,22 @@ async function fileToCsvText(file) {
                 <div class="qa-col-right">
                   <div class="quick-add-row">
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.entry_price">Giriş Fiyatı *</label>
+                      <label for="price-entry" data-quick-i18n="quickmodal.entry_price">Giriş Fiyatı *</label>
                       <input type="text" inputmode="decimal" id="price-entry" placeholder="1.08500">
                     </div>
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.exit_price">Çıkış Fiyatı</label>
+                      <label for="price-exit" data-quick-i18n="quickmodal.exit_price">Çıkış Fiyatı</label>
                       <input type="text" inputmode="decimal" id="price-exit" placeholder="1.09000">
                     </div>
                   </div>
 
                   <div class="quick-add-row">
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.stop_loss">Stop Loss</label>
+                      <label for="price-sl" class="qa-dot-label"><span class="qa-dot qa-dot-sl" aria-hidden="true"></span><span data-quick-i18n="quickmodal.stop_loss">Stop Loss</span></label>
                       <input type="text" inputmode="decimal" id="price-sl" placeholder="1.08000">
                     </div>
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.take_profit">Take Profit</label>
+                      <label for="price-tp" class="qa-dot-label"><span class="qa-dot qa-dot-tp" aria-hidden="true"></span><span data-quick-i18n="quickmodal.take_profit">Take Profit</span></label>
                       <input type="text" inputmode="decimal" id="price-tp" placeholder="1.09500">
                     </div>
                   </div>
@@ -883,7 +883,7 @@ async function fileToCsvText(file) {
                     <div class="quick-add-field">
                       <div class="qa-label-row">
                         <label for="price-commission" data-quick-i18n="quickmodal.commission">Komisyon</label>
-                        <button type="button" class="qa-comm-btn-gear" id="qa-comm-gear-btn" title="Komisyon Oran ve Şablon Ayarı">
+                        <button type="button" class="qa-comm-btn-gear" id="qa-comm-gear-btn" data-quick-i18n-title="quickmodal.comm_modal_title" title="Komisyon ve Swap Şablonları">
                           ${ICONS.settings}
                         </button>
                       </div>
@@ -893,7 +893,7 @@ async function fileToCsvText(file) {
                       </div>
                     </div>
                     <div class="quick-add-field">
-                      <label data-quick-i18n="quickmodal.swap">Swap</label>
+                      <label for="price-swap" data-quick-i18n="quickmodal.swap">Swap</label>
                       <input type="text" inputmode="decimal" id="price-swap" placeholder="0.00">
                     </div>
                   </div>
@@ -1860,16 +1860,21 @@ async function fileToCsvText(file) {
       });
     }
 
-    if (gearBtn && popover) {
-      gearBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var isHidden = (popover.style.display === 'none' || !popover.style.display);
-        popover.style.display = isHidden ? 'flex' : 'none';
-        if (isHidden) {
-          var activeProf = getActiveCommProfile();
-          selectCommProfile(activeProf.id);
-        }
+    function toggleCommPopover(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var isHidden = (popover.style.display === 'none' || !popover.style.display);
+      popover.style.display = isHidden ? 'flex' : 'none';
+      if (isHidden) {
+        var activeProf = getActiveCommProfile();
+        selectCommProfile(activeProf.id);
+      }
+    }
+
+    // Dişli ve "Otomatik" rozeti aynı şablon penceresini açar
+    if (popover) {
+      [gearBtn, el('price-comm-badge')].forEach(function(btn) {
+        if (btn) btn.addEventListener('click', toggleCommPopover);
       });
     }
 

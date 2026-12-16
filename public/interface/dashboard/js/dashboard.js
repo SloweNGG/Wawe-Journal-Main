@@ -1302,6 +1302,8 @@ function wwAccent() {
         lockVisibleTimeRangeOnResize: false,
         tickMarkFormatter: function (time, type) {
           if (type >= 3 && typeof time === 'number') {
+            // günlere yayılan seride tarihlerin arasına tek bir saat ("17:54") giriyordu: saat yalnızca 2 güne kadar yazılır
+            if (span > 2 * 86400) return '';
             var d = new Date(time * 1000);
             return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
           }

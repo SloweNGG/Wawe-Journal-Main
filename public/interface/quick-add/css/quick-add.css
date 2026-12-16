@@ -1071,8 +1071,15 @@ body.light-theme .qa-sym-list {
   position: absolute;
   right: 6px;
   max-width: calc(100% - 4.4rem);
-  cursor: default;
+  cursor: pointer;
 }
+.qa-comm-input-wrap-main .qa-comm-auto-badge:hover { border-color: rgba(var(--ac-b1-rgb), 0.5); }
+
+/* Stop loss / take profit etiketlerindeki renk noktası */
+.quick-add-field label.qa-dot-label { display: flex; align-items: center; gap: 6px; }
+.qa-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.qa-dot-sl { background: var(--qa-red); }
+.qa-dot-tp { background: var(--qa-green); }
 /* rozet görünürken değer rozetin altına girmesin */
 .qa-comm-input-wrap-main:has(.qa-comm-auto-badge:not([style*="none"])) input {
   padding-right: calc(100% - 3.6rem);
