@@ -470,6 +470,8 @@
     h.innerHTML = '<button type="button" class="econ-btn" id="econ-btn" aria-haspopup="dialog" aria-expanded="false"></button>' +
       '<div class="econ-panel" id="econ-panel" role="dialog"></div><div class="econ-alerts" id="econ-alerts" aria-live="polite"></div>';
     h.querySelector('#econ-btn').addEventListener('click', function (ev) { ev.stopPropagation(); toggle(); });
+    // phones: start loading the bottom-sheet island before the click lands
+    h.querySelector('#econ-btn').addEventListener('pointerdown', function () { if (!global.wwSheet && sheetWanted()) requestSheet(); }, { passive: true });
     h.querySelector('#econ-panel').addEventListener('click', onPanelClick);
     h.querySelector('#econ-panel').addEventListener('change', onPanelChange);
     h.querySelector('#econ-panel').addEventListener('keydown', function (ev) {
@@ -794,15 +796,66 @@
         : _t('econ.fine', 'Uyarılar uygulama açıkken çalışır. Açıklanan sonuçlar (actual) bu takvimde yok.')) + '</div></div>';
     return h;
   }
+  // ---------------------------------------------------------------- phone sheet
+  // Phones (<= 640 px wide): the panel opens as a bottom sheet (Vaul, React island src/components/sheet/Sheet.jsx). The same
+  // #econ-panel element moves into the sheet and back (restorePanel), so its listeners and rendering do not change.
+  // The island loads on the first tap (pointerdown on the badge starts it); if it is not ready in time, the panel opens
+  // as the old dropdown, and stays that way on this page.
+  var SHEET_MQ = '(max-width: 640px)';
+  function sheetWanted() {
+    try { return !S.sheetFailed && !!global.matchMedia && global.matchMedia(SHEET_MQ).matches; } catch (e) { return false; }
+  }
+  function requestSheet() {
+    (global.__wwIntent = global.__wwIntent || {}).sheet = true;
+    try { global.dispatchEvent(new CustomEvent('ww:intent', { detail: 'sheet' })); } catch (e) { /* old browser */ }
+  }
+  function withSheet(ready, fail) {
+    if (global.wwSheet) { ready(); return; }
+    var done = false, timer;
+    function onReady() { if (done) return; done = true; clearTimeout(timer); global.removeEventListener('ww:sheet-ready', onReady); ready(); }
+    timer = setTimeout(function () {
+      if (done) return;
+      done = true; global.removeEventListener('ww:sheet-ready', onReady); S.sheetFailed = true; fail();
+    }, 3000);
+    global.addEventListener('ww:sheet-ready', onReady);
+    requestSheet();
+  }
+  function restorePanel(el) {
+    S.inSheet = false;
+    var h = host();
+    if (!h || h.contains(el)) return;
+    var other = h.querySelector('#econ-panel');
+    if (other && other !== el) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+    h.insertBefore(el, h.querySelector('#econ-alerts'));
+  }
+  function inSheet(node) { return !!(node && node.closest && node.closest('.ww-sheet')); }
+
   function toggle(force) {
     var p = document.getElementById('econ-panel'), b = document.getElementById('econ-btn');
     if (!p || !b) return;
     S.open = force != null ? force : !S.open;
     S.listScroll = null; S.upCount = -1; S.openId = null; S.expanded = {}; S.showMuted = false;
+    S.openSeq = (S.openSeq || 0) + 1;
     if (S.open && typeof global.closeAllNavDropdowns === 'function') { try { global.closeAllNavDropdowns('econ'); } catch (e) { /* ignore */ } }
-    p.classList.toggle('open', S.open);
     b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
-    if (S.open) { checkPush(); renderPanel(); if (autoLoadDue(CACHE_MS)) load(true).then(renderPanel); }
+    if (!S.open) {
+      p.classList.remove('open');
+      if (S.inSheet && global.wwSheet) global.wwSheet.close();
+      return;
+    }
+    checkPush(); renderPanel(); if (autoLoadDue(CACHE_MS)) load(true).then(renderPanel);
+    if (!sheetWanted()) { p.classList.add('open'); return; }
+    var seq = S.openSeq;
+    withSheet(function () {
+      if (!S.open || seq !== S.openSeq) return;
+      S.inSheet = true;
+      var ok = global.wwSheet.open(p, {
+        label: _t('econ.title_long', 'Ekonomik takvim'),
+        onClose: function () { if (S.open) toggle(false); },
+        restore: restorePanel,
+      });
+      if (!ok) { S.inSheet = false; p.classList.add('open'); }
+    }, function () { if (S.open && seq === S.openSeq) p.classList.add('open'); });
   }
   // hands the question to the coach; the panel closes only when the coach took it (false: no coach panel on this page)
   function askCoach(text) {
@@ -959,7 +1012,7 @@
     try { if (/[?&]econ=1(&|$)/.test(location.search)) setTimeout(function () { toggle(true); }, 300); } catch (e) { /* no location */ }
     S.timer = setInterval(tick, 1000);
     // capture: the bell and other navbar buttons stop their clicks from bubbling
-    document.addEventListener('click', function (ev) { if (S.open && host() && !host().contains(ev.target)) toggle(false); }, true);
+    document.addEventListener('click', function (ev) { if (S.open && host() && !host().contains(ev.target) && !inSheet(ev.target)) toggle(false); }, true);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.open) toggle(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && autoLoadDue(CACHE_MS)) load(true); });
     document.addEventListener('astro:after-swap', function () { toggle(false); S.tickSig = ''; render(); });

@@ -59,11 +59,11 @@ export function serveDist(port = 0) {
 export const CLEAN_CSS = `
   html, body, * { scrollbar-width: none !important; }
   ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-  [class*="quickAddFab"], [class*="quick-add-fab"], #quick-add-fab, .qa-fab { display: none !important; }
+  [class*="quickAddFab"], [class*="quick-add-fab"], #quick-add-fab, .qa-fab, .wwai-fab { display: none !important; }
   astro-dev-toolbar, vite-error-overlay, #cookie-banner, .cookie-banner, [class*="cookie-consent"] { display: none !important; }
   *, *::before, *::after { caret-color: transparent !important; }
 `;
-export const HIDE_TOASTS_CSS = `#ww-toast-container, .ww-toast-container, .toast-container { display: none !important; }`;
+export const HIDE_TOASTS_CSS = `#ww-toast-container, .ww-toast-container, .toast-container, [data-sonner-toaster] { display: none !important; }`;
 // Düz siyah sayfa zemini (yalnızca çekimde): ambiyans ışıkları (mesh + blur'lu orb'lar), body/html ::before/::after
 // parlamaları ve zemin gradyanları kalkar. Kartlar, paneller, grafikler, butonlar ve üst menü olduğu gibi kalır.
 export const BLACK_BG_CSS = `
