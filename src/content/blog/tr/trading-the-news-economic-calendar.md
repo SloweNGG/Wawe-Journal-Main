@@ -32,7 +32,7 @@ Merkez bankası başkanlarının konuşmaları da piyasayı hareket ettirebilir,
 
 Yüksek etkili bir verinin açıklandığı saniyelerde piyasanın karakteri değişir:
 
-- **Spread’ler açılır.** Likidite sağlayıcılar rakamdan hemen önce geri çekilir. Normalde bir pip’in altında spread’le işlem gören bir parite, kısa bir süre birkaç pip spread gösterebilir.
+- **Spread’ler açılır.** Likidite sağlayıcılar rakamdan hemen önce geri çekilir. Normalde bir [pip’in](/tr/glossary/pip) altında [spread’le](/tr/glossary/spread) işlem gören bir parite, kısa bir süre birkaç pip spread gösterebilir.
 - **Fiyat boşluk yapar.** İlk hareket bazı fiyat seviyelerini tamamen atlayabilir. Fiyatın üzerinden atladığı bir seviyedeki stop, bir sonraki mevcut fiyattan dolar; bu fiyat stop seviyesinin epey ötesinde olabilir.
 - **Whipsaw.** İlk sıçrama çoğu zaman birkaç dakika içinde, bazen iki yöne de geri döner; asıl hareket ondan sonra başlar.
 

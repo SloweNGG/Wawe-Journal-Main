@@ -61,7 +61,7 @@ Bu yüzden faydalı soru "win rate’imi nasıl yükseltirim?" değil, "setup’
 - **Strateji 1:** %60 win rate, 1:1
 - **Strateji 2:** %40 win rate, 1:2
 
-İkisini de [risk of ruin hesaplayıcısından](/tools/risk-of-ruin-calculator) geçirdik: 10.000 simüle hesap, her birinde 200 işlem, işlem başına %1 risk ve "batma" (ruin) eşiği olarak başlangıç bakiyesinden %10’luk düşüş, yani tipik bir prop firma challenge’ının max drawdown’ı.
+İkisini de [risk of ruin hesaplayıcısından](/tools/risk-of-ruin-calculator) geçirdik: 10.000 simüle hesap, her birinde 200 işlem, işlem başına %1 risk ve ["batma" (ruin)](/tr/glossary/risk-of-ruin) eşiği olarak başlangıç bakiyesinden %10’luk düşüş, yani tipik bir prop firma challenge’ının max drawdown’ı.
 
 | | 1:1 ile %60 | 1:2 ile %40 |
 |---|---|---|

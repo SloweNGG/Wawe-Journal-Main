@@ -54,7 +54,7 @@ In practice that gives three different kinds of hours:
 - **The London session**: volume picks up fast at the open, and many daily highs and lows are set in the first hours. Most European economic data comes out in this window.
 - **The London–New York overlap**: 13:00–17:00 UTC in winter, 12:00–16:00 UTC in summer. Two of the biggest centres are open at the same time, the main US data is released at 08:30 New York time, and the London 4 pm fix sits at the end of it. For the major pairs these are usually the most liquid hours of the day.
 
-After London closes, activity fades through the New York afternoon until the daily rollover at 17:00 New York time, when spreads widen for a few minutes as liquidity providers roll positions.
+After London closes, activity fades through the New York afternoon until the daily rollover at 17:00 New York time, when [spreads](/glossary/spread) widen for a few minutes as liquidity providers roll positions.
 
 ## Which session suits which pairs
 

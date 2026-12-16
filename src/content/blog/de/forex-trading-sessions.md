@@ -54,7 +54,7 @@ In der Praxis ergibt das drei Arten von Handelsstunden:
 - **Die London-Session**: Das Volumen zieht zur Eröffnung schnell an, und viele Tageshochs und -tiefs entstehen in den ersten Stunden. Die meisten europäischen Wirtschaftsdaten erscheinen in diesem Zeitfenster.
 - **Die Überschneidung London–New York**: 13:00–17:00 UTC im Winter, 12:00–16:00 UTC im Sommer. Zwei der größten Handelsplätze sind gleichzeitig offen, die wichtigsten US-Daten kommen um 08:30 Uhr New Yorker Zeit, und am Ende steht das Londoner 16-Uhr-Fixing. Für die Major-Paare sind das meist die liquidesten Stunden des Tages.
 
-Nach dem Londoner Handelsschluss lässt die Aktivität über den New Yorker Nachmittag nach, bis zum täglichen Rollover um 17:00 Uhr New Yorker Zeit, wenn sich die Spreads für ein paar Minuten ausweiten, weil Liquiditätsanbieter ihre Positionen rollen.
+Nach dem Londoner Handelsschluss lässt die Aktivität über den New Yorker Nachmittag nach, bis zum täglichen Rollover um 17:00 Uhr New Yorker Zeit, wenn sich die [Spreads](/glossary/spread) für ein paar Minuten ausweiten, weil Liquiditätsanbieter ihre Positionen rollen.
 
 ## Welche Session zu welchen Paaren passt
 

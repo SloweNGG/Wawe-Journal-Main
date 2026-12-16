@@ -3,11 +3,10 @@
 
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /settings/
 Disallow: /api/
-# Auth pages (/login, /register, /forgot-password, /update-password) are not blocked here on purpose:
-# they carry <meta name="robots" content="noindex">, which crawlers can only see if they may fetch the page.
+# App, admin and auth pages (/dashboard, /settings, /admin, /login, ...) are not blocked here on purpose: they carry
+# <meta name="robots" content="noindex">, which crawlers can only see if they may fetch the page. A blocked address shows up
+# in Search Console as "Blocked by robots.txt" and can still be indexed without its content.
 
 Sitemap: https://wawejournal.com/sitemap.xml
 

@@ -32,7 +32,7 @@ Auch Reden von Notenbankchefs können den Markt bewegen, sie sind aber schwerer 
 
 In den Sekunden rund um eine Veröffentlichung mit hoher Relevanz verändert der Markt seinen Charakter:
 
-- **Die Spreads weiten sich aus.** Liquiditätsanbieter ziehen sich kurz vor der Zahl zurück. Ein Paar, das normalerweise mit einem Spread unter einem Pip handelt, kann kurzzeitig mehrere Pips anzeigen.
+- **Die Spreads weiten sich aus.** Liquiditätsanbieter ziehen sich kurz vor der Zahl zurück. Ein Paar, das normalerweise mit einem [Spread](/glossary/spread) unter einem [Pip](/glossary/pip) handelt, kann kurzzeitig mehrere Pips anzeigen.
 - **Der Kurs springt.** Die erste Bewegung kann Kursniveaus komplett überspringen. Ein Stop auf einem Niveau, über das der Kurs gesprungen ist, wird zum nächsten verfügbaren Kurs ausgeführt, und der kann deutlich dahinter liegen.
 - **Whipsaw.** Der erste Ausschlag dreht oft innerhalb von Minuten wieder, manchmal in beide Richtungen, bevor die eigentliche Bewegung beginnt.
 

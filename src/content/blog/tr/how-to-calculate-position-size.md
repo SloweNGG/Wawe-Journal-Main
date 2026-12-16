@@ -26,7 +26,7 @@ Enstrümandan enstrümana değişen tek şey, 1 lotun pip başına değeri. Bu s
 
 ## Pip değeri: pariteden pariteye değişen sayı
 
-Forex’te 1 standart lot, baz para biriminin 100.000 birimidir. Çoğu paritede 1 pip 0,0001, Japon yeniyle kote edilen paritelerde ise 0,01’dir. Bir pipin dolar cinsinden değeri, paritenin kote edildiği para birimine (ikinci para birimi) bağlıdır.
+Forex’te 1 [standart lot](/tr/glossary/lot-size), baz para biriminin 100.000 birimidir. Çoğu paritede 1 pip 0,0001, Japon yeniyle kote edilen paritelerde ise 0,01’dir. Bir [pipin](/tr/glossary/pip) dolar cinsinden değeri, paritenin kote edildiği para birimine (ikinci para birimi) bağlıdır.
 
 | Parite türü | Örnek | 1 pip | 1 lotun pip başına değeri (USD hesap) |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Forex’te 1 standart lot, baz para biriminin 100.000 birimidir. Çoğu paritede
 | Çapraz parite, diğer kote para birimi | EUR/GBP, GBP/USD 1,27’de | 0,0001 | 10 £ × 1,27 = 12,70 $ |
 | Altın | XAU/USD, lot başına 100 ons | 0,01 $ | 0,01 $ başına 1 $, 1,00 $’lık harekette 100 $ |
 
-Tablonun arkasındaki kural: 1 lotta 1 pip her zaman kote para biriminin 10 birimidir (yen paritelerinde 1.000). Bunu güncel kurdan hesap para birimine çevirdiğinde pip değerini bulursun. Yukarıdaki kurlar örnektir; hesaplarken günün kurunu kullan.
+Tablonun arkasındaki kural: 1 lotta 1 pip her zaman kote para biriminin 10 birimidir (yen paritelerinde 1.000). Bunu güncel kurdan hesap para birimine çevirdiğinde [pip değerini](/tr/tools/pip-value-calculator) bulursun. Yukarıdaki kurlar örnektir; hesaplarken günün kurunu kullan.
 
 ## Çözümlü örnekler
 
@@ -105,11 +105,11 @@ Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir 
 
 1. **Sabit lotla işlem yapmak.** 15 pip stopla 0,50 lot ve 60 pip stopla 0,50 lot, biri 75 $, diğeri 300 $ risk demektir. Günlüğün de sana “rastgele” görünen ama aslında pozisyon büyüklüğünden kaynaklanan gürültüden ibaret sonuçlar gösterir.
 2. **Yukarı yuvarlamak.** 0,437 lotu 0,44’e yuvarlamak, her işlemde plandan biraz fazla risk almak demektir. Aşağı yuvarla.
-3. **Maliyetleri yok saymak.** Spread ve komisyon stopun üstüne ödenir. Lot başına 7 $’lık gidiş-dönüş komisyon, 0,40 lotluk bir işleme 2,80 $ ekler: planlanan 100 $’a göre neredeyse %3 fazla.
+3. **Maliyetleri yok saymak.** [Spread](/tr/glossary/spread) ve komisyon stopun üstüne ödenir. Lot başına 7 $’lık gidiş-dönüş komisyon, 0,40 lotluk bir işleme 2,80 $ ekler: planlanan 100 $’a göre neredeyse %3 fazla.
 4. **Pozisyonu hesapladıktan sonra stopu kaydırmak.** Girişten sonra 25 pip stopu 40 pipe genişletirsen 100 $’lık risk 160 $ olur. Fikir daha geniş bir stop gerektiriyorsa, girmeden önce büyüklüğü yeniden hesapla.
 5. **Zarardaki işleme ekleme yapmak.** Maliyet düşürmek (averaging down), planlanan 1R’lik zararı 2R ya da 3R’ye çevirir. Planında kademeli giriş yoksa, bu işlemin parçası değildir.
 
-**Peki kaldıraç?** Kaldıraç bu hesabı değiştirmez. Yalnızca brokerın pozisyon için ne kadar marjin tutacağını belirler: stopta kaybedilen para 1:30'da da 1:500'de de aynıdır. [Kaldıraç ve marjin hesaplayıcı](/tools/leverage-calculator) marjini, gerçekte kullandığın kaldıracı ve stop-out'a kadar fiyatın ne kadar gidebileceğini gösterir.
+**Peki kaldıraç?** [Kaldıraç](/tr/glossary/leverage) bu hesabı değiştirmez. Yalnızca brokerın pozisyon için ne kadar marjin tutacağını belirler: stopta kaybedilen para 1:30'da da 1:500'de de aynıdır. [Kaldıraç ve marjin hesaplayıcı](/tools/leverage-calculator) marjini, gerçekte kullandığın kaldıracı ve stop-out'a kadar fiyatın ne kadar gidebileceğini gösterir.
 
 ## Pozisyon büyüklüğünü günlükte kontrol et
 

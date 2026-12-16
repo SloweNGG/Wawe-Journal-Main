@@ -26,7 +26,7 @@ The only part that changes between instruments is the value of one lot per pip. 
 
 ## Pip value: the number that changes between pairs
 
-One standard lot in forex is 100,000 units of the base currency. One pip is 0.0001 for most pairs and 0.01 for pairs quoted in Japanese yen. What a pip is worth in dollars depends on the currency the pair is quoted in (the second currency).
+One [standard lot](/glossary/lot-size) in forex is 100,000 units of the base currency. One pip is 0.0001 for most pairs and 0.01 for pairs quoted in Japanese yen. What a [pip](/glossary/pip) is worth in dollars depends on the currency the pair is quoted in (the second currency).
 
 | Pair type | Example | 1 pip | Value of 1 lot per pip (USD account) |
 |---|---|---|---|
@@ -37,7 +37,7 @@ One standard lot in forex is 100,000 units of the base currency. One pip is 0.00
 | Cross pair, other quote | EUR/GBP, GBP/USD at 1.27 | 0.0001 | £10 × 1.27 = $12.70 |
 | Gold | XAU/USD, 100 oz per lot | $0.01 | $1 per $0.01, $100 per $1.00 move |
 
-The rule behind the table: one pip on one lot is always 10 units of the quote currency (1,000 for yen pairs). Convert that into your account currency at the current rate and you have the pip value. The exchange rates above are examples; use today's rate when you calculate.
+The rule behind the table: one pip on one lot is always 10 units of the quote currency (1,000 for yen pairs). Convert that into your account currency at the current rate and you have the [pip value](/tools/pip-value-calculator). The exchange rates above are examples; use today's rate when you calculate.
 
 ## Worked examples
 
@@ -105,11 +105,11 @@ Losing streaks of 8 to 10 trades are normal for a strategy that wins 40% to 50% 
 
 1. **Trading a fixed lot size.** 0.50 lots on a 15-pip stop and 0.50 lots on a 60-pip stop are a $75 risk and a $300 risk. Your journal then shows "random" results that are really sizing noise.
 2. **Rounding up.** 0.437 lots rounded to 0.44 risks slightly more than planned on every trade. Round down.
-3. **Ignoring costs.** Spread and commission are paid on top of the stop. A $7 round-turn commission per lot adds $2.80 to a 0.40-lot trade: almost 3% more than the planned $100.
+3. **Ignoring costs.** [Spread](/glossary/spread) and commission are paid on top of the stop. A $7 round-turn commission per lot adds $2.80 to a 0.40-lot trade: almost 3% more than the planned $100.
 4. **Moving the stop after sizing.** Widen a 25-pip stop to 40 pips after entry and a $100 risk becomes $160. If the idea needs a wider stop, recalculate the size before you enter.
 5. **Adding to a losing trade.** Averaging down turns a planned 1R loss into 2R or 3R. If the plan does not include scaling in, it is not part of the trade.
 
-**What about leverage?** Leverage does not change this math. It only sets how much margin the broker holds for the position: the money lost at the stop is the same at 1:30 and at 1:500. The [leverage and margin calculator](/tools/leverage-calculator) shows the margin, the leverage you are really running and how far price can move before a stop-out.
+**What about leverage?** [Leverage](/glossary/leverage) does not change this math. It only sets how much margin the broker holds for the position: the money lost at the stop is the same at 1:30 and at 1:500. The [leverage and margin calculator](/tools/leverage-calculator) shows the margin, the leverage you are really running and how far price can move before a stop-out.
 
 ## Check your sizing in the journal
 

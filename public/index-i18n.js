@@ -308,7 +308,9 @@
           "rel": {
             "ps": "Position size calculator →",
             "ror": "Risk of ruin calculator →",
-            "dd": "Prop firm drawdown calculator →"
+            "dd": "Prop firm drawdown calculator →",
+            "pip": "Pip value calculator →",
+            "what": "Leverage explained →"
           },
           "cta_h": "Know the size behind every trade.",
           "cta_p": "Wawe Journal shows your average loss and max drawdown from every trade you log or sync, so you can see when your position sizes start to drift. Free to start.",
@@ -417,7 +419,8 @@
           "rel": {
             "dd": "Prop firm drawdown calculator →",
             "pp": "Pass probability calculator →",
-            "tracker": "Prop firm rule tracker →"
+            "tracker": "Prop firm rule tracker →",
+            "what": "Consistency rule explained →"
           },
           "cta_h": "Let the journal watch the rule.",
           "cta_p": "Wawe Journal’s prop firm tracker checks the consistency rule against every trade you log or sync and warns you when one day carries too much of your profit. Free to start.",
@@ -581,7 +584,9 @@
           "rel": {
             "ps": "Position size calculator →",
             "lev": "Leverage and margin calculator →",
-            "ror": "Risk of ruin calculator →"
+            "ror": "Risk of ruin calculator →",
+            "what": "What is a pip? →",
+            "spread": "Spread explained →"
           },
           "cta_h": "Every trade, measured for you.",
           "cta_p": "Wawe Journal syncs your trades from cTrader and MetaTrader 4/5 or imports your statements, then shows your win rate, profit factor, expectancy and P&L calendar. Free to start.",
@@ -719,7 +724,8 @@
           "rel": {
             "ror": "Risk of ruin calculator →",
             "dd": "Prop firm drawdown calculator →",
-            "ps": "Position size calculator →"
+            "ps": "Position size calculator →",
+            "comp": "Compounding calculator →"
           },
           "cta_h": "See a drawdown building, early.",
           "cta_p": "Wawe Journal tracks your max drawdown, win rate and expectancy from every trade you log or sync, so you can see a drawdown forming before it gets deep. Free to start.",
@@ -965,7 +971,9 @@
             "1": "Prop firm pass probability →",
             "2": "Expectancy explained →",
             "3": "Leverage and margin calculator →",
-            "4": "Drawdown recovery calculator →"
+            "4": "Drawdown recovery calculator →",
+            "5": "Compounding calculator →",
+            "6": "Risk of ruin explained →"
           },
           "cta": {
             "h": "Run it on your real numbers.",
@@ -1096,7 +1104,9 @@
             "pp": "Pass probability calculator →",
             "tracker": "Prop firm rule tracker →",
             "pricing": "Plans and pricing →",
-            "news": "Prop firm news trading rules →"
+            "news": "Prop firm news trading rules →",
+            "ddr": "Drawdown recovery calculator →",
+            "cons": "Consistency rule calculator →"
           },
           "cta_h": "Let the journal do this math.",
           "cta_p": "Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.",
@@ -2585,7 +2595,9 @@
           "rel": {
             "ps": "Pozisyon büyüklüğü hesaplayıcı →",
             "ror": "Risk of ruin hesaplayıcı →",
-            "dd": "Prop firma drawdown hesaplayıcı →"
+            "dd": "Prop firma drawdown hesaplayıcı →",
+            "pip": "Pip değeri hesaplayıcı →",
+            "what": "Kaldıraç nedir? →"
           },
           "cta_h": "Her işlemin arkasındaki büyüklüğü bil.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden ortalama kaybını ve max drawdown'unu gösterir; böylece pozisyon büyüklüklerin kaymaya başladığında görürsün. Başlamak ücretsiz.",
@@ -2694,7 +2706,8 @@
           "rel": {
             "dd": "Prop firma drawdown hesaplayıcı →",
             "pp": "Geçme olasılığı hesaplayıcı →",
-            "tracker": "Prop firma kural takipçisi →"
+            "tracker": "Prop firma kural takipçisi →",
+            "what": "Tutarlılık kuralı nedir? →"
           },
           "cta_h": "Kuralı günlüğün takip etsin.",
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemle tutarlılık kuralını kontrol eder ve kârının fazlası tek bir güne yığıldığında seni uyarır. Başlamak ücretsiz.",
@@ -2858,7 +2871,9 @@
           "rel": {
             "ps": "Pozisyon büyüklüğü hesaplayıcı →",
             "lev": "Kaldıraç ve marjin hesaplayıcı →",
-            "ror": "Risk of ruin hesaplayıcı →"
+            "ror": "Risk of ruin hesaplayıcı →",
+            "what": "Pip nedir? →",
+            "spread": "Spread nedir? →"
           },
           "cta_h": "Her işlemini Wawe Journal ölçsün.",
           "cta_p": "Wawe Journal işlemlerini cTrader ve MetaTrader 4/5'ten senkronlar ya da ekstrelerini içe aktarır; ardından kazanma oranını, profit factor'ü, beklentiyi ve kâr/zarar takvimini gösterir. Başlamak ücretsiz.",
@@ -2996,7 +3011,8 @@
           "rel": {
             "ror": "Risk of ruin hesaplayıcı →",
             "dd": "Prop firma drawdown hesaplayıcı →",
-            "ps": "Pozisyon büyüklüğü hesaplayıcı →"
+            "ps": "Pozisyon büyüklüğü hesaplayıcı →",
+            "comp": "Bileşik getiri hesaplayıcı →"
           },
           "cta_h": "Drawdown'ı erkenden fark et.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden max drawdown'unu, kazanma oranını ve beklentini takip eder; böylece bir drawdown derinleşmeden oluştuğunu görürsün. Başlamak ücretsiz.",
@@ -3242,7 +3258,9 @@
             "1": "Prop firma geçme olasılığı →",
             "2": "Expectancy (beklenti) nedir →",
             "3": "Kaldıraç ve marjin hesaplayıcı →",
-            "4": "Drawdown geri dönüş hesaplayıcı →"
+            "4": "Drawdown geri dönüş hesaplayıcı →",
+            "5": "Bileşik getiri hesaplayıcı →",
+            "6": "Risk of ruin (iflas riski) nedir? →"
           },
           "cta": {
             "h": "Gerçek rakamlarınla dene.",
@@ -3373,7 +3391,9 @@
             "pp": "Challenge geçme olasılığı hesaplayıcı →",
             "tracker": "Prop firma kural takipçisi →",
             "pricing": "Planlar ve fiyatlar →",
-            "news": "Prop firma haber işlem kuralları (EN) →"
+            "news": "Prop firma haber işlem kuralları (EN) →",
+            "ddr": "Drawdown geri dönüş hesaplayıcı →",
+            "cons": "Tutarlılık kuralı hesaplayıcı →"
           },
           "cta_h": "Bu hesabı günlüğüne bırak.",
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemden günlük kaybını ve drawdown’ını yeniden hesaplar. Başlamak ücretsiz.",
@@ -4857,7 +4877,9 @@
           "rel": {
             "ps": "Positionsgrößenrechner →",
             "ror": "Risk-of-Ruin-Rechner →",
-            "dd": "Prop-Firm-Drawdown-Rechner →"
+            "dd": "Prop-Firm-Drawdown-Rechner →",
+            "pip": "Pipwert-Rechner →",
+            "what": "Hebel erklärt →"
           },
           "cta_h": "Kenne die Größe hinter jedem Trade.",
           "cta_p": "Wawe Journal zeigt dir deinen Durchschnittsverlust und Max Drawdown aus jedem Trade, den du erfasst oder synchronisierst – so siehst du, wann deine Positionsgrößen aus dem Ruder laufen. Der Einstieg ist kostenlos.",
@@ -4966,7 +4988,8 @@
           "rel": {
             "dd": "Prop-Firm-Drawdown-Rechner →",
             "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
-            "tracker": "Prop-Firm-Tracker →"
+            "tracker": "Prop-Firm-Tracker →",
+            "what": "Konsistenzregel erklärt →"
           },
           "cta_h": "Lass das Journal die Regel überwachen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal prüft die Konsistenzregel bei jedem Trade, den du erfasst oder synchronisierst, und warnt dich, wenn ein Tag zu viel deines Gewinns trägt. Kostenlos starten.",
@@ -5130,7 +5153,9 @@
           "rel": {
             "ps": "Positionsgrößenrechner →",
             "lev": "Hebel- und Margin-Rechner →",
-            "ror": "Risk-of-Ruin-Rechner →"
+            "ror": "Risk-of-Ruin-Rechner →",
+            "what": "Was ist ein Pip? →",
+            "spread": "Spread erklärt →"
           },
           "cta_h": "Jeder Trade, für dich ausgewertet.",
           "cta_p": "Wawe Journal synchronisiert deine Trades aus cTrader und MetaTrader 4/5 oder importiert deine Kontoauszüge und zeigt dir Trefferquote, Profit-Faktor, Erwartungswert und P&L-Kalender. Der Einstieg ist kostenlos.",
@@ -5268,7 +5293,8 @@
           "rel": {
             "ror": "Risk-of-Ruin-Rechner →",
             "dd": "Prop-Firm-Drawdown-Rechner →",
-            "ps": "Positionsgrößenrechner →"
+            "ps": "Positionsgrößenrechner →",
+            "comp": "Zinseszinsrechner →"
           },
           "cta_h": "Erkenne einen Drawdown früh.",
           "cta_p": "Wawe Journal verfolgt deinen Max Drawdown, deine Trefferquote und deinen Erwartungswert aus jedem Trade, den du erfasst oder synchronisierst – so siehst du einen Drawdown entstehen, bevor er tief wird. Der Einstieg ist kostenlos.",
@@ -5514,7 +5540,9 @@
             "1": "Prop-Firm-Bestehenswahrscheinlichkeit →",
             "2": "Expectancy erklärt →",
             "3": "Hebel- und Margin-Rechner →",
-            "4": "Drawdown-Recovery-Rechner →"
+            "4": "Drawdown-Recovery-Rechner →",
+            "5": "Zinseszinsrechner →",
+            "6": "Risk of Ruin erklärt →"
           },
           "cta": {
             "h": "Teste es mit deinen echten Zahlen.",
@@ -5645,7 +5673,9 @@
             "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
             "tracker": "Prop-Firm-Tracker →",
             "pricing": "Pläne und Preise →",
-            "news": "Prop-Firm-Regeln für News-Trading (EN) →"
+            "news": "Prop-Firm-Regeln für News-Trading (EN) →",
+            "ddr": "Drawdown-Recovery-Rechner →",
+            "cons": "Konsistenzregel-Rechner →"
           },
           "cta_h": "Lass das Journal rechnen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal berechnet Tagesverlust und Drawdown aus jedem Trade neu, den du erfasst oder synchronisierst. Der Einstieg ist kostenlos.",

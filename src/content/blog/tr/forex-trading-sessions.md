@@ -54,7 +54,7 @@ Pratikte bu, üç farklı türde saat demektir:
 - **London seansı**: Açılışta hacim hızla artar ve birçok günlük zirve ve dip ilk saatlerde oluşur. Avrupa’nın ekonomik verilerinin çoğu bu aralıkta açıklanır.
 - **London–New York çakışması**: kışın 13:00–17:00 UTC, yazın 12:00–16:00 UTC. En büyük iki merkez aynı anda açıktır, önemli ABD verileri New York saatiyle 08:30’da açıklanır ve London’daki saat 16:00 fix’i bu aralığın sonuna denk gelir. Majör pariteler için bunlar genelde günün en likit saatleridir.
 
-London kapandıktan sonra hareketlilik, New York saatiyle 17:00’deki günlük rollover’a kadar New York öğleden sonrası boyunca giderek azalır. Rollover sırasında likidite sağlayıcıları pozisyonlarını devrederken spread’ler birkaç dakikalığına açılır.
+London kapandıktan sonra hareketlilik, New York saatiyle 17:00’deki günlük rollover’a kadar New York öğleden sonrası boyunca giderek azalır. Rollover sırasında likidite sağlayıcıları pozisyonlarını devrederken [spread’ler](/tr/glossary/spread) birkaç dakikalığına açılır.
 
 ## Hangi seans hangi paritelere uygun
 

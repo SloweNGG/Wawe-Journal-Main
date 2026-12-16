@@ -704,6 +704,7 @@ const TOOL_FOR: Record<string, { href: string; key: keyof (typeof GLOSSARY_UI)['
   'payoff-ratio': { href: '/tools/risk-of-ruin-calculator', key: 'ror' },
   'max-drawdown': { href: '/tools/prop-firm-drawdown-calculator', key: 'dd' },
   'pip': { href: '/tools/pip-value-calculator', key: 'pip' },
+  'spread': { href: '/tools/pip-value-calculator', key: 'pip' },
   'lot-size': { href: '/tools/position-size-calculator', key: 'ps' },
   'leverage': { href: '/tools/leverage-calculator', key: 'lev' },
   'risk-of-ruin': { href: '/tools/risk-of-ruin-calculator', key: 'ror' },

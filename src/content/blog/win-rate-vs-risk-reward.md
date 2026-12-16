@@ -61,7 +61,7 @@ Here is the part that expectancy hides. Take two strategies with exactly the sam
 - **Strategy 1:** 60% win rate, 1:1
 - **Strategy 2:** 40% win rate, 1:2
 
-We ran both through the [risk of ruin calculator](/tools/risk-of-ruin-calculator): 10,000 simulated accounts, 200 trades each, 1% risk per trade, and "ruin" set to a 10% drop from the starting balance, the max drawdown of a typical prop firm challenge.
+We ran both through the [risk of ruin calculator](/tools/risk-of-ruin-calculator): 10,000 simulated accounts, 200 trades each, 1% risk per trade, and ["ruin"](/glossary/risk-of-ruin) set to a 10% drop from the starting balance, the max drawdown of a typical prop firm challenge.
 
 | | 60% at 1:1 | 40% at 1:2 |
 |---|---|---|

@@ -66,6 +66,9 @@ const {
   {spa && <SpaRouter />}
 </head>
 <body class={bodyClass} style={bodyStyle} data-page-class={bodyClass} data-quick-add={showQuickAdd ? '' : undefined}>
+  {/* Cloudflare "Email Obfuscation" mailto: linklerini /cdn-cgi/l/email-protection adresine çeviriyordu: her sayfadan 404'e giden
+      bir link (Search Console "Bulunamadı (404)", 2026-12-16). email_off ... /email_off arası olduğu gibi kalır. */}
+  <!--email_off-->
   {/* SPA: sunucudan gelen head elemanlarını işaretle (runtime'da eklenenlerden ayırmak için).
       Body'nin başında çalışır; Astro'nun head sonuna eklediği CSS/script'ler de dahil olsun. */}
   {/* data-runtime: head okunurken script'in eklediği eleman (ör. hesap işareti stili) — sunucudan gelmez, işaretlenmez */}
@@ -112,5 +115,6 @@ const {
     <script src="/components/econ-calendar/econ-calendar.js" is:inline defer></script>
     <script src="/components/navbar/page-transition.js" is:inline defer></script>
   )}
+  <!--/email_off-->
 </body>
 </html>

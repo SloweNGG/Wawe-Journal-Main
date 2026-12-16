@@ -32,7 +32,7 @@ Speeches by central bank heads can move the market too, but they are harder to t
 
 In the seconds around a high-impact release, the market changes character:
 
-- **Spreads widen.** Liquidity providers pull back just before the number. A pair that normally trades with a spread under one pip can show several pips for a short time.
+- **Spreads widen.** Liquidity providers pull back just before the number. A pair that normally trades with a [spread](/glossary/spread) under one [pip](/glossary/pip) can show several pips for a short time.
 - **Price gaps.** The first move can skip price levels entirely. A stop at a level the price jumped over is filled at the next available price, which can be well beyond it.
 - **Whipsaw.** The first spike often reverses within minutes, sometimes in both directions, before the real move starts.
 

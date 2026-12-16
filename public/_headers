@@ -40,6 +40,11 @@
 /images/landing/mba-base.webp
   X-Robots-Tag: noindex
 
+# Ayarlar panelleri: /settings'in fetch ile yüklediği HTML parçaları, tek başına sayfa değil. robots.txt ile engellenmez
+# (engellenen adresin noindex'i okunamaz), dizine alınmaması buradan söylenir.
+/settings/panels/*
+  X-Robots-Tag: noindex
+
 /resim.svg
   Cache-Control: public, max-age=86400
 

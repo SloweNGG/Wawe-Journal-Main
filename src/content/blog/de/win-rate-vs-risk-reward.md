@@ -61,7 +61,7 @@ Hier kommt der Teil, den der Erwartungswert verschweigt. Nimm zwei Strategien mi
 - **Strategie 1:** 60 % Trefferquote, 1:1
 - **Strategie 2:** 40 % Trefferquote, 1:2
 
-Wir haben beide durch den [Risk-of-Ruin-Rechner](/tools/risk-of-ruin-calculator) laufen lassen: 10.000 simulierte Konten, je 200 Trades, 1 % Risiko pro Trade und „Ruin“ definiert als ein Rückgang von 10 % gegenüber dem Startkapital, also der maximale Drawdown einer typischen Prop-Firm-Challenge.
+Wir haben beide durch den [Risk-of-Ruin-Rechner](/tools/risk-of-ruin-calculator) laufen lassen: 10.000 simulierte Konten, je 200 Trades, 1 % Risiko pro Trade und [„Ruin“](/glossary/risk-of-ruin) definiert als ein Rückgang von 10 % gegenüber dem Startkapital, also der maximale Drawdown einer typischen Prop-Firm-Challenge.
 
 | | 60 % bei 1:1 | 40 % bei 1:2 |
 |---|---|---|
