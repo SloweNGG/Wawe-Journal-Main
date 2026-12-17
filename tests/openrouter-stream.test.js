@@ -20,6 +20,12 @@ describe('openrouter chain', () => {
     assert.equal(r.model, 'nvidia/a:free');
     assert.equal(r.stream, true);
     assert.deepEqual(r.reasoning, { effort: 'low', exclude: true });
+    assert.equal(r.max_tokens, 4096);
+  });
+  it('a screenshot read: no reasoning and room for 50 trades', () => {
+    const r = chatRequest('openrouter:a:free', [], { maxTokens: 16384, effort: 'none' });
+    assert.deepEqual(r.reasoning, { effort: 'none', exclude: true });
+    assert.equal(r.max_tokens, 16384);
   });
 });
 

@@ -315,6 +315,50 @@ describe('trade-extract: reading the model reply', () => {
   });
 });
 
+describe('trade-extract: result per share beside the whole result (Foreks)', () => {
+  // the real table: Adet, Maliyet, Top.Kazanç, Son, Kar/Zarar
+  const ROWS = [['ATLAS', 3, 1.19, 0.3, 1.29, 0.1], ['BRKO', 1, 0.87, 0, 0.87, 0], ['CONSE', 1, 4.45, -0.64, 3.8, -0.64], ['DOHOL', 2, 3.36, 0.6, 3.65, 0.3],
+    ['HTTBT', 1, 12.82, -0.7, 12.09, -0.7], ['IHLAS', 3, 0.52, 0.09, 0.55, 0.03], ['KHASHV', 2000, 0.01, 0, 0.01, 0], ['SISE', 1.68, 9.39, 16.961, 19.5, 10.12]];
+  const row = ([symbol, lot, entry, pnl, mark, each], o = {}) => ({ symbol, direction: 'LONG', status: 'open', lot, unit: 'units', entry, pnl, mark, pnl_each: each, ...o });
+
+  it('keeps every row that was read right, without a mark', () => {
+    for (const r of ROWS) for (const unit of ['units', 'lots']) {
+      const t = cleanTrade(row(r, { unit }));
+      assert.equal(t.pnl, r[3], r[0]);
+      assert.ok(!t.uncertain.includes('pnl'), r[0]);
+      assert.equal(t.direction, 'LONG');
+      assert.equal(t.exit, null);
+    }
+  });
+  it('per-share value in pnl: the whole result is taken, with or without the other column', () => {
+    for (const r of ROWS.filter((x) => x[1] !== 1 && x[3])) {
+      const near = (t, how) => { assert.ok(Math.abs(t.pnl - r[3]) < 0.05, `${r[0]} ${how} ${t.pnl}`); assert.ok(t.uncertain.includes('pnl'), r[0] + how); };
+      near(cleanTrade(row(r, { pnl: r[5], pnl_each: r[3] })), 'swapped');
+      near(cleanTrade(row(r, { pnl: r[5], pnl_each: r[3], mark: undefined })), 'swapped, no live price');
+      near(cleanTrade(row(r, { pnl: r[5] })), 'same column twice');
+      near(cleanTrade(row(r, { pnl: r[5], pnl_each: undefined })), 'only the live price');
+      near(cleanTrade(row(r, { pnl: undefined })), 'whole column missing');
+    }
+  });
+  it('without proof the number stays and is only marked', () => {
+    const t = cleanTrade(row(ROWS[3], { pnl: 0.3, pnl_each: 0.3, mark: undefined }));
+    assert.equal(t.pnl, 0.3);
+    assert.ok(t.uncertain.includes('pnl'));
+    assert.equal(cleanTrade({ symbol: 'DOHOL', status: 'open', entry: 3.36, pnl_each: 0.3 }).pnl, null);      // size unknown: not the whole result
+  });
+  it('other platforms are not touched: contracts, currency pairs, part lots, closed trades', () => {
+    const t = (o) => cleanTrade({ symbol: 'US30', direction: 'LONG', status: 'open', ...o });
+    assert.equal(t({ lot: 0.1, unit: 'lots', entry: 40000, mark: 40050, pnl: 50 }).pnl, 50);                    // 10 a point
+    assert.equal(t({ symbol: 'MNQZ5', lot: 2, unit: 'contracts', entry: 20000, mark: 20010, pnl: 10 }).pnl, 10);
+    assert.equal(t({ symbol: 'USDJPY', lot: 2, unit: 'lots', entry: 150, mark: 151, pnl: 1 }).pnl, 1);
+    assert.equal(t({ symbol: 'AAPL', status: 'closed', lot: 2, unit: 'units', entry: 100, exit: 110, pnl: 10 }).pnl, 10);
+    assert.equal(t({ symbol: 'AAPL', lot: 2, unit: 'units', entry: 100, mark: 110, pnl: 20 }).pnl, 20);
+  });
+  it('the instruction asks for both columns and the live price', () => {
+    assert.match(extractInstruction('tr', '2026-12-16'), /Foreks[^\n]*"pnl_each"[^\n]*"mark"/);
+  });
+});
+
 describe('ai-trade-parse function', () => {
   const src = fs.readFileSync('supabase/functions/ai-trade-parse/index.ts', 'utf8');
   it('checks the user, shares the coach limit, refunds when nothing was read, never stores', () => {

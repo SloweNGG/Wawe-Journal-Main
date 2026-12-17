@@ -50,6 +50,7 @@ export interface ChainOptions {
   lastFirstWordMs?: number;
   pauseMs?: number;
   maxMs?: number;
+  waitMs?: (model: string) => number | undefined;   // a shorter or longer wait for one model, wherever it stands
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   onReset?: () => void;                 // a model failed after part of its answer was shown
@@ -76,7 +77,7 @@ export async function runChain<R extends CallResult>(models: string[], call: (mo
     // recently (once the busy ones are put last, the model that works comes first and must not be cut off at 8 s)
     const lastCandidate = i % order.length === order.length - 1 || !!o.health?.trusted(model);
     const t0 = now();
-    const r = await call(model, lastCandidate ? lastFirst : first);
+    const r = await call(model, o.waitMs?.(model) ?? (lastCandidate ? lastFirst : first));
     attempts.push({ model, status: r.ok ? 200 : r.status, ms: now() - t0 });
     if (r.ok) { got = r; used = model; o.health?.worked(model); break; }
     if (isGone(r.status)) {                             // lastStatus keeps a "busy" of another model: it decides the second round

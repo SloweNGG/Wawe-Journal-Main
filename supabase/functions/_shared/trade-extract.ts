@@ -82,7 +82,7 @@ const PLATFORM_NOTES = `- Bybit Closed P&L: the Buy/Sell word or colour is the C
 - Zerodha Kite, Fyers: a faded row with Qty 0 and Avg 0.00 was closed today (status closed, P&L only); LTP is never an exit.
 - Turkish stock apps: entry is only Ort. Maliyet or Maliyet; Fiyat or Son Fiyat is live. Matriks: TRD_MIKT is size, TRD_ORT_MALI entry, TRD_KARZAR pnl. Matriks IQ cards: "70.75 x 141" is cost x quantity, the large number on the right the market value (leave it out), the small one below it pnl.
 - Deriv Reports, Profit table: kind "binary"; Buy price is the stake (lot, unit "money"), Sell price the payout, Profit/Loss is pnl; neither is entry or exit.
-- Foreks / FXPlus Portföy Bilgileri (Marbaş and other Turkish brokers): pnl is Top.Kazanç, the total; Kar/Zarar there is per share; Son is live; drop -HS from the symbol.
+- Foreks / FXPlus Portföy Bilgileri (Marbaş and other Turkish brokers): pnl is Top.Kazanç, the total; Kar/Zarar (last column) is per share: copy it into "pnl_each", never into pnl; copy Son into "mark" on every row; drop -HS from the symbol.
 - Japanese FX (SBI, Rakuten, GMO): dates are YY/MM/DD; 新規 opens, 決済 closes.
 - Nelogica Profit: Lado C is LONG, V is SHORT (for V the entry is Preço Venda); Total is a running balance.`;
 
@@ -218,6 +218,25 @@ export function cleanTime(v: unknown): string | null {
   return `${date} ${String(h).padStart(2, '0')}:${m[5]}`;
 }
 
+// A holdings list with the result twice, for the whole position and per share (Foreks: Top.Kazanç and Kar/Zarar): Gemini
+// takes the per-share column on some rows. The whole result is chosen only when the numbers prove it: pnl x size is the
+// other column, or pnl is the price move of ONE share (entry to live price). Equal columns without a live price: only marked.
+function wholeResult(pnl: number | null, each: number | null, size: number, unit: ExtractedTrade['unit'], entry: number | null, mark: number | null): { pnl: number | null; doubt: boolean } {
+  if (!size) return { pnl, doubt: false };
+  if (size === 1) return { pnl: pnl ?? each, doubt: false };
+  const times = (x: number) => Number((x * size).toPrecision(7)), off = (a: number, b: number) => Math.abs(a - b);
+  if (pnl === null) return each === null ? { pnl, doubt: false } : { pnl: times(each), doubt: true };
+  if (!pnl) return { pnl, doubt: false };
+  // the two columns swapped: the per-share value is rounded, so the whole one can differ by half a cent a share
+  if (each && each !== pnl && off(times(pnl), each) <= Math.max(0.011, Math.abs(each) * 0.02) && off(times(pnl), each) < off(times(each), pnl)) return { pnl: each, doubt: true };
+  if (entry !== null && mark !== null && mark !== entry && (unit === 'units' || unit === null || unit === 'lots') && (unit === 'units' || size > 1)) {
+    const one = mark - entry, d = off(Math.abs(pnl), Math.abs(one));
+    if (d <= Math.max(0.011, Math.abs(one) * 0.01) && off(Math.abs(pnl), Math.abs(times(one))) > 3 * d) return { pnl: times(pnl), doubt: true };
+    return { pnl, doubt: false };
+  }
+  return { pnl, doubt: each === pnl };
+}
+
 // null when the row holds too little to be a trade: it needs a price or a P&L, and a symbol or both a side and a price
 export function cleanTrade(raw: any): ExtractedTrade | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -261,10 +280,13 @@ export function cleanTrade(raw: any): ExtractedTrade | null {
     if (payout !== null && (pnl === null || pnl === payout)) pnl = Number((payout - stake).toFixed(2));
     else if ((pnl === null && lost) || pnl === 0) pnl = -stake;
   }
+  const whole = wholeResult(pnl, num(raw.pnl_each), size === null ? 0 : Math.abs(size), status === 'open' && !pair ? cleanUnit(raw.unit) : 'money', entry, cleanPrice(raw.mark, symbol));
+  pnl = whole.pnl;
   const price = entry !== null || exit !== null;
   if (!price && pnl === null) return null;
   if (!symbol && !(direction && price)) return null;
   let uncertain: string[] = Array.isArray(raw.uncertain) ? UNCERTAIN_FIELDS.filter((f) => raw.uncertain.includes(f)) : [];
+  if (whole.doubt) divided.push('pnl');
   if (divided.length) uncertain = UNCERTAIN_FIELDS.filter((f) => divided.includes(f) || uncertain.includes(f));
   // entry_time / exit_time: names Gemini takes from the column headers of some platforms
   let openTime = cleanTime(raw.open_time ?? raw.entry_time), closeTime = status === 'open' ? null : cleanTime(raw.close_time ?? raw.exit_time);

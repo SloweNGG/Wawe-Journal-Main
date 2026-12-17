@@ -117,6 +117,17 @@ describe('model chain: time to the first word (simulated free tier)', () => {
       { health: modelHealth(() => 0, 0), now: () => 0, sleep: async (ms) => { pauses.push(ms); } });
     assert.deepEqual(calls, ['lite', 'lite', 'lite']); assert.equal(r.used, 'lite'); assert.deepEqual(pauses, [1000, 1000]);
   });
+  it('one model can have its own wait; the others keep theirs', async () => {
+    const waits = [];
+    await runChain(['lite', 'second', 'lite', 'spare'], async (m, ms) => { waits.push([m, ms]); return { ok: waits.length === 4, status: 503, forwarded: false }; },
+      { firstWordMs: 18_000, lastFirstWordMs: 20_000, waitMs: (m) => m === 'second' ? 10_000 : undefined, sleep: async () => {} });
+    assert.deepEqual(waits, [['lite', 18_000], ['second', 10_000], ['lite', 18_000], ['spare', 20_000]]);
+  });
+  it('the screenshot read asks the main model again before the free spares', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync('supabase/functions/ai-trade-parse/index.ts', 'utf8');
+    assert.match(src, /\[\.\.\.Array\(READ_TRIES\)\.fill\(main\), \.\.\.second, \.\.\.\(second\.length \? \[main\] : \[\]\), \.\.\.\(images\.length \? OPENROUTER_VISION_MODELS/);
+  });
   it('no new attempt starts once the time is used up', async () => {
     let t = 0;
     const r = await runChain(MODELS, async () => { t += 30_000; return { ok: false, status: 503, forwarded: false }; }, { now: () => t, sleep: async () => {} });

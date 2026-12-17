@@ -48,12 +48,14 @@ const GEMINI_REVISION = '2026-05-20';
 const IDLE_MS = 20_000;
 // No memory of busy models here (cooldown 0): in a busy hour the first Gemini model refuses about every second request
 // within 3-17 s and answers the next one (10 probes, 2026-12-16), while the second one stays silent and the free spare
-// models are slow or out of quota. So the first model is asked READ_TRIES times before the others get their turn.
+// models are slow or out of quota. So the first model is asked READ_TRIES times before the others get their turn, and once
+// more after the second Gemini model, which gets a short wait: a live read was rescued by the 4th try of the first model,
+// but only after 83 s because every silent spare model had used its full wait before it.
 const HEALTH = modelHealth(Date.now, 0);
 const READ_TRIES = 3, READ_MAX_MS = 70_000;
 
 // a screenshot takes Gemini Flash-Lite 1.5-7.5 s to the first word (mostly, once 14 s; measured 2026-12-16): more than the default of 8 s
-const IMAGE_FIRST_WORD_MS = 18_000;
+const IMAGE_FIRST_WORD_MS = 18_000, SECOND_FIRST_WORD_MS = 10_000;
 const IMAGE_RESOLUTION = 'ultra_high';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
@@ -153,7 +155,8 @@ function callOpenRouter(model: string, system: string, userText: string, images:
       res = await fetch(OPENROUTER_URL, {
         method: 'POST', signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + OPENROUTER_API_KEY },
-        body: JSON.stringify(chatRequest(model, [{ role: 'system', content: system }, { role: 'user', content: last }])),
+        body: JSON.stringify(chatRequest(model, [{ role: 'system', content: system }, { role: 'user', content: last }],
+          { maxTokens: MAX_OUTPUT_TOKENS, effort: images.length ? 'none' : 'low' })),
       });
     } catch (_) {
       console.error('ai-trade-parse openrouter error:', model, signal.aborted ? 'timeout' : 'network');
@@ -249,12 +252,14 @@ serve(async (req: Request) => {
 
     const system = extractInstruction(lang, todayIn(tz), cleanRecentSymbols(body?.recentSymbols));
     const userText = extractUserText(text, images.length);
-    const models = [...Array(READ_TRIES - 1).fill(GEMINI_MODELS[0]), ...GEMINI_MODELS, ...(images.length ? OPENROUTER_VISION_MODELS : OPENROUTER_MODELS)];
+    const main = GEMINI_MODELS[0], second = GEMINI_MODELS.slice(1);
+    const models = [...Array(READ_TRIES).fill(main), ...second, ...(second.length ? [main] : []), ...(images.length ? OPENROUTER_VISION_MODELS : OPENROUTER_MODELS)];
     const valid: Judge = (t) => !!readExtraction(t);
     const chained = await runChain(models, (model, firstWordMs) => isOpenRouter(model)
       ? callOpenRouter(model, system, userText, images, firstWordMs, valid)
       : callGemini(model, system, userText, images, firstWordMs, valid),
-      { health: HEALTH, firstWordMs: images.length ? IMAGE_FIRST_WORD_MS : undefined, maxMs: READ_MAX_MS });
+      { health: HEALTH, firstWordMs: images.length ? IMAGE_FIRST_WORD_MS : undefined, maxMs: READ_MAX_MS,
+        waitMs: (m) => images.length && second.includes(m) ? SECOND_FIRST_WORD_MS : undefined });
     const { got, used, lastStatus } = chained;
     const out = got ? readExtraction(got.text) : null;
     if (out && !(Number(body?.v) >= 2)) out.trades = out.trades.filter(isCompleteTrade);

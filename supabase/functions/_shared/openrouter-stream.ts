@@ -42,8 +42,9 @@ export function chatMessages(system: string, msgs: { role: string; content: stri
   return [{ role: 'system', content: system }, ...h, { role: 'user', content: last }];
 }
 
-export function chatRequest(model: string, messages: unknown[]) {
-  return { model: model.slice(isOpenRouter(model) ? OPENROUTER_PREFIX.length : 0), messages, stream: true, max_tokens: 4096, reasoning: { effort: 'low', exclude: true } };
+// o: ai-trade-parse copies a table from a screenshot: no reasoning needed, but a long answer (max_tokens counts reasoning too)
+export function chatRequest(model: string, messages: unknown[], o: { maxTokens?: number; effort?: 'low' | 'none' } = {}) {
+  return { model: model.slice(isOpenRouter(model) ? OPENROUTER_PREFIX.length : 0), messages, stream: true, max_tokens: o.maxTokens ?? 4096, reasoning: { effort: o.effort ?? 'low', exclude: true } };
 }
 
 // usage: the raw usage of the last chunk (token counts; _shared/token-usage.ts reads it), null when none
