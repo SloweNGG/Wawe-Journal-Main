@@ -570,6 +570,9 @@ function drawSparkline(containerId, data, color) {
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', 'sc-spark-svg');
+    // Boyut özniteliği de yazılır: CSS gecikse ya da eski önbellekten gelse bile SVG kutuyu aşmaz (viewBox oranıyla büyümez)
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
 
     var defs = document.createElementNS(SVG_NS, 'defs');
     var grad = document.createElementNS(SVG_NS, 'linearGradient');
