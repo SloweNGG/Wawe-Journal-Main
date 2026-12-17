@@ -750,22 +750,13 @@ function wwAccent() {
     var pnlEl = safeEl('stat-pnl');
     if (pnlEl) {
       var pnlCard = pnlEl.closest('.stat-card');
-      if (pnlCard) {
-        if (totalPnL >= 0) {
-          pnlCard.classList.add('positive');
-          pnlCard.classList.remove('negative');
-        } else {
-          pnlCard.classList.add('negative');
-          pnlCard.classList.remove('positive');
-        }
-      }
-      if (totalPnL >= 0) {
-        pnlEl.classList.add('positive');
-        pnlEl.classList.remove('negative');
-      } else {
-        pnlEl.classList.add('negative');
-        pnlEl.classList.remove('positive');
-      }
+      // Sıfır K/Z nötr (yeşil "+$0.00" değil; İşlemler sayfasıyla aynı)
+      var pnlTone = totalPnL > 0 ? 'positive' : totalPnL < 0 ? 'negative' : '';
+      [pnlCard, pnlEl].forEach(function (node) {
+        if (!node) return;
+        node.classList.toggle('positive', pnlTone === 'positive');
+        node.classList.toggle('negative', pnlTone === 'negative');
+      });
     }
 
     if (previousTrades && previousTrades.length > 0) {
@@ -794,7 +785,8 @@ function wwAccent() {
     }
 
     var wrEl = safeEl('stat-winrate');
-    if (wrEl) wrEl.style.color = wr >= 50 ? 'var(--green)' : 'var(--red)';
+    // İşlem yokken "0.0%" kırmızı görünüyordu: kapanmış işlem yoksa nötr renk
+    if (wrEl) wrEl.style.color = total > 0 ? (wr >= 50 ? 'var(--green)' : 'var(--red)') : '';
 
     return m;
   }

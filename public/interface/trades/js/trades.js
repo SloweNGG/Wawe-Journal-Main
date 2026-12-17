@@ -371,7 +371,6 @@
     var len = (text || '').length;
     var sizeCls = '';
     if (len >= 13) sizeCls = ' value-xlong';
-    else if (len >= 9) sizeCls = ' value-long';
     el.className = base + sizeCls;
   }
 
@@ -385,7 +384,7 @@
       var pnls = closed.map(function(t) { return getTradePnL(t); });
       var total = pnls.reduce(function(s, v) { return s + (v || 0); }, 0);
       var wins = pnls.filter(function(v) { return v > 0; }).length;
-      var wr = closed.length ? Math.round(wins / closed.length * 100) : 0;
+      var wr = closed.length ? wins / closed.length * 100 : 0;
       // Profit Factor = kazançların toplamı / kayıpların toplamı (SL/TP gerektirmez, her zaman hesaplanır)
       var grossWin = 0, grossLoss = 0, winN = 0, lossN = 0;
       pnls.forEach(function(v) {
@@ -402,8 +401,9 @@
 
       var wrEl = safeEl('stat-wr');
       if (wrEl) {
-        var wrStr = closed.length ? wr + '%' : '—';
-        applyStatValueSize(wrEl, wrStr, '');
+        // Dashboard ile aynı: tek ondalık, %50 ve üstü yeşil, altı kırmızı
+        var wrStr = closed.length ? wr.toFixed(1) + '%' : '—';
+        applyStatValueSize(wrEl, wrStr, closed.length ? (wr >= 50 ? 'positive' : 'negative') : '');
       }
 
       var countEl = safeEl('stat-count');

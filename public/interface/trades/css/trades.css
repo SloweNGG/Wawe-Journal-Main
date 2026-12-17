@@ -221,6 +221,8 @@
   align-items: stretch;
 }
 .stat-card {
+  /* Rakam boyutu karta göre (Dashboard kartlarıyla aynı ölçü): kap sorgusu */
+  container-type: inline-size;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -230,7 +232,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 80px;
+  min-height: 84px; /* Dashboard kartıyla aynı */
 }
 .stat-card:hover {
   border-color: rgba(var(--ac-rgb), 0.3);
@@ -239,8 +241,8 @@
 .stat-card-label {
   font-family: var(--font);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 0.35rem;
@@ -252,7 +254,9 @@
    ============================================================ */
 .stat-card-value {
   font-family: var(--font);
-  font-size: 1.35rem;
+  /* Dashboard .stat-value ile aynı boyut: orada 5 kart var, 12cqw; burada 4 kart (her biri ~1,25 kat geniş) -> 9.6cqw */
+  font-size: clamp(1.1rem, 9.6cqw, 1.75rem);
+  letter-spacing: -0.02em;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
@@ -270,15 +274,10 @@
 .stat-card-value.positive { color: var(--green); }
 .stat-card-value.negative { color: var(--red); }
 
-/* 9-12 karakter arası: font orantılı küçülür */
-.stat-card-value.value-long {
-  font-size: 1.12rem;
-  letter-spacing: -0.01em;
-}
-/* 13+ karakter: font daha da küçülür, tek satıra rahatça sığar */
+/* Uzun değerler (13+ karakter, ör. +$1,234,567.89) kartı taşmasın diye biraz küçülür.
+   9-12 karakter (+$2,144.47) tam boyda kalır: eskiden küçülüyordu ve yanındaki "1.70"den küçük görünüyordu. */
 .stat-card-value.value-xlong {
-  font-size: 0.95rem;
-  letter-spacing: -0.02em;
+  font-size: clamp(1rem, 7.6cqw, 1.4rem);
 }
 
 /* ============================================================
@@ -557,6 +556,7 @@
   font-family: var(--font);
   font-size: 11px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .pagination-info strong {
   color: var(--text);
@@ -574,6 +574,7 @@
   font-family: var(--font);
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   cursor: pointer;
   transition: all 0.2s;
@@ -953,23 +954,21 @@ body.light-theme .skeleton-row .skeleton-cell::after {
   }
   .stat-card {
     padding: 0.75rem 0.85rem;
-    min-height: 68px;
+    min-height: 84px;
     border-radius: 10px;
   }
   .stat-card-label {
-    font-size: 10px;
+    font-size: 10.5px;
     letter-spacing: 0.05em;
     margin-bottom: 0.25rem;
   }
+  /* Telefonda Dashboard kartlarıyla aynı: 1.25rem (mobile.css) */
   .stat-card-value {
-    font-size: 1.12rem;
+    font-size: 1.25rem;
     font-weight: 700;
   }
-  .stat-card-value.value-long {
-    font-size: 0.98rem;
-  }
   .stat-card-value.value-xlong {
-    font-size: 0.82rem;
+    font-size: 1.05rem;
   }
 
   /* DEĞİŞİKLİK 2: Native select'ler mobilde gizlenir, çipler görünür */

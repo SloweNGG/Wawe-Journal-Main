@@ -1434,7 +1434,8 @@
       var formatCurrencyFn = window.formatCurrency || (val => Number(val).toFixed(2));
       var pnl = Number(j.total_pnl || 0);
       var pnlClass = pnl > 0 ? 'positive' : (pnl < 0 ? 'negative' : 'neutral');
-      var pnlText = pnl === 0 ? '0.00' : formatCurrencyFn(pnl);
+      // Sıfır da para birimi ve dil ayracıyla ("$0.00" / "$0,00"), işaretsiz; eskiden çıplak "0.00" yazıyordu
+      var pnlText = pnl === 0 ? String(formatCurrencyFn(0)).replace(/^\+/, '') : formatCurrencyFn(pnl);
       
       var defaultBadge = j.is_default ? `<div class="journal-card-badge"><i data-lucide="star" style="width:12px;height:12px;fill:currentColor;"></i> ${i18n.t('journal.default_badge')}</div>` : '';
       var tradesTxt = (i18n && typeof i18n.t === 'function') ? i18n.t('journal.trades_count').replace('{count}', j.trade_count || 0) : ((j.trade_count || 0) + ' işlem');
