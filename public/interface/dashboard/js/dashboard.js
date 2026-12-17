@@ -704,16 +704,23 @@ function wwAccent() {
     var progressPercent = Math.min(100, Math.max(-100, rawProgress));
 
     writeNum(safeEl('stat-total'), String(total));
-    writeNum(safeEl('stat-pnl'), formatCurrency(totalPnL));
-    writeNum(safeEl('stat-wins'), String(wins));
-    writeNum(safeEl('stat-losses'), String(losses));
-    writeNum(safeEl('stat-winrate'), wr.toFixed(1) + '%');
+    // Boş durum kuralı (İşlemler sayfasıyla aynı): kapanmış işlem yokken hesaplanamayan değerler (K/Z, win rate,
+    // profit factor) "—"; sayaçlar "0" ve sıfırken nötr renk
+    writeNum(safeEl('stat-pnl'), !total ? '—' : totalPnL === 0 ? String(formatCurrency(0)).replace(/^\+/, '') : formatCurrency(totalPnL));
+    var winsEl = safeEl('stat-wins'), lossesEl = safeEl('stat-losses');
+    writeNum(winsEl, String(wins));
+    writeNum(lossesEl, String(losses));
+    if (winsEl) winsEl.classList.toggle('positive', wins > 0);
+    if (lossesEl) lossesEl.classList.toggle('negative', losses > 0);
+    writeNum(safeEl('stat-winrate'), total ? wr.toFixed(1) + '%' : '—');
 
     // Kazanç/kayıp yoksa "—"; drawdown yoksa nötr "$0" (eskiden kırmızı "+$0,00"); R:R girilmemişse "—"
     setKpiValue('kpi-avg-win', m.wins ? formatCurrency(m.avgWin) : '—', m.wins ? 'positive' : '');
     setKpiValue('kpi-avg-loss', m.losses ? formatCurrency(-m.avgLoss) : '—', m.losses ? 'negative' : '');
-    var pfEl = safeEl('kpi-pf');
-    if (pfEl) writeNum(pfEl, window.WwMetrics.formatProfitFactor(profitFactor));
+    // Profit factor: kazanç da kayıp da yoksa "—"; 1 ve üstü (∞ dahil) yeşil, altı kırmızı (İşlemler kartıyla aynı)
+    var hasPf = m.wins > 0 || m.losses > 0;
+    setKpiValue('kpi-pf', hasPf ? window.WwMetrics.formatProfitFactor(profitFactor) : '—',
+      !hasPf ? '' : (profitFactor === null || profitFactor >= 1 ? 'positive' : 'negative'));
     var ddEl = setKpiValue('kpi-dd', m.maxDrawdown > 0 ? formatCompactCurrency(-m.maxDrawdown) : formatCompactCurrency(0).replace(/^\+/, ''),
       m.maxDrawdown > 0 ? 'negative' : '');
     if (ddEl) ddEl.title = m.maxDrawdown > 0 ? formatCurrency(-m.maxDrawdown) : '';
@@ -1103,6 +1110,8 @@ function wwAccent() {
 
     var closedTrades = (trades || []).filter(function (t) { return window.WwMetrics.isClosed(t); });
     if (!closedTrades.length) {
+      var emptyBadge = safeEl('cumulative-change');
+      if (emptyBadge) emptyBadge.textContent = '';
       container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-family:var(--font);">' + (i18n.t('dashboard.no_trades') || 'İşlem bulunamadı') + '</div>';
       return null;
     }
@@ -2931,6 +2940,8 @@ function wwAccent() {
 
       } else {
         destroyAllCharts();
+        var cumBadge = safeEl('cumulative-change');
+        if (cumBadge) cumBadge.textContent = '';
         var containerIds = ['chart-cumulative', 'chart-daily', 'chart-symbol', 'chart-winloss', 'chart-direction'];
         containerIds.forEach(function (cid) {
           var el = safeEl(cid);

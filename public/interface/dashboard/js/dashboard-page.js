@@ -409,13 +409,17 @@
         return (window.i18n && typeof window.i18n.t === 'function') ? window.i18n.t(key, params) : key;
       };
       var sym = (typeof window.getCurrencySymbol === 'function') ? window.getCurrencySymbol() : '$';
+      // Sıfır tutar işaretsiz "$0.00" (Panel kartları ve İşlemler sayfasıyla aynı)
       var fmtPnl = function (val) {
-        if (typeof window.formatCurrency === 'function') {
-          return window.formatCurrency(val);
-        }
         var num = parseFloat(val) || 0;
-        var formatted = Math.abs(num).toLocaleString((window.WwTime && window.WwTime.numLocale ? window.WwTime.numLocale() : 'tr-TR'), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return (num >= 0 ? '+' : '-') + sym + formatted;
+        var out;
+        if (typeof window.formatCurrency === 'function') {
+          out = String(window.formatCurrency(val));
+        } else {
+          var formatted = Math.abs(num).toLocaleString((window.WwTime && window.WwTime.numLocale ? window.WwTime.numLocale() : 'tr-TR'), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          out = (num >= 0 ? '+' : '-') + sym + formatted;
+        }
+        return num === 0 ? out.replace(/^\+/, '') : out;
       };
       var fmtTarget = function (val) {
         var num = Math.abs(parseFloat(val) || 0);

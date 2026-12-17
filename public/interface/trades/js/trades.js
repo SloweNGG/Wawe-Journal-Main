@@ -394,7 +394,8 @@
 
       var totalEl = safeEl('stat-total');
       if (totalEl) {
-        var totalStr = closed.length ? formatCurrency(total) : '—';
+        // sıfır K/Z işaretsiz "$0.00" (Panel ve Klasörler ile aynı)
+        var totalStr = !closed.length ? '—' : total === 0 ? String(formatCurrency(0)).replace(/^\+/, '') : formatCurrency(total);
         var totalCls = total > 0 ? 'positive' : total < 0 ? 'negative' : '';
         applyStatValueSize(totalEl, totalStr, totalCls);
       }

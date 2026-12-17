@@ -144,6 +144,8 @@
   color: var(--green);
 }
 
+/* işlem yokken rozet boş kalır ve gizlenir (eskiden yeşil "↑ +0%" görünüyordu) */
+.chart-badge:empty { display: none; }
 .chart-badge.negative {
   background: rgba(239, 68, 68, 0.1);
   color: var(--red);
