@@ -2292,6 +2292,12 @@
         desc: 'The page you are looking for does not exist or has moved. Check the address, or start from one of the links below.',
         contact: 'Contact support'
       },
+      maintenance: {
+        pill: 'Maintenance',
+        title: "We'll be back shortly",
+        desc: 'Wawe Journal is getting an update. Your trades and data are safe. Please try again in a few minutes.',
+        retry: 'Try again'
+      },
       about: {
         title: 'About Us',
         founder_title: 'Wawe Journal',
@@ -4620,6 +4626,12 @@
         desc: 'Aradığın sayfa yok ya da taşınmış. Adresi kontrol et veya aşağıdaki bağlantılardan birinden devam et.',
         contact: 'Destekle iletişime geç'
       },
+      maintenance: {
+        pill: 'Bakım',
+        title: 'Birazdan döneceğiz',
+        desc: 'Wawe Journal güncelleniyor. İşlemlerin ve verilerin güvende. Birkaç dakika sonra tekrar dene.',
+        retry: 'Tekrar dene'
+      },
       about: {
         title: 'Biz Kimiz?',
         founder_title: 'Wawe Journal',
@@ -6947,6 +6959,12 @@
         title: 'Seite nicht gefunden',
         desc: 'Die gesuchte Seite existiert nicht oder wurde verschoben. Prüfe die Adresse oder mache über einen der Links unten weiter.',
         contact: 'Support kontaktieren'
+      },
+      maintenance: {
+        pill: 'Wartung',
+        title: 'Wir sind gleich zurück',
+        desc: 'Wawe Journal wird gerade aktualisiert. Deine Trades und Daten sind sicher. Versuch es in ein paar Minuten erneut.',
+        retry: 'Erneut versuchen'
       },
       about: {
         title: 'Über uns',

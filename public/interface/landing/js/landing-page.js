@@ -24,7 +24,7 @@
     // MAINTENANCE
     (function() {
       var p = window.location.pathname;
-      if (p.includes('admin.html') || p.includes('login.html') || p.includes('maintenance.html')) return;
+      if (p.includes('admin.html') || p.includes('login.html') || p.includes('maintenance')) return;
       waitForDeps(function() {
         (async function() {
           try {
@@ -32,7 +32,7 @@
             if (s.maintenance_mode) {
               var { data: { session } } = await window.sb.auth.getSession();
               if (session && session.user?.app_metadata?.role === 'admin') return;
-              window.location.href = '/maintenance.html';
+              window.location.href = '/maintenance';
             }
           } catch(e) {}
         })();

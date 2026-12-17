@@ -1,0 +1,18 @@
+---
+// Bakım modu sayfası. Admin panelinden bakım modu açılınca ana sayfa (landing-page.js) ziyaretçiyi buraya gönderir.
+// Bu sayfa yokken yönlendirme 404'e düşüyordu (Search Console: /maintenance.html "Bulunamadı").
+import PageLayout from '../layouts/PageLayout.astro';
+---
+<PageLayout title="Maintenance – Wawe Journal" description="Wawe Journal is under maintenance and will be back shortly." noIndex={true}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="pill anim" style="--d:.05s"><b data-i18n="maintenance.pill">Maintenance</b></span>
+      <h1 class="anim" style="--d:.15s" data-i18n="maintenance.title">We'll be back shortly</h1>
+      <p class="page-lead anim" style="--d:.3s" data-i18n="maintenance.desc">Wawe Journal is getting an update. Your trades and data are safe. Please try again in a few minutes.</p>
+      <div class="page-actions">
+        <a href="/" class="btn btn-line" data-i18n="maintenance.retry">Try again</a>
+        <a href="/contact" class="btn btn-line" data-i18n="notfound.contact">Contact support</a>
+      </div>
+    </div>
+  </section>
+</PageLayout>
