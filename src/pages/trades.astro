@@ -261,6 +261,7 @@ import Layout from '../layouts/Layout.astro';
 
       <div class="modal-body">
         <p class="edit-bt-note" id="edit-bt-note" style="display:none;" data-i18n="trades.backtest_edit_note">Backtest işlemi: yalnızca not ve strateji değiştirilebilir.</p>
+        <p class="edit-bt-note" id="edit-broker-note" style="display:none;" data-i18n="trades.broker_edit_note">Broker işlemi: fiyat, lot, tarih ve K/Z broker'dan geldiği gibi kalır. Not, strateji ve SL/TP değiştirilebilir.</p>
         <input type="hidden" id="edit-id" />
 
         <div class="edit-section">
@@ -350,6 +351,11 @@ import Layout from '../layouts/Layout.astro';
             <label for="edit-notes" data-i18n="trades.notes">Notlar</label>
             <textarea id="edit-notes" rows="3" style="resize:vertical;"></textarea>
           </div>
+        </div>
+
+        <div class="edit-section edit-history" id="edit-history" hidden>
+          <div class="edit-section-title"><i data-lucide="history"></i><span data-i18n="trades.history_title">Değişiklik geçmişi</span></div>
+          <ul class="edit-history-list" id="edit-history-list"></ul>
         </div>
 
         <p class="error-msg" id="edit-err" style="display:none;"></p>

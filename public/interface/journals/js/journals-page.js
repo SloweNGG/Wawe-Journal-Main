@@ -1538,7 +1538,7 @@
           : '<span class="ct-balance muted" title="' + (ctAcc.last_sync_at ? 'Bakiye henüz alınamadı. Senkronla\'ya bastığında sunucu yeni sürümdeyse güncellenir.' : 'Bakiye ilk senkronda alınır') + '">Bakiye <b>—</b></span>';
 
         ctBarHtml = `
-          <div class="journal-card-ctrader-bar">
+          <div class="journal-card-ctrader-bar" data-recon-kind="ctrader" data-recon-id="${escapeHtml(ctAcc.id)}">
             <img class="ct-logo" src="/images/platforms/ctrader_icon.png" alt="cTrader" width="22" height="22" />
             <div class="ct-info">
               <span class="ct-name">cTrader <em class="ct-env ${dotCls}">${typeTxt}</em></span>
@@ -1766,6 +1766,7 @@
     
     if (typeof lucide !== 'undefined') lucide.createIcons();
     if (window.WwNum) window.WwNum.intro(grid);   // işlem sayısı ve kâr/zarar ilk çizimde 0'dan sayar
+    if (window.WwRecon) window.WwRecon.decorate(grid);
   }
 
   function tryRenderCachedJournals() {
@@ -1926,7 +1927,8 @@
       window._allCtraderAccounts = allCtraderAccounts;
       window._allJournalsList = journalsData;
 
-      // Izgarayı taze verilerle güncelle
+      // Izgarayı taze verilerle güncelle; bakiye de taze olduğu için eşleşme yeniden okunur
+      if (window.WwRecon) window.WwRecon.invalidate();
       drawJournalsGrid(journalsData, propAccountsMap, ctraderAccountsMap, isPro, profile);
 
       // Cache'e yaz (sadece başarılı bir liste alındığında)

@@ -164,7 +164,7 @@
         ? '<span class="ct-sync-state" title="' + esc(abs(a.last_seen_at)) + '">' + esc(t('mt5.card.last_seen', 'Son görülme')) + ' · <b>' + esc(rel(a.last_seen_at)) + '</b></span>'
         : '<span class="ct-sync-state">' + esc(t('mt5.card.never', 'Henüz veri gelmedi')) + '</span>');
     if (a.last_error) lastHtml = '<span class="ct-sync-state error" title="' + esc(a.last_error) + '">⚠ ' + esc(a.last_error) + '</span>';
-    return '<div class="journal-card-ctrader-bar mt5-bar" data-platform="' + p + '">' +
+    return '<div class="journal-card-ctrader-bar mt5-bar" data-platform="' + p + '" data-recon-kind="mt" data-recon-id="' + esc(a.id) + '">' +
       '<img class="ct-logo" src="' + P.logo + '" alt="' + P.name + '" width="22" height="22" />' +
       '<div class="ct-info">' +
         '<span class="ct-name">' + P.name + (env ? ' <em class="ct-env ' + (a.is_live ? 'live' : 'demo') + '">' + env + '</em>' : '') + '</span>' +

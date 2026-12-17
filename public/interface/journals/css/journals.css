@@ -1484,6 +1484,15 @@ body.light-theme .journal-prop-inactive-tip {
 .journal-card-ctrader-bar .ct-sync-state.error { color: #f59e0b; }
 .journal-card-ctrader-bar .ct-sync-state.syncing { color: #06B6D4; }
 
+/* broker eşleşmesi (account-recon.js): bakiyenin yanında */
+.journal-card-ctrader-bar .recon-badge {
+  font-family: var(--font); font-size: 0.7rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap; cursor: help; background: none; border: 0; padding: 0;
+}
+.journal-card-ctrader-bar .recon-badge.ok { color: var(--green, #22c55e); }
+.journal-card-ctrader-bar .recon-badge.mismatch { color: #f59e0b; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.journal-card-ctrader-bar .recon-badge.mismatch:hover { color: #fbbf24; }
+
 /* sync button: a real button, with feedback while it runs */
 .btn-card-sync {
   display: inline-flex;

@@ -154,7 +154,25 @@
 }
 .trade-card-header .badge-news { margin-left: 0; flex-shrink: 0; }
 #edit-modal .edit-bt-note { font-size: 12px; color: var(--yellow); background: var(--yellow-bg); border: 1px solid color-mix(in srgb, var(--yellow) 30%, transparent); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0 0 0.85rem; }
-#edit-modal.is-backtest .field :disabled { opacity: 0.55; cursor: not-allowed; }
+#edit-modal.is-locked .field :disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Broker'dan gelen işlem (kilitli) ve sonradan düzenlenmiş işlem rozetleri: nötr, dikkat çekmeyen */
+.badge-broker, .badge-edited {
+  display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; font-family: var(--font); font-weight: 600; letter-spacing: 0.02em; line-height: 1.4;
+  white-space: nowrap; vertical-align: middle; cursor: help;
+  color: var(--muted); background: transparent; border: 1px solid var(--border);
+}
+.badge-broker svg { width: 10px; height: 10px; }
+.badge-edited { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 35%, transparent); }
+.trade-card-header .badge-broker, .trade-card-header .badge-edited { margin-left: 0; flex-shrink: 0; }
+
+#edit-modal .edit-history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; max-height: 180px; overflow-y: auto; }
+#edit-modal .edit-history-list li { font-size: 12px; color: var(--text); display: flex; flex-wrap: wrap; gap: 4px 10px; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+#edit-modal .edit-history-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+#edit-modal .edit-history-list time { color: var(--muted); font-variant-numeric: tabular-nums; flex-basis: 100%; }
+#edit-modal .edit-history-list .eh-change { font-variant-numeric: tabular-nums; }
+#edit-modal .edit-history-list .eh-change b { font-weight: 600; color: var(--muted); margin-right: 2px; }
 
 .strategy-badge {
   display: inline-block;

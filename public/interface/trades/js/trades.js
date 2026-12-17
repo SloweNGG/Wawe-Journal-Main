@@ -171,6 +171,11 @@
     try { sessionStorage.setItem(scopeStoreKey(window.journal ? window.journal.getActiveJournalId() : null), s); } catch (e) {}
   }
   function isBacktestRow(t) { return window.WwTrades.isBacktest(t); }
+  // Broker'dan gelen işlem: fiyat, lot, tarih ve K/Z broker'ındır (DB: trg_trades_broker_lock); not, strateji, SL/TP düzenlenir
+  var BROKER_SOURCES = { ctrader: 'cTrader', mt4: 'MT4', mt5: 'MT5', tradovate: 'Tradovate' };
+  function isBrokerRow(t) { return !!t && Object.prototype.hasOwnProperty.call(BROKER_SOURCES, t.platform_source); }
+  // trade_edits (DB tetikleyicisi yazar): trade_id → [{ changes, edited_at }], en yeni önce
+  var editHistory = {};
   function findTrade(id) { return allTrades.find(function (x) { return x.id === id; }); }
   // _t() anahtar eksikse anahtarın kendisini döndürür: JS'te üretilen metinler için yedekli sürüm
   function _tf(key, fallback, params) { var s = _t(key, params); return (s && s !== key) ? s : fallback; }
@@ -907,7 +912,7 @@
         : '<td style="width:36px;" onclick="event.stopPropagation()">\n            <input type="checkbox" class="trade-checkbox" data-id="' + t.id + '" onchange="toggleSelect(\'' + t.id + '\', this.checked)">\n          </td>';
       var btBadge = isBt
         ? '<span class="badge-backtest" title="' + escAttr(_tf('trades.backtest_readonly_hint', 'Backtest hesabından aktarıldı. Yalnızca not ve strateji düzenlenebilir.')) + '" data-i18n="trades.badge_backtest">Backtest</span>'
-        : '';
+        : brokerBadgeHtml(t);
       var delBtn = isBt ? '' : '<button type="button" class="btn-icon del" onclick="deleteTrade(\'' + t.id + '\')" title="' + deleteTitle + '" aria-label="' + deleteTitle + '"><i data-lucide="trash-2"></i></button>';
       // Paylaş: yalnızca kapanmış canlı işlemler (backtest aynaları gerçek işlem gibi paylaşılmasın)
       var shareTitle = escAttr(_tf('trades.share', 'Paylaş'));
@@ -968,6 +973,7 @@
       html +=     '<span class="row-indicator ' + indClass + '"></span>';
       html +=     '<span class="symbol-text">' + safeSymbol + '</span>';
       if (isBtCard) html += '<span class="badge-backtest" data-i18n="trades.badge_backtest">Backtest</span>';
+      else html += brokerBadgeHtml(t);
       html +=     dirBadge;
       html +=     '<span class="trade-card-date">' + dateTimeStr + '</span>';
       html +=   '</div>';
@@ -1049,6 +1055,7 @@
     refreshIcons();
     renderPagination();
     decorateNewsTrades();
+    decorateEditedTrades();
   }
 
   // Haber işlemi etiketi (ekonomik takvim, haber performansı): yüksek etkili ve paritesini etkileyen bir haberin 15 dk
@@ -1073,6 +1080,77 @@
     });
   }
   PAGE.on(window, 'ww:econ-perf', decorateNewsTrades);
+
+  function brokerBadgeHtml(t) {
+    if (!isBrokerRow(t)) return '';
+    return '<span class="badge-broker" title="' + escAttr(_tf('trades.broker_readonly_hint', 'Broker\'dan aktarıldı. Fiyat, lot, tarih ve K/Z değiştirilemez; not, strateji ve SL/TP düzenlenebilir.')) + '">' +
+      '<i data-lucide="lock"></i>' + sanitizeHTML(BROKER_SOURCES[t.platform_source]) + '</span>';
+  }
+
+  // "Düzenlendi" etiketi: ilk 10 dakikadan sonra fiyat/lot/tarih/K/Z'si değişen işlemler (DB trades_audit).
+  // Geçmiş tablodan sonra gelir; tablo yeniden çizilmeden yerinde eklenir (decorateNewsTrades ile aynı yol).
+  function decorateEditedTrades() {
+    var wrap = safeEl('table-wrap');
+    if (!wrap) return;
+    var label = _tf('trades.edited_badge', 'Düzenlendi');
+    wrap.querySelectorAll('tr[data-tid], .trade-card[data-id]').forEach(function (el) {
+      var id = el.getAttribute('data-tid') || el.getAttribute('data-id');
+      var list = editHistory[id], host = el.querySelector('.symbol-cell') || el.querySelector('.trade-card-header');
+      if (!host || !list || !list.length || host.querySelector('.badge-edited')) return;
+      var b = document.createElement('span');
+      b.className = 'badge-edited';
+      b.textContent = label;
+      var when = formatDateTime(list[0].edited_at);
+      b.title = _tf('trades.edited_tip', '{count} kez düzenlendi · son: {date}', { count: list.length, date: when })
+        .replace('{count}', list.length).replace('{date}', when);   // _tf yedeği parametre doldurmaz
+      var sym = host.querySelector('.symbol-text');
+      if (sym && sym.nextSibling) host.insertBefore(b, sym.nextSibling); else host.appendChild(b);
+    });
+  }
+
+  async function loadEditHistory() {
+    if (typeof sb === 'undefined') return;
+    var res = await sb.from('trade_edits').select('trade_id,changes,edited_at')
+      .eq('action', 'update').order('edited_at', { ascending: false }).limit(2000);
+    if (!PAGE.alive) return;
+    if (res.error) {
+      // Migration henüz uygulanmadıysa tablo yoktur: etiketler gösterilmez, sayfa çalışmaya devam eder
+      console.warn('trade_edits okunamadı:', res.error.message);
+      return;
+    }
+    var map = {};
+    (res.data || []).forEach(function (r) { (map[r.trade_id] = map[r.trade_id] || []).push(r); });
+    editHistory = map;
+    decorateEditedTrades();
+  }
+
+  var HISTORY_FIELD_KEYS = {
+    symbol: 'trades.symbol', direction: 'trades.direction', instrument: 'trades.instrument', lot: 'trades.lot',
+    multiplier: 'trades.custom_multiplier', entry_price: 'trades.entry_price', exit_price: 'trades.exit_price',
+    stop_loss: 'trades.stop_loss', take_profit: 'trades.take_profit', pnl: 'trades.history_pnl',
+    gross_pnl: 'trades.history_gross_pnl', commission: 'trades.commission', swap: 'trades.swap',
+    trade_date: 'trades.date', exit_date: 'trades.history_exit_date'
+  };
+  function historyValue(field, v) {
+    if (v === null || v === undefined || v === '') return '—';
+    if (field === 'trade_date' || field === 'exit_date') return formatDateTime(v);
+    return String(v);
+  }
+  function renderEditHistory(id) {
+    var box = safeEl('edit-history'), listEl = safeEl('edit-history-list');
+    if (!box || !listEl) return;
+    var list = editHistory[id] || [];
+    box.hidden = !list.length;
+    listEl.innerHTML = list.map(function (r) {
+      var parts = Object.keys(r.changes || {}).map(function (f) {
+        var pair = r.changes[f] || [];
+        var key = HISTORY_FIELD_KEYS[f];
+        return '<span class="eh-change"><b>' + sanitizeHTML(key ? _tf(key, f) : f) + '</b> ' +
+          sanitizeHTML(historyValue(f, pair[0])) + ' → ' + sanitizeHTML(historyValue(f, pair[1])) + '</span>';
+      });
+      return '<li><time>' + sanitizeHTML(formatDateTime(r.edited_at)) + '</time>' + parts.join('') + '</li>';
+    }).join('');
+  }
   PAGE.on(window, 'ww:econ-ready', function () { if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf(); });
   if (window.WWEcon && window.WWEcon.loadPerf) window.WWEcon.loadPerf();
 
@@ -1092,7 +1170,9 @@
     if (!modal) return;
     pendingDeleteId = id;
     var txt = safeEl('del-confirm-text');
-    if (txt) txt.textContent = _tf('trades.delete_confirm', 'Bu işlemi silmek istediğine emin misin?');
+    if (txt) txt.textContent = isBrokerRow(target)
+      ? _tf('trades.broker_delete_confirm', 'Bu işlem broker\'dan geldi. Silersen bir sonraki senkronda geri gelmez ve hesap kartında bakiye farkı görünür. Silme kaydı tutulur.')
+      : _tf('trades.delete_confirm', 'Bu işlemi silmek istediğine emin misin?');
     modal.classList.add('active');
     refreshIcons();
   }
@@ -1250,7 +1330,8 @@
     if (customWrap) customWrap.style.display = (t.instrument === 'other') ? 'flex' : 'none';
     if (errEl) errEl.style.display = 'none';
     
-    setEditLimited(isBacktestRow(t));
+    setEditLimited(isBacktestRow(t) ? 'backtest' : (isBrokerRow(t) ? 'broker' : null));
+    renderEditHistory(t.id);
 
     var modal = safeEl('edit-modal');
     if (modal) modal.classList.add('active');
@@ -1285,19 +1366,31 @@
   }
   window.shareTrade = shareTrade;
 
-  // Backtest aynasında yalnızca not + strateji düzenlenir (para/fiyat alanları motorundur; trg_calc_pnl dokunmaz)
+  // Kısıtlı düzenleme. mode 'backtest': yalnızca not + strateji (para/fiyat alanları motorundur; trg_calc_pnl dokunmaz).
+  // mode 'broker': ayrıca SL/TP (broker verisinde çoğu zaman yok; trader'ın planı). Kilidi DB de uygular.
   var EDIT_LOCKED_IDS = ['edit-instrument', 'edit-multiplier', 'edit-symbol', 'edit-direction', 'edit-lot', 'edit-entry', 'edit-exit', 'edit-sl', 'edit-tp', 'edit-commission', 'edit-swap', 'edit-date'];
-  function setEditLimited(limited) {
-    EDIT_LOCKED_IDS.forEach(function (id) { var el = safeEl(id); if (el) el.disabled = !!limited; });
-    var note = safeEl('edit-bt-note');
-    if (note) note.style.display = limited ? 'block' : 'none';
+  var BROKER_EDITABLE_IDS = { 'edit-sl': true, 'edit-tp': true };
+  function setEditLimited(mode) {
+    EDIT_LOCKED_IDS.forEach(function (id) {
+      var el = safeEl(id);
+      if (el) el.disabled = !!mode && !(mode === 'broker' && BROKER_EDITABLE_IDS[id]);
+    });
+    var btNote = safeEl('edit-bt-note');
+    if (btNote) btNote.style.display = mode === 'backtest' ? 'block' : 'none';
+    var brNote = safeEl('edit-broker-note');
+    if (brNote) brNote.style.display = mode === 'broker' ? 'block' : 'none';
     var modal = safeEl('edit-modal');
-    if (modal) modal.classList.toggle('is-backtest', !!limited);
+    if (modal) modal.classList.toggle('is-locked', !!mode);
   }
 
-  async function saveBacktestMeta(id) {
+  async function saveTradeMeta(id, mode) {
     var notes = ((safeEl('edit-notes') || {}).value || '').trim();
     var strategyId = (safeEl('edit-strategy') || {}).value || null;
+    var patch = { notes: notes || null, strategy_id: strategyId };
+    if (mode === 'broker') {
+      patch.stop_loss = parseFloat((safeEl('edit-sl') || {}).value) || null;
+      patch.take_profit = parseFloat((safeEl('edit-tp') || {}).value) || null;
+    }
     var errEl = safeEl('edit-err');
     if (errEl) errEl.style.display = 'none';
     try {
@@ -1305,17 +1398,21 @@
         showToast(_t('common.db_connection_error'), 'error');
         return;
       }
-      var { error } = await sb.from('trades').update({ notes: notes || null, strategy_id: strategyId })
-        .eq('id', id).eq('platform_source', 'backtest');
+      var q = sb.from('trades').update(patch).eq('id', id);
+      q = mode === 'broker' ? q.in('platform_source', Object.keys(BROKER_SOURCES)) : q.eq('platform_source', 'backtest');
+      var { data, error } = await q.select('rr_ratio');
       if (error) {
         if (errEl) {
-          errEl.textContent = _t('trades.update_error') + error.message;
+          errEl.textContent = /BROKER_TRADE_LOCKED/.test(error.message || '')
+            ? _tf('trades.broker_locked_error', 'Broker işleminin fiyat, lot, tarih ve K/Z değerleri değiştirilemez.')
+            : _t('trades.update_error') + error.message;
           errEl.style.display = 'block';
         }
         return;
       }
+      if (data && data.length) patch.rr_ratio = data[0].rr_ratio;   // trg_calc_pnl SL/TP'den yeniden hesaplar
       var idx = allTrades.findIndex(function (x) { return x.id === id; });
-      if (idx > -1) allTrades[idx] = Object.assign({}, allTrades[idx], { notes: notes || null, strategy_id: strategyId });
+      if (idx > -1) allTrades[idx] = Object.assign({}, allTrades[idx], patch);
       showToast(_t('trades.updated'));
       closeModal();
       applyFiltersAndSort();
@@ -1603,6 +1700,7 @@
       }
       
       allTrades = tradesData;
+      loadEditHistory();
       totalItems = allTrades.length;
       totalPages = Math.ceil(totalItems / PAGE_SIZE) || 1;
       currentPage = 1;
@@ -1755,7 +1853,11 @@
             var id = safeEl('edit-id')?.value;
             var btOriginal = findTrade(id);
             if (btOriginal && isBacktestRow(btOriginal)) {
-              await saveBacktestMeta(id);
+              await saveTradeMeta(id, 'backtest');
+              return;
+            }
+            if (btOriginal && isBrokerRow(btOriginal)) {
+              await saveTradeMeta(id, 'broker');
               return;
             }
             var instrument = safeEl('edit-instrument')?.value;
