@@ -340,6 +340,16 @@ describe('trade-extract: result per share beside the whole result (Foreks)', () 
       near(cleanTrade(row(r, { pnl: undefined })), 'whole column missing');
     }
   });
+  it('a holding with no side is LONG, also when its size is called "lot" (real Gemini left it out)', () => {
+    for (const unit of ['units', 'lots', undefined]) {
+      const t = cleanTrade(row(ROWS[1], { direction: undefined, unit }));
+      assert.equal(t.direction, 'LONG', String(unit));
+      assert.ok(t.uncertain.includes('direction'));
+    }
+    assert.equal(cleanTrade({ symbol: 'EURUSD', status: 'open', lot: 1, unit: 'lots', entry: 1.1, pnl: 5, pnl_each: 5 }).direction, null);
+    assert.equal(cleanTrade({ symbol: 'MNQZ5', status: 'open', lot: 2, unit: 'contracts', entry: 2e4, pnl: 5, pnl_each: 5 }).direction, null);
+    assert.equal(cleanTrade({ symbol: 'BRKO', status: 'open', lot: 1, unit: 'lots', entry: 0.87, pnl: 0 }).direction, null);   // no per-share column: unchanged
+  });
   it('without proof the number stays and is only marked', () => {
     const t = cleanTrade(row(ROWS[3], { pnl: 0.3, pnl_each: 0.3, mark: undefined }));
     assert.equal(t.pnl, 0.3);

@@ -319,8 +319,10 @@ export function cleanTrade(raw: any): ExtractedTrade | null {
   }
   // "0.019 BTC" is sometimes called contracts; contracts are whole numbers
   const read = cleanUnit(raw.unit), unit = read === 'contracts' && size !== null && !Number.isInteger(size) ? 'units' : read;
-  // a share in a portfolio is owned: LONG (exchange positions show a side or a colour, those stay open)
-  if (!direction && status === 'open' && isOwned(symbol, unit)) {
+  // a share in a portfolio is owned: LONG (exchange positions show a side or a colour, those stay open).
+  // A holdings list with a per-share result (Foreks) is shares too, even where its size is called "lot".
+  const holding = raw.pnl_each != null && !!symbol && !isPair(symbol) && !/(USD|USDT|USDC|PERP)$/.test(symbol) && unit !== 'contracts';
+  if (!direction && status === 'open' && (isOwned(symbol, unit) || holding)) {
     direction = size !== null && size < 0 ? 'SHORT' : 'LONG';
     uncertain = UNCERTAIN_FIELDS.filter((f) => f === 'direction' || uncertain.includes(f));
   }
