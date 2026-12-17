@@ -5,7 +5,7 @@ seoTitle: "Revenge-Trading stoppen: Warnsignale und Regeln, die wirken"
 description: "Was Revenge-Trading ist, warum dich ein Verlust größer und schneller traden lässt, die Mathematik des Verdoppelns und sieben Regeln, die die Spirale stoppen."
 date: "2026-11-20"
 summary: "Warum dich ein Verlust größer und schneller traden lässt, die Mathematik des Verdoppelns und sieben konkrete Regeln, die die Spirale stoppen, bevor sie dich die Woche kostet."
-cta: { href: "/ai-trading-coach", label: "So erkennt der KI-Coach Revenge-Trades" }
+cta: { href: "/de/ai-trading-coach", label: "So erkennt der KI-Coach Revenge-Trades" }
 ---
 
 Du nimmst ein sauberes Setup, hältst dich an den Plan und wirst ausgestoppt. Okay, das passiert. Dann läuft der Markt genau dorthin, wo du ihn erwartet hast, nur ohne dich. Zehn Minuten später bist du wieder drin: kein Setup, größere Position, der Stop „diesmal etwas weiter“. Auch dieser Trade verliert. Am Ende der Session ist aus einem normalen Verlust der schlechteste Tag des Monats geworden.
@@ -64,7 +64,7 @@ Die meisten Strategien haben eine natürliche Anzahl an Setups pro Session. Lief
 
 ### 3. Fixiere dein Risiko pro Trade und erhöhe es nie nach einem Verlust
 
-Gleiches Risiko bei jedem Trade, berechnet aus dem Stop mit einem [Positionsgrößenrechner](/tools/position-size-calculator). Wenn du die Größe überhaupt änderst, dann nach Verlusten nach unten, nie nach oben.
+Gleiches Risiko bei jedem Trade, berechnet aus dem Stop mit einem [Positionsgrößenrechner](/de/tools/position-size-calculator). Wenn du die Größe überhaupt änderst, dann nach Verlusten nach unten, nie nach oben.
 
 ### 4. Leg nach jedem Verlust eine Abkühlpause ein
 
@@ -84,7 +84,7 @@ Schau dir einmal pro Woche deinen schlechtesten Tag an und lies die Trades der R
 
 ## Lass dein Journal es für dich erkennen
 
-Regeln wirken am besten, wenn etwas sie prüft, während du tradest. In [Wawe Journal](/) kannst du deinen eigenen Trading-Plan mit Regeln wie einem Tageslimit für Trades oder einem Stop bei jedem Trade schreiben, und jeder Trade wird daran gemessen. Direkt nach dem Import eines Trades warnt dich der [KI-Coach](/ai-trading-coach) vor einer Verlustserie, einer größeren Position nach einem Verlust, einer gebrochenen Planregel oder einem Prop-Limit, das näher rückt. Du kannst dir ein tägliches Versprechen geben, etwa „nicht mehr als 3 Trades“, und der Coach führt Buch darüber. Frag ihn „Welche Gefühle kosten mich Geld?“, und er vergleicht deine Trades, die mit FOMO oder Revenge markiert oder notiert sind, mit deinen ruhigen Trades, in Geld und Trefferquote.
+Regeln wirken am besten, wenn etwas sie prüft, während du tradest. In [Wawe Journal](/de/) kannst du deinen eigenen Trading-Plan mit Regeln wie einem Tageslimit für Trades oder einem Stop bei jedem Trade schreiben, und jeder Trade wird daran gemessen. Direkt nach dem Import eines Trades warnt dich der [KI-Coach](/de/ai-trading-coach) vor einer Verlustserie, einer größeren Position nach einem Verlust, einer gebrochenen Planregel oder einem Prop-Limit, das näher rückt. Du kannst dir ein tägliches Versprechen geben, etwa „nicht mehr als 3 Trades“, und der Coach führt Buch darüber. Frag ihn „Welche Gefühle kosten mich Geld?“, und er vergleicht deine Trades, die mit FOMO oder Revenge markiert oder notiert sind, mit deinen ruhigen Trades, in Geld und Trefferquote.
 
 ## Das Wichtigste in Kürze
 

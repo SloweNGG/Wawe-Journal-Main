@@ -87,10 +87,10 @@
 
   function claimErrorText(code) {
     switch (code) {
-      case 'INVALID_CODE': return t('mt5.err.invalid_code', 'Kod hatalı ya da süresi dolmuş. Grafikte görünen güncel kodu girin.');
-      case 'TOO_MANY_ATTEMPTS': return t('mt5.err.too_many', 'Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.');
-      case 'INVALID_JOURNAL': return t('mt5.err.journal', 'Defter bulunamadı. Sayfayı yenileyip tekrar deneyin.');
-      default: return t('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar deneyin.');
+      case 'INVALID_CODE': return t('mt5.err.invalid_code', 'Kod hatalı ya da süresi dolmuş. Grafikte görünen güncel kodu gir.');
+      case 'TOO_MANY_ATTEMPTS': return t('mt5.err.too_many', 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.');
+      case 'INVALID_JOURNAL': return t('mt5.err.journal', 'Defter bulunamadı. Sayfayı yenileyip tekrar dene.');
+      default: return t('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar dene.');
     }
   }
 
@@ -187,7 +187,7 @@
       if (!btn) return;
       var old = btn.getAttribute('data-label') || btn.textContent;
       btn.setAttribute('data-label', old);
-      btn.textContent = ok ? t('mt5.copied', 'Kopyalandı ✓') : t('mt5.copy_failed', 'Seçip kopyalayın');
+      btn.textContent = ok ? t('mt5.copied', 'Kopyalandı ✓') : t('mt5.copy_failed', 'Seçip kopyala');
       setTimeout(function () { btn.textContent = old; }, 1600);
     }
     try {
@@ -257,9 +257,9 @@
 
     // geniş ekranda: üstte sekmeler + açıklama tek satır, adımlar 2×2, altta önceki hesaplar + yardım yan yana (kaydırma yok)
     var html = '<div class="mt5-top">' + platformSwitchHtml(p);
-    html += '<p class="mt5-lead">' + pt(p, 'mt5.lead', '<b>{journal}</b> defterine MT5 hesabınızı bağlayın. Kapanan işlemleriniz kendiliğinden aktarılır.', { journal: esc(journalName) }) + '</p></div>';
+    html += '<p class="mt5-lead">' + pt(p, 'mt5.lead', '<b>{journal}</b> defterine MT5 hesabını bağla. Kapanan işlemlerin kendiliğinden aktarılır.', { journal: esc(journalName) }) + '</p></div>';
     if (existing) {
-      html += '<div class="mt5-note info">' + esc(pt(platformOf(existing), 'mt5.existing','Bu deftere bağlı MT5 hesabı: #{login} ({broker}). Yeni bir kod girerseniz yerine o hesap bağlanır.', {
+      html += '<div class="mt5-note info">' + esc(pt(platformOf(existing), 'mt5.existing','Bu deftere bağlı MT5 hesabı: #{login} ({broker}). Yeni bir kod girersen yerine o hesap bağlanır.', {
         login: existing.login, broker: existing.broker_name || existing.server })) + '</div>';
     }
     if (s.hasCtrader) {
@@ -267,29 +267,29 @@
     }
 
     html += '<ol class="mt5-steps">';
-    html += stepHtml(1, pt(p, 'mt5.s1.title', 'WaweSync\'i MT5\'e ekleyin'),
-      '<p>' + esc(pt(p, 'mt5.s1.text', 'Dosyayı indirin. MT5\'te Dosya → Veri Klasörünü Aç → MQL5 → Experts klasörüne kopyalayın, sonra soldaki Gezgin\'de Expert Advisors\'a sağ tıklayıp Yenile\'ye basın.')) + '</p>' +
+    html += stepHtml(1, pt(p, 'mt5.s1.title', 'WaweSync\'i MT5\'e ekle'),
+      '<p>' + esc(pt(p, 'mt5.s1.text', 'Dosyayı indir. MT5\'te Dosya → Veri Klasörünü Aç → MQL5 → Experts klasörüne kopyala, sonra soldaki Gezgin\'de Expert Advisors\'a sağ tıklayıp Yenile\'ye bas.')) + '</p>' +
       '<a class="mt5-btn ghost" href="' + P.ea + '" download data-mt5-download>⬇ ' + esc(t('mt5.s1.download', 'WaweSync\'i indir')) + ' (' + P.short + ')</a>');
-    html += stepHtml(2, t('mt5.s2.title', 'İnternet iznini verin (bir kez)'),
-      '<p>' + esc(t('mt5.s2.text', 'Araçlar → Seçenekler → Expert Advisors (Uzman Danışmanlar) sekmesinde "Listelenen URL\'ler için WebRequest\'e izin ver" kutusunu işaretleyin ve bu adresi ekleyin:')) + '</p>' +
+    html += stepHtml(2, t('mt5.s2.title', 'İnternet iznini ver (bir kez)'),
+      '<p>' + esc(t('mt5.s2.text', 'Araçlar → Seçenekler → Expert Advisors (Uzman Danışmanlar) sekmesinde "Listelenen URL\'ler için WebRequest\'e izin ver" kutusunu işaretle ve bu adresi ekle:')) + '</p>' +
       '<div class="mt5-copy"><code>' + esc(HOST) + '</code><button type="button" class="mt5-btn small" data-mt5-copy>' + esc(t('mt5.copy', 'Kopyala')) + '</button></div>');
-    html += stepHtml(3, t('mt5.s3.title', 'Bir grafiğe sürükleyin'),
-      '<p>' + esc(t('mt5.s3.text', 'Gezgin\'deki WaweSync\'i herhangi bir grafiğin üzerine sürükleyip Tamam\'a basın. Grafikte 6 haneli bir kod belirir.')) + '</p>' +
-      (p === 'mt4' ? '<p class="mt5-step-tip">' + esc(t('mt4.history', 'MT4\'te alttaki Terminal penceresinde Hesap Geçmişi sekmesine sağ tıklayıp Tüm Geçmiş\'i seçin. WaweSync yalnızca MT4\'ün yüklediği geçmişi görebilir.')) + '</p>' : ''));
-    html += stepHtml(4, t('mt5.s4.title', 'Kodu buraya girin'),
+    html += stepHtml(3, t('mt5.s3.title', 'Bir grafiğe sürükle'),
+      '<p>' + esc(t('mt5.s3.text', 'Gezgin\'deki WaweSync\'i herhangi bir grafiğin üzerine sürükleyip Tamam\'a bas. Grafikte 6 haneli bir kod belirir.')) + '</p>' +
+      (p === 'mt4' ? '<p class="mt5-step-tip">' + esc(t('mt4.history', 'MT4\'te alttaki Terminal penceresinde Hesap Geçmişi sekmesine sağ tıklayıp Tüm Geçmiş\'i seç. WaweSync yalnızca MT4\'ün yüklediği geçmişi görebilir.')) + '</p>' : ''));
+    html += stepHtml(4, t('mt5.s4.title', 'Kodu buraya gir'),
       '<form class="mt5-code-form" data-mt5-form autocomplete="off">' +
-        '<input class="mt5-code" data-mt5-code inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="000 000" aria-label="' + esc(t('mt5.s4.title', 'Kodu buraya girin')) + '" />' +
+        '<input class="mt5-code" data-mt5-code inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="000 000" aria-label="' + esc(t('mt5.s4.title', 'Kodu buraya gir')) + '" />' +
         '<button type="submit" class="mt5-btn primary" data-mt5-submit disabled>' + esc(t('mt5.connect', 'Bağla')) + '</button>' +
       '</form>' +
       '<div class="mt5-err" data-mt5-err hidden></div>');
     html += '</ol>';
 
     // cTrader adımındaki güvenlik notuyla aynı: yeşil kalkan (lucide shield-check) + sade metin
-    html += '<div class="mt5-note safe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>' + esc(pt(p, 'mt5.safe', 'WaweSync yalnızca işlem geçmişinizi okur: işlem açamaz, kapatamaz ve MT5 şifrenizi istemez.')) + '</span></div>';
+    html += '<div class="mt5-note safe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>' + esc(pt(p, 'mt5.safe', 'WaweSync yalnızca işlem geçmişini okur: işlem açamaz, kapatamaz ve MT5 şifreni istemez.')) + '</span></div>';
 
     html += '<div class="mt5-foot">';
     if (others.length) {
-      html += '<div class="mt5-others"><div class="mt5-others-title">' + esc(t('mt5.others', 'Daha önce bağladığınız MT5 hesapları').replace(/MT5/g, 'MetaTrader')) + '</div>';
+      html += '<div class="mt5-others"><div class="mt5-others-title">' + esc(t('mt5.others', 'Daha önce bağladığın MT5 hesapları').replace(/MT5/g, 'MetaTrader')) + '</div>';
       others.forEach(function (a) {
         var where = a.journal_name
           ? t('mt5.others_linked', '"{name}" defterinde', { name: a.journal_name })
@@ -300,12 +300,12 @@
       html += '</div>';
     }
 
-    html += '<details class="mt5-help"><summary>' + esc(t('mt5.help.title', 'Takıldınız mı?')) + '</summary><ul>' +
-      '<li>' + esc(t('mt5.help.permission', 'Grafikte kod yerine "İzin gerekli" yazıyorsa 2. adımdaki adresi ekleyin.')) + '</li>' +
-      '<li>' + esc(pt(p, 'mt5.help.navigator', 'WaweSync listede görünmüyorsa Gezgin\'de sağ tıklayıp Yenile\'ye basın ya da MT5\'i yeniden başlatın.')) + '</li>' +
+    html += '<details class="mt5-help"><summary>' + esc(t('mt5.help.title', 'Takıldın mı?')) + '</summary><ul>' +
+      '<li>' + esc(t('mt5.help.permission', 'Grafikte kod yerine "İzin gerekli" yazıyorsa 2. adımdaki adresi ekle.')) + '</li>' +
+      '<li>' + esc(pt(p, 'mt5.help.navigator', 'WaweSync listede görünmüyorsa Gezgin\'de sağ tıklayıp Yenile\'ye bas ya da MT5\'i yeniden başlat.')) + '</li>' +
       '<li>' + esc(t('mt5.help.expired', 'Kodun süresi 15 dakika; dolunca grafikte kendiliğinden yenisi çıkar.')) + '</li>' +
-      (p === 'mt4' ? '<li>' + esc(t('mt4.help.weekend', 'Piyasa kapalıyken (ör. hafta sonu) kurduysanız ilk işlemler, MT4\'e ilk fiyat geldiğinde aktarılır.')) + '</li>' : '') +
-      '<li>' + esc(pt(p, 'mt5.help.mobile','Telefondaki MT5 uygulamasında EA çalışmaz; WaweSync\'i bilgisayardaki ya da VPS\'teki MT5\'e ekleyin.')) + '</li>' +
+      (p === 'mt4' ? '<li>' + esc(t('mt4.help.weekend', 'Piyasa kapalıyken (ör. hafta sonu) kurduysan ilk işlemler, MT4\'e ilk fiyat geldiğinde aktarılır.')) + '</li>' : '') +
+      '<li>' + esc(pt(p, 'mt5.help.mobile','Telefondaki MT5 uygulamasında EA çalışmaz; WaweSync\'i bilgisayardaki ya da VPS\'teki MT5\'e ekle.')) + '</li>' +
       '</ul></details></div>';
 
     ui.body.innerHTML = html;
@@ -395,7 +395,7 @@
       close();
     } catch (err) {
       if (btn) btn.disabled = false;
-      if (global.showToast) global.showToast(t('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar deneyin.') + (err && err.message ? ' (' + err.message + ')' : ''), 'error');
+      if (global.showToast) global.showToast(t('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar dene.') + (err && err.message ? ' (' + err.message + ')' : ''), 'error');
     }
   }
 
@@ -417,7 +417,7 @@
       html += '<div class="mt5-note ok">' + esc(t('mt5.w.done', 'Bağlandı! Son 90 günün kapanmış işlemleri ve bundan sonra kapanan her işlem bu deftere otomatik aktarılır.')) + '</div>' +
         '<button type="button" class="mt5-btn primary wide" data-mt5-close>' + esc(t('mt5.done', 'Tamam')) + '</button>';
     } else if (phase === 'slow') {
-      html += '<div class="mt5-note warn">' + esc(pt(session.platform, 'mt5.w.slow','WaweSync henüz bağlanmadı. MT5 açık mı ve EA grafikte mi? Bağlanınca defter kartında "Çevrimiçi" yazar; bu pencereyi kapatabilirsiniz.')) + '</div>' +
+      html += '<div class="mt5-note warn">' + esc(pt(session.platform, 'mt5.w.slow','WaweSync henüz bağlanmadı. MT5 açık mı ve EA grafikte mi? Bağlanınca defter kartında "Çevrimiçi" yazar; bu pencereyi kapatabilirsin.')) + '</div>' +
         '<button type="button" class="mt5-btn ghost wide" data-mt5-close>' + esc(t('mt5.close', 'Kapat')) + '</button>';
     } else {
       html += '<p class="mt5-wait-hint">' + esc(t('mt5.w.hint', 'Birkaç saniye sürer. Grafikteki panel "Bağlı ✓" olarak değişecek.')) + '</p>';

@@ -180,7 +180,7 @@ const META = {
   },
   '/pricing': {
     tr: {
-      title: "Fiyatlar: Ücretsiz Plan, Pro ayda $8.25'ten | Wawe Journal",
+      title: "Fiyatlar: Ücretsiz Plan, Pro ayda $8,25’ten | Wawe Journal",
       description: "Wawe Journal fiyatları: işlem günlüğü, analiz, backtest ve prop firma takibi için ücretsiz Starter; Pro aylık $12 veya yıllık $99. Özellikleri karşılaştır.",
     },
     de: {
@@ -195,7 +195,7 @@ const META = {
     },
     de: {
       title: "Prop-Firm-Tracker: Tagesverlust & Drawdown | Wawe Journal",
-      description: "Verfolge FTMO, FundedNext, FundingPips oder jede eigene Challenge in Wawe Journal: Tagesverlust, maximaler Drawdown, Gewinnziel und Bestehenswahrscheinlichkeit aus deinen Trades.",
+      description: "Verfolge FTMO, FundedNext, FundingPips oder eine eigene Challenge: Tagesverlust, maximaler Drawdown, Gewinnziel und Bestehenswahrscheinlichkeit.",
     },
   },
   '/backtesting': {
@@ -356,24 +356,24 @@ function setMeta(html, { lang, title, description, url }) {
   let h = html;
   h = h.replace(/<html\b([^>]*)\slang="[^"]*"/, `<html$1 lang="${lang}" data-locale-page="${lang}"`);
   if (title) {
-    h = h.replace(/<title>[^<]*<\/title>/, `<title>${escText(title)}</title>`);
-    h = h.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`);
-    h = h.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`);
+    h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${escText(title)}</title>`);
+    h = h.replace(/(<meta property="og:title" content=")[^"]*(")/, (m, a, b) => a + escAttr(title) + b);
+    h = h.replace(/(<meta name="twitter:title" content=")[^"]*(")/, (m, a, b) => a + escAttr(title) + b);
   }
   if (description) {
-    h = h.replace(/(<meta name="description" content=")[^"]*(")/, `$1${escAttr(description)}$2`);
-    h = h.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escAttr(description)}$2`);
-    h = h.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escAttr(description)}$2`);
+    h = h.replace(/(<meta name="description" content=")[^"]*(")/, (m, a, b) => a + escAttr(description) + b);
+    h = h.replace(/(<meta property="og:description" content=")[^"]*(")/, (m, a, b) => a + escAttr(description) + b);
+    h = h.replace(/(<meta name="twitter:description" content=")[^"]*(")/, (m, a, b) => a + escAttr(description) + b);
   }
   if (url) {
-    h = h.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`);
-    h = h.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`);
+    h = h.replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + url + b);
+    h = h.replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + url + b);
     // Dile özel paylaşım görseli (scripts/make-og.py → public/og/tr/..., public/og/de/...)
     const ogPath = '/og' + new URL(url).pathname.replace(/\/$/, '') + '.jpg';
     if (ogPath !== '/og.jpg' && fs.existsSync(path.join(process.cwd(), 'public', ogPath))) {
       const ogUrl = 'https://wawejournal.com' + ogPath;
-      h = h.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${ogUrl}$2`);
-      h = h.replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${ogUrl}$2`);
+      h = h.replace(/(<meta property="og:image" content=")[^"]*(")/, (m, a, b) => a + ogUrl + b);
+      h = h.replace(/(<meta name="twitter:image" content=")[^"]*(")/, (m, a, b) => a + ogUrl + b);
     }
   }
   if (lang !== 'en') {
@@ -424,10 +424,23 @@ function nativePages(distDir, lang) {
   return list;
 }
 
+/** Blog yazılarının bu dildeki adresi (slug'lar çevrildiği için yol aynı değil): /blog/how-to-x → /tr/blog/x-nasil */
+function blogSlugs(distDir, lang) {
+  const out = new Map();
+  const dir = path.join(distDir, 'blog');
+  if (!fs.existsSync(dir)) return out;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.html'))) {
+    const alt = fs.readFileSync(path.join(dir, f), 'utf8').match(new RegExp(`<link rel="alternate" hreflang="${lang}" href="https?://[^/"]+(/[^"]*)"`));
+    if (alt) out.set('/blog/' + f.replace(/\.html$/, ''), alt[1]);
+  }
+  return out;
+}
+
 /** Bu dilde karşılığı olan sayfalara giden iç linkleri dile çevirir: href="/about" → href="/tr/about" */
-function localizeLinks(html, lang, targets = new Set(PAGES.map((pg) => pg.path))) {
+function localizeLinks(html, lang, targets = new Set(PAGES.map((pg) => pg.path)), slugs = new Map()) {
   return html.replace(/href="(\/[^"#?]*)((?:[#?][^"]*)?)"/g, (all, p, rest) => {
     const clean = p.replace(/\.html$/, '').replace(/^\/index$/, '/');
+    if (slugs.has(clean)) return `href="${slugs.get(clean)}${rest}"`;
     if (!targets.has(clean)) return all;
     return `href="${clean === '/' ? `/${lang}/` : `/${lang}${clean}`}${rest}"`;
   });
@@ -443,6 +456,7 @@ export function localizeDist(distDir, i18nSource, log = console.log) {
     // Astro'nun ürettiği dil sayfaları önce listelenir (PAGES kopyaları yazılmadan; ikinci derlemede de doğru kalsın)
     const native = nativePages(distDir, lang);
     const targets = localizedPaths(distDir, lang);
+    const slugs = blogSlugs(distDir, lang);
     for (const pg of PAGES) {
       const src = path.join(distDir, pg.file);
       if (!fs.existsSync(src)) throw new Error(`[localize] ${pg.file} yok`);
@@ -450,7 +464,7 @@ export function localizeDist(distDir, i18nSource, log = console.log) {
       const { html: body, replaced, missing } = translateMarkup(en, t, enT);
       const meta = (META[pg.path] || {})[lang] || {};
       let h = setMeta(localizeJsonLd(body, { lang, path: pg.path, ns: pg.ns, t, ...meta }), { lang, ...meta, url: urlFor(lang, pg.path) });
-      h = localizeLinks(h, lang, targets);
+      h = localizeLinks(h, lang, targets, slugs);
       h = insertHead(h, hreflangLinks(pg.path));
       const outRel = pg.path === '/' ? `${lang}/index.html` : `${lang}${pg.path}.html`;
       fs.mkdirSync(path.dirname(path.join(distDir, outRel)), { recursive: true });
@@ -462,7 +476,7 @@ export function localizeDist(distDir, i18nSource, log = console.log) {
       const f = path.join(distDir, rel);
       const { html, missing } = translateMarkup(fs.readFileSync(f, 'utf8'), t, enT);
       missing.forEach((k) => nativeMissing.add(k));
-      fs.writeFileSync(f, localizeLinks(html, lang, targets));
+      fs.writeFileSync(f, localizeLinks(html, lang, targets, slugs));
     }
     if (native.length) report.push(`${lang}/ altında Astro sayfası: ${native.length}${nativeMissing.size ? ` (çevirisi eksik: ${[...nativeMissing].join(', ')})` : ''}`);
   }

@@ -83,14 +83,14 @@
         attempts++;
       }
       if (!window.sb || !window.sb.auth) {
-        showError(tt('ctrader.cb.err_db', 'Veritabanı bağlantısı başlatılamadı. Lütfen sayfayı yenileyin.'));
+        showError(tt('ctrader.cb.err_db', 'Veritabanı bağlantısı başlatılamadı. Lütfen sayfayı yenile.'));
         return;
       }
 
       var sessionRes = await window.sb.auth.getSession();
       var session = sessionRes && sessionRes.data && sessionRes.data.session;
       if (!session) {
-        showError(tt('ctrader.cb.err_no_session', 'Oturumunuz bulunamadı. Lütfen önce giriş yapın.'));
+        showError(tt('ctrader.cb.err_no_session', 'Oturumun bulunamadı. Lütfen önce giriş yap.'));
         setTimeout(function() {
           window.location.href = '/login?redirect=' + encodeURIComponent(window.location.href);
         }, 1500);
@@ -115,7 +115,7 @@
         if (!response.ok || !result.success) {
           var errMsg = result.error || tt('ctrader.cb.err_generic', 'cTrader hesabı bağlanırken bir sorun oluştu.');
           if (/yetkilendirme kodu|invalid_grant|expired|grant_type/i.test(errMsg)) {
-            errMsg += ' ' + tt('ctrader.cb.err_code_once', '(cTrader güvenlik kodları tek kullanımlıktır. Lütfen Hesaplar sayfasından yeniden bağlanmayı deneyin.)');
+            errMsg += ' ' + tt('ctrader.cb.err_code_once', '(cTrader güvenlik kodları tek kullanımlıktır. Lütfen Hesaplar sayfasından yeniden bağlanmayı dene.)');
           }
           showError(errMsg);
           return;
@@ -136,8 +136,8 @@
 
       if (!accounts.length) {
         showError(result.list_fetched === false
-          ? tt('ctrader.cb.err_list', 'cTrader hesap listesi alınamadı. Birkaç dakika sonra Hesaplar sayfasından yeniden bağlanmayı deneyin.')
-          : tt('ctrader.cb.err_no_accounts', 'cTrader hiçbir hesap için izin vermedi. Yetkilendirme ekranında en az bir hesabı işaretleyin.'));
+          ? tt('ctrader.cb.err_list', 'cTrader hesap listesi alınamadı. Birkaç dakika sonra Hesaplar sayfasından yeniden bağlanmayı dene.')
+          : tt('ctrader.cb.err_no_accounts', 'cTrader hiçbir hesap için izin vermedi. Yetkilendirme ekranında en az bir hesabı işaretle.'));
         return;
       }
 
@@ -151,14 +151,14 @@
       var revokedLinked = revoked.filter(function(a) { return a.journal_id; });
       var revokedNote = revokedLinked.length
         ? '<div class="cb-note">' + esc(tt('ctrader.cb.revoked_note',
-            'Bu yetkilendirmede seçilmeyen hesaplar artık senkronlanmayacak: {list}. Bunlar için tekrar bağlanıp cTrader ekranında o hesapları da işaretleyin.',
+            'Bu yetkilendirmede seçilmeyen hesaplar artık senkronlanmayacak: {list}. Bunlar için tekrar bağlanıp cTrader ekranında o hesapları da işaretle.',
             { list: revokedLinked.map(function(a) { return accPlain(a) + (journalName[a.journal_id] ? ' (' + journalName[a.journal_id] + ')' : ''); }).join(', ') })) + '</div>'
         : '';
 
       // Defter seçilmeden gelindiyse (ör. yeniden bağlanma): eşleme sorulmaz, sonuç gösterilir
       if (!targetJournalId) {
         setState('success', tt('ctrader.cb.badge_ok', 'Bağlandı'), tt('ctrader.cb.title_ok', 'cTrader Başarıyla Bağlandı!'),
-          tt('ctrader.cb.ok_count', '{n} cTrader hesabına erişim verildi. Hesapları defterlere Hesaplarım sayfasından bağlayabilirsiniz.', { n: accounts.length }));
+          tt('ctrader.cb.ok_count', '{n} cTrader hesabına erişim verildi. Hesapları defterlere Hesaplarım sayfasından bağlayabilirsin.', { n: accounts.length }));
         panel.innerHTML = revokedNote;
         panel.style.display = revokedNote ? 'block' : 'none';
         actionContainer.style.display = 'block';
@@ -179,7 +179,7 @@
         accounts.forEach(function(a) {
           var sub;
           if (a.journal_id === targetJournalId) sub = tt('ctrader.cb.acc_this', 'Zaten bu deftere bağlı');
-          else if (a.journal_id) sub = tt('ctrader.cb.acc_other', 'Şu an "{journal}" defterine bağlı; seçerseniz oradan ayrılır', { journal: journalName[a.journal_id] || '?' });
+          else if (a.journal_id) sub = tt('ctrader.cb.acc_other', 'Şu an "{journal}" defterine bağlı; seçersen oradan ayrılır', { journal: journalName[a.journal_id] || '?' });
           else sub = tt('ctrader.cb.acc_free', 'Hiçbir deftere bağlı değil');
           html += '<label class="cb-acc' + (a.id === selectedId ? ' selected' : '') + '">' +
             '<input type="radio" name="cb-acc" value="' + esc(a.id) + '"' + (a.id === selectedId ? ' checked' : '') + ' />' +
@@ -189,12 +189,12 @@
         if (accounts.length > 1) {
           html += '<label class="cb-option"><input type="checkbox" id="cb-create-others" />' +
             '<span>' + esc(tt('ctrader.cb.create_others', 'Diğer hesaplar için ayrı defter oluştur')) +
-            '<small>' + esc(tt('ctrader.cb.create_others_hint', 'Hiçbir deftere bağlı olmayan her hesap için "cTrader Demo #123456" adında yeni bir defter açılır ve işlemleri aktarılır. Plan limitiniz dolarsa durur.')) + '</small></span></label>';
+            '<small>' + esc(tt('ctrader.cb.create_others_hint', 'Hiçbir deftere bağlı olmayan her hesap için "cTrader Demo #123456" adında yeni bir defter açılır ve işlemleri aktarılır. Plan limitin dolarsa durur.')) + '</small></span></label>';
         }
         var autoDefault = accounts.some(function(a) { return a.id === selectedId && a.auto_sync === true; });
         html += '<label class="cb-option"><input type="checkbox" id="cb-auto-sync"' + (autoDefault ? ' checked' : '') + ' />' +
           '<span>' + esc(tt('ctrader.cb.auto_sync', 'Siteye girdiğimde otomatik senkronla')) +
-          '<small>' + esc(tt('ctrader.cb.auto_sync_hint', 'Siteyi açtığınızda son senkronun üzerinden 30 dakika geçmişse yeni kapanan işlemler arka planda aktarılır. Hesap kartından istediğiniz zaman kapatabilirsiniz.')) + '</small></span></label>';
+          '<small>' + esc(tt('ctrader.cb.auto_sync_hint', 'Siteyi açtığında son senkronun üzerinden 30 dakika geçmişse yeni kapanan işlemler arka planda aktarılır. Hesap kartından istediğin zaman kapatabilirsin.')) + '</small></span></label>';
         html += revokedNote;
         html += '<div class="cb-actions">' +
           '<button type="button" class="callback-btn" id="cb-go"' + (selectedId ? '' : ' disabled') + '>' + esc(tt('ctrader.cb.link_sync', 'Bağla ve İşlemleri Aktar')) + '</button>' +
@@ -264,7 +264,7 @@
               plan.push({ account: a, journalId: newId, journalName: name });
             } catch (e) {
               if (e && (e.code === 'QUOTA_EXCEEDED' || /QUOTA/i.test(e.message || ''))) {
-                lines.push(['warn', tt('ctrader.cb.quota', 'Plan limitine ulaşıldı: {n} hesap için defter oluşturulamadı. Premium ile daha fazla defter açabilirsiniz.', { n: others.length - i })]);
+                lines.push(['warn', tt('ctrader.cb.quota', 'Plan limitine ulaşıldı: {n} hesap için defter oluşturulamadı. Premium ile daha fazla defter açabilirsin.', { n: others.length - i })]);
                 break;
               }
               lines.push(['err', accPlain(a) + ': ' + (e && e.message ? e.message : tt('ctrader.cb.err_create', 'Defter oluşturulamadı.'))]);
@@ -286,7 +286,7 @@
               var d = rpcData(await window.sb.rpc('set_ctrader_auto_sync', { p_account_id: p.account.id, p_enabled: autoSync }));
               if (!d || d.success !== true) throw new Error(d && d.error);
             } catch (autoErr) {
-              if (autoSync) lines.push(['warn', tt('ctrader.cb.auto_failed', '{account}: otomatik senkron ayarı kaydedilemedi, hesap kartından tekrar açın.', { account: label })]);
+              if (autoSync) lines.push(['warn', tt('ctrader.cb.auto_failed', '{account}: otomatik senkron ayarı kaydedilemedi, hesap kartından tekrar aç.', { account: label })]);
             }
             descEl.textContent = tt('ctrader.cb.syncing_one', '{account}: işlemler aktarılıyor...', { account: label });
             var r = await window.WwCtSync.runSync({
@@ -294,7 +294,7 @@
               onRound: function(n) { descEl.textContent = tt('ctrader.cb.syncing_round', '{account}: geçmiş işlemler alınıyor ({n})...', { account: label, n: n }); }
             });
             var msg = tt('ctrader.cb.result_ok', '{account} → "{journal}": {n} işlem aktarıldı', { account: label, journal: p.journalName, n: r.inserted });
-            if (!r.done) msg += ' ' + tt('ctrader.cb.result_partial', '(geçmişin kalanı için kartta Senkronla\'ya basın)');
+            if (!r.done) msg += ' ' + tt('ctrader.cb.result_partial', '(geçmişin kalanı için kartta Senkronla\'ya bas)');
             lines.push(['ok', msg, r.inserted]);
           } catch (e) {
             allOk = false;

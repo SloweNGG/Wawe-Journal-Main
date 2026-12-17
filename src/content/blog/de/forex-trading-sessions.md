@@ -104,7 +104,7 @@ Wenn du eine Stunde findest, die konstant verliert, ist die einfachste Lösung a
 
 ## Behalte es in Wawe Journal im Blick
 
-In [Wawe Journal](/) schlüsseln die Analysen deine Ergebnisse nach Uhrzeit und Wochentag auf, sodass du siehst, welche Stunden und Tage dich Geld kosten. Jeder Trade kann neben seinem Setup einen Session-Tag tragen. Der [KI-Coach](/ai-trading-coach) beantwortet Fragen wie „Wie hoch ist meine Trefferquote nach Uhrzeit?“ anhand deiner eigenen Trades, und wenn deine späten Stunden ständig verlieren, kannst du in deinem Trading-Plan eine „Kein Trading nach“-Uhrzeit festlegen; jeder Trade danach wird markiert.
+In [Wawe Journal](/de/) schlüsseln die Analysen deine Ergebnisse nach Uhrzeit und Wochentag auf, sodass du siehst, welche Stunden und Tage dich Geld kosten. Jeder Trade kann neben seinem Setup einen Session-Tag tragen. Der [KI-Coach](/de/ai-trading-coach) beantwortet Fragen wie „Wie hoch ist meine Trefferquote nach Uhrzeit?“ anhand deiner eigenen Trades, und wenn deine späten Stunden ständig verlieren, kannst du in deinem Trading-Plan eine „Kein Trading nach“-Uhrzeit festlegen; jeder Trade danach wird markiert.
 
 ## Das Wichtigste in Kürze
 

@@ -8,8 +8,7 @@ import Layout from '../layouts/Layout.astro';
   <title data-i18n="journal.title">Hesaplarım – Wawe Journal</title>
     
 
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" as="script" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline defer></script>
   <script src="/config.js" is:inline defer></script>
   <script src="/i18n.js" is:inline defer></script>
   <script type="module" src="/src/bundle.js" is:inline defer></script>
@@ -208,7 +207,7 @@ import Layout from '../layouts/Layout.astro';
         <div id="prop-quota-warning" class="journal-prop-alert danger" style="display:none;">
           <div>
             <strong data-i18n="prop.quota_title">Prop Hesabı Kotası Doldu</strong>
-            <div id="prop-quota-desc" style="font-size:0.75rem;margin-top:2px;" data-i18n="prop.quota_desc">Free planda 1 aktif prop hesabı oluşturabilirsiniz. Daha fazla hesap için Pro'ya yükseltin.</div>
+            <div id="prop-quota-desc" style="font-size:0.75rem;margin-top:2px;" data-i18n="prop.quota_desc">Free planda 1 aktif prop hesabı oluşturabilirsin. Daha fazla hesap için Pro'ya yükselt.</div>
             <a href="/settings#panel-plan" style="color:#fff;text-decoration:underline;font-weight:600;font-size:0.75rem;display:inline-block;margin-top:4px;" data-i18n="prop.upgrade_plan">Planı Yükselt</a>
           </div>
         </div>
@@ -217,8 +216,8 @@ import Layout from '../layouts/Layout.astro';
         <div id="prop-inactive-card" class="journal-prop-inactive-box">
           <div class="journal-prop-inactive-icon"><i data-lucide="shield-check"></i></div>
           <div class="journal-prop-inactive-title" data-i18n="prop.standard_mode_title">Standart Portföy Hesabı</div>
-          <p class="journal-prop-inactive-desc" data-i18n="prop.standard_mode_desc">Bu hesapta kural ve kayıp limiti olmadan tüm işlemlerinizi serbestçe takip edebilirsiniz.</p>
-          <div class="journal-prop-inactive-tip" data-i18n="prop.standard_mode_tip">💡 FTMO, FundedNext gibi değerlendirme kurallarını izlemek için yukarıdan Prop Firm Modu'nu açın.</div>
+          <p class="journal-prop-inactive-desc" data-i18n="prop.standard_mode_desc">Bu hesapta kural ve kayıp limiti olmadan tüm işlemlerini serbestçe takip edebilirsin.</p>
+          <div class="journal-prop-inactive-tip" data-i18n="prop.standard_mode_tip">💡 FTMO, FundedNext gibi değerlendirme kurallarını izlemek için yukarıdan Prop Firm Modu'nu aç.</div>
         </div>
 
         <!-- Prop Settings Section (shown when toggle is on) -->
@@ -264,7 +263,7 @@ import Layout from '../layouts/Layout.astro';
             <div class="journal-field journal-field-wide" style="margin-bottom:0;">
               <label data-i18n="prop.reset_tz">Gün Sonu / Reset Saat Dilimi</label>
               <select id="prop-reset-tz-select" class="journal-prop-select">
-                <option value="" data-i18n="prop.tz_select">-- Saat Dilimi Seçiniz --</option>
+                <option value="" data-i18n="prop.tz_select">-- Saat Dilimi Seç --</option>
                 <option value="Europe/Prague" data-i18n="prop.tz_prague">Europe/Prague (FTMO — CET/CEST Gece Yarısı)</option>
                 <option value="Etc/GMT-3" data-i18n="prop.tz_gmt3">Etc/GMT-3 (FundingPips — UTC+3 Gece Yarısı)</option>
                 <option value="Etc/GMT-2" data-i18n="prop.tz_gmt2">Etc/GMT-2 (UTC+2 Gece Yarısı)</option>
@@ -309,7 +308,7 @@ import Layout from '../layouts/Layout.astro';
                 <input type="range" id="prop-time-shift" min="-14" max="14" step="0.5" value="0" class="journal-prop-slider" style="flex:1;">
                 <input type="number" id="prop-time-shift-num" min="-14" max="14" step="0.5" value="0" class="journal-prop-input" style="width:65px;text-align:center;padding:0.35rem 0.5rem;">
               </div>
-              <div class="journal-field-hint" style="font-size:0.75rem;color:var(--muted);margin-top:4px;" data-i18n="prop.time_shift_hint">Broker sunucu saatiniz ile yerel saat arasındaki fark (-14 ile +14).</div>
+              <div class="journal-field-hint" style="font-size:0.75rem;color:var(--muted);margin-top:4px;" data-i18n="prop.time_shift_hint">Broker sunucu saatin ile yerel saat arasındaki fark (-14 ile +14).</div>
             
               <div id="prop-time-shift-preview" class="journal-prop-time-preview">
                 <div class="journal-prop-time-preview-title" id="prop-time-shift-preview-title" data-i18n="prop.time_shift_preview_title">Son 3 işlemin saati önizlemesi:</div>
@@ -374,7 +373,7 @@ import Layout from '../layouts/Layout.astro';
           <span data-i18n="journal.wiz.heading_broker">Broker Entegrasyonu (İsteğe Bağlı)</span>
         </div>
         <p class="journal-broker-intro" data-i18n="journal.wiz.broker_intro">
-          Bu hesaba cTrader bağlayarak kapanmış işlemlerinizi tek tıkla senkronize edebilirsiniz. İsterseniz bu adımı atlayıp daha sonra da bağlayabilirsiniz.
+          Bu hesaba cTrader bağlayarak kapanmış işlemlerini tek tıkla senkronize edebilirsin. İstersen bu adımı atlayıp daha sonra da bağlayabilirsin.
         </p>
 
         <!-- Düzenleme Modunda: Zaten Bağlı Olan cTrader Hesabı Bilgisi -->
@@ -404,7 +403,7 @@ import Layout from '../layouts/Layout.astro';
               </div>
               <div class="broker-choice-info">
                 <div class="broker-choice-title" data-i18n="journal.wiz.broker_none_title">Şimdilik Broker Bağlama</div>
-                <div class="broker-choice-desc" data-i18n="journal.wiz.broker_none_desc">İşlemleri manuel veya CSV dosyasından yükleyerek takip edin.</div>
+                <div class="broker-choice-desc" data-i18n="journal.wiz.broker_none_desc">İşlemleri manuel veya CSV dosyasından yükleyerek takip et.</div>
               </div>
               <div class="broker-choice-radio"></div>
             </div>
@@ -419,7 +418,7 @@ import Layout from '../layouts/Layout.astro';
                   <span>cTrader</span>
                   <span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span>
                 </div>
-                <div class="broker-choice-desc" data-i18n="journal.wiz.broker_ct_desc">Geçmiş kapanmış işlemlerinizi tek tıkla hesabınıza senkronize edin.</div>
+                <div class="broker-choice-desc" data-i18n="journal.wiz.broker_ct_desc">Geçmiş kapanmış işlemlerini tek tıkla hesabına senkronize et.</div>
               </div>
               <div class="broker-choice-radio"></div>
             </div>
@@ -447,7 +446,7 @@ import Layout from '../layouts/Layout.astro';
                   <span>MetaTrader 5</span>
                   <span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span>
                 </div>
-                <div class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemleriniz WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</div>
+                <div class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemlerin WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</div>
               </div>
               <div class="broker-choice-radio"></div>
             </div>
@@ -462,7 +461,7 @@ import Layout from '../layouts/Layout.astro';
                   <span>MetaTrader 4</span>
                   <span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span>
                 </div>
-                <div class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemleriniz WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</div>
+                <div class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemlerin WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</div>
               </div>
               <div class="broker-choice-radio"></div>
             </div>
@@ -477,13 +476,13 @@ import Layout from '../layouts/Layout.astro';
           <!-- cTrader seçildiğinde beliren hesap seçimi / yetkilendirme alanı -->
           <div id="wizard-ctrader-subpanel" class="journal-ct-subpanel" style="display:none;">
             <div id="wizard-existing-accounts-wrap" style="display:none;margin-bottom:0.75rem;">
-              <label class="journal-ct-label" data-i18n="journal.wiz.existing_label">Mevcut cTrader Hesaplarınızdan Biriyle Eşleyin:</label>
+              <label class="journal-ct-label" data-i18n="journal.wiz.existing_label">Mevcut cTrader Hesaplarından Biriyle Eşle:</label>
               <select id="wizard-existing-ctrader-select" class="journal-ct-select"></select>
               <div id="wizard-ct-pick" class="ct-pick" hidden></div>
             </div>
             <div id="wizard-oauth-action-wrap">
               <div class="journal-ct-note">
-                🔒 <strong data-i18n="journal.wiz.security_title">Güvenlik:</strong> <span data-i18n="journal.wiz.security_text">Sadece geçmiş işlemleriniz okunur. Hesap oluşturulduktan sonra cTrader yetkilendirme ekranına yönlendirileceksiniz.</span>
+                🔒 <strong data-i18n="journal.wiz.security_title">Güvenlik:</strong> <span data-i18n="journal.wiz.security_text">Sadece geçmiş işlemlerin okunur. Hesap oluşturulduktan sonra cTrader yetkilendirme ekranına yönlendirileceksin.</span>
               </div>
             </div>
           </div>
@@ -543,14 +542,14 @@ import Layout from '../layouts/Layout.astro';
         <span class="broker-modal-target-label" data-i18n="journal.broker.target">Hesap</span>
         <strong id="broker-modal-journal-name"></strong>
       </div>
-      <p class="broker-modal-intro" data-i18n="journal.broker.intro">Bir platform seçin; kapanan işlemleriniz bu hesaba kendiliğinden aktarılır.</p>
+      <p class="broker-modal-intro" data-i18n="journal.broker.intro">Bir platform seç; kapanan işlemlerin bu hesaba kendiliğinden aktarılır.</p>
 
       <div class="broker-choice-grid broker-modal-grid">
         <button type="button" class="broker-choice-card" id="bm-choice-ctrader">
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/ctrader_icon.png" alt="" width="28" height="28" /></span>
           <span class="broker-choice-info">
             <span class="broker-choice-title"><span>cTrader</span><span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
-            <span class="broker-choice-desc" data-i18n="journal.broker.ct_desc">cTrader ile giriş yapıp izin verin, geçmiş işlemleriniz tek tıkla gelir.</span>
+            <span class="broker-choice-desc" data-i18n="journal.broker.ct_desc">cTrader ile giriş yapıp izin ver, geçmiş işlemlerin tek tıkla gelir.</span>
           </span>
           <i class="broker-choice-go" data-lucide="chevron-right"></i>
         </button>
@@ -558,7 +557,7 @@ import Layout from '../layouts/Layout.astro';
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/mt5.png" alt="" width="28" height="28" /></span>
           <span class="broker-choice-info">
             <span class="broker-choice-title"><span>MetaTrader 5</span><span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
-            <span class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemleriniz WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</span>
+            <span class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemlerin WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</span>
           </span>
           <i class="broker-choice-go" data-lucide="chevron-right"></i>
         </button>
@@ -566,7 +565,7 @@ import Layout from '../layouts/Layout.astro';
           <span class="broker-choice-icon"><img class="broker-logo" src="/images/platforms/mt4.png" alt="" width="28" height="28" /></span>
           <span class="broker-choice-info">
             <span class="broker-choice-title"><span>MetaTrader 4</span><span class="broker-choice-tag" data-i18n="journal.wiz.broker_ct_tag">Otomatik Senkron</span></span>
-            <span class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemleriniz WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</span>
+            <span class="broker-choice-desc" data-i18n="mt5.wiz.desc">Kapanan işlemlerin WaweSync eklentisiyle kendiliğinden aktarılır. Şifre gerekmez.</span>
           </span>
           <i class="broker-choice-go" data-lucide="chevron-right"></i>
         </button>
@@ -587,7 +586,7 @@ import Layout from '../layouts/Layout.astro';
 
         <!-- Bağlı cTrader hesapları varsa: biriyle eşle (erişimi kalkanlar listede yok, altta not) -->
         <div id="existing-ctrader-wrap" class="broker-modal-existing" style="display:none;">
-          <label class="bm-label" for="existing-ctrader-select" data-i18n="journal.broker.existing_title">Mevcut cTrader hesaplarınız</label>
+          <label class="bm-label" for="existing-ctrader-select" data-i18n="journal.broker.existing_title">Mevcut cTrader hesapların</label>
           <select id="existing-ctrader-select" class="journal-ct-select"></select>
           <div id="broker-ct-pick" class="ct-pick" hidden></div>
           <p class="bm-revoked-note" id="bm-revoked-note" hidden></p>
@@ -602,7 +601,7 @@ import Layout from '../layouts/Layout.astro';
 
         <div class="broker-modal-note">
           <i data-lucide="shield-check"></i>
-          <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişiniz okunur. Adınıza işlem açılamaz, paranıza erişilemez.</span></span>
+          <span><strong data-i18n="journal.broker.safe_title">Güvenli:</strong> <span data-i18n="journal.broker.safe_text">Yalnızca kapanmış işlem geçmişin okunur. Adına işlem açılamaz, parana erişilemez.</span></span>
         </div>
       </div>
     </div>

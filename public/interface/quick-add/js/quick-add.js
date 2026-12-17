@@ -949,7 +949,7 @@ async function fileToCsvText(file) {
 
                   <div class="quick-import-icon">${ICONS.fileLarge}</div>
                   <div class="qa-drop-title" data-quick-i18n="quickmodal.csv_drop_title">Dosyayı sürükleyip bırak</div>
-                  <p data-quick-i18n="quickmodal.csv_import_desc">MT4/MT5 veya Excel'den dışa aktardığınız CSV dosyasını yükleyin</p>
+                  <p data-quick-i18n="quickmodal.csv_import_desc">MT4/MT5 veya Excel'den dışa aktardığın CSV dosyasını yükle</p>
                   <button type="button" class="quick-import-btn" id="quick-csv-select">${ICONS.upload}<span data-quick-i18n="quickmodal.csv_choose_file">Dosya Seç</span></button>
                   <div class="qa-drop-formats">CSV · XLSX · XLS · HTML · TXT</div>
                 </div>
@@ -973,7 +973,7 @@ async function fileToCsvText(file) {
               <div class="quick-bulk-area">
                 <div class="qa-bulk-guide">
                   <div class="qa-bulk-guide-head">
-                    <p data-quick-i18n="quickmodal.bulk_desc">Her satıra bir işlem gelecek şekilde aşağıdaki formatta girin:</p>
+                    <p data-quick-i18n="quickmodal.bulk_desc">Her satıra bir işlem gelecek şekilde aşağıdaki formatta gir:</p>
                     <button type="button" class="qa-bulk-example-btn" id="quick-bulk-example">${ICONS.plus}<span data-quick-i18n="quickmodal.bulk_use_example">Örneği ekle</span></button>
                   </div>
                   <div class="qa-bulk-line is-format"><span class="qa-bulk-k" data-quick-i18n="quickmodal.bulk_format_label">Format</span><code data-quick-i18n="quickmodal.bulk_format">sembol,yön,lot,giriş,çıkış,tarih,not</code></div>
@@ -1012,7 +1012,7 @@ async function fileToCsvText(file) {
                 <label class="qa-ai-label" for="qa-ai-text" data-quick-i18n="quickmodal.ai_text_label">veya yazarak anlat</label>
                 <textarea id="qa-ai-text" rows="3" maxlength="2000" data-quick-i18n-placeholder="quickmodal.ai_text_placeholder" placeholder="örn: Altın 0.5 lot long, 2350'den girdim 2365'te kapattım, stop 2340"></textarea>
                 <div class="qa-ai-meta">
-                  <span data-quick-i18n="quickmodal.ai_privacy">Görsel saklanmaz. AI hiçbir şeyi kendisi kaydetmez; önce sen kontrol edersin.</span>
+                  <span data-quick-i18n="quickmodal.ai_privacy">Wawe görseli saklamaz; okunması için AI sağlayıcısına gönderilir, adını ve hesap numaranı kırp. Kaydetmeden önce sen kontrol edersin.</span>
                   <span class="qa-ai-usage" id="qa-ai-usage"></span>
                 </div>
                 <div class="qa-ai-msg" id="qa-ai-msg" hidden></div>

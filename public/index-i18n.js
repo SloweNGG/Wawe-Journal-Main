@@ -420,7 +420,8 @@
             "dd": "Prop firm drawdown calculator →",
             "pp": "Pass probability calculator →",
             "tracker": "Prop firm rule tracker →",
-            "what": "Consistency rule explained →"
+            "what": "Consistency rule explained →",
+            "guide": "How to plan around the rule →"
           },
           "cta_h": "Let the journal watch the rule.",
           "cta_p": "Wawe Journal’s prop firm tracker checks the consistency rule against every trade you log or sync and warns you when one day carries too much of your profit. Free to start.",
@@ -725,7 +726,8 @@
             "ror": "Risk of ruin calculator →",
             "dd": "Prop firm drawdown calculator →",
             "ps": "Position size calculator →",
-            "comp": "Compounding calculator →"
+            "comp": "Compounding calculator →",
+            "guide": "How to recover from a drawdown →"
           },
           "cta_h": "See a drawdown building, early.",
           "cta_p": "Wawe Journal tracks your max drawdown, win rate and expectancy from every trade you log or sync, so you can see a drawdown forming before it gets deep. Free to start.",
@@ -1106,7 +1108,8 @@
             "pricing": "Plans and pricing →",
             "news": "Prop firm news trading rules →",
             "ddr": "Drawdown recovery calculator →",
-            "cons": "Consistency rule calculator →"
+            "cons": "Consistency rule calculator →",
+            "guide": "Static vs trailing drawdown →"
           },
           "cta_h": "Let the journal do this math.",
           "cta_p": "Wawe Journal’s prop firm tracker recalculates your daily loss and drawdown from every trade you log or sync. Free to start.",
@@ -1291,7 +1294,7 @@
             "per_month": "/ month",
             "per_year": "/ year",
             "desc_m": "For traders running several accounts and strategies.",
-            "desc_y": "About $8.25 a month, 2 months free.",
+            "desc_y": "About $8.25 a month, 31% less than paying monthly.",
             "cta": "Go Pro",
             "f0": "Everything in Starter",
             "f1": "More AI coach messages every day",
@@ -1370,6 +1373,16 @@
             "11": {
               "f": "Customizable dashboard charts",
               "p": "Included"
+            },
+            "12": {
+              "f": "Journals (one per account)",
+              "p": "Up to 10",
+              "s": "2"
+            },
+            "13": {
+              "f": "Add trades from a screenshot with AI",
+              "p": "Higher daily allowance",
+              "s": "Daily allowance, shared with the coach"
             }
           },
           "faq": {
@@ -1391,7 +1404,7 @@
             },
             "4": {
               "q": "How much do I save with the yearly plan?",
-              "a": "The yearly plan is $99 a year, about $8.25 a month, compared with $144 for twelve monthly payments: roughly 31% less, or two months free."
+              "a": "The yearly plan is $99 a year, about $8.25 a month, compared with $144 for twelve monthly payments: roughly 31% less."
             }
           }
         },
@@ -1436,7 +1449,7 @@
           "steps": {
             "0": {
               "t": "Connect or import",
-              "d": "Sync cTrader automatically or import a MetaTrader 4/5, CSV or Excel statement."
+              "d": "Sync cTrader or MetaTrader 4/5 automatically, or import a CSV or Excel statement."
             },
             "1": {
               "t": "Pick your firm and size",
@@ -1475,7 +1488,8 @@
             "1": "Pass probability calculator →",
             "2": "Practice with backtest replay →",
             "3": "Compare plans →",
-            "4": "Prop firm news trading rules →"
+            "4": "Prop firm news trading rules →",
+            "5": "Static vs trailing drawdown →"
           },
           "cta_title": "Protect your funded account.",
           "cta_text": "Create a free Wawe Journal account and add your first challenge in a minute.",
@@ -1674,6 +1688,8 @@
           "rel_prop": "Prop firm tracker →",
           "rel_bt": "Backtest replay →",
           "rel_plans": "Plans →",
+          "rel_ot": "How to stop overtrading →",
+          "rel_rev": "Weekly review routine →",
           "cta_h2": "Stop guessing what works.",
           "cta_p": "Create a free Wawe Journal account, import your trades and ask your first question.",
           "cta_start": "Start for free",
@@ -1835,17 +1851,41 @@
         },
         "hero": {
           "new": "NEW",
-          "new_text": "Meet your AI coach →",
+          "new_text": "Add trades from a screenshot →",
           "title_h": "Never make the same<br><span class=\"shine\">mistake twice.</span>",
           "sub": "Wawe Journal is a free trading journal with analytics, an AI coach, prop firm tracking and backtest replay. All in one place.",
           "start": "Start for free",
           "signin": "Sign in",
           "dashboard": "Go to dashboard"
         },
+        "ai": {
+          "title_h": "Add trades from a screenshot. <span class=\"dim\">AI reads your trade history screen, you check it and save.</span>",
+          "cta": "Try it free",
+          "shot": "Your screenshot",
+          "read": "Read by AI, ready for you to check",
+          "s1_t": "Open your trade history",
+          "s1_d": "On your phone or computer. The built-in guide tells you which screen to capture on your platform.",
+          "s2_t": "Paste the screenshot",
+          "s2_d": "AI copies symbol, side, size, prices and P&L. No export file and no broker login needed.",
+          "s3_t": "Check, then save",
+          "s3_d": "AI can misread a number, so nothing is saved until you confirm. Missing or uncertain values are marked.",
+          "roof_h": "155 platforms. <span class=\"shine\">One roof.</span>",
+          "search": "Search your exchange or broker",
+          "g_crypto": "Crypto exchanges",
+          "g_forex": "Forex & CFD",
+          "g_futures": "Futures & prop",
+          "g_stocks": "Stocks & options",
+          "g_turkey": "Türkiye",
+          "g_asia": "Asia & Brazil",
+          "l_ok": "Real screenshot read correctly in our tests",
+          "l_rest": "In the guide, not yet tested with a real screenshot",
+          "none": "Not in the list yet. Try a screenshot of its closed trades screen, or import a CSV file.",
+          "note": "On every plan, with a daily limit shared with the AI coach. Wawe does not store the image; it is sent to an AI provider to be read, so crop out your name and account number."
+        },
         "plat": {
           "more": "See every integration →",
           "label": "IMPORT FROM YOUR BROKER OR PLATFORM",
-          "note": "MetaTrader and cTrader sync automatically. For the others, import a statement or CSV.",
+          "note": "MetaTrader and cTrader sync automatically. For the others, import a statement or CSV, or add a screenshot.",
           "auto": "AUTO-SYNC",
           "soon": "AUTO-SYNC SOON"
         },
@@ -2000,7 +2040,7 @@
           "c3_d": "Tracking drawdown and daily loss keeps a bad day from ending a challenge.",
           "priv_tag": "YOUR DATA, YOUR RULES",
           "priv_t": "Your trading data stays yours.",
-          "priv_d": "We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI coach uses a summary of your journal only when you use it.",
+          "priv_d": "We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI features (the coach and screenshot reading) send data to an AI provider only when you use them.",
           "priv_btn": "Privacy policy"
         },
         "pr": {
@@ -2023,7 +2063,7 @@
           "per_m": " / month",
           "per_y": " / year",
           "note_m": "For traders running several accounts and strategies.",
-          "note_y": "About $8.25 a month, 2 months free.",
+          "note_y": "About $8.25 a month, 31% less than paying monthly.",
           "p1": "Everything in Starter",
           "p2": "Up to 10 backtest accounts",
           "p3": "Up to 10 prop firm rule trackers",
@@ -2044,13 +2084,15 @@
           "q4": "Can Wawe trade on my account?",
           "a4": "No. Wawe is not a broker, so it never places trades on your real accounts. The only orders you place in Wawe are simulated ones in backtest practice accounts. Connect your real broker accounts to import your history, and use Sync to pull in your latest trades in seconds.",
           "q5": "Which brokers and platforms are supported?",
-          "a5": "Automatic sync is live for cTrader, MetaTrader 5 and MetaTrader 4 today.\nYou can also import statements from TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA or any CSV/Excel file.\nAuto-sync for NinjaTrader and more is on the way. We add each integration only once it is error-free, because in trading there is no room for wrong numbers.",
+          "a5": "Automatic sync is live for cTrader, MetaTrader 5 and MetaTrader 4 today.\nYou can also import statements from TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA or any CSV/Excel file, or add trades from a screenshot of your platform.\nAuto-sync for NinjaTrader and more is on the way. We add each integration only once it is error-free, because in trading there is no room for wrong numbers.",
           "q6": "Is my data private?",
-          "a6": "Yes. We never sell your data or share it for advertising. Your trades, broker connections and account data are stored only with the secure infrastructure providers we run Wawe on. The one exception is the optional AI coach, and only when you use it (see the next question).",
+          "a6": "Yes. We never sell your data or share it for advertising. Your trades, broker connections and account data are stored only with the secure infrastructure providers we run Wawe on. The exceptions are the optional AI features, the coach and screenshot reading, and only when you use them (see the next two questions).",
           "a6_link": "Read our privacy policy →",
           "q7": "What does the AI coach see, and where does my data go?",
           "a7": "When you send a message, the coach uses your question and a summary of your journal: statistics, strategies, recent and largest trades with their notes, prop challenges and backtests. Never your email, name, payment data or broker tokens. Don’t write personal details into your notes or chats. The coach is optional: if you don’t use it, none of your data goes to it. Its answers can be wrong and are not investment advice.",
           "a7_link": "How the AI coach uses your data →",
+          "q9": "What happens to a screenshot I add?",
+          "a9": "It is sent to Google’s Gemini, or to a model on OpenRouter when Gemini is busy, to read the trades in it. Wawe does not store the image. These providers may use what they receive to improve their services, so crop out your name, account number and anything else you don’t want to share. You check every value before it is saved, because AI can misread a number.",
           "q8": "Is it Wawe Journal or Wave Journal?",
           "a8": "It’s Wawe Journal: spelled with a w and pronounced like “wave”. The name is our take on the waves of the market. You’ll always find us at wawejournal.com; we are not connected to other products with similar names."
         },
@@ -2065,6 +2107,9 @@
           "tools": "Free tools",
           "blog": "Blog",
           "glossary": "Trading glossary",
+          "ctj": "cTrader journal",
+          "mt5j": "MT5 journal",
+          "tpl": "Journal template",
           "disclaimer": "Risk disclosure",
           "backtesting": "Backtesting",
           "prop": "Prop firm tracker",
@@ -2229,7 +2274,7 @@
         yearly_period: ' / yr',
         yearly_desc: 'Save 31% annually.',
         yearly_f1: 'All Pro features',
-        yearly_f2: '2 months free',
+        yearly_f2: '31% less than monthly',
         yearly_btn: 'Buy yearly'
       },
       cta: {
@@ -2274,6 +2319,7 @@
         get_in_touch: 'Get in Touch',
         email_label: 'Email',
         address_label: 'Address',
+        address: 'Istanbul, Türkiye',
         hours_label: 'Working Hours',
         hours_weekdays: 'Weekdays: 09:00 - 18:00',
         hours_weekend: 'Weekends: Closed',
@@ -2707,7 +2753,8 @@
             "dd": "Prop firma drawdown hesaplayıcı →",
             "pp": "Geçme olasılığı hesaplayıcı →",
             "tracker": "Prop firma kural takipçisi →",
-            "what": "Tutarlılık kuralı nedir? →"
+            "what": "Tutarlılık kuralı nedir? →",
+            "guide": "Kurala göre nasıl plan yapılır? →"
           },
           "cta_h": "Kuralı günlüğün takip etsin.",
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemle tutarlılık kuralını kontrol eder ve kârının fazlası tek bir güne yığıldığında seni uyarır. Başlamak ücretsiz.",
@@ -3012,7 +3059,8 @@
             "ror": "Risk of ruin hesaplayıcı →",
             "dd": "Prop firma drawdown hesaplayıcı →",
             "ps": "Pozisyon büyüklüğü hesaplayıcı →",
-            "comp": "Bileşik getiri hesaplayıcı →"
+            "comp": "Bileşik getiri hesaplayıcı →",
+            "guide": "Drawdown’dan nasıl çıkılır? →"
           },
           "cta_h": "Drawdown'ı erkenden fark et.",
           "cta_p": "Wawe Journal, kaydettiğin ya da senkronladığın her işlemden max drawdown'unu, kazanma oranını ve beklentini takip eder; böylece bir drawdown derinleşmeden oluştuğunu görürsün. Başlamak ücretsiz.",
@@ -3393,7 +3441,8 @@
             "pricing": "Planlar ve fiyatlar →",
             "news": "Prop firma haber işlem kuralları (EN) →",
             "ddr": "Drawdown geri dönüş hesaplayıcı →",
-            "cons": "Tutarlılık kuralı hesaplayıcı →"
+            "cons": "Tutarlılık kuralı hesaplayıcı →",
+            "guide": "Statik ve trailing drawdown farkı →"
           },
           "cta_h": "Bu hesabı günlüğüne bırak.",
           "cta_p": "Wawe Journal’ın prop firma takibi, kaydettiğin ya da senkronize ettiğin her işlemden günlük kaybını ve drawdown’ını yeniden hesaplar. Başlamak ücretsiz.",
@@ -3578,7 +3627,7 @@
             "per_month": "/ ay",
             "per_year": "/ yıl",
             "desc_m": "Birden fazla hesap ve strateji yöneten trader'lar için.",
-            "desc_y": "Ayda yaklaşık $8.25, 2 ay bedava.",
+            "desc_y": "Ayda yaklaşık $8,25; aylık ödemeye göre %31 daha az.",
             "cta": "Pro'ya geç",
             "f0": "Starter'daki her şey",
             "f1": "Her gün daha fazla AI koç mesajı",
@@ -3657,6 +3706,16 @@
             "11": {
               "f": "Özelleştirilebilir panel grafikleri",
               "p": "Dahil"
+            },
+            "12": {
+              "f": "Defter (hesap başına bir tane)",
+              "p": "10’a kadar",
+              "s": "2"
+            },
+            "13": {
+              "f": "Ekran görüntüsünden AI ile işlem ekleme",
+              "p": "Daha yüksek günlük hak",
+              "s": "Günlük hak, koçla ortak"
             }
           },
           "faq": {
@@ -3678,7 +3737,7 @@
             },
             "4": {
               "q": "Yıllık planla ne kadar tasarruf ederim?",
-              "a": "Yıllık plan yılda $99, yani ayda yaklaşık $8.25; on iki aylık ödemenin toplamı $144. Yaklaşık %31 daha az, yani iki ay bedava."
+              "a": "Yıllık plan yılda $99, yani ayda yaklaşık $8,25; on iki aylık ödemenin toplamı $144. Yıllık plan yaklaşık %31 daha az."
             }
           }
         },
@@ -3723,7 +3782,7 @@
           "steps": {
             "0": {
               "t": "Bağla veya içe aktar",
-              "d": "cTrader’ı otomatik senkronize et ya da bir MetaTrader 4/5, CSV veya Excel ekstresi içe aktar."
+              "d": "cTrader veya MetaTrader 4/5’i otomatik senkronize et ya da bir CSV veya Excel ekstresi içe aktar."
             },
             "1": {
               "t": "Firmanı ve boyutu seç",
@@ -3762,7 +3821,8 @@
             "1": "Geçme olasılığı hesaplayıcı →",
             "2": "Backtest replay ile pratik yap →",
             "3": "Planları karşılaştır →",
-            "4": "Prop firma haber işlem kuralları (EN) →"
+            "4": "Prop firma haber işlem kuralları (EN) →",
+            "5": "Statik ve trailing drawdown farkı →"
           },
           "cta_title": "Fonlu hesabını koru.",
           "cta_text": "Ücretsiz bir Wawe Journal hesabı aç ve ilk challenge’ını bir dakikada ekle.",
@@ -4005,6 +4065,8 @@
           "rel_prop": "Prop firma takibi →",
           "rel_bt": "Backtest replay →",
           "rel_plans": "Planlar →",
+          "rel_ot": "Aşırı işlem nasıl önlenir? →",
+          "rel_rev": "Haftalık değerlendirme rutini →",
           "cta_h2": "Neyin işe yaradığını tahmin etmeyi bırak.",
           "cta_p": "Ücretsiz bir Wawe Journal hesabı aç, işlemlerini içe aktar ve ilk sorunu sor.",
           "cta_start": "Ücretsiz başla"
@@ -4122,17 +4184,41 @@
         },
         "hero": {
           "new": "YENİ",
-          "new_text": "AI koçunla tanış →",
+          "new_text": "Ekran görüntüsünden işlem ekle →",
           "title_h": "Aynı hatayı<br><span class=\"shine\">bir daha asla yapma.</span>",
           "sub": "Wawe Journal; analiz, AI koç, prop firma takibi ve backtest replay içeren ücretsiz bir işlem günlüğü. Hepsi tek bir yerde.",
           "start": "Ücretsiz başla",
           "signin": "Giriş yap",
           "dashboard": "Dashboard'a git"
         },
+        "ai": {
+          "title_h": "Ekran görüntüsünden işlem ekle. <span class=\"dim\">AI işlem geçmişi ekranını okur, sen kontrol edip kaydedersin.</span>",
+          "cta": "Ücretsiz dene",
+          "shot": "Ekran görüntün",
+          "read": "AI okudu, kontrolünü bekliyor",
+          "s1_t": "İşlem geçmişini aç",
+          "s1_d": "Telefonda ya da bilgisayarda. Uygulamadaki rehber, platformunda hangi ekranı çekeceğini söyler.",
+          "s2_t": "Ekran görüntüsünü yapıştır",
+          "s2_d": "AI sembolü, yönü, büyüklüğü, fiyatları ve K/Z’yi aktarır. Dosya dışa aktarman ya da broker hesabını bağlaman gerekmez.",
+          "s3_t": "Kontrol et, kaydet",
+          "s3_d": "AI bir rakamı yanlış okuyabilir, bu yüzden sen onaylamadan hiçbir şey kaydedilmez. Eksik veya emin olunamayan değerler işaretlenir.",
+          "roof_h": "155 platform. <span class=\"shine\">Tek çatı altında.</span>",
+          "search": "Borsanı veya brokerını ara",
+          "g_crypto": "Kripto borsaları",
+          "g_forex": "Forex ve CFD",
+          "g_futures": "Vadeli ve prop",
+          "g_stocks": "Hisse ve opsiyon",
+          "g_turkey": "Türkiye",
+          "g_asia": "Asya ve Brezilya",
+          "l_ok": "Testlerimizde gerçek ekran görüntüsü doğru okundu",
+          "l_rest": "Rehberde var, gerçek ekran görüntüsüyle henüz denenmedi",
+          "none": "Henüz listede yok. Kapanan işlemler ekranının görüntüsünü dene ya da CSV dosyası içe aktar.",
+          "note": "Her planda var; günlük hakkı AI koçla ortaktır. Wawe görseli saklamaz; okunması için bir AI sağlayıcısına gönderilir, bu yüzden adını ve hesap numaranı kırp."
+        },
         "plat": {
           "more": "Tüm entegrasyonları gör →",
           "label": "BROKER VEYA PLATFORMUNDAN İÇE AKTAR",
-          "note": "MetaTrader ve cTrader otomatik senkronize olur. Diğerleri için ekstre veya CSV içe aktar.",
+          "note": "MetaTrader ve cTrader otomatik senkronize olur. Diğerleri için ekstre veya CSV içe aktar ya da ekran görüntüsü ekle.",
           "auto": "OTOMATİK",
           "soon": "OTO SENK YAKINDA"
         },
@@ -4287,7 +4373,7 @@
           "c3_d": "Düşüşü ve günlük zararı takip etmek, kötü bir günün challenge’ı bitirmesini engeller.",
           "priv_tag": "VERİN, KURALLARIN",
           "priv_t": "Trading verin sana ait kalır.",
-          "priv_d": "Verilerini asla satmayız ve reklam için paylaşmayız. Wawe bir broker değildir ve hesaplarında asla işlem yapmaz. İşlemlerin yalnızca Wawe’yi çalıştırdığımız güvenli altyapıda saklanır. İsteğe bağlı AI koç, günlüğünün özetini yalnızca sen onu kullandığında kullanır.",
+          "priv_d": "Verilerini asla satmayız ve reklam için paylaşmayız. Wawe bir broker değildir ve hesaplarında asla işlem yapmaz. İşlemlerin yalnızca Wawe’yi çalıştırdığımız güvenli altyapıda saklanır. İsteğe bağlı AI özellikleri (koç ve ekran görüntüsü okuma) yalnızca sen kullandığında bir AI sağlayıcısına veri gönderir.",
           "priv_btn": "Gizlilik politikası"
         },
         "pr": {
@@ -4310,7 +4396,7 @@
           "per_m": " / ay",
           "per_y": " / yıl",
           "note_m": "Birden fazla hesap ve strateji yöneten trader’lar için.",
-          "note_y": "Ayda yaklaşık $8,25, 2 ay ücretsiz.",
+          "note_y": "Ayda yaklaşık $8,25; aylık ödemeye göre %31 daha az.",
           "p1": "Başlangıç’taki her şey",
           "p2": "10’a kadar backtest hesabı",
           "p3": "10’a kadar prop firma kural takipçisi",
@@ -4331,13 +4417,15 @@
           "q4": "Wawe hesabımda işlem yapabilir mi?",
           "a4": "Hayır. Wawe bir broker değildir, bu yüzden gerçek hesaplarında asla işlem açmaz. Wawe’de verdiğin tek emirler backtest pratik hesaplarındaki simüle emirlerdir. Geçmişini içe aktarmak için gerçek broker hesaplarını bağla, en son işlemlerini saniyeler içinde çekmek için Senkronize et’i kullan.",
           "q5": "Hangi broker ve platformlar destekleniyor?",
-          "a5": "Otomatik senkronizasyon bugün cTrader, MetaTrader 5 ve MetaTrader 4 için aktif.\nAyrıca TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA veya herhangi bir CSV/Excel dosyasından ekstre içe aktarabilirsin.\nNinjaTrader ve daha fazlası için otomatik senkronizasyon yolda. Her entegrasyonu ancak hatasız olduğunda ekleriz, çünkü trading’de yanlış rakama yer yoktur.",
+          "a5": "Otomatik senkronizasyon bugün cTrader, MetaTrader 5 ve MetaTrader 4 için aktif.\nAyrıca TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA veya herhangi bir CSV/Excel dosyasından ekstre içe aktarabilir ya da platformunun ekran görüntüsünden işlem ekleyebilirsin.\nNinjaTrader ve daha fazlası için otomatik senkronizasyon yolda. Her entegrasyonu ancak hatasız olduğunda ekleriz, çünkü trading’de yanlış rakama yer yoktur.",
           "q6": "Verilerim gizli mi?",
-          "a6": "Evet. Verilerini asla satmayız ve reklam için paylaşmayız. İşlemlerin, broker bağlantıların ve hesap verilerin yalnızca Wawe’yi çalıştırdığımız güvenli altyapı sağlayıcılarında saklanır. Tek istisna isteğe bağlı AI koç, o da sadece sen kullandığında (sonraki soruya bak).",
+          "a6": "Evet. Verilerini asla satmayız ve reklam için paylaşmayız. İşlemlerin, broker bağlantıların ve hesap verilerin yalnızca Wawe’yi çalıştırdığımız güvenli altyapı sağlayıcılarında saklanır. İstisnalar isteğe bağlı AI özellikleri, yani koç ve ekran görüntüsü okuma; onlar da yalnızca sen kullandığında (sonraki iki soruya bak).",
           "a6_link": "Gizlilik politikamızı oku →",
           "q7": "AI koç neyi görüyor, verilerim nereye gidiyor?",
           "a7": "Bir mesaj gönderdiğinde koç sorunu ve günlüğünün bir özetini kullanır: istatistikler, stratejiler, notlarıyla birlikte son ve en büyük işlemlerin, prop challenge’ların ve backtest’lerin. E-postan, adın, ödeme bilgilerin ve broker anahtarların asla kullanılmaz. Notlarına ve sohbetlerine kişisel bilgi yazma. Koç isteğe bağlıdır: kullanmazsan hiçbir verin ona gitmez. Cevapları hatalı olabilir ve yatırım tavsiyesi değildir.",
           "a7_link": "AI koç verilerini nasıl kullanıyor →",
+          "q9": "Eklediğim ekran görüntüsüne ne oluyor?",
+          "a9": "İçindeki işlemleri okumak için Google’ın Gemini modeline, Gemini yoğunsa OpenRouter’daki bir modele gönderilir. Wawe görseli saklamaz. Bu sağlayıcılar aldıkları içeriği hizmetlerini geliştirmek için kullanabilir; bu yüzden adını, hesap numaranı ve paylaşmak istemediğin diğer bilgileri kırp. AI bir rakamı yanlış okuyabileceği için her değeri kaydetmeden önce sen kontrol edersin.",
           "q8": "Wawe Journal mı, Wave Journal mı?",
           "a8": "Doğrusu Wawe Journal: w ile yazılır, “wave” (dalga) gibi okunur. İsim, piyasadaki dalgalara bir göndermedir. Bizi her zaman wawejournal.com adresinde bulursun; benzer isimli diğer ürünlerle bir bağlantımız yok."
         },
@@ -4352,6 +4440,9 @@
           "tools": "Ücretsiz araçlar",
           "blog": "Blog",
           "glossary": "Trading sözlüğü",
+          "ctj": "cTrader günlüğü",
+          "mt5j": "MT5 günlüğü",
+          "tpl": "Günlük şablonu (EN)",
           "disclaimer": "Risk açıklaması",
           "backtesting": "Backtest",
           "prop": "Prop firma takibi",
@@ -4512,7 +4603,7 @@
         yearly_period: ' / yıl',
         yearly_desc: 'Yıllık %31 tasarruf et.',
         yearly_f1: 'Tüm Pro özellikler',
-        yearly_f2: '2 ay ücretsiz',
+        yearly_f2: 'Aylığa göre %31 daha az',
         yearly_btn: 'Yıllık Satın Al'
       },
       cta: {
@@ -4541,13 +4632,13 @@
         val_sec_title: 'Güvenlik:',
         val_sec_desc: 'Kullanıcı verilerinin gizliliği ve güvenliği en öncelikli konumuzdur.',
         val_trans_title: 'Şeffaflık:',
-        val_trans_desc: 'Verilerinizin nasıl kullanıldığını her zaman açıkça belirtiriz.',
+        val_trans_desc: 'Verilerinin nasıl kullanıldığını her zaman açıkça belirtiriz.',
         val_sim_title: 'Sadelik:',
         val_sim_desc: 'Karmaşık özellikler yerine işe yarayan, sade arayüzler tasarlarız.',
         val_inno_title: 'Yenilikçilik:',
         val_inno_desc: 'Teknolojinin en güncel araçlarını kullanarak sürekli gelişiriz.',
         team_title: 'Ekibimiz',
-        team_desc: 'Samimi olmak gerekirse bir ekibim yok tek kişi kurdum bu projeyi. Belki bu projede de öyle sonuçlanacak ama asla denemekten sıkılmam.',
+        team_desc: 'Samimi olmak gerekirse bir ekibim yok, bu projeyi tek başıma kurdum. Nasıl sonuçlanacağını bilmiyorum ama denemekten asla sıkılmam.',
         why_title: 'Neden "Wawe"?',
         why_desc: '"Wawe", "wave" (dalga) gibi okunur ama w ile yazılır; bu kelimenin bize özel yazımıdır. Piyasalardaki dalgalanmaları, trader\'ların iniş çıkışlarını ve sürekli hareket halindeki finans dünyasını temsil eder. Her dalga yeni bir fırsattır.'
       },
@@ -4556,13 +4647,14 @@
         get_in_touch: 'Bize Ulaşın',
         email_label: 'E-posta',
         address_label: 'Adres',
+        address: 'İstanbul, Türkiye',
         hours_label: 'Çalışma Saatleri',
         hours_weekdays: 'Hafta içi: 09:00 - 18:00',
         hours_weekend: 'Hafta sonu: Kapalı',
         social_media: 'Sosyal Medya',
         location_title: 'Konum',
         support_title: 'Destek Talepleri',
-        support_desc: 'Teknik destek, hesap sorunları veya önerileriniz için bize e-posta gönderebilirsiniz. En kısa sürede dönüş yapacağız.',
+        support_desc: 'Teknik destek, hesap sorunları veya önerilerin için bize e-posta gönderebilirsin. En kısa sürede dönüş yapacağız.',
         support_reply: 'Ortalama yanıt süresi: 24 saat (hafta içi)',
         help_center: 'Yardım merkezi →'
       },
@@ -4989,7 +5081,8 @@
             "dd": "Prop-Firm-Drawdown-Rechner →",
             "pp": "Rechner für die Bestehenswahrscheinlichkeit →",
             "tracker": "Prop-Firm-Tracker →",
-            "what": "Konsistenzregel erklärt →"
+            "what": "Konsistenzregel erklärt →",
+            "guide": "So planst du mit der Regel →"
           },
           "cta_h": "Lass das Journal die Regel überwachen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal prüft die Konsistenzregel bei jedem Trade, den du erfasst oder synchronisierst, und warnt dich, wenn ein Tag zu viel deines Gewinns trägt. Kostenlos starten.",
@@ -5294,7 +5387,8 @@
             "ror": "Risk-of-Ruin-Rechner →",
             "dd": "Prop-Firm-Drawdown-Rechner →",
             "ps": "Positionsgrößenrechner →",
-            "comp": "Zinseszinsrechner →"
+            "comp": "Zinseszinsrechner →",
+            "guide": "Drawdown aufholen: der Plan →"
           },
           "cta_h": "Erkenne einen Drawdown früh.",
           "cta_p": "Wawe Journal verfolgt deinen Max Drawdown, deine Trefferquote und deinen Erwartungswert aus jedem Trade, den du erfasst oder synchronisierst – so siehst du einen Drawdown entstehen, bevor er tief wird. Der Einstieg ist kostenlos.",
@@ -5675,7 +5769,8 @@
             "pricing": "Pläne und Preise →",
             "news": "Prop-Firm-Regeln für News-Trading (EN) →",
             "ddr": "Drawdown-Recovery-Rechner →",
-            "cons": "Konsistenzregel-Rechner →"
+            "cons": "Konsistenzregel-Rechner →",
+            "guide": "Statischer vs. Trailing Drawdown →"
           },
           "cta_h": "Lass das Journal rechnen.",
           "cta_p": "Der Prop-Firm-Tracker von Wawe Journal berechnet Tagesverlust und Drawdown aus jedem Trade neu, den du erfasst oder synchronisierst. Der Einstieg ist kostenlos.",
@@ -5860,7 +5955,7 @@
             "per_month": "/ Monat",
             "per_year": "/ Jahr",
             "desc_m": "Für Trader mit mehreren Konten und Strategien.",
-            "desc_y": "Etwa 8,25 $ im Monat, 2 Monate gratis.",
+            "desc_y": "Etwa 8,25 $ im Monat, 31 % weniger als monatlich.",
             "cta": "Pro holen",
             "f0": "Alles aus Starter",
             "f1": "Täglich mehr KI-Coach-Nachrichten",
@@ -5939,6 +6034,16 @@
             "11": {
               "f": "Anpassbare Dashboard-Charts",
               "p": "Inklusive"
+            },
+            "12": {
+              "f": "Journale (eins pro Konto)",
+              "p": "Bis zu 10",
+              "s": "2"
+            },
+            "13": {
+              "f": "Trades per Screenshot mit KI hinzufügen",
+              "p": "Höheres Tageskontingent",
+              "s": "Tageskontingent, gemeinsam mit dem Coach"
             }
           },
           "faq": {
@@ -5960,7 +6065,7 @@
             },
             "4": {
               "q": "Wie viel spare ich mit dem Jahresplan?",
-              "a": "Der Jahresplan kostet 99 $ im Jahr, etwa 8,25 $ im Monat, verglichen mit 144 $ für zwölf Monatszahlungen: rund 31 % weniger, also zwei Monate gratis."
+              "a": "Der Jahresplan kostet 99 $ im Jahr, etwa 8,25 $ im Monat, verglichen mit 144 $ für zwölf Monatszahlungen: rund 31 % weniger."
             }
           }
         },
@@ -6005,7 +6110,7 @@
           "steps": {
             "0": {
               "t": "Verbinden oder importieren",
-              "d": "Synchronisiere cTrader automatisch oder importiere einen MetaTrader-4/5-, CSV- oder Excel-Kontoauszug."
+              "d": "Synchronisiere cTrader oder MetaTrader 4/5 automatisch oder importiere einen CSV- oder Excel-Kontoauszug."
             },
             "1": {
               "t": "Wähle deine Firma und Größe",
@@ -6044,7 +6149,8 @@
             "1": "Bestehenswahrscheinlichkeits-Rechner →",
             "2": "Mit Backtest-Replay üben →",
             "3": "Pläne vergleichen →",
-            "4": "Prop-Firm-Regeln für News-Trading (EN) →"
+            "4": "Prop-Firm-Regeln für News-Trading (EN) →",
+            "5": "Statischer vs. Trailing Drawdown →"
           },
           "cta_title": "Schütze dein Funded-Konto.",
           "cta_text": "Erstelle ein kostenloses Wawe Journal-Konto und füge in einer Minute deine erste Challenge hinzu.",
@@ -6287,6 +6393,8 @@
           "rel_prop": "Prop-Firm-Tracker →",
           "rel_bt": "Backtest-Replay →",
           "rel_plans": "Pläne →",
+          "rel_ot": "Overtrading stoppen →",
+          "rel_rev": "Das Wochenreview →",
           "cta_h2": "Hör auf zu raten, was funktioniert.",
           "cta_p": "Erstelle ein kostenloses Wawe Journal-Konto, importiere deine Trades und stell deine erste Frage.",
           "cta_start": "Kostenlos starten"
@@ -6404,17 +6512,41 @@
         },
         "hero": {
           "new": "NEU",
-          "new_text": "Dein KI-Coach ist da →",
+          "new_text": "Trades per Screenshot eintragen →",
           "title_h": "Mach denselben Fehler<br><span class=\"shine\">nie wieder.</span>",
           "sub": "Wawe Journal ist ein kostenloses Trading-Journal mit Analyse, KI-Coach, Prop-Firm-Tracking und Backtest-Replay. Alles an einem Ort.",
           "start": "Kostenlos starten",
           "signin": "Anmelden",
           "dashboard": "Zum Dashboard"
         },
+        "ai": {
+          "title_h": "Trades per Screenshot eintragen. <span class=\"dim\">Die KI liest deine Handelshistorie, du prüfst und speicherst.</span>",
+          "cta": "Kostenlos testen",
+          "shot": "Dein Screenshot",
+          "read": "Von der KI gelesen, bereit zur Prüfung",
+          "s1_t": "Öffne deine Handelshistorie",
+          "s1_d": "Am Handy oder Computer. Die integrierte Anleitung zeigt dir, welchen Bildschirm deiner Plattform du aufnehmen solltest.",
+          "s2_t": "Füge den Screenshot ein",
+          "s2_d": "Die KI übernimmt Symbol, Richtung, Größe, Preise und P&L. Ohne Exportdatei und ohne Broker-Login.",
+          "s3_t": "Prüfe und speichere",
+          "s3_d": "Die KI kann eine Zahl falsch lesen. Deshalb wird nichts gespeichert, bevor du bestätigst. Fehlende oder unsichere Werte sind markiert.",
+          "roof_h": "155 Plattformen. <span class=\"shine\">Ein Dach.</span>",
+          "search": "Börse oder Broker suchen",
+          "g_crypto": "Kryptobörsen",
+          "g_forex": "Forex & CFD",
+          "g_futures": "Futures & Prop",
+          "g_stocks": "Aktien & Optionen",
+          "g_turkey": "Türkei",
+          "g_asia": "Asien & Brasilien",
+          "l_ok": "Echter Screenshot in unseren Tests korrekt gelesen",
+          "l_rest": "In der Anleitung, noch nicht mit echtem Screenshot getestet",
+          "none": "Noch nicht in der Liste. Probier einen Screenshot der geschlossenen Trades oder importiere eine CSV-Datei.",
+          "note": "In jedem Tarif enthalten, mit einem gemeinsamen Tageslimit für KI-Coach und Screenshots. Wawe speichert das Bild nicht; zum Lesen geht es an einen KI-Anbieter. Schneide deshalb Namen und Kontonummer weg."
+        },
         "plat": {
           "more": "Alle Integrationen ansehen →",
           "label": "IMPORT VON DEINEM BROKER ODER DEINER PLATTFORM",
-          "note": "MetaTrader und cTrader synchronisieren automatisch. Für alle anderen importierst du einen Kontoauszug oder eine CSV.",
+          "note": "MetaTrader und cTrader synchronisieren automatisch. Für alle anderen importierst du einen Kontoauszug oder eine CSV oder fügst einen Screenshot ein.",
           "auto": "AUTO-SYNC",
           "soon": "AUTO-SYNC BALD"
         },
@@ -6569,7 +6701,7 @@
           "c3_d": "Das Tracking von Drawdown und Tagesverlust verhindert, dass ein schlechter Tag eine Challenge beendet.",
           "priv_tag": "DEINE DATEN, DEINE REGELN",
           "priv_t": "Deine Trading-Daten bleiben deine.",
-          "priv_d": "Wir verkaufen deine Daten nie und geben sie nicht für Werbung weiter. Wawe ist kein Broker und handelt niemals auf deinen Konten. Deine Trades werden nur auf der sicheren Infrastruktur gespeichert, auf der Wawe läuft. Der optionale KI-Coach nutzt eine Zusammenfassung deines Journals nur, wenn du ihn verwendest.",
+          "priv_d": "Wir verkaufen deine Daten nie und geben sie nicht für Werbung weiter. Wawe ist kein Broker und handelt niemals auf deinen Konten. Deine Trades werden nur auf der sicheren Infrastruktur gespeichert, auf der Wawe läuft. Die optionalen KI-Funktionen (Coach und Screenshot-Erkennung) senden nur dann Daten an einen KI-Anbieter, wenn du sie nutzt.",
           "priv_btn": "Datenschutzerklärung"
         },
         "pr": {
@@ -6592,7 +6724,7 @@
           "per_m": " / Monat",
           "per_y": " / Jahr",
           "note_m": "Für Trader mit mehreren Konten und Strategien.",
-          "note_y": "Etwa 8,25 $ pro Monat, 2 Monate gratis.",
+          "note_y": "Etwa 8,25 $ pro Monat, 31 % weniger als monatlich.",
           "p1": "Alles aus Starter",
           "p2": "Bis zu 10 Backtest-Konten",
           "p3": "Bis zu 10 Prop-Firm-Regel-Tracker",
@@ -6613,13 +6745,15 @@
           "q4": "Kann Wawe auf meinem Konto handeln?",
           "a4": "Nein. Wawe ist kein Broker und platziert daher niemals Trades auf deinen echten Konten. Die einzigen Orders in Wawe sind simulierte Orders in Backtest-Übungskonten. Verbinde deine echten Broker-Konten, um deine Historie zu importieren, und nutze Sync, um deine neuesten Trades in Sekunden zu laden.",
           "q5": "Welche Broker und Plattformen werden unterstützt?",
-          "a5": "Die automatische Synchronisierung ist heute für cTrader, MetaTrader 5 und MetaTrader 4 live.\nDu kannst außerdem Kontoauszüge von TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA oder jede CSV-/Excel-Datei importieren.\nAuto-Sync für NinjaTrader und mehr ist in Arbeit. Wir fügen jede Integration erst hinzu, wenn sie fehlerfrei ist, denn im Trading ist kein Platz für falsche Zahlen.",
+          "a5": "Die automatische Synchronisierung ist heute für cTrader, MetaTrader 5 und MetaTrader 4 live.\nDu kannst außerdem Kontoauszüge von TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA oder jede CSV-/Excel-Datei importieren oder Trades aus einem Screenshot deiner Plattform eintragen.\nAuto-Sync für NinjaTrader und mehr ist in Arbeit. Wir fügen jede Integration erst hinzu, wenn sie fehlerfrei ist, denn im Trading ist kein Platz für falsche Zahlen.",
           "q6": "Sind meine Daten privat?",
-          "a6": "Ja. Wir verkaufen deine Daten nie und geben sie nicht für Werbung weiter. Deine Trades, Broker-Verbindungen und Kontodaten werden nur bei den sicheren Infrastrukturanbietern gespeichert, auf denen Wawe läuft. Die einzige Ausnahme ist der optionale KI-Coach, und nur wenn du ihn nutzt (siehe nächste Frage).",
+          "a6": "Ja. Wir verkaufen deine Daten nie und geben sie nicht für Werbung weiter. Deine Trades, Broker-Verbindungen und Kontodaten werden nur bei den sicheren Infrastrukturanbietern gespeichert, auf denen Wawe läuft. Ausnahmen sind die optionalen KI-Funktionen, also Coach und Screenshot-Erkennung, und nur wenn du sie nutzt (siehe die nächsten zwei Fragen).",
           "a6_link": "Lies unsere Datenschutzerklärung →",
           "q7": "Was sieht der KI-Coach, und wohin gehen meine Daten?",
           "a7": "Wenn du eine Nachricht sendest, nutzt der Coach deine Frage und eine Zusammenfassung deines Journals: Statistiken, Strategien, letzte und größte Trades mit ihren Notizen, Prop-Challenges und Backtests. Niemals deine E-Mail, deinen Namen, Zahlungsdaten oder Broker-Tokens. Schreib keine persönlichen Daten in deine Notizen oder Chats. Der Coach ist optional: Wenn du ihn nicht nutzt, gehen keine deiner Daten an ihn. Seine Antworten können falsch sein und sind keine Anlageberatung.",
           "a7_link": "Wie der KI-Coach deine Daten nutzt →",
+          "q9": "Was passiert mit einem Screenshot, den ich einfüge?",
+          "a9": "Er wird an Googles Gemini gesendet, oder an ein Modell bei OpenRouter, wenn Gemini ausgelastet ist, um die Trades darin zu lesen. Wawe speichert das Bild nicht. Diese Anbieter dürfen empfangene Inhalte zur Verbesserung ihrer Dienste nutzen. Schneide deshalb deinen Namen, deine Kontonummer und alles andere weg, was du nicht teilen willst. Weil die KI eine Zahl falsch lesen kann, prüfst du jeden Wert, bevor er gespeichert wird.",
           "q8": "Heißt es Wawe Journal oder Wave Journal?",
           "a8": "Richtig ist Wawe Journal: mit w geschrieben und wie „wave“ ausgesprochen. Der Name spielt auf die Wellen der Märkte an. Du findest uns immer unter wawejournal.com; mit anderen Produkten ähnlichen Namens haben wir nichts zu tun."
         },
@@ -6634,6 +6768,9 @@
           "tools": "Kostenlose Tools",
           "blog": "Blog",
           "glossary": "Trading-Glossar",
+          "ctj": "cTrader-Journal",
+          "mt5j": "MT5-Journal",
+          "tpl": "Journal-Vorlage (EN)",
           "disclaimer": "Risikohinweis",
           "backtesting": "Backtesting",
           "prop": "Prop-Firmen-Tracker",
@@ -6823,7 +6960,7 @@
         val_sec_title: 'Sicherheit:',
         val_sec_desc: 'Datenschutz und Sicherheit unserer Nutzer haben höchste Priorität.',
         val_trans_title: 'Transparenz:',
-        val_trans_desc: 'Wir legen stets transparent dar, wie Ihre Daten verarbeitet werden.',
+        val_trans_desc: 'Wir legen stets transparent dar, wie deine Daten verarbeitet werden.',
         val_sim_title: 'Einfachheit:',
         val_sim_desc: 'Wir entwickeln klare, ablenkungsfreie Oberflächen statt überladener Funktionen.',
         val_inno_title: 'Innovation:',
@@ -6835,16 +6972,17 @@
       },
       contact: {
         title: 'Kontakt',
-        get_in_touch: 'Kontaktieren Sie uns',
+        get_in_touch: 'Kontaktiere uns',
         email_label: 'E-Mail',
         address_label: 'Adresse',
+        address: 'Istanbul, Türkei',
         hours_label: 'Öffnungszeiten',
         hours_weekdays: 'Mo - Fr: 09:00 - 18:00',
         hours_weekend: 'Wochenende: Geschlossen',
         social_media: 'Soziale Medien',
         location_title: 'Standort',
         support_title: 'Support-Anfragen',
-        support_desc: 'Für technischen Support, Kontofragen oder Feedback schreiben Sie uns eine E-Mail.',
+        support_desc: 'Für technischen Support, Kontofragen oder Feedback schreib uns eine E-Mail.',
         support_reply: 'Durchschnittliche Antwortzeit: 24 Stunden (werktags)',
         help_center: 'Hilfe-Center →'
       },

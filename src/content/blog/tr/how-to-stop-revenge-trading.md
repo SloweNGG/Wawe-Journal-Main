@@ -5,7 +5,7 @@ seoTitle: "Revenge Trading Nasıl Önlenir? İşaretler ve Kurallar"
 description: "Revenge trading nedir, kayıp neden daha büyük ve hızlı işlem açtırır, kayıptan sonra pozisyonu katlamanın matematiği ve sarmalı durduran yedi somut kural."
 date: "2026-11-20"
 summary: "Bir kayıp neden daha büyük ve daha hızlı işlem açtırır, pozisyonu katlamanın matematiği ve haftana mal olmadan sarmalı durduran yedi somut kural."
-cta: { href: "/ai-trading-coach", label: "AI koçun revenge işlemlerini nasıl işaretlediğini gör" }
+cta: { href: "/tr/ai-trading-coach", label: "AI koçun revenge işlemlerini nasıl işaretlediğini gör" }
 ---
 
 Temiz bir setup’a giriyorsun, plana uyuyorsun ve stop oluyorsun. Sorun yok, olur böyle şeyler. Sonra piyasa tam beklediğin yere gidiyor, ama sen içinde değilsin. On dakika sonra yine işlemdesin: setup yok, pozisyon daha büyük, stop “bu sefer biraz daha geniş”. O da zararla kapanıyor. Seans bittiğinde tek bir normal kayıp, ayın en kötü gününe dönüşmüş oluyor.
@@ -64,7 +64,7 @@ Günü bitiren bir sayı seç, örneğin −2R ya da art arda iki kayıp. Ona ul
 
 ### 3. İşlem başına riskini sabitle ve bir kayıptan sonra asla artırma
 
-Her işlemde aynı risk, stoptan bir [pozisyon büyüklüğü hesaplayıcısı](/tools/position-size-calculator) ile hesaplanmış olarak. Büyüklüğü değiştireceksen, kayıplardan sonra aşağı yönde değiştir, asla yukarı değil.
+Her işlemde aynı risk, stoptan bir [pozisyon büyüklüğü hesaplayıcısı](/tr/tools/position-size-calculator) ile hesaplanmış olarak. Büyüklüğü değiştireceksen, kayıplardan sonra aşağı yönde değiştir, asla yukarı değil.
 
 ### 4. Her kayıptan sonra mola ver
 
@@ -84,7 +84,7 @@ Haftada bir, en kötü gününe bak ve işlemleri sırayla oku. Plana uymayı ne
 
 ## Bırak günlük senin yerine yakalasın
 
-Kurallar, sen işlem yaparken onları kontrol eden bir şey olduğunda en iyi şekilde işler. [Wawe Journal’da](/) günlük işlem sınırı ya da her işlemde stop gibi kurallarla kendi işlem planını yazabilirsin ve her işlem bu plana göre puanlanır. Bir işlem içe aktarılır aktarılmaz [AI koç](/ai-trading-coach) seni bir kayıp serisi, kayıptan sonra büyüyen pozisyon, ihlal edilen bir plan kuralı ya da yaklaşan bir prop limiti konusunda uyarır. “Günde en fazla 3 işlem” gibi günlük bir söz verebilirsin, koç da kaydını tutar. Ona “hangi duygular bana para kaybettirdi?” diye sor; FOMO ya da revenge olarak etiketlediğin veya not düştüğün işlemleri sakin olanlarla para ve win rate (kazanma oranı) bazında karşılaştırır.
+Kurallar, sen işlem yaparken onları kontrol eden bir şey olduğunda en iyi şekilde işler. [Wawe Journal’da](/tr/) günlük işlem sınırı ya da her işlemde stop gibi kurallarla kendi işlem planını yazabilirsin ve her işlem bu plana göre puanlanır. Bir işlem içe aktarılır aktarılmaz [AI koç](/tr/ai-trading-coach) seni bir kayıp serisi, kayıptan sonra büyüyen pozisyon, ihlal edilen bir plan kuralı ya da yaklaşan bir prop limiti konusunda uyarır. “Günde en fazla 3 işlem” gibi günlük bir söz verebilirsin, koç da kaydını tutar. Ona “hangi duygular bana para kaybettirdi?” diye sor; FOMO ya da revenge olarak etiketlediğin veya not düştüğün işlemleri sakin olanlarla para ve win rate (kazanma oranı) bazında karşılaştırır.
 
 ## Önemli çıkarımlar
 

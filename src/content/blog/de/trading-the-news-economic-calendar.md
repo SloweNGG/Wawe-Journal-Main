@@ -5,7 +5,7 @@ seoTitle: "News-Trading: So nutzt du den Wirtschaftskalender"
 description: "News-Trading mit dem Wirtschaftskalender: welche Daten Forex und Gold bewegen, was mit Spread und Stop passiert und was dich News wirklich kosten."
 date: "2026-11-20"
 summary: "Welche Daten Forex und Gold bewegen, was bei der Veröffentlichung mit Spreads und Stops passiert, drei Wege, mit News umzugehen, und wie du misst, was sie dich kosten."
-cta: { href: "/ai-trading-coach", label: "Sieh, wie der KI-Coach den Kalender nutzt" }
+cta: { href: "/de/ai-trading-coach", label: "Sieh, wie der KI-Coach den Kalender nutzt" }
 ---
 
 Ein sauberes Setup, ein vernünftiger Stop, und dann aus dem Nichts eine 40-Pip-Kerze. So lernen die meisten Trader den Wirtschaftskalender kennen: Sie werden von einer Veröffentlichung ausgestoppt, von der sie nichts wussten. Beim Traden rund um News geht es nicht darum, die Zahl vorherzusagen. Es geht darum zu wissen, *wann* der Markt springen kann, und *vorher* zu entscheiden, was du dann tust.
@@ -76,7 +76,7 @@ Viele Trader stellen fest, dass eine kleine Zahl von News-Trades für einen gro�
 
 ## Der Wirtschaftskalender in Wawe Journal
 
-In [Wawe Journal](/) ist der Wirtschaftskalender der Woche direkt eingebaut. Ein Badge in der Navigation zählt bis zur nächsten Veröffentlichung herunter, gefiltert auf die Paare, die du tatsächlich tradest, und öffnet ein Panel mit den Terminen der Woche und ihrer Relevanz. Auf der Seite mit dem Trading-Kalender zeigt jeder Tag neben deinem P&L, wie viele Veröffentlichungen es gab, sodass du auf einen Blick siehst, ob deine schlechten Tage News-Tage waren. Auch der [KI-Coach](/ai-trading-coach) kennt den Kalender der Woche: Frag ihn, welche wichtigen Veröffentlichungen für deine Paare anstehen.
+In [Wawe Journal](/de/) ist der Wirtschaftskalender der Woche direkt eingebaut. Ein Badge in der Navigation zählt bis zur nächsten Veröffentlichung herunter, gefiltert auf die Paare, die du tatsächlich tradest, und öffnet ein Panel mit den Terminen der Woche und ihrer Relevanz. Auf der Seite mit dem Trading-Kalender zeigt jeder Tag neben deinem P&L, wie viele Veröffentlichungen es gab, sodass du auf einen Blick siehst, ob deine schlechten Tage News-Tage waren. Auch der [KI-Coach](/de/ai-trading-coach) kennt den Kalender der Woche: Frag ihn, welche wichtigen Veröffentlichungen für deine Paare anstehen.
 
 ## Das Wichtigste in Kürze
 

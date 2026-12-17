@@ -237,7 +237,7 @@
 }
 @container (max-width: 400px) {
   .strategy-compare {
-    --sc-cols: minmax(0, 1fr) 46px 48px auto;
+    --sc-cols: minmax(0, 1fr) 46px 40px 92px;   /* sabit: her satır ayrı grid, auto sütunlar başlıkla hizalanmıyordu */
   }
   .sc-row { column-gap: 0.6rem; padding-left: 0.3rem; padding-right: 0.3rem; }
   .sc-wr-bar { display: none; }
@@ -592,6 +592,8 @@ body.light-theme .sc-head {
   display: none;
 }
 .ph-menu.open { display: block; }
+/* Telefonda düğme satırın solunda: menü sağa hizalıyken ekranın soluna taşıyordu */
+@media (max-width: 767px) { .ph-menu { right: auto; left: 0; max-width: calc(100vw - 1.5rem); } }
 .ph-menu-item {
   width: 100%;
   display: flex;
@@ -1661,12 +1663,6 @@ body.light-theme .cal-v { color: #0f172a; }
   .ins-rot-slide.is-entering,
   .ins-rot-slide.is-leaving { animation: none; }
   .ins-rot-dot { transition: none; }
-}
-@media (max-width: 640px) {
-  .ins-rot-slide .ins-item { align-items: flex-start; padding: 0.85rem 0.95rem; gap: 0.75rem; }
-  .ins-rot-slide .ins-ico { width: 36px; height: 36px; }
-  .ins-rot-slide .ins-text { font-size: 15px; }
-  .ins-rot-slide .ins-impact { align-self: flex-start; }
 }
 
 /* Ücretsiz plan: haftanın içgörüsü + "daha fazlası" alanı */

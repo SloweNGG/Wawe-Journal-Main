@@ -75,7 +75,7 @@ Hesap genelindeki profit factor, işlem yaptığın her şeyi birbirine karışt
 
 ## Wawe Journal’da takip et
 
-[Wawe Journal’da](/) profit factor, win rate, [payoff oranı](/tr/glossary/payoff-ratio) ve expectancy her strateji için net sonuçlarından hesaplanır; canlı işlemlere, backtest işlemlerine ya da ikisine birden bakabilirsin. [AI koç](/ai-trading-coach) stratejilerini yan yana koyup hangisini bırakman gerektiğini söyleyebilir. Bir değişikliği gerçek işlemde uygulamadan önce test etmek istersen, [backtest replay](/backtesting) her simüle işlemi aynı metriklere kaydeder.
+[Wawe Journal’da](/tr/) profit factor, win rate, [payoff oranı](/tr/glossary/payoff-ratio) ve expectancy her strateji için net sonuçlarından hesaplanır; canlı işlemlere, backtest işlemlerine ya da ikisine birden bakabilirsin. [AI koç](/tr/ai-trading-coach) stratejilerini yan yana koyup hangisini bırakman gerektiğini söyleyebilir. Bir değişikliği gerçek işlemde uygulamadan önce test etmek istersen, [backtest replay](/tr/backtesting) her simüle işlemi aynı metriklere kaydeder.
 
 ## Önemli çıkarımlar
 

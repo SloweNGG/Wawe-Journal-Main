@@ -250,7 +250,7 @@ function summaryHtml(s) {
     return '<div class="ps">' + top +
       '<div class="pw-note pw-note--error">' +
         esc(_t('prop.err_invalid_rules_desc', 'Hesap kuralları geçersiz') + ' (' + s.errorCode + '). ' +
-          _t('prop.err_fix_in_journals', 'Lütfen defter ayarlarından kuralları düzenleyin.')) +
+          _t('prop.err_fix_in_journals', 'Lütfen defter ayarlarından kuralları düzenle.')) +
       '</div></div>';
   }
 
@@ -289,7 +289,7 @@ export function renderPropWidget(key) {
   if (s.invalid) {
     el.innerHTML = '<div class="pw-note pw-note--error">' +
       esc(_t('prop.err_invalid_rules_desc', 'Hesap kuralları geçersiz') + ' (' + s.errorCode + '). ' +
-        _t('prop.err_fix_in_journals', 'Lütfen defter ayarlarından kuralları düzenleyin.')) + '</div>';
+        _t('prop.err_fix_in_journals', 'Lütfen defter ayarlarından kuralları düzenle.')) + '</div>';
     return;
   }
   var model = ruleModels(s).filter(function(r) { return r.key === key; })[0];

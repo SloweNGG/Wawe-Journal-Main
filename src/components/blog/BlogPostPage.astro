@@ -1,15 +1,21 @@
 ---
 // Blog yazısı sayfası (her dil). Route'lar: src/pages/blog/[slug].astro (EN), src/pages/[lang]/blog/[slug].astro (TR/DE)
+import fs from 'node:fs';
+import path from 'node:path';
 import PageLayout from '../../layouts/PageLayout.astro';
 import LogoStrip from './LogoStrip.astro';
 import { relatedPosts, fmtDate, postPath, blogHome, siteHome, postAlternates, BLOG_UI, SITE, type BlogPost } from '../../data/blog';
 
 interface Props { post: BlogPost }
 const { post } = Astro.props;
-const { fm, Content, minutes, lang } = post;
+const { fm, Content, minutes, lang, headings } = post;
 const ui = BLOG_UI[lang];
 const url = SITE + postPath(post);
 const others = relatedPosts(post);
+// Yazının kendi paylaşım görseli (scripts/make-og.py); yoksa markalı genel görsel
+const og = `/og${postPath(post)}.jpg`;
+const image = SITE + (fs.existsSync(path.join(process.cwd(), 'public', og)) ? og : '/og-image.jpg');
+const toc = headings.filter((h) => h.depth === 2);
 const schema = [
   {
     '@type': 'BlogPosting',
@@ -20,7 +26,7 @@ const schema = [
     dateModified: fm.updated || fm.date,
     url,
     mainEntityOfPage: { '@id': `${url}#webpage` },
-    image: 'https://wawejournal.com/og-image.jpg',
+    image,
     inLanguage: lang,
     author: { '@id': 'https://wawejournal.com/#organization' },
     publisher: { '@id': 'https://wawejournal.com/#organization' },
@@ -48,6 +54,12 @@ const schema = [
   </section>
 
   <div class="wrap">
+    {toc.length > 4 && (
+      <details class="article-toc">
+        <summary>{ui.toc}</summary>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
     <article class="article">
       <Content />
     </article>

@@ -527,6 +527,7 @@ body.light-theme .wwai-viz { --wwai-cat-1: #2a78d6; --wwai-cat-2: #eb6834; --wwa
 @keyframes wwai-orb-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .wwai-orb { animation: none; } }
 
-/* hesaplar sayfasının pencereleri (oluştur/düzenle, sil, platforma bağla, MT5) açıkken yüzen koç butonu
-   pencerenin alt düğmesinin üstüne binmesin (telefonda "cTrader ile Yetkilendir" düğmesini örtüyordu) */
-body:has(.journal-modal-overlay.active) .wwai-fab:not(.is-open) { display: none; }
+/* Bir pencere ya da telefondaki menü açıkken yüzen koç ve "işlem ekle" butonları onun düğmelerinin üstüne binmesin
+   (telefonda "Kaydet", "Kapat" ve "cTrader ile Yetkilendir" düğmelerini örtüyorlardı). Pencereler #app-scroll-container
+   içinde kendi katmanında olduğu için z-index yetmiyor. */
+body:has(.journal-modal-overlay.active, .modal-overlay:is(.active, .open), .confirm-modal.active, .goal-modal-overlay.active, :is(.modal-overlay, .goal-modal-overlay, .prop-modal-backdrop)[style*="display: flex"], #nav-menu.open) :is(.wwai-fab:not(.is-open), #quick-add-fab) { display: none !important; }

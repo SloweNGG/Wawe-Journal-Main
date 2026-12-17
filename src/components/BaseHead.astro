@@ -235,9 +235,9 @@ if (location.hostname === 'www.wawejournal.com') location.replace('https://wawej
     <script src="/interface/shared/lazy-load.js" is:inline defer></script>
 
     <!-- LUCIDE ICONS (Sadece panel sayfalarında) -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/lucide@0.441.0/dist/umd/lucide.min.js" as="script" />
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.441.0/dist/umd/lucide.min.js" is:inline defer></script>
+    <!-- Kendi sunucumuzdan, yalnızca kullanılan simgeler (scripts/lucide-subset.mjs); grafik kütüphaneleri hâlâ CDN'den, ihtiyaç anında -->
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <script src="/interface/shared/vendor/lucide-subset.js" is:inline defer></script>
   </>
 )}
 

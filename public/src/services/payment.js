@@ -56,7 +56,7 @@ export async function createNowPaymentInvoice(userId, planType, amount, currency
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
-      showToast(t('payment.session_expired', {}, 'Oturumunuz sona ermiş, lütfen tekrar giriş yapın.'), 'error');
+      showToast(t('payment.session_expired', {}, 'Oturumun sona ermiş, lütfen tekrar giriş yap.'), 'error');
       return null;
     }
 
@@ -111,12 +111,12 @@ export async function upgradeToPro(planType, amount, currency, payMethod, referr
   try {
     const user = await requireAuth();
     if (!user) {
-      showToast(t('payment.login_required', {}, 'Lütfen önce giriş yapın.'), 'error');
+      showToast(t('payment.login_required', {}, 'Lütfen önce giriş yap.'), 'error');
       return null;
     }
     
     const method = payMethod || selectedPayMethod || 'LTC';
-    showToast(t('settings.redirecting_to_payment', { method: method }, method + ' ile ödeme sayfasına yönlendiriliyorsunuz...'), 'info');
+    showToast(t('settings.redirecting_to_payment', { method: method }, method + ' ile ödeme sayfasına yönlendiriliyorsun...'), 'info');
     
     const result = await createNowPaymentInvoice(
       user.id,
@@ -184,7 +184,7 @@ export async function startCardCheckout(planType, opts) {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
-      showToast(t('payment.session_expired', {}, 'Oturumunuz sona ermiş, lütfen tekrar giriş yapın.'), 'error');
+      showToast(t('payment.session_expired', {}, 'Oturumun sona ermiş, lütfen tekrar giriş yap.'), 'error');
       return null;
     }
 
@@ -203,7 +203,7 @@ export async function startCardCheckout(planType, opts) {
     const data = await response.json().catch(() => ({}));
     if (data.code === 'ALREADY_SUBSCRIBED') {
       // İkinci abonelik açılmaz: mevcut kart aboneliği her dönem kendiliğinden yenilenir
-      showToast(t('payment.already_subscribed', {}, 'Zaten otomatik yenilenen bir kart aboneliğiniz var; Pro süreniz her dönem kendiliğinden uzar.'), 'info');
+      showToast(t('payment.already_subscribed', {}, 'Zaten otomatik yenilenen bir kart aboneliğin var; Pro süren her dönem kendiliğinden uzar.'), 'info');
       return null;
     }
     if (!response.ok || !data.checkoutUrl) {
@@ -260,7 +260,7 @@ export async function cancelPro() {
   try {
     const user = await requireAuth();
     if (!user) {
-      showToast(t('payment.login_required', {}, 'Lütfen önce giriş yapın.'), 'error');
+      showToast(t('payment.login_required', {}, 'Lütfen önce giriş yap.'), 'error');
       return false;
     }
 
@@ -277,7 +277,7 @@ export async function cancelPro() {
     }
 
     if (!profile || profile.plan !== 'premium') {
-      showToast(t('settings.cancel_no_pro', {}, 'Zaten Pro aboneliğiniz yok.'), 'info');
+      showToast(t('settings.cancel_no_pro', {}, 'Zaten Pro aboneliğin yok.'), 'info');
       return false;
     }
 
@@ -290,8 +290,8 @@ export async function cancelPro() {
 
     const confirmed = await new Promise(function(resolve) {
       const title = t('settings.cancel_pro_title', {}, 'Pro Aboneliğini İptal Et');
-      const message = t('settings.cancel_pro_message', {}, 'Kart aboneliğinizin otomatik yenilemesi durdurulsun mu?');
-      const warning = t('settings.cancel_pro_warning', { date: expiryDate }, 'Pro erişiminiz ' + expiryDate + ' tarihine kadar devam eder; sonraki dönem için ücret alınmaz.');
+      const message = t('settings.cancel_pro_message', {}, 'Kart aboneliğinin otomatik yenilemesi durdurulsun mu?');
+      const warning = t('settings.cancel_pro_warning', { date: expiryDate }, 'Pro erişimin ' + expiryDate + ' tarihine kadar devam eder; sonraki dönem için ücret alınmaz.');
       if (typeof window.showConfirmModal === 'function') {
         window.showConfirmModal(title, message, warning, function() { resolve(true); }, function() { resolve(false); });
       } else if (typeof window.wwConfirm === 'function') {
@@ -305,7 +305,7 @@ export async function cancelPro() {
 
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
-      showToast(t('payment.session_expired', {}, 'Oturumunuz sona ermiş, lütfen tekrar giriş yapın.'), 'error');
+      showToast(t('payment.session_expired', {}, 'Oturumun sona ermiş, lütfen tekrar giriş yap.'), 'error');
       return false;
     }
 
@@ -318,7 +318,7 @@ export async function cancelPro() {
 
     if (data && data.canceled > 0) {
       showToast(t('settings.cancel_subscription_success_date', { date: fmtDate(data.period_end || profile.plan_expires_at) },
-        'Otomatik yenileme durduruldu. Pro erişiminiz ' + fmtDate(data.period_end || profile.plan_expires_at) + ' tarihine kadar devam eder.'), 'success');
+        'Otomatik yenileme durduruldu. Pro erişimin ' + fmtDate(data.period_end || profile.plan_expires_at) + ' tarihine kadar devam eder.'), 'success');
       return true;
     }
     if (!response.ok || !data || data.ok === false) {
@@ -327,7 +327,7 @@ export async function cancelPro() {
 
     // Yenilenen kart aboneliği yok (kripto ödeme ya da daha önce iptal edilmiş)
     showToast(t('settings.cancel_no_subscription', { date: expiryDate },
-      'Otomatik yenilenen bir kart aboneliğiniz yok. Pro süreniz ' + expiryDate + ' tarihinde kendiliğinden sona erer; ek ücret alınmaz.'), 'info');
+      'Otomatik yenilenen bir kart aboneliğin yok. Pro süren ' + expiryDate + ' tarihinde kendiliğinden sona erer; ek ücret alınmaz.'), 'info');
     return false;
 
   } catch (error) {
@@ -453,7 +453,7 @@ export async function checkAndSyncPaymentStatus() {
 
     // Henüz onay gelmediyse kullanıcıya bilgi ver ve akıllı polling başlat
     if (hasPaymentSuccess) {
-      showToast(t('settings.plan_confirming', {}, 'Ödemeniz işleniyor, blokzincir onayı bekleniyor. Sayfada kalın, otomatik güncellenecektir...'), 'info');
+      showToast(t('settings.plan_confirming', {}, 'Ödemen işleniyor, blokzincir onayı bekleniyor. Sayfada kal, otomatik güncellenecektir...'), 'info');
     }
 
     let pollAttempts = 0;
@@ -534,7 +534,7 @@ function applyLivePro(profile, shouldNotify = false) {
     // Kutlama bildirimi - SADECE shouldNotify true ise ve daha önce karşılanmadıysa
     if (shouldNotify && sessionStorage.getItem('ww_pro_welcomed') !== 'true') {
       sessionStorage.setItem('ww_pro_welcomed', 'true');
-      showToast(t('settings.plan_upgraded_success', {}, 'Tebrikler! Pro hesabınız başarıyla aktifleştirildi.'), 'success');
+      showToast(t('settings.plan_upgraded_success', {}, 'Tebrikler! Pro hesabın başarıyla aktifleştirildi.'), 'success');
     }
 
     // Eğer ayarlar plan panelindeyse orayı yenile

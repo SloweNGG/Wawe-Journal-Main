@@ -7,8 +7,11 @@
 //   2. The journal feed keeps receiving "synced" trades while it is on screen.
 //   3. The equity tile redraws for the chosen period (1M / 3M / 1Y).
 //   4. The backtest replay plays candle by candle, opens a long, reaches its take profit and starts over.
-//   5. Bento tiles, pricing cards and the "why" columns get a pointer spotlight (desktop only).
-// prefers-reduced-motion: nothing here runs except the period switch (without the redraw), so every widget stays
+//   5. The screenshot section: three example screens are scanned into one journal format, in step with the list beside them.
+//      Its directory: group tabs, a search over every name, logos that gather under the W roof, lights in each brand's
+//      colour that run up to the W, dust that rises with them, and icons that grow near the pointer.
+//   6. Bento tiles, pricing cards and the "why" columns get a pointer spotlight (desktop only).
+// prefers-reduced-motion: nothing here runs except the period switch (without the redraw) and the directory, so every widget stays
 // in its finished state. Loaded with defer; the page is not an SPA, so there is nothing to clean up.
 // ============================================================
 (function () {
@@ -161,7 +164,174 @@
     });
   })();
 
-  // ---------------------------------------------------------------- 5. pointer spotlight
+  // ---------------------------------------------------------------- 5a. screenshot -> journal
+  (function () {
+    var shot = document.getElementById('shot'), row = document.getElementById('shot-row');
+    if (!shot || !row || still || !hasIO) return;
+    var imgs = $$('.shot-img', shot), outs = $$('.shot-out', shot), src = $$('.ss', shot), steps = $$('.rp-step', row);
+    var k = -1, timer = 0, running = false;
+    var PLAN = [[1, 1500], [2, 2700], [3, 3300]], at = 0;      // step, how long it stays
+    function show(list, n) { list.forEach(function (e, i) { e.classList.toggle('on', i === n); }); }
+    function tick() {
+      if (!running) return;
+      if (at === 0) { k = (k + 1) % imgs.length; show(imgs, k); show(outs, k); show(src, k); }
+      var p = PLAN[at];
+      shot.setAttribute('data-step', p[0]);
+      steps.forEach(function (st) { st.classList.toggle('is-on', st.getAttribute('data-s') === String(p[0])); });
+      at = (at + 1) % PLAN.length;
+      timer = setTimeout(tick, p[1]);
+    }
+    shot.classList.add('play');
+    row.classList.add('is-live');
+    shot.setAttribute('data-step', '1');
+    whileVisible(shot, function (on) {
+      if (on === running) return;
+      running = on;
+      clearTimeout(timer);
+      if (on) { at = 0; timer = setTimeout(tick, 250); }
+    });
+  })();
+
+  // ---------------------------------------------------------------- 5b. platform directory
+  (function () {
+    var box = document.getElementById('pfd'), q = document.getElementById('pfd-q');
+    if (!box || !q) return;
+    var tabs = $$('.pfd-tabs .seg', box), groups = $$('.pfd-group', box), none = document.getElementById('pfd-none');
+    var label = document.getElementById('pfd-ql'), current = tabs[0].getAttribute('data-pf');
+    // "İş Yatırım", "is yatirim" and "IS YATIRIM" are the same search; spaces and punctuation do not matter
+    function fold(s) { return s.toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ''); }
+    var ALIAS = { 'MetaTrader 5': 'mt5', 'MetaTrader 4': 'mt4', 'Interactive Brokers': 'ibkr tws', 'SBI証券': 'sbi securities', '楽天証券': 'rakuten', '키움증권': 'kiwoom', '东方财富': 'eastmoney', '同花顺': 'tonghuashun ths', 'GMOクリック証券': 'gmo click', '三菱UFJ eスマート証券': 'mitsubishi esmart', 'Gate': 'gateio', 'HFM': 'hotforex' };
+    var items = $$('.pf', box).map(function (li) { var n = li.querySelector('.pf-n').textContent.trim(); return { li: li, key: fold(n) + ' ' + (ALIAS[n] || '').split(' ').map(fold).join(' ') + ' ' + fold(ALIAS[n] || '') }; });
+    function draw() {
+      var s = fold(q.value), any = false;
+      box.classList.toggle('is-search', !!s);
+      items.forEach(function (it) { it.li.hidden = !!s && it.key.indexOf(s) < 0; });
+      groups.forEach(function (g) {
+        $$('.pfd-block', g).forEach(function (b) { b.hidden = !b.querySelector('.pf:not([hidden])'); });
+        g.hidden = s ? !g.querySelector('.pf:not([hidden])') : g.getAttribute('data-pf') !== current;
+        if (!g.hidden) any = true;
+      });
+      none.hidden = any;
+      tabs.forEach(function (t) { var on = !s && t.getAttribute('data-pf') === current; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      spots = null;
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { current = t.getAttribute('data-pf'); q.value = ''; draw(); gather(); }); });
+    q.addEventListener('input', draw);
+    // the label is translated by index-i18n.js; the placeholder repeats it
+    function hint() { q.placeholder = label.textContent; }
+    hint();
+    if ('MutationObserver' in window) new MutationObserver(hint).observe(label, { childList: true, characterData: true, subtree: true });
+
+    var house = document.getElementById('house'), beams = document.getElementById('beams'), w = document.getElementById('roof-w');
+    var now = document.getElementById('roof-now'), nowImg = now.querySelector('img'), nowTxt = now.querySelector('span');
+    var gone = 0, timer = 0, rest = 0, last = null, spots = null;
+    box.classList.add('js');
+    draw();
+
+    // the logos on screen right now, in reading order
+    function shown() { return items.filter(function (it) { return it.li.offsetParent; }).map(function (it) { return it.li; }); }
+    function gather() {
+      if (still) return;
+      var mid = house.getBoundingClientRect(), cx = mid.left + mid.width / 2, reach = Math.min(260, mid.width * 0.4);
+      var rects = shown().map(function (li) { return [li, li.getBoundingClientRect()]; });
+      beams.textContent = '';
+      rects.forEach(function (e, k) {
+        var r = e[1], side = (r.left + r.width / 2 - cx) / (mid.width / 2), st = e[0].style;
+        st.setProperty('--k', k);
+        st.setProperty('--fx', Math.round(side * reach) + 'px');
+        st.setProperty('--fy', (90 + (k * 37) % 90) + 'px');
+        st.setProperty('--fr', Math.round(side * 40) + 'deg');
+      });
+      box.classList.remove('wait', 'gather');
+      void box.offsetWidth;
+      box.classList.add('gather');
+      clearTimeout(gone);
+      gone = setTimeout(function () { box.classList.remove('gather'); }, 900 + rects.length * 15);
+    }
+    if (still || !hasIO) return;
+
+    function svg(cls, d, c) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.style.setProperty('--c', c); beams.appendChild(p); return p; }
+    // a light leaves one logo in its own colour and reaches the W; the pill under the W says whose it is
+    function beam() {
+      if (box.classList.contains('gather') || box.classList.contains('wait')) return;
+      var vh = window.innerHeight, list = shown().filter(function (li) { var r = li.getBoundingClientRect(); return r.top > 60 && r.bottom < vh && !li.classList.contains('lit'); });
+      if (!list.length) return;
+      var ok = list.filter(function (li) { return li.parentNode.parentNode.classList.contains('pfd-ok'); });
+      if (ok.length && Math.random() < 0.65) list = ok;          // the proven ones more often
+      var li = list[Math.floor(Math.random() * list.length)];
+      if (li === last && list.length > 1) li = list[(list.indexOf(li) + 1) % list.length];
+      last = li;
+      var h = house.getBoundingClientRect(), a = li.querySelector('.pf-ic').getBoundingClientRect(), b = w.getBoundingClientRect(), c = li.style.getPropertyValue('--c');
+      var x = a.left + a.width / 2 - h.left, y = a.top - h.top - 2, wx = b.left + b.width / 2 - h.left, wy = b.bottom - h.top - 4;
+      var d = 'M' + x + ' ' + y + ' C' + x + ' ' + (wy + (y - wy) * 0.3) + ' ' + wx + ' ' + (wy + (y - wy) * 0.7) + ' ' + wx + ' ' + wy;
+      var line = svg('bm', d, c), dot = svg('bp2', d, c);
+      li.classList.add('lit');
+      setTimeout(function () {
+        w.style.setProperty('--hit', c);
+        w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit');
+        nowImg.src = li.querySelector('img').src; nowTxt.textContent = li.querySelector('.pf-n').textContent;
+        now.style.setProperty('--c', c); now.classList.add('on');
+        clearTimeout(rest); rest = setTimeout(function () { now.classList.remove('on'); }, 1700);
+      }, 900);
+      setTimeout(function () { li.classList.remove('lit'); line.remove(); dot.remove(); }, 1550);
+    }
+
+    // dust rises from the walls and narrows towards the W
+    var cv = document.getElementById('dust'), cx2 = cv.getContext && cv.getContext('2d'), raf = 0, dots = [], cw = 0, ch = 0, before = 0;
+    function size() { var r = Math.min(1.5, window.devicePixelRatio || 1); cw = cv.clientWidth; ch = cv.clientHeight; cv.width = cw * r; cv.height = ch * r; cx2.setTransform(r, 0, 0, r, 0, 0); }
+    function seed(p) { p.x = Math.random() * 2 - 1; p.y = 1; p.v = 0.05 + Math.random() * 0.09; p.r = 0.7 + Math.random() * 1.5; p.o = 0.2 + Math.random() * 0.5; return p; }
+    function dust(t) {
+      var dt = Math.min(0.05, (t - before) / 1000 || 0); before = t;
+      cx2.clearRect(0, 0, cw, ch);
+      dots.forEach(function (p) {
+        p.y -= p.v * dt; if (p.y < 0.08) seed(p);
+        var spread = Math.min(1, p.y * 1.9), fade = Math.min(1, (1 - p.y) * 6) * Math.min(1, (p.y - 0.08) * 8);
+        cx2.globalAlpha = p.o * fade; cx2.fillStyle = '#c4b5fd';
+        cx2.beginPath(); cx2.arc(cw / 2 + p.x * spread * cw * 0.49, p.y * ch, p.r, 0, 6.3); cx2.fill();
+      });
+      raf = requestAnimationFrame(dust);
+    }
+    if (cx2) {
+      for (var n = mm('(max-width: 720px)') ? 26 : 60; n--;) { var d0 = seed({}); d0.y = 0.1 + Math.random() * 0.9; dots.push(d0); }
+      if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv); else size();
+    }
+
+    // icons grow near the pointer, like a dock
+    if (mm('(hover: hover)')) {
+      var move = 0, px = 0, py = 0;
+      var near = function () {
+        move = 0;
+        if (!spots) { var h0 = house.getBoundingClientRect(); spots = shown().map(function (li) { var r = li.getBoundingClientRect(); return { ic: li.firstElementChild, x: r.left + r.width / 2 - h0.left, y: r.top + r.width / 3 - h0.top, s: 1 }; }); }
+        spots.forEach(function (s) {
+          var dist = Math.hypot(s.x - px, s.y - py), v = dist > 150 ? 1 : 1 + 0.3 * Math.pow(1 - dist / 150, 1.4);
+          if (Math.abs(v - s.s) > 0.004) { s.s = v; s.ic.style.setProperty('--s', v.toFixed(3)); }
+        });
+      };
+      house.addEventListener('pointermove', function (e) {
+        if (box.classList.contains('gather')) return;
+        var h = house.getBoundingClientRect(); px = e.clientX - h.left; py = e.clientY - h.top;
+        if (!move) move = requestAnimationFrame(near);
+      }, { passive: true });
+      house.addEventListener('pointerleave', function () { (spots || []).forEach(function (s) { s.s = 1; s.ic.style.removeProperty('--s'); }); });
+      window.addEventListener('resize', function () { spots = null; }, { passive: true });
+    }
+
+    box.classList.add('wait');
+    var first = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      first.disconnect();
+      gather();
+    }, { rootMargin: '0px 0px -30% 0px' });
+    first.observe(house);
+    new IntersectionObserver(function (es) {
+      clearInterval(timer); cancelAnimationFrame(raf);
+      if (!es[es.length - 1].isIntersecting) return;
+      timer = setInterval(beam, 620);
+      if (cx2) raf = requestAnimationFrame(dust);
+    }).observe(house);
+  })();
+
+  // ---------------------------------------------------------------- 6. pointer spotlight
   if (!still && mm('(hover: hover)')) {
     $$('.bento, .plans, .trust-cols').forEach(function (grid) {
       grid.addEventListener('pointermove', function (e) {
@@ -179,6 +349,6 @@
     var rest = new IntersectionObserver(function (es) {
       es.forEach(function (e) { e.target.classList.toggle('anim-off', !e.isIntersecting); });
     }, { rootMargin: '200px 0px' });
-    $$('.marquee-track, .cta-rays, .pulse-dot, .caret, .eq-halo, .beam, .plan-badge').forEach(function (el) { rest.observe(el); });
+    $$('.marquee-track, .roof-run, .roof-w, .cta-rays, .pulse-dot, .caret, .eq-halo, .beam, .plan-badge').forEach(function (el) { rest.observe(el); });
   }
 })();

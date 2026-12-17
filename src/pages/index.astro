@@ -4,6 +4,9 @@ import LegalDisclosures from '../components/LegalDisclosures.astro';
 import NavAuth from '../components/NavAuth.astro';
 import { srcsetFor } from '../data/responsive-images';
 import { EQUITY, EQ_W, EQ_H, CAL, CAL_MAX, HOURS, STRATS, FEED, REPLAY, RP_W, RP_H } from '../data/landing-demo';
+import { AI_PLATFORMS, AI_PLATFORM_COUNT, logoColor, logoSlug, SHOTS } from '../data/ai-add-platforms';
+
+const PF_LABEL: Record<string, string> = { crypto: 'Crypto exchanges', forex: 'Forex & CFD', futures: 'Futures & prop', stocks: 'Stocks & options', turkey: 'Türkiye', asia: 'Asia & Brazil' };
 
 // platform band: auto = synced automatically, the others are statement / CSV imports
 const PLATFORMS = [
@@ -15,7 +18,7 @@ const PLATFORMS = [
   { name: 'Interactive Brokers', img: 'ibkr_icon.png' },
   { name: 'Tradovate', img: 'tradovate_icon.png' },
   { name: 'XTB', img: 'xtb_icon.png' },
-  { name: 'OANDA', img: 'oanda_icon.png' },
+  { name: 'OANDA', img: 'ai/oanda.webp' },
   { name: 'CSV & Excel', img: 'excel.svg' },
 ];
 ---
@@ -89,6 +92,7 @@ const PLATFORMS = [
           "AI trading coach that answers from your own journal, with live alerts, a trading plan and weekly reviews",
           "Candle-by-candle backtest replay on synthetic or cTrader data",
           "cTrader and MetaTrader 4/5 auto-sync (read-only)",
+          "Add trades from a screenshot with AI, checked by you before saving",
           "Import from MetaTrader 4/5, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA, CSV and Excel",
           "Prop firm rule tracking: daily loss, max drawdown, profit target",
           "Overtrade and daily loss alerts",
@@ -166,11 +170,34 @@ const PLATFORMS = [
        Supabase SDK'sı burada preload EDİLMEZ: ilk ekran için gerekmiyor ve LCP görseliyle bant genişliği yarışıyordu. -->
   <link rel="preload" as="image" href="/images/brand/hero-peak.webp" media="(min-width: 901px)" fetchpriority="high" />
   <link rel="preload" as="image" href="/images/brand/hero-peak-m.webp" media="(max-width: 900px)" fetchpriority="high" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
-  <script src="/config.js" is:inline defer></script>
   <script src="/index-i18n.js" is:inline defer></script>
-  <script type="module" src="/src/bundle.js" is:inline defer></script>
   <script src="/landing-coach.js" is:inline defer></script>
+  <!-- OTURUM + FİYAT + BAKIM KONTROLÜ (Supabase SDK, config, ortak paket; ~90 KB): ilk ekranda kullanılmaz, görselle aynı hattı
+       paylaşıp LCP'yi geciktiriyordu. Ziyaretçide sayfa yüklendikten sonra; kayıtlı oturum ya da giriş dönüşü (#access_token)
+       varsa hemen. Kullanan kod bekler (landing-page.js waitForDeps). -->
+  <script is:inline>
+  (function () {
+    var urls = ['/interface/shared/vendor/supabase-2.117.3.js?v=__WW_BUILD_ID__', '/config.js?v=__WW_BUILD_ID__', '/src/bundle.js?v=__WW_BUILD_ID__'];
+    var done = false, now = /access_token|refresh_token|error_description|[?&]code=/.test(location.hash + location.search);
+    try { now = now || !!localStorage.getItem('sb-odasapyhtdopbnlfhwde-auth-token'); } catch (e) { /* depolama kapalı */ }
+    function go() {
+      if (done) return;
+      done = true;
+      urls.forEach(function (u, i) {
+        var s = document.createElement('script');
+        if (i === 2) s.type = 'module';
+        s.async = false;   // sıra korunur
+        s.src = u;
+        document.head.appendChild(s);
+      });
+    }
+    if (now) go();
+    else {
+      window.addEventListener('load', function () { setTimeout(go, 0); });
+      setTimeout(go, 8000);
+    }
+  })();
+  </script>
 </Fragment>
 
 <div class="lp">
@@ -216,9 +243,9 @@ const PLATFORMS = [
     <!-- HERO -->
     <section class="hero-scene" aria-label="Introduction">
       <div class="hero-copy">
-        <a href="#coach" class="g hero-badge">
+        <a href="#ai-add" class="g hero-badge">
           <span class="mono tag-new" data-i18n="lp.hero.new">NEW</span>
-          <span data-i18n="lp.hero.new_text">Meet your AI coach →</span>
+          <span data-i18n="lp.hero.new_text">Add trades from a screenshot →</span>
         </a>
         <h1 data-i18n-html="lp.hero.title_h">Never make the same<br><span class="shine">mistake twice.</span></h1>
         <p class="hero-sub" data-i18n="lp.hero.sub">Wawe Journal is a free trading journal with analytics, an AI coach, prop firm tracking and backtest replay. All in one place.</p>
@@ -303,8 +330,115 @@ const PLATFORMS = [
             ))}
           </div>
         </div>
-        <p class="platforms-note" data-i18n="lp.plat.note">MetaTrader and cTrader sync automatically. For the others, import a statement or CSV.</p>
+        <p class="platforms-note" data-i18n="lp.plat.note">MetaTrader and cTrader sync automatically. For the others, import a statement or CSV, or add a screenshot.</p>
         <a href="/integrations" class="more-link" data-i18n="lp.plat.more">See every integration →</a>
+      </div>
+    </section>
+
+    <!-- AI ADD: a screenshot becomes journal rows, then every platform by name (src/data/ai-add-platforms.ts).
+         landing-live.js turns the groups into tabs with a search; without JS every group is open. -->
+    <section id="ai-add" class="sec sec-glow-r">
+      <div class="sec-in">
+        <div class="sec-head">
+          <h2 data-i18n-html="lp.ai.title_h">Add trades from a screenshot. <span class="dim">AI reads your trade history screen, you check it and save.</span></h2>
+          <a href="/register" class="b" data-i18n="lp.ai.cta">Try it free</a>
+        </div>
+        <div class="rp-row shot-row" id="shot-row">
+          <div class="g shot" id="shot" data-step="3">
+            <div class="shot-top">
+              <span class="shot-t" data-i18n="lp.ai.shot">Your screenshot</span>
+              <span class="shot-src" aria-hidden="true">{SHOTS.map((s, i) => <span class={i ? 'ss' : 'ss on'}><img src={`/images/platforms/ai/${s.id === 'mt5' ? 'metatrader-5' : s.id}.webp`} alt="" width="22" height="22" loading="lazy" decoding="async" />{s.name}</span>)}</span>
+              <span class="grow"></span>
+              <span class="mono rules-ex" data-i18n="lp.p.example">example</span>
+            </div>
+            <div class="shot-stage" aria-hidden="true">
+              {SHOTS.map((s, i) => (
+                <div class={`shot-img ${s.light ? 'is-light' : 'is-dark'}${i ? '' : ' on'}`}>
+                  <div class="shot-line shot-th">{s.cols.map((c, k) => <span class={k === 3 || k === 4 ? 'shot-px' : undefined}>{c}</span>)}</div>
+                  {s.rows.map((r, k) => (
+                    <div class="shot-line mono" style={`--i:${k}`}><span>{r.sym}</span><span>{r.raw}</span><span>{r.lot}</span><span class="shot-px">{r.entry}</span><span class="shot-px">{r.exit}</span><span class={r.pnl[0] === '+' ? 's-up' : 's-dn'}>{r.pnl}</span></div>
+                  ))}
+                </div>
+              ))}
+              <i class="shot-scan"></i>
+            </div>
+            <div class="shot-mid"><span class="shot-ai" aria-hidden="true"><img src="/images/brand/logo-mark-48.webp" alt="" width="24" height="16" loading="lazy" decoding="async" /></span><span class="shot-t" data-i18n="lp.ai.read">Read by AI, ready for you to check</span></div>
+            <div class="shot-stage" aria-hidden="true">
+              {SHOTS.map((s, i) => (
+                <div class={i ? 'shot-out' : 'shot-out on'}>
+                  {s.rows.map((r, k) => (
+                    <div class="shot-card" style={`--i:${k}`}>
+                      <span class="feed-sym">{r.sym}</span>
+                      <span class={`side ${r.side === 'Long' ? 'side-l' : 'side-s'}`}>{r.side}</span>
+                      <span class="mono shot-lot">{r.lot}</span>
+                      <span class="mono shot-fill">{r.entry} → {r.exit}</span>
+                      <span class={`mono feed-pnl ${r.pnl[0] === '+' ? 'up' : 'dn'}`}>{r.pnl[0] === '+' ? '+$' : '−$'}{r.pnl.slice(1)}</span>
+                      <svg class="shot-ok" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="11" /><path d="M7 12.5l3.4 3.4L17 9" /></svg>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <ol class="rp-steps">
+            <li class="rp-step" data-s="1"><span class="mono num">01</span><div><div class="step-t" data-i18n="lp.ai.s1_t">Open your trade history</div><div class="step-d" data-i18n="lp.ai.s1_d">On your phone or computer. The built-in guide tells you which screen to capture on your platform.</div></div></li>
+            <li class="rp-step" data-s="2"><span class="mono num">02</span><div><div class="step-t" data-i18n="lp.ai.s2_t">Paste the screenshot</div><div class="step-d" data-i18n="lp.ai.s2_d">AI copies symbol, side, size, prices and P&amp;L. No export file and no broker login needed.</div></div></li>
+            <li class="rp-step" data-s="3"><span class="mono num">03</span><div><div class="step-t" data-i18n="lp.ai.s3_t">Check, then save</div><div class="step-d" data-i18n="lp.ai.s3_d">AI can misread a number, so nothing is saved until you confirm. Missing or uncertain values are marked.</div></div></li>
+          </ol>
+        </div>
+
+        {/* The roof: W at the peak, every platform under it. landing-live.js runs a light in the platform's colour up to the W. */}
+        <div class="pfd" id="pfd">
+          <h3 class="pfd-h" data-i18n-html="lp.ai.roof_h">{AI_PLATFORM_COUNT} platforms. <span class="shine">One roof.</span></h3>
+          <div class="pfd-search">
+            <label for="pfd-q" class="pfd-ql" id="pfd-ql" data-i18n="lp.ai.search">Search your exchange or broker</label>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+            <input type="search" class="pfd-q" id="pfd-q" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="pfd-tabs" role="group" aria-label="Platform groups">
+            {AI_PLATFORMS.map((g, i) => (
+              <button type="button" class={i ? 'seg' : 'seg on'} data-pf={g.id} aria-pressed={i ? 'false' : 'true'}><span data-i18n={`lp.ai.g_${g.id}`}>{PF_LABEL[g.id]}</span> <i class="mono">{g.ok.length + g.rest.length}</i></button>
+            ))}
+          </div>
+          <div class="house" id="house">
+            <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+            <div class="roof" aria-hidden="true">
+              <svg class="roof-svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="roofFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3aed" stop-opacity=".5" /><stop offset="1" stop-color="#7c3aed" stop-opacity=".06" /></linearGradient>
+                  <linearGradient id="roofEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".25" /><stop offset=".5" stop-color="#ddd6fe" /><stop offset="1" stop-color="#8b5cf6" stop-opacity=".25" /></linearGradient>
+                </defs>
+                <path class="roof-in" d="M500 30 L978 200 L22 200 Z" />
+                {[120, 247, 373, 627, 753, 880].map((x) => <path class="roof-rafter" d={`M${x} 200 L500 40`} />)}
+                <path class="roof-edge2" d="M22 200 L500 30 L978 200" />
+                <path class="roof-edge" d="M0 200 L500 14 L1000 200" />
+                <path class="roof-run" pathLength="1" d="M0 200 L500 14" /><path class="roof-run" pathLength="1" d="M1000 200 L500 14" />
+              </svg>
+              <div class="roof-w" id="roof-w"><img src="/images/brand/logo-mark-96.webp" alt="" width="66" height="44" loading="lazy" decoding="async" /></div>
+              <div class="roof-now" id="roof-now"><img alt="" width="24" height="24" /><span></span></div>
+            </div>
+            <svg class="beams" id="beams" aria-hidden="true"></svg>
+            <div class="walls">
+              {AI_PLATFORMS.map((g) => (
+                <div class="pfd-group" data-pf={g.id}>
+                  <h4 class="pfd-name" data-i18n={`lp.ai.g_${g.id}`}>{PF_LABEL[g.id]}</h4>
+                  {[{ k: 'ok', list: g.ok, label: 'Real screenshot read correctly in our tests', px: 68 }, { k: 'rest', list: g.rest, label: 'In the guide, not yet tested with a real screenshot', px: 46 }].map((b) => (
+                    <div class={`pfd-block pfd-${b.k}`}>
+                      <div class="pfd-l"><span data-i18n={`lp.ai.l_${b.k}`}>{b.label}</span></div>
+                      <ul class="pfd-list">
+                        {b.list.map((n) => (
+                          <li class="pf" style={`--c:${logoColor(n)}`}><span class="pf-ic"><img src={`/images/platforms/ai/${logoSlug(n)}.webp`} alt="" width={b.px} height={b.px} loading="lazy" decoding="async" /></span><span class="pf-n">{n}</span></li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <p class="pfd-none" id="pfd-none" role="status" data-i18n="lp.ai.none" hidden>Not in the list yet. Try a screenshot of its closed trades screen, or import a CSV file.</p>
+            </div>
+          </div>
+          <p class="pfd-note" data-i18n="lp.ai.note">On every plan, with a daily limit shared with the AI coach. Wawe does not store the image; it is sent to an AI provider to be read, so crop out your name and account number.</p>
+        </div>
       </div>
     </section>
 
@@ -753,7 +887,7 @@ const PLATFORMS = [
             <div class="privacy-copy">
               <div class="mono eyebrow accent" data-i18n="lp.w.priv_tag">YOUR DATA, YOUR RULES</div>
               <div class="privacy-t" data-i18n="lp.w.priv_t">Your trading data stays yours.</div>
-              <div class="privacy-d" data-i18n="lp.w.priv_d">We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI coach uses a summary of your journal only when you use it.</div>
+              <div class="privacy-d" data-i18n="lp.w.priv_d">We never sell your data or share it for advertising. Wawe is not a broker and never trades on your accounts. Your trades are stored only on the secure infrastructure we run Wawe on. The optional AI features (the coach and screenshot reading) send data to an AI provider only when you use them.</div>
             </div>
             <a href="/privacy" class="b">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
@@ -790,7 +924,7 @@ const PLATFORMS = [
             <div>
               <div class="plan-top"><span class="mono plan-name pro" data-i18n="lp.pr.pro_name">PRO</span><span class="plan-badge" data-i18n="lp.pr.badge">Most popular</span></div>
               <div class="plan-price">$<span class="pm"><span id="monthly-price-value">12</span></span><span class="py"><span id="yearly-price-value">99</span></span><span class="per"><span class="pm" data-i18n="lp.pr.per_m"> / month</span><span class="py" data-i18n="lp.pr.per_y"> / year</span></span></div>
-              <div class="plan-note soft"><span class="pm" data-i18n="lp.pr.note_m">For traders running several accounts and strategies.</span><span class="py" data-i18n="lp.pr.note_y">About $8.25 a month, 2 months free.</span></div>
+              <div class="plan-note soft"><span class="pm" data-i18n="lp.pr.note_m">For traders running several accounts and strategies.</span><span class="py" data-i18n="lp.pr.note_y">About $8.25 a month, 31% less than paying monthly.</span></div>
             </div>
             <div class="feats">
               <div class="feat"><span class="tick" aria-hidden="true">✓</span><span data-i18n="lp.pr.p1">Everything in Starter</span></div>
@@ -818,10 +952,11 @@ const PLATFORMS = [
           <details class="g faq"><summary><span data-i18n="lp.f.q3">Do backtest trades affect my real stats?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a3">Only if you want them to. Backtest trades are saved to the journal you link, and you decide how to view them: as a separate journal with its own stats, or combined with your live trading.</span></div></details>
           <details class="g faq"><summary><span data-i18n="lp.f.q4">Can Wawe trade on my account?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a4">No. Wawe is not a broker, so it never places trades on your real accounts. The only orders you place in Wawe are simulated ones in backtest practice accounts. Connect your real broker accounts to import your history, and use Sync to pull in your latest trades in seconds.</span></div></details>
           <details class="g faq"><summary><span data-i18n="lp.f.q5">Which brokers and platforms are supported?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a5">Automatic sync is live for cTrader, MetaTrader 5 and MetaTrader 4 today.
-You can also import statements from TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA or any CSV/Excel file.
+You can also import statements from TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA or any CSV/Excel file, or add trades from a screenshot of your platform.
 Auto-sync for NinjaTrader and more is on the way. We add each integration only once it is error-free, because in trading there is no room for wrong numbers.</span></div></details>
-          <details class="g faq"><summary><span data-i18n="lp.f.q6">Is my data private?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a6">Yes. We never sell your data or share it for advertising. Your trades, broker connections and account data are stored only with the secure infrastructure providers we run Wawe on. The one exception is the optional AI coach, and only when you use it (see the next question).</span> <a href="/privacy" data-i18n="lp.f.a6_link">Read our privacy policy →</a></div></details>
+          <details class="g faq"><summary><span data-i18n="lp.f.q6">Is my data private?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a6">Yes. We never sell your data or share it for advertising. Your trades, broker connections and account data are stored only with the secure infrastructure providers we run Wawe on. The exceptions are the optional AI features, the coach and screenshot reading, and only when you use them (see the next two questions).</span> <a href="/privacy" data-i18n="lp.f.a6_link">Read our privacy policy →</a></div></details>
           <details class="g faq"><summary><span data-i18n="lp.f.q7">What does the AI coach see, and where does my data go?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a7">When you send a message, the coach uses your question and a summary of your journal: statistics, strategies, recent and largest trades with their notes, prop challenges and backtests. Never your email, name, payment data or broker tokens. Don’t write personal details into your notes or chats. The coach is optional: if you don’t use it, none of your data goes to it. Its answers can be wrong and are not investment advice.</span> <a href="/privacy#ai-coach" data-i18n="lp.f.a7_link">How the AI coach uses your data →</a></div></details>
+          <details class="g faq"><summary><span data-i18n="lp.f.q9">What happens to a screenshot I add?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a9">It is sent to Google’s Gemini, or to a model on OpenRouter when Gemini is busy, to read the trades in it. Wawe does not store the image. These providers may use what they receive to improve their services, so crop out your name, account number and anything else you don’t want to share. You check every value before it is saved, because AI can misread a number.</span></div></details>
           <details class="g faq"><summary><span data-i18n="lp.f.q8">Is it Wawe Journal or Wave Journal?</span><span class="plus" aria-hidden="true">+</span></summary><div class="faq-a"><span data-i18n="lp.f.a8">It’s Wawe Journal: spelled with a w and pronounced like “wave”. The name is our take on the waves of the market. You’ll always find us at wawejournal.com; we are not connected to other products with similar names.</span></div></details>
         </div>
       </div>
@@ -850,7 +985,7 @@ Auto-sync for NinjaTrader and more is on the way. We add each integration only o
         </div>
         <div class="foot-col"><div class="mono foot-h" data-i18n="lp.ft.product">PRODUCT</div><a href="#journal" data-i18n="lp.nav.journal">Journal</a><a href="#analytics" data-i18n="lp.nav.analytics">Analytics</a><a href="/ai-trading-coach" data-i18n="lp.nav.coach">AI Coach</a><a href="/backtesting" data-i18n="lp.ft.backtesting">Backtesting</a><a href="/prop-firm-tracker" data-i18n="lp.ft.prop">Prop firm tracker</a><a href="/pricing" data-i18n="lp.nav.pricing">Pricing</a></div>
         <div class="foot-col"><div class="mono foot-h" data-i18n="lp.ft.company">COMPANY</div><a href="/about" data-i18n="lp.ft.about">About</a><a href="/affiliate" data-i18n="lp.ft.affiliate">Affiliate program</a><a href="/privacy" data-i18n="lp.ft.privacy">Privacy</a><a href="/terms" data-i18n="lp.ft.terms">Terms</a><a href="/disclaimer" data-i18n="lp.ft.disclaimer">Risk disclosure</a><a href="/support" data-i18n="lp.ft.support">Support</a><a href="/contact" data-i18n="lp.ft.contact">Contact</a></div>
-        <div class="foot-col"><div class="mono foot-h" data-i18n="lp.ft.resources">RESOURCES</div><a href="/integrations" data-i18n="lp.ft.integrations">Integrations</a><a href="/ctrader-trading-journal">cTrader journal</a><a href="/integrations/metatrader">MT5 journal</a><a href="/tools" data-i18n="lp.ft.tools">Free tools</a><a href="/trading-journal-template">Journal template</a><a href="/blog" data-i18n="lp.ft.blog">Blog</a><a href="/glossary" data-i18n="lp.ft.glossary">Trading glossary</a><a href="/vs/tradezella">vs TradeZella</a><a href="/vs/tradervue">vs Tradervue</a><a href="/vs/edgewonk">vs Edgewonk</a><a href="/vs/tradesviz">vs TradesViz</a></div>
+        <div class="foot-col"><div class="mono foot-h" data-i18n="lp.ft.resources">RESOURCES</div><a href="/integrations" data-i18n="lp.ft.integrations">Integrations</a><a href="/ctrader-trading-journal" data-i18n="lp.ft.ctj">cTrader journal</a><a href="/integrations/metatrader" data-i18n="lp.ft.mt5j">MT5 journal</a><a href="/tools" data-i18n="lp.ft.tools">Free tools</a><a href="/trading-journal-template" data-i18n="lp.ft.tpl">Journal template</a><a href="/blog" data-i18n="lp.ft.blog">Blog</a><a href="/glossary" data-i18n="lp.ft.glossary">Trading glossary</a><a href="/vs/tradezella">vs TradeZella</a><a href="/vs/tradervue">vs Tradervue</a><a href="/vs/edgewonk">vs Edgewonk</a><a href="/vs/tradesviz">vs TradesViz</a></div>
         <div class="foot-col"><div class="mono foot-h" data-i18n="lp.ft.social">SOCIAL</div><div class="foot-social"><a href="https://www.instagram.com/wawejournal/" target="_blank" rel="noopener" aria-label="Wawe Journal on Instagram" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect><circle cx="12" cy="12" r="4.5"></circle><circle cx="17.6" cy="6.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></a></div><a href="mailto:support@wawejournal.com">support@wawejournal.com</a></div>
       </div>
       <div class="foot-badges" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">

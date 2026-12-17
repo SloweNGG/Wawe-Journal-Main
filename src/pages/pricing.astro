@@ -25,7 +25,7 @@ const faq = [
   },
   {
     q: 'How much do I save with the yearly plan?',
-    a: `The yearly plan is $${YEARLY} a year, about $8.25 a month, compared with $${MONTHLY * 12} for twelve monthly payments: roughly 31% less, or two months free.`,
+    a: `The yearly plan is $${YEARLY} a year, about $8.25 a month, compared with $${MONTHLY * 12} for twelve monthly payments: roughly 31% less.`,
   },
 ];
 
@@ -53,6 +53,8 @@ const rows: [string, string, string][] = [
   ['Prop firm rule trackers', '1', 'Up to 10'],
   ['Overtrade & daily loss alerts', '—', 'Included'],
   ['Customizable dashboard charts', '—', 'Included'],
+  ['Journals (one per account)', '2', 'Up to 10'],
+  ['Add trades from a screenshot with AI', 'Daily allowance, shared with the coach', 'Higher daily allowance'],
 ];
 ---
 <PageLayout
@@ -89,7 +91,7 @@ const rows: [string, string, string][] = [
         <div class="plan featured">
           <span class="plan-tag" data-i18n="pg.pricing.pro.tag">Pro · most popular</span>
           <div class="plan-price"><span class="pm">${MONTHLY}</span><span class="py">${YEARLY}</span><span><span class="pm" data-i18n="pg.pricing.pro.per_month">/ month</span><span class="py" data-i18n="pg.pricing.pro.per_year">/ year</span></span></div>
-          <p class="plan-desc"><span class="pm" data-i18n="pg.pricing.pro.desc_m">For traders running several accounts and strategies.</span><span class="py" data-i18n="pg.pricing.pro.desc_y">About $8.25 a month, 2 months free.</span></p>
+          <p class="plan-desc"><span class="pm" data-i18n="pg.pricing.pro.desc_m">For traders running several accounts and strategies.</span><span class="py" data-i18n="pg.pricing.pro.desc_y">About $8.25 a month, 31% less than paying monthly.</span></p>
           <ul class="plan-feats">
             <li data-i18n="pg.pricing.pro.f0">Everything in Starter</li>
             <li data-i18n="pg.pricing.pro.f1">More AI coach messages every day</li>

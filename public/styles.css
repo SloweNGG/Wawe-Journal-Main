@@ -1787,6 +1787,10 @@ body.light-theme .skeleton-doughnut::before {
   .ww-reveal-stagger > * { animation: none !important; }
 }
 
+/* Büyük rakam (interface/shared/num-write.js): görünüp 0'dan saymaya başlayana kadar saydam, yeri ayrılmış durur */
+[data-num-wait] { opacity: 0 !important; }
+@media print { [data-num-wait] { opacity: 1 !important; } }
+
 .skeleton-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(clamp(100px, 15vw, 160px), 1fr));

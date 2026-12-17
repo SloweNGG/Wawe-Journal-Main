@@ -631,13 +631,13 @@
       ? function (key, params) { return window.i18n.t(key, params); }
       : function (key, params) {
           if (key === 'prop.notify_daily_80_title') return 'Günlük Kayıp Riski (%80)';
-          if (key === 'prop.notify_daily_80_desc') return 'Bugünkü kaybınız günlük limitin %80\'ine ulaştı. Kalan marj: ' + (params && params.margin || '');
+          if (key === 'prop.notify_daily_80_desc') return 'Bugünkü kaybın günlük limitin %80\'ine ulaştı. Kalan marj: ' + (params && params.margin || '');
           if (key === 'prop.notify_daily_breach_title') return 'Günlük Kayıp Limiti Aşıldı!';
-          if (key === 'prop.notify_daily_breach_desc') return 'Hesabınız günlük maksimum kayıp limitini aştı (' + (params && params.loss || '') + ').';
+          if (key === 'prop.notify_daily_breach_desc') return 'Hesabın günlük maksimum kayıp limitini aştı (' + (params && params.loss || '') + ').';
           if (key === 'prop.notify_max_breach_title') return 'Maksimum Kayıp Limiti Aşıldı!';
           if (key === 'prop.notify_max_breach_desc') return 'Hesap bakiyeniz maksimum kayıp tabanının altına indi. İhlal gerçekleşti.';
           if (key === 'prop.notify_target_passed_title') return 'Hedefe Ulaşıldı!';
-          if (key === 'prop.notify_target_passed_desc') return 'Tüm kâr ve gün kuralları başarıyla tamamlandı. Sonraki aşamaya geçebilirsiniz.';
+          if (key === 'prop.notify_target_passed_desc') return 'Tüm kâr ve gün kuralları başarıyla tamamlandı. Sonraki aşamaya geçebilirsin.';
           return key;
         };
 

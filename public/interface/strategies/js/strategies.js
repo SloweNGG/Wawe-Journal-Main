@@ -594,11 +594,13 @@ function renderStrategiesGrid() {
   var bestWrEl = document.getElementById('stat-best-wr');
   var pnlEl = document.getElementById('stat-total-pnl');
 
-  if (totalStrategiesEl) totalStrategiesEl.textContent = strategiesList.length;
-  if (totalTradesEl) totalTradesEl.textContent = totalTradeCount;
-  if (bestWrEl) bestWrEl.textContent = bestWR + '%';
+  // Görününce 0'dan sayar, değişince kayar (interface/shared/num-write.js)
+  var putNum = function (el, text) { if (window.WwNum) window.WwNum.write(el, text); else el.textContent = text; };
+  if (totalStrategiesEl) putNum(totalStrategiesEl, strategiesList.length);
+  if (totalTradesEl) putNum(totalTradesEl, totalTradeCount);
+  if (bestWrEl) putNum(bestWrEl, bestWR + '%');
   if (pnlEl) {
-    pnlEl.textContent = formatCurrencySafe(totalPnLAll);
+    putNum(pnlEl, formatCurrencySafe(totalPnLAll));
     pnlEl.className = 'stat-value ' + (totalPnLAll >= 0 ? 'pos' : 'neg');
   }
 
@@ -670,12 +672,13 @@ function renderStrategiesGrid() {
       ? '<span class="dp dp-short"><svg class="dp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg> Short ' + perf.shortCount + '</span>'
       : '';
 
-    return '\n      <div class="strategy-card" data-id="' + s.id + '">\n        <div class="sc-top">\n          <div class="sc-header">\n            <div class="sc-name-row">\n              <div class="sc-color-bar" style="background:' + safeColor + '"></div>\n              <div>\n                <div class="sc-name">' + safeName + '</div>\n                ' + descriptionHtml + '\n              </div>\n            </div>\n            ' + wrDotHtml + '\n          </div>\n\n          <div class="sc-stats">\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.trades">' + _t('strategies.card.trades', 'İşlem') + '</div>\n              <div class="sc-stat-val">' + (perf ? perf.totalTradesWithOpen : 0) + '</div>\n            </div>\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.win_rate">' + _t('strategies.card.win_rate', 'Win Rate') + '</div>\n              <div class="sc-stat-val">' + (hasData ? perf.winRate + '%' : '—') + '</div>\n            </div>\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.pnl">' + _t('strategies.card.pnl', 'K/Z') + '</div>\n              <div class="sc-stat-val">' + (hasData ? formatCurrencySafe(perf.totalPnL) : '—') + '</div>\n            </div>\n          </div>\n\n          ' + instrumentTagHtml + '\n          ' + sparkHtml + '\n        </div>\n\n        <div class="sc-footer">\n          <div class="dir-pills">\n            ' + longPill + '\n            ' + shortPill + '\n            ' + (!perf || (perf.longCount === 0 && perf.shortCount === 0) ? '<span style="font-size:11px;color:var(--muted)">—</span>' : '') + '\n          </div>\n          <div class="sc-actions">\n            <button class="sc-btn edit-strategy-btn" data-id="' + s.id + '" aria-label="' + _t('common.edit', 'Düzenle') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>\n            <button class="sc-btn danger delete-strategy-btn" data-id="' + s.id + '" aria-label="' + _t('common.delete', 'Sil') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>\n          </div>\n        </div>\n      </div>';
+    return '\n      <div class="strategy-card" data-id="' + s.id + '">\n        <div class="sc-top">\n          <div class="sc-header">\n            <div class="sc-name-row">\n              <div class="sc-color-bar" style="background:' + safeColor + '"></div>\n              <div>\n                <div class="sc-name">' + safeName + '</div>\n                ' + descriptionHtml + '\n              </div>\n            </div>\n            ' + wrDotHtml + '\n          </div>\n\n          <div class="sc-stats">\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.trades">' + _t('strategies.card.trades', 'İşlem') + '</div>\n              <div class="sc-stat-val" data-num>' + (perf ? perf.totalTradesWithOpen : 0) + '</div>\n            </div>\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.win_rate">' + _t('strategies.card.win_rate', 'Win Rate') + '</div>\n              <div class="sc-stat-val" data-num>' + (hasData ? perf.winRate + '%' : '—') + '</div>\n            </div>\n            <div class="sc-stat">\n              <div class="sc-stat-lbl" data-i18n="strategies.card.pnl">' + _t('strategies.card.pnl', 'K/Z') + '</div>\n              <div class="sc-stat-val" data-num>' + (hasData ? formatCurrencySafe(perf.totalPnL) : '—') + '</div>\n            </div>\n          </div>\n\n          ' + instrumentTagHtml + '\n          ' + sparkHtml + '\n        </div>\n\n        <div class="sc-footer">\n          <div class="dir-pills">\n            ' + longPill + '\n            ' + shortPill + '\n            ' + (!perf || (perf.longCount === 0 && perf.shortCount === 0) ? '<span style="font-size:11px;color:var(--muted)">—</span>' : '') + '\n          </div>\n          <div class="sc-actions">\n            <button class="sc-btn edit-strategy-btn" data-id="' + s.id + '" aria-label="' + _t('common.edit', 'Düzenle') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>\n            <button class="sc-btn danger delete-strategy-btn" data-id="' + s.id + '" aria-label="' + _t('common.delete', 'Sil') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>\n          </div>\n        </div>\n      </div>';
   });
 
   cards.push('\n    <div class="strategy-card-add" id="add-card-shortcut">\n      <div class="add-icon">\n        <svg width="18" height="18" viewBox="0 0 14 14" fill="none">\n          <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>\n        </svg>\n      </div>\n      <span class="add-label" data-i18n="strategies.add_button">' + _t('strategies.add_button', 'Yeni Strateji Ekle') + '</span>\n    </div>');
 
   container.innerHTML = '<div class="strategies-grid">' + cards.join('') + '</div>';
+  if (window.WwNum) window.WwNum.intro(container);
 
   // ⭐ Sparkline'ları ApexCharts ile çiz
   for (var sIdx = 0; sIdx < strategiesList.length; sIdx++) {
@@ -1756,7 +1759,7 @@ function setupTimeFilterButtons() {
       var eVal = endInput ? endInput.value : '';
       if (!sVal || !eVal) {
         if (typeof showToast === 'function') {
-          showToast(_t('dashboard.custom_range_required', 'Lütfen başlangıç ve bitiş tarihi seçin.'), 'error');
+          showToast(_t('dashboard.custom_range_required', 'Lütfen başlangıç ve bitiş tarihi seç.'), 'error');
         }
         return;
       }

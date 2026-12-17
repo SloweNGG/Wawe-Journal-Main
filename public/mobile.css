@@ -1,0 +1,145 @@
+/* ============================================================
+   TELEFON: okunabilirlik ve dokunma (uygulama sayfaları, Layout.astro yükler)
+   Yazı boyutları clamp(küçük, vw, büyük) ile yazılmıştı: dar ekranda hep EN KÜÇÜK değer seçiliyor, etiketler 5-9 px'e
+   düşüyordu. Alt sınır burada: okunacak hiçbir yazı 9 px'in (takvim hücresi), etiketler 10,5 px'in altına inmez.
+   Seçiciler "body" ile başlar: sayfa CSS'i bu dosyadan sonra yüklense de kural geçerli kalır.
+   ============================================================ */
+@media (max-width: 767px) {
+  /* ---- Etiketler ---- */
+  body .stats-grid .stat-card .stat-label,
+  body .stat-card .stat-label,
+  body .kpi-item .kpi-label,
+  body .sc-stat-lbl,
+  body .detail-metric-lbl,
+  body .trade-card label,
+  body .menu-section-title,
+  body .menu-journal-label { font-size: 10.5px; }
+  body .stat-card .stat-trend,
+  body .chart-badge,
+  body .best-worst,
+  body .strategy-tags-title,
+  body .streak-label,
+  body .sc-spark-hint,
+  body .badge,
+  body .plan-badge,
+  body .plan-badge .plan-text,
+  body .info-badge,
+  body .ot-pro-badge,
+  body .journal-prop-tag,
+  body .nav-prop-tag,
+  body .noti-tag,
+  body .ctrader-nav-tag { font-size: 10.5px; }
+  body .mini-cal-header .mini-cal-link,
+  body .recent-trades-header a,
+  body .trade-strategy,
+  body .trade-date,
+  body .pagination-info,
+  body .pagination-info strong,
+  body .sidebar-email,
+  body .pw-field label,
+  body .pw-strength-label,
+  body .plan-card .plan-status,
+  body .confirm-modal-body .warning-text { font-size: 11px; }
+  body .s-card-header p,
+  body .strategy-pill { font-size: 12px; }
+  body .trade-row .trade-symbol,
+  body .trade-row .trade-pnl { font-size: 13px; }
+
+  /* Sayfanın sonu, sağ alttaki koç ve işlem ekle düğmelerinin altında kalmasın (ör. işlem ekleme sayfasının Kaydet düğmesi) */
+  body #app-scroll-container > main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body[data-quick-add] #app-scroll-container > main { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+  /* ---- Dashboard ---- */
+  /* Dönem düğmeleri 44 px, kapları 40 px'ti: seçili dönemin çerçevesi alttan ve üstten kesiliyordu */
+  body .date-filter-group { height: auto; align-items: center; padding: 2px; }
+  body .date-filter-group .date-filter-option { min-height: 40px; }
+  /* Beşinci kart tam satır kaplıyor; rakamı kart genişliğinden hesaplanınca diğerlerinden büyük çıkıyordu */
+  body .stats-grid .stat-card .stat-value { font-size: 1.25rem; }
+  /* Ayrıntılı istatistikler: etiket solda, değer sağda (analiz sayfasıyla aynı) */
+  body .dashboard-main .kpi-bar { align-items: stretch; gap: 0; padding: 0.15rem 0.9rem; }
+  body .dashboard-main .kpi-bar .kpi-item { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0; }
+  body .dashboard-main .kpi-bar .kpi-item:last-child { border-bottom: 0; }
+  body .strategy-tags-section .strategy-pill,
+  body .strategy-pill { min-height: 32px; min-width: 0; }
+  body .mini-cal-day { min-height: 46px; padding: 4px 1px; }
+  body .mini-cal-day .day-name { font-size: 9.5px; }
+  body .mini-cal-day .day-number { font-size: 13px; }
+  body .mini-cal-day .day-pnl-small { font-size: 9.5px; }
+
+  /* ---- Takvim ---- */
+  body .cal-day-names .dname { font-size: 10.5px; }
+  body .cal-day { min-height: 52px; }
+  body .cal-day .day-pnl { font-size: 10px; }
+  body .cal-day .day-trade-count { font-size: 9px; }
+  body .cal-legend .legend-label { font-size: 10.5px; }
+  body .summary-mini-card .s-info .s-label { font-size: 10px; }
+  body .summary-mini-card .s-info .s-subvalue { font-size: 10.5px; }
+
+  /* ---- Dokunma alanı: görünüş aynı kalır, basılabilir alan büyür ---- */
+  body :is(.nav-logo, .journal-switch-btn, .econ-btn, .nav-toggle, .goal-edit-btn, .donut-nav-btn, .widget-settings-btn, .ins-rot-nav,
+    .sc-btn, .journal-menu-btn, .trade-card-toggle, .page-btn, .mini-cal-link, .back-link, #refresh-strategies-btn, #clear-strategy-btn,
+    .wwn-chip, .wwn-mic, .earn-code-copy, .sc-cell.sc-sort) { touch-action: manipulation; }
+  body :is(.nav-logo, .econ-btn, .nav-toggle, .goal-edit-btn, .donut-nav-btn, .widget-settings-btn, .ins-rot-nav, .sc-btn, .journal-menu-btn, .trade-card-toggle, .page-btn, .back-link,
+    .mini-cal-link, .earn-code-copy) { position: relative; }
+  body :is(.nav-logo, .econ-btn, .nav-toggle, .goal-edit-btn, .donut-nav-btn, .widget-settings-btn, .ins-rot-nav, .sc-btn, .journal-menu-btn,
+    .trade-card-toggle, .page-btn, .back-link, .mini-cal-link, .earn-code-copy)::after { content: ''; position: absolute; inset: -8px -4px; }
+  body .ins-rot-foot .ins-rot-nav { width: 32px; height: 32px; }
+  body .pagination .page-btn,
+  body .page-btn { min-width: 36px; min-height: 36px; font-size: 12px; }
+  body :is(#refresh-strategies-btn, #clear-strategy-btn) { min-height: 34px; padding-inline: 12px; font-size: 12px; }
+  body .wwn-chip { min-height: 34px; padding-inline: 12px; }
+}
+
+@media (max-width: 374px) {
+  body .cal-day .day-pnl { font-size: 9px; }
+  body .stats-grid .stat-card .stat-label { font-size: 10px; letter-spacing: 0.02em; }
+}
+
+/* Tablet (iPad dikey/yatay): yazı alt sınırı telefondakiyle aynı mantık; masaüstü yerleşimi korunur */
+@media (min-width: 768px) and (max-width: 1180px) {
+  body .stats-grid .stat-card .stat-label,
+  body .stat-card .stat-label,
+  body .kpi-item .kpi-label,
+  body .sc-stat-lbl,
+  body .detail-metric-lbl,
+  body .trade-card label,
+  body .chart-badge,
+  body .strategy-tags-title,
+  body .info-badge,
+  body .cal-day-names .dname,
+  body .summary-mini-card .s-info .s-label { font-size: 10.5px; }
+  body .s-card-header p { font-size: 12px; }
+  body .cal-day .day-pnl { font-size: 11px; }
+  body .cal-day .day-trade-count,
+  body .mini-cal-day .day-name,
+  body .mini-cal-day .day-pnl-small,
+  body .summary-mini-card .s-info .s-subvalue { font-size: 10.5px; }
+  body .mini-cal-header .mini-cal-link,
+  body .recent-trades-header a,
+  body .trade-strategy,
+  body .trade-date { font-size: 11px; }
+  /* Ayrıntılı istatistikler: okunur boyda tek satıra sığmıyor, üçerli iki satır */
+  body .dashboard-main .kpi-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem 1.1rem; }
+  body .dashboard-main .kpi-bar .kpi-item { justify-content: space-between; padding-right: 0; border-right: 0; min-width: 0; }
+  /* Dar kartta başlık ile "Hedef Belirle" düğmesi üst üste biniyordu */
+  body .pc2 .pc2-head { flex-wrap: wrap; }
+}
+/* Küçük dizüstü (1181-1600 px): ekran genişliğine bağlı yazılar 7,7 px'e kadar iniyordu */
+@media (min-width: 1181px) and (max-width: 1600px) {
+  body .kpi-item .kpi-label { font-size: 10px; letter-spacing: 0.03em; }
+  body .sc-stat-lbl,
+  body .chart-badge,
+  body .strategy-tags-title,
+  body .info-badge { font-size: 10px; }
+}
+/* 768-860 px: altı menü bağlantısı birbirinin üstüne biniyordu. Haber düğmesi yalnızca ikon ya da geri sayım, plan etiketi avatar menüsünde */
+@media (min-width: 768px) and (max-width: 860px) {
+  body .nav .nav-right > .plan-badge { display: none; }
+  body .nav .econ-btn { min-width: 32px; padding-inline: 9px; justify-content: center; }
+  body .nav .econ-btn :is(.econ-txt, .econ-pair, .econ-name, .econ-more, .econ-sep) { display: none; }
+}
+
+/* iPhone, 16 px'ten küçük yazılı bir alana dokununca sayfayı kendiliğinden yakınlaştırır ve geri almaz */
+@media (max-width: 1024px) and (pointer: coarse) {
+  body :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea) { font-size: 16px !important; }
+}

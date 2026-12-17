@@ -316,6 +316,14 @@ function setText(id, text) {
   if (el) el.textContent = text;
 }
 
+// Büyük rakamlar: görününce 0'dan sayar, filtre değişince kayar (interface/shared/num-write.js)
+function setNum(el, text) {
+  if (typeof el === 'string') el = document.getElementById(el);
+  if (!el) return;
+  if (window.WwNum) window.WwNum.write(el, text);
+  else el.textContent = text;
+}
+
 // ⭐ RENDER PRO STATS — prevTrades verilirse (hafta/ay/yıl filtresi) değişim rozetleri gösterilir
 export function renderProStats(trades, prevTrades) {
   try {
@@ -323,22 +331,22 @@ export function renderProStats(trades, prevTrades) {
     var p = prevTrades ? computeHeaderStats(prevTrades) : null;
     var hasPrev = !!(p && p.total);
 
-    setText('pstat-total', s.total);
+    setNum('pstat-total', s.total);
     setText('pstat-total-sub', _t('analytics_dash.sub.wl', '{w} kazanan · {l} kaybeden')
       .replace('{w}', s.wins).replace('{l}', s.losses));
 
     var elPnl = document.getElementById('pstat-pnl');
     if (elPnl) {
-      elPnl.textContent = formatCurrency(s.pnl);
+      setNum(elPnl, formatCurrency(s.pnl));
       elPnl.className = 'pstat-value ' + (s.pnl > 0 ? 'positive' : (s.pnl < 0 ? 'negative' : ''));
     }
     setText('pstat-pnl-sub', _t('analytics_dash.sub.per_trade', 'İşlem başı {v}').replace('{v}', formatCurrency(s.avg)));
 
-    setText('pstat-wr', s.wr.toFixed(1) + '%');
+    setNum('pstat-wr', s.wr.toFixed(1) + '%');
     var bar = document.getElementById('pstat-wr-bar');
     if (bar) bar.style.width = Math.min(100, s.wr) + '%';
 
-    setText('pstat-pf', window.WwMetrics.formatProfitFactor(s.pf));
+    setNum('pstat-pf', window.WwMetrics.formatProfitFactor(s.pf));
     // Brüt kayıp yoksa "+$0,00" yerine nötr "$0,00"
     var zero = formatCurrency(0).replace(/^\+/, '');
     setText('pstat-pf-sub', _t('analytics_dash.sub.gross', 'Brüt {w} / {l}')
@@ -346,7 +354,7 @@ export function renderProStats(trades, prevTrades) {
       .replace('{l}', s.grossLoss > 0 ? formatCurrency(-s.grossLoss) : zero));
 
     // Tek işlemde (sapma yok) Sharpe hesaplanamaz: yanıltıcı "0.00" yerine "—"
-    setText('pstat-sharpe', s.sharpe === null ? '—' : s.sharpe.toFixed(2));
+    setNum('pstat-sharpe', s.sharpe === null ? '—' : s.sharpe.toFixed(2));
     setText('pstat-sharpe-sub', _t('analytics_dash.sub.sharpe', 'İşlem bazlı'));
 
     if (hasPrev) {
@@ -371,7 +379,7 @@ export function renderProStats(trades, prevTrades) {
 function setKpi(id, text, tone) {
   var el = document.getElementById(id);
   if (!el) return;
-  el.textContent = text;
+  setNum(el, text);
   el.classList.toggle('positive', tone === 'positive');
   el.classList.toggle('negative', tone === 'negative');
 }
@@ -384,13 +392,13 @@ export function renderKpiBar(trades) {
     var zero = formatCurrency(0).replace(/^\+/, '');
     setKpi('kpi-avg-win', m.wins ? formatCurrency(m.avgWin) : '—', m.wins ? 'positive' : '');
     setKpi('kpi-avg-loss', m.losses ? formatCurrency(-m.avgLoss) : '—', m.losses ? 'negative' : '');
-    setText('kpi-payoff', window.WwMetrics.formatProfitFactor(m.payoff));
+    setNum('kpi-payoff', window.WwMetrics.formatProfitFactor(m.payoff));
     setKpi('kpi-dd', m.maxDrawdown > 0 ? formatCurrency(-m.maxDrawdown) : zero, m.maxDrawdown > 0 ? 'negative' : '');
     var elRr = document.getElementById('kpi-rr');
     if (elRr) {
       // R:R girilmemişse 0.00 yerine "—" (yanıltıcı sıfır gösterilmez)
-      elRr.textContent = m.avgRR === null ? '—' : m.avgRR.toFixed(2);
-      elRr.title = m.avgRR === null ? _t('analytics_dash.no_rr_hint', 'R:R verisi yok — işlemlere stop loss ve take profit ekleyin') : '';
+      setNum(elRr, m.avgRR === null ? '—' : m.avgRR.toFixed(2));
+      elRr.title = m.avgRR === null ? _t('analytics_dash.no_rr_hint', 'R:R verisi yok — işlemlere stop loss ve take profit ekle') : '';
     }
   } catch(e) {}
 }
@@ -865,7 +873,7 @@ export async function loadStrategySection(trades, user) {
   if (!section) return;
 
   if (!user || !user.id) {
-    section.innerHTML = '<div class="strategy-empty-note">' + _t('analytics_dash.strategies_not_loaded', 'Stratejiler yüklenemiyor. Lütfen sayfayı yenileyin.') + '</div>';
+    section.innerHTML = '<div class="strategy-empty-note">' + _t('analytics_dash.strategies_not_loaded', 'Stratejiler yüklenemiyor. Lütfen sayfayı yenile.') + '</div>';
     return;
   }
 

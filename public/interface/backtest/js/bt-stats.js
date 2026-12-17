@@ -190,6 +190,7 @@
       return c;
     }
     function empty(host, text) { host.appendChild(el('p', 'bt-hint bt-st-empty', text)); return null; }
+    var lastKpi = {};   // label -> last text: the card is rebuilt on every render, the number rolls from its previous value
     // widget bodies: build(id, host, opts, own) -> a Lightweight chart, or null
     function build(id, host, opts, own) {
       var t = opts.t, d = opts.data, C = opts.colors, k = kpis(d.trades, d.startCents), bal = balanceSeries(d.trades, d.startCents);
@@ -199,7 +200,9 @@
         var kpi = function (label, value, cls, pro) {
           var e = el('div', 'bt-st-kpi' + (pro && !opts.pro ? ' bt-st-locked' : ''));
           var l = el('span', 'bt-st-label', label); if (pro && !opts.pro) l.appendChild(el('span', 'bt-pro', 'PRO'));
-          e.appendChild(l); e.appendChild(el('span', 'bt-num bt-st-value ' + (cls || ''), pro && !opts.pro ? '—' : value));
+          var v = el('span', 'bt-num bt-st-value ' + (cls || ''), pro && !opts.pro ? '—' : value);
+          e.appendChild(l); e.appendChild(v);
+          if (global.WwNum && !(pro && !opts.pro)) { global.WwNum.write(v, value, { from: lastKpi[label] }); lastKpi[label] = value; }
           if (pro && !opts.pro) e.setAttribute('data-pro', '1');
           row.appendChild(e);
         };

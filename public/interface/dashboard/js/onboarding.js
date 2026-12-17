@@ -175,7 +175,7 @@
                 <span class="wj-step-count">${t('onboarding.step_indicator', 'Adım {step} / {total}').replace('{step}', '1').replace('{total}', state.totalSteps)}</span>
               </div>
               <h2 class="wj-step-title" data-i18n="onboarding.step_lang_title">${t('onboarding.step_lang_title', 'Dil Tercihi')}</h2>
-              <p class="wj-step-desc" data-i18n="onboarding.step_lang_desc">${t('onboarding.step_lang_desc', 'Platformu hangi dilde kullanmak istersiniz?')}</p>
+              <p class="wj-step-desc" data-i18n="onboarding.step_lang_desc">${t('onboarding.step_lang_desc', 'Platformu hangi dilde kullanmak istersin?')}</p>
 
               <div class="wj-options-grid">
                 <div class="wj-option-card ${state.selectedLang === 'en' ? 'active' : ''}" data-lang="en">
@@ -234,7 +234,7 @@
                 <span class="wj-step-count">${t('onboarding.step_indicator', 'Adım {step} / {total}').replace('{step}', '2').replace('{total}', state.totalSteps)}</span>
               </div>
               <h2 class="wj-step-title" data-i18n="onboarding.step_curr_title">${t('onboarding.step_curr_title', 'Para Birimi')}</h2>
-              <p class="wj-step-desc" data-i18n="onboarding.step_curr_desc">${t('onboarding.step_curr_desc', 'K/Z ve hesap bakiyeniz için ana para birimini seçin.')}</p>
+              <p class="wj-step-desc" data-i18n="onboarding.step_curr_desc">${t('onboarding.step_curr_desc', 'K/Z ve hesap bakiyen için ana para birimini seç.')}</p>
 
               <div class="wj-options-grid">
                 <div class="wj-option-card ${state.selectedCurrency === '$' ? 'active' : ''}" data-curr="$">
@@ -321,7 +321,7 @@
                 <span class="wj-step-count">${t('onboarding.step_indicator', 'Adım {step} / {total}').replace('{step}', '4').replace('{total}', state.totalSteps)}</span>
               </div>
               <h2 class="wj-step-title" data-i18n="onboarding.step_theme_title">${t('onboarding.step_theme_title', 'Görünüm ve Tema')}</h2>
-              <p class="wj-step-desc" data-i18n="onboarding.step_theme_desc">${t('onboarding.step_theme_desc', 'Size en uygun çalışma ortamını belirleyin.')}</p>
+              <p class="wj-step-desc" data-i18n="onboarding.step_theme_desc">${t('onboarding.step_theme_desc', 'Sana en uygun çalışma ortamını belirle.')}</p>
 
               <div class="wj-theme-grid">
                 <div class="wj-theme-card ${state.selectedTheme !== 'light' ? 'active' : ''}" data-theme="dark">
@@ -376,8 +376,8 @@
               <div class="wj-step-meta">
                 <span class="wj-step-count">${t('onboarding.step_indicator', 'Adım {step} / {total}').replace('{step}', '5').replace('{total}', state.totalSteps)}</span>
               </div>
-              <h2 class="wj-step-title" data-i18n="onboarding.step_journal_title">${t('onboarding.step_journal_title', 'İlk İşlem Günlüğünüz')}</h2>
-              <p class="wj-step-desc" data-i18n="onboarding.step_journal_desc">${t('onboarding.step_journal_desc', 'İşlemlerinizi kaydedeceğiniz ilk defterinizi oluşturun.')}</p>
+              <h2 class="wj-step-title" data-i18n="onboarding.step_journal_title">${t('onboarding.step_journal_title', 'İlk İşlem Günlüğün')}</h2>
+              <p class="wj-step-desc" data-i18n="onboarding.step_journal_desc">${t('onboarding.step_journal_desc', 'İşlemlerini kaydedeceğin ilk defterini oluştur.')}</p>
 
               <div class="wj-form-group">
                 <label class="wj-form-label" data-i18n="onboarding.journal_name_label">${t('onboarding.journal_name_label', 'Günlük / Portföy Adı')}</label>
@@ -385,7 +385,7 @@
               </div>
 
               <div class="wj-form-group">
-                <label class="wj-form-label" data-i18n="onboarding.journal_icon_label">${t('onboarding.journal_icon_label', 'İkon / Logo Seçin')}</label>
+                <label class="wj-form-label" data-i18n="onboarding.journal_icon_label">${t('onboarding.journal_icon_label', 'İkon / Logo Seç')}</label>
                 <div class="wj-icons-picker" id="wj-icon-picker">
                   <div class="wj-icon-choice ${state.journalIcon === 'trending-up' ? 'active' : ''}" data-icon="trending-up" title="Trending Up"><i data-lucide="trending-up"></i></div>
                   <div class="wj-icon-choice ${state.journalIcon === 'bar-chart-2' ? 'active' : ''}" data-icon="bar-chart-2" title="Bar Chart"><i data-lucide="bar-chart-2"></i></div>
@@ -480,8 +480,8 @@
     },
     {
       lang: 'tr',
-      title: 'Hoş Geldiniz',
-      subtitle: 'Trading disiplininizi zirveye taşımaya hazır mısınız? Alanınızı kişiselleştirmek için birkaç soru soracağız.'
+      title: 'Hoş Geldin',
+      subtitle: 'Trading disiplinini zirveye taşımaya hazır mısın? Alanını kişiselleştirmek için birkaç soru soracağız.'
     },
     {
       lang: 'de',
@@ -1331,13 +1331,13 @@
       {
         targets: ['#navbar-container .nav-links', '.nav-links'],
         title: t('onboarding.tour_step1_title', 'Ana Menü & Sayfalar'),
-        desc: t('onboarding.tour_step1_desc', 'Dashboard, İşlemler (Trades), Stratejiler ve Takvim sayfalarınıza buradan kolayca ulaşabilirsiniz.'),
+        desc: t('onboarding.tour_step1_desc', 'Dashboard, İşlemler (Trades), Stratejiler ve Takvim sayfalarına buradan kolayca ulaşabilirsin.'),
         placement: 'bottom'
       },
       {
         targets: ['#nav-journal-switcher'],
         title: t('onboarding.tour_step2_title', 'İşlem Günlüğü Seçici'),
-        desc: t('onboarding.tour_step2_desc', 'Farklı stratejileriniz veya portföyleriniz için ayrı defterler oluşturabilir, buradan tek tıkla aralarında geçiş yapabilirsiniz.'),
+        desc: t('onboarding.tour_step2_desc', 'Farklı stratejilerin veya portföylerin için ayrı defterler oluşturabilir, buradan tek tıkla aralarında geçiş yapabilirsin.'),
         placement: 'bottom'
       },
       {
@@ -1349,7 +1349,7 @@
       {
         targets: ['#stats-grid', '#stats-skeleton'],
         title: t('onboarding.tour_step3_title', 'Performans & İstatistikler'),
-        desc: t('onboarding.tour_step3_desc', 'Toplam Kâr/Zarar (P&L), Win Rate oranınız ve işlem sonuçlarınız gerçek zamanlı olarak burada listelenir.'),
+        desc: t('onboarding.tour_step3_desc', 'Toplam Kâr/Zarar (P&L), Win Rate oranın ve işlem sonuçların gerçek zamanlı olarak burada listelenir.'),
         placement: 'bottom'
       },
       {
@@ -1368,7 +1368,7 @@
       {
         targets: ['#quick-add-fab'],
         title: t('onboarding.tour_step4_title', 'Hızlı İşlem Ekleme (+)'),
-        desc: t('onboarding.tour_step4_desc', 'Bu butona tıklayarak manuel yeni trade ekleyebilir ya da borsa CSV dosyanızı sürükleyip anında içeri aktarabilirsiniz.'),
+        desc: t('onboarding.tour_step4_desc', 'Bu butona tıklayarak manuel yeni trade ekleyebilir ya da borsa CSV dosyanı sürükleyip anında içeri aktarabilirsin.'),
         placement: 'top',
         radius: 999
       }
@@ -1778,7 +1778,7 @@
 
         // Kullanıcıya tek seferlik tebrik bildirimi
         if (typeof window.showToast === 'function') {
-          var toastMsg = t('onboarding.tasks_all_completed_toast', 'Tebrikler! Tüm başlangıç görevlerini tamamladınız. 🎉');
+          var toastMsg = t('onboarding.tasks_all_completed_toast', 'Tebrikler! Tüm başlangıç görevlerini tamamladın. 🎉');
           window.showToast(toastMsg, 'success');
         }
       }
@@ -1803,7 +1803,7 @@
 
     var widgetHtml = `
       <!-- Minimized Pill Button -->
-      <button class="wj-tasks-min-pill" id="wj-tasks-expand-btn" title="${t('onboarding.drag_pill_tooltip', 'Sürükleyin veya açmak için tıklayın')}">
+      <button class="wj-tasks-min-pill" id="wj-tasks-expand-btn" title="${t('onboarding.drag_pill_tooltip', 'Sürükle veya açmak için tıkla')}">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         <span>${t('onboarding.tasks_pill', 'Görevler ({count}/4)').replace('{count}', completedTasks)}</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>

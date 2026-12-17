@@ -71,7 +71,7 @@
           body: JSON.stringify({ ctidTraderAccountId: Number(opts.ctid), journalId: opts.journalId || null })
         });
       } catch (netErr) {
-        throw syncError('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.', 'NETWORK', { inserted: inserted, rounds: rounds });
+        throw syncError('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.', 'NETWORK', { inserted: inserted, rounds: rounds });
       }
       try { data = await res.json(); } catch (e) { data = {}; }
       if (!res.ok || !data || data.error) {

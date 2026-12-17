@@ -5,7 +5,7 @@ seoTitle: "Forex’te Pozisyon Büyüklüğü Hesaplama (Örneklerle)"
 description: "Pozisyon büyüklüğü hesaplama formülü, USD, JPY, çapraz parite ve altın için pip değerleri, beş çözümlü örnek ve riskini ikiye katlayan hatalar."
 date: "2026-11-20"
 summary: "Her lot büyüklüğünün arkasındaki tek formül, tüm parite türleri ve altın için pip değerleri, beş çözümlü örnek ve riskini sessizce ikiye katlayan hatalar."
-cta: { href: "/tools/position-size-calculator", label: "Pozisyon büyüklüğü hesaplayıcısını aç" }
+cta: { href: "/tr/tools/position-size-calculator", label: "Pozisyon büyüklüğü hesaplayıcısını aç" }
 ---
 
 İki trader aynı EUR/USD setup’ına aynı stopla giriyor. Biri stop olduğunda 100 $ kaybediyor, diğeri 400 $. Aynı fikir, aynı grafik, dört kat zarar. Aradaki fark pozisyon büyüklüğü ve kötü bir ayı atlatıp atlatamayacağını girişlerinden çok daha fazla o belirliyor.
@@ -99,7 +99,7 @@ Tek bir doğru sayı yok, ama denge hep aynı: risk ne kadar yüksekse, dayanabi
 | 5 | −%2,5 | −%4,9 | −%9,6 | −%22,6 |
 | 10 | −%4,9 | −%9,6 | −%18,3 | −%40,1 |
 
-Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir strateji için 8 ila 10 işlemlik kayıp serileri normaldir. Pek çok trader işlem başına %0,5 ile %1 arasında karar kılar; %5 günlük kayıp limiti ve %10 maksimum drawdown olan bir prop firma challenge’ında %0,5 sana en fazla alanı bırakır. [Risk of ruin (iflas riski) hesaplayıcımız](/tools/risk-of-ruin-calculator), herhangi bir risk seviyesinin drawdown limitine takılma ihtimalini nasıl etkilediğini gösterir.
+Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir strateji için 8 ila 10 işlemlik kayıp serileri normaldir. Pek çok trader işlem başına %0,5 ile %1 arasında karar kılar; %5 günlük kayıp limiti ve %10 maksimum drawdown olan bir prop firma challenge’ında %0,5 sana en fazla alanı bırakır. [Risk of ruin (iflas riski) hesaplayıcımız](/tr/tools/risk-of-ruin-calculator), herhangi bir risk seviyesinin drawdown limitine takılma ihtimalini nasıl etkilediğini gösterir.
 
 ## Gerçek riskini ikiye katlayan beş pozisyon büyüklüğü hatası
 
@@ -109,11 +109,11 @@ Birkaç yüz işlem yaptığında, işlemlerinin %40 ila %50’sini kazanan bir 
 4. **Pozisyonu hesapladıktan sonra stopu kaydırmak.** Girişten sonra 25 pip stopu 40 pipe genişletirsen 100 $’lık risk 160 $ olur. Fikir daha geniş bir stop gerektiriyorsa, girmeden önce büyüklüğü yeniden hesapla.
 5. **Zarardaki işleme ekleme yapmak.** Maliyet düşürmek (averaging down), planlanan 1R’lik zararı 2R ya da 3R’ye çevirir. Planında kademeli giriş yoksa, bu işlemin parçası değildir.
 
-**Peki kaldıraç?** [Kaldıraç](/tr/glossary/leverage) bu hesabı değiştirmez. Yalnızca brokerın pozisyon için ne kadar marjin tutacağını belirler: stopta kaybedilen para 1:30'da da 1:500'de de aynıdır. [Kaldıraç ve marjin hesaplayıcı](/tools/leverage-calculator) marjini, gerçekte kullandığın kaldıracı ve stop-out'a kadar fiyatın ne kadar gidebileceğini gösterir.
+**Peki kaldıraç?** [Kaldıraç](/tr/glossary/leverage) bu hesabı değiştirmez. Yalnızca brokerın pozisyon için ne kadar marjin tutacağını belirler: stopta kaybedilen para 1:30'da da 1:500'de de aynıdır. [Kaldıraç ve marjin hesaplayıcı](/tr/tools/leverage-calculator) marjini, gerçekte kullandığın kaldıracı ve stop-out'a kadar fiyatın ne kadar gidebileceğini gösterir.
 
 ## Pozisyon büyüklüğünü günlükte kontrol et
 
-Hesaplama on saniye sürer; zor olan, 200 işlem boyunca ona sadık kalmak. İşlem günlüğü tam burada işe yarar. −1R’nin çok altında kapanan her zarar bir pozisyon büyüklüğü ya da stop sorunudur ve işlemlerin tek bir yerde olduğunda bunları fark etmek kolaydır. [Wawe Journal’da](/) ortalama kazancın, ortalama zararın ve [maksimum drawdown](/tr/glossary/max-drawdown) değerin, kaydettiğin ya da senkronize ettiğin her işlemden hesaplanır; [AI koç](/ai-trading-coach) da stopsuz işlemleri ve −1R’yi aşan zararları, sana neye mal olduklarıyla birlikte listeleyebilir.
+Hesaplama on saniye sürer; zor olan, 200 işlem boyunca ona sadık kalmak. İşlem günlüğü tam burada işe yarar. −1R’nin çok altında kapanan her zarar bir pozisyon büyüklüğü ya da stop sorunudur ve işlemlerin tek bir yerde olduğunda bunları fark etmek kolaydır. [Wawe Journal’da](/tr/) ortalama kazancın, ortalama zararın ve [maksimum drawdown](/tr/glossary/max-drawdown) değerin, kaydettiğin ya da senkronize ettiğin her işlemden hesaplanır; [AI koç](/tr/ai-trading-coach) da stopsuz işlemleri ve −1R’yi aşan zararları, sana neye mal olduklarıyla birlikte listeleyebilir.
 
 ## Önemli çıkarımlar
 

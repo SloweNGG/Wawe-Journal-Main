@@ -80,7 +80,7 @@ Günlüğün karşılığını verdiği yer burası. Her hafta aynı sorulara ce
 4. Bir kayıptan sonraki işlemlerim nasıl görünüyordu (büyüklük, sonuç)?
 5. En sık hangi hata etiketi çıktı ve bana neye mal oldu?
 
-Cevaplardan yola çıkarak gelecek hafta için **tek bir** değişiklik seç. Uyduğun tek bir kural, unuttuğun beş kuraldan iyidir.
+Cevaplardan yola çıkarak gelecek hafta için **tek bir** değişiklik seç. Uyduğun tek bir kural, unuttuğun beş kuraldan iyidir. 30 dakikalık akışın tamamı [haftalık işlem değerlendirmesi](/tr/blog/haftalik-islem-degerlendirmesi) yazısında.
 
 ## Sık yapılan günlük hataları
 
@@ -95,7 +95,7 @@ Cevaplardan yola çıkarak gelecek hafta için **tek bir** değişiklik seç. Uy
 
 Bir tablo ücretsiz ve esnektir; başlamak için gayet iyi bir yoldur. Sınırları sık işlem yaptığında ortaya çıkar: gerçekleşen işlemleri elle kopyalamak zaman alır, formüllere hatalar sızar ve setup, seans ya da haftanın gününe göre döküm almak için pivot tabloları kendin kurman gerekir.
 
-Özel bir işlem günlüğü bu muhasebe işini senin yerine yapar. Örneğin [Wawe Journal](/)’da işlemler [MetaTrader 4/5](/tr/integrations/metatrader) ve [cTrader](/ctrader-trading-journal) otomatik senkronizasyonuyla ya da [Tradovate](/tr/integrations/tradovate), [TradingView, Binance, Bybit ve diğerlerinden](/tr/integrations) ekstre içe aktarma ile gelir; win rate, profit factor, expectancy ve drawdown her strateji için hesaplanır; [AI koç](/ai-trading-coach) da «günüm ne zaman kötüye gitmeye başlıyor?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar. Ücretsiz plan günlük tutmayı, içe aktarmaları ve temel analizleri kapsar.
+Özel bir işlem günlüğü bu muhasebe işini senin yerine yapar. Örneğin [Wawe Journal](/tr/)’da işlemler [MetaTrader 4/5](/tr/integrations/metatrader) ve [cTrader](/ctrader-trading-journal) otomatik senkronizasyonuyla ya da [Tradovate](/tr/integrations/tradovate), [TradingView, Binance, Bybit ve diğerlerinden](/tr/integrations) ekstre içe aktarma ile gelir; win rate, profit factor, expectancy ve drawdown her strateji için hesaplanır; [AI koç](/tr/ai-trading-coach) da «günüm ne zaman kötüye gitmeye başlıyor?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar. Ücretsiz plan günlük tutmayı, içe aktarmaları ve temel analizleri kapsar.
 
 Hangi aracı kullanırsan kullan, farkı yaratan yukarıdaki rutindir.
 

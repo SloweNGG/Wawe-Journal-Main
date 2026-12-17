@@ -363,26 +363,28 @@ function renderCalendar() {
     }
 
     var winRate = totalTrades > 0 ? Math.round((wins / totalTrades) * 100) : 0;
+    // Görününce 0'dan sayar, ay değişince kayar (interface/shared/num-write.js)
+    var putNum = function (el, text) { if (window.WwNum) window.WwNum.write(el, text); else el.textContent = text; };
     var tradesEl = document.getElementById('cal-summary-trades');
-    if (tradesEl) tradesEl.textContent = totalTrades;
+    if (tradesEl) putNum(tradesEl, totalTrades);
 
     var pnlEl = document.getElementById('cal-summary-pnl');
     if (pnlEl) {
-      pnlEl.textContent = formatCurrency(totalPnl);
+      putNum(pnlEl, formatCurrency(totalPnl));
       pnlEl.className = 's-value' + (totalPnl >= 0 ? ' positive' : ' negative');
     }
 
     var winrateEl = document.getElementById('cal-summary-winrate');
-    if (winrateEl) winrateEl.textContent = winRate + '%';
+    if (winrateEl) putNum(winrateEl, winRate + '%');
 
     var bestEl = document.getElementById('cal-summary-best');
     var bestDateEl = document.getElementById('cal-summary-best-date');
-    if (bestEl) bestEl.textContent = anyTradedDay ? formatCurrency(bestDay.pnl) : '—';
+    if (bestEl) putNum(bestEl, anyTradedDay ? formatCurrency(bestDay.pnl) : '—');
     if (bestDateEl) bestDateEl.textContent = anyTradedDay ? formatDayLabel(bestDay.date, lang) : '';
 
     var worstEl = document.getElementById('cal-summary-worst');
     var worstDateEl = document.getElementById('cal-summary-worst-date');
-    if (worstEl) worstEl.textContent = anyTradedDay ? formatCurrency(worstDay.pnl) : '—';
+    if (worstEl) putNum(worstEl, anyTradedDay ? formatCurrency(worstDay.pnl) : '—');
     if (worstDateEl) worstDateEl.textContent = anyTradedDay ? formatDayLabel(worstDay.date, lang) : '';
 
     hideCalendarSkeleton();
@@ -548,7 +550,7 @@ function openDayModal(dateStr) {
             </div>
             <div class="detail-metric-box">
               <div class="detail-metric-lbl">${tLblDD}</div>
-              <div class="detail-metric-val ${perf.maxDrawdown > 0 ? 'neg' : ''}">${formatCurrency(perf.maxDrawdown > 0 ? -perf.maxDrawdown : 0)}</div>
+              <div class="detail-metric-val ${perf.maxDrawdown > 0 ? 'neg' : ''}">${perf.maxDrawdown > 0 ? formatCurrency(-perf.maxDrawdown) : formatCurrency(0).replace(/^\+/, '')}</div>
             </div>
             <div class="detail-metric-box">
               <div class="detail-metric-lbl">${tLblWR}</div>
@@ -568,7 +570,7 @@ function openDayModal(dateStr) {
             </div>
             <div class="detail-metric-box">
               <div class="detail-metric-lbl">${tLblAL}</div>
-              <div class="detail-metric-val neg">${formatCurrency(perf.avgLoss)}</div>
+              <div class="detail-metric-val ${perf.avgLoss < 0 ? 'neg' : ''}">${perf.avgLoss < 0 ? formatCurrency(perf.avgLoss) : '—'}</div>
             </div>
           </div>
         `;

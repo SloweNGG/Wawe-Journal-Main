@@ -104,7 +104,7 @@ Sürekli zarar ettiren bir saat bulduğunda en basit çözüm aynı zamanda en e
 
 ## Wawe Journal’da takip et
 
-[Wawe Journal](/)’da analizler sonuçlarını saate ve haftanın gününe göre ayırır; böylece sana para kaybettiren saatleri ve günleri görebilirsin. Her işlem, setup’ının yanında bir seans etiketi de taşıyabilir. [AI koç](/ai-trading-coach), «saate göre win rate’im ne?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar; geç saatlerin sürekli zarar ettiriyorsa, işlem planına bir «şu saatten sonra işlem yok» kuralı ekleyebilirsin. Bu saatten sonraki her işlem işaretlenir.
+[Wawe Journal](/tr/)’da analizler sonuçlarını saate ve haftanın gününe göre ayırır; böylece sana para kaybettiren saatleri ve günleri görebilirsin. Her işlem, setup’ının yanında bir seans etiketi de taşıyabilir. [AI koç](/tr/ai-trading-coach), «saate göre win rate’im ne?» gibi soruları kendi işlemlerinden yola çıkarak cevaplar; geç saatlerin sürekli zarar ettiriyorsa, işlem planına bir «şu saatten sonra işlem yok» kuralı ekleyebilirsin. Bu saatten sonraki her işlem işaretlenir.
 
 ## Önemli çıkarımlar
 

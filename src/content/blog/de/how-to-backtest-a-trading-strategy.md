@@ -5,7 +5,7 @@ seoTitle: "Trading-Strategie backtesten: manuell, Schritt für Schritt"
 description: "Trading-Strategie manuell backtesten: testbare Regeln, die richtigen Daten, genug Trades, Verzerrungen, die einen Edge vortäuschen, und die Auswertung."
 date: "2026-11-18"
 summary: "Schreib testbare Regeln, wähle die richtigen Daten, vermeide die Verzerrungen, die einen Edge vortäuschen, und lies die Ergebnisse mit den richtigen Kennzahlen."
-cta: { href: "/backtesting", label: "Backtest-Replay Kerze für Kerze testen" }
+cta: { href: "/de/backtesting", label: "Backtest-Replay Kerze für Kerze testen" }
 ---
 
 Ein Backtest beantwortet eine Frage, bevor du Geld riskierst: *Hatte diese Strategie auf historischen Daten einen Edge, wenn man sie exakt nach ihren Regeln tradet?* Machst du ihn nachlässig, beantwortet er eine andere Frage, nämlich *Finde ich Trades, die funktioniert hätten, wenn ich schon weiß, was passiert ist?*, und das Ergebnis sieht weit besser aus als alles, was du live je sehen wirst.
@@ -89,7 +89,7 @@ Nach einem positiven Backtest tradest du die Strategie ein paar Wochen auf einem
 
 ## Backtesting in Wawe Journal
 
-Das [Backtest-Replay in Wawe Journal](/backtesting) ist genau für diesen Prozess gebaut. Du wählst ein Symbol, einen Timeframe von M1 bis D1 und ein Startdatum, gehst dann Kerze für Kerze vor oder spielst mit bis zu 10 Kerzen pro Sekunde ab, mit Zeichenwerkzeugen und Multi-Chart-Layouts. Orders haben Lotgröße, Stop-Loss und Take-Profit, Spread und Kommission werden berücksichtigt. Synthetische Daten gibt es zum Üben; verbinde cTrader, um echte Kerzen bis zum Vortag abzuspielen und diese Backtest-Trades mit einem Journal zu verknüpfen, in dem Erwartungswert, Profit-Faktor und Drawdown für dich berechnet werden. Der kostenlose Plan enthält ein Backtest-Konto.
+Das [Backtest-Replay in Wawe Journal](/de/backtesting) ist genau für diesen Prozess gebaut. Du wählst ein Symbol, einen Timeframe von M1 bis D1 und ein Startdatum, gehst dann Kerze für Kerze vor oder spielst mit bis zu 10 Kerzen pro Sekunde ab, mit Zeichenwerkzeugen und Multi-Chart-Layouts. Orders haben Lotgröße, Stop-Loss und Take-Profit, Spread und Kommission werden berücksichtigt. Synthetische Daten gibt es zum Üben; verbinde cTrader, um echte Kerzen bis zum Vortag abzuspielen und diese Backtest-Trades mit einem Journal zu verknüpfen, in dem Erwartungswert, Profit-Faktor und Drawdown für dich berechnet werden. Der kostenlose Plan enthält ein Backtest-Konto.
 
 ## Das Wichtigste in Kürze
 

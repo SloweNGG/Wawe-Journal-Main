@@ -653,107 +653,12 @@ function wwAccent() {
   // ANIMATION
   // ============================================================
 
-  // ---- Rakam yazımı + NumberFlow ----
-  // Bütün stat/KPI rakamları writeNum'dan geçer. NumberFlow adası (src/components/number-flow/NumberFlowHost.jsx) yüklüyse
-  // rakam değişince kayarak geçer; yüklü değilse (ilk çizim, hareket azaltma, ağ hatası) düz metin yazılır.
-  // spec, metnin aynısını Intl ile üretecek tarif: ada ancak prefix + Intl(...) + suffix === text ise kullanır.
-  function numLoc() {
-    return window.WwTime && window.WwTime.numLocale ? window.WwTime.numLocale() : 'tr-TR';
-  }
-  function currencySym() {
-    return typeof getCurrencySymbol === 'function' ? getCurrencySymbol() : '$';
-  }
-  function intSpec(n) {
-    return { value: n, locales: 'en-US', format: { useGrouping: false, maximumFractionDigits: 0 } };
-  }
-  function fixedSpec(n, digits, suffix) {
-    return { value: Number(n.toFixed(digits)), suffix: suffix || '', locales: 'en-US', format: { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits } };
-  }
-  // formatCurrency ile aynı: işaret + sembol önekte, mutlak değer 2 ondalık
-  function currencySpec(value) {
-    var num = parseFloat(value) || 0;
-    return { value: Math.abs(num), prefix: (num < 0 ? '-' : '+') + currencySym(), locales: numLoc(), format: { minimumFractionDigits: 2, maximumFractionDigits: 2 } };
-  }
-  // formatCompactCurrency ile aynı (K/M/B, sıfır işaretsiz)
-  function compactSpec(value) {
-    var num = parseFloat(value) || 0, abs = Math.abs(num);
-    var sign = num === 0 ? '' : (num > 0 ? '+' : '-');
-    var div = abs >= 1e9 ? 1e9 : abs >= 1e6 ? 1e6 : abs >= 1e3 ? 1e3 : 1;
-    var suffix = div === 1e9 ? 'B' : div === 1e6 ? 'M' : div === 1e3 ? 'K' : '';
-    var dec = abs % 1 === 0 ? 0 : 2;
-    var format = div > 1
-      ? { minimumFractionDigits: 0, maximumFractionDigits: 1 }
-      : { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: false };
-    return { value: abs / div, prefix: sign + currencySym(), suffix: suffix, locales: numLoc(), format: format };
-  }
-
-  function writeNum(el, text, spec) {
+  // Bütün stat/KPI rakamları ortak modülden geçer (interface/shared/num-write.js): kart görününce 0'dan sayar,
+  // dönem değişince eski değerden yeniye kayar, hareket azaltmada düz metin yazılır.
+  function writeNum(el, text) {
     if (!el) return;
-    el.__wwAnimTok = (el.__wwAnimTok || 0) + 1; // süren sayma animasyonu varsa durur
-    var nf = window.wwNumberFlow;
-    if (nf && spec) {
-      try { if (nf.set(el, text, spec)) { el.__wwNumSpec = spec; return; } } catch (e) {}
-    } else if (nf) {
-      try { nf.drop(el); } catch (e) {}
-    }
-    el.textContent = text;
-    el.__wwNumSpec = spec || null;
-  }
-
-  // NumberFlow adasını ilk rakamlar yazıldıktan sonra, boş bir anda yükle (açılışı yavaşlatmaz; hareket azaltmada hiç yüklenmez)
-  var numberFlowRequested = false;
-  function requestNumberFlow() {
-    if (numberFlowRequested || window.wwNumberFlow) return;
-    numberFlowRequested = true;
-    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-    var go = function () {
-      (window.__wwIntent = window.__wwIntent || {}).numbers = true;
-      try { window.dispatchEvent(new CustomEvent('ww:intent', { detail: 'numbers' })); } catch (e) {}
-    };
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 4000 });
-    else setTimeout(go, 2500);
-  }
-
-  function animateNumber(elementId, targetValue, isCurrency, isPercentage, delay, animate) {
-    var el = safeEl(elementId);
-    if (!el) return;
-    var finalText = isCurrency ? formatCurrency(targetValue) : isPercentage ? targetValue.toFixed(1) + '%' : String(targetValue);
-    var finalSpec = isCurrency ? currencySpec(targetValue) : isPercentage ? fixedSpec(targetValue, 1, '%') : intSpec(targetValue);
-    // NumberFlow hazırsa sayma yerine o kaydırır (önceki değerden yeni değere)
-    if (!animate || window.wwNumberFlow) {
-      writeNum(el, finalText, finalSpec);
-      return;
-    }
-    var tok = el.__wwAnimTok = (el.__wwAnimTok || 0) + 1;
-    var startValue = 0;
-    var duration = 1000;
-
-    function startAnimation() {
-      if (el.__wwAnimTok !== tok) return;
-      var startTime = performance.now();
-      function update(currentTime) {
-        if (el.__wwAnimTok !== tok) return; // yerine yeni bir değer yazıldı
-        var elapsed = currentTime - startTime;
-        var progress = Math.min(elapsed / duration, 1);
-        var eased = 1 - Math.pow(1 - progress, 3);   // ease-out: hızlı başlar, hedefe yumuşak oturur
-        var current = startValue + (targetValue - startValue) * eased;
-        if (progress < 1) {
-          if (isCurrency) el.textContent = formatCurrency(current);
-          else if (isPercentage) el.textContent = current.toFixed(1) + '%';
-          else el.textContent = Math.floor(current);
-          requestAnimationFrame(update);
-        } else {
-          writeNum(el, finalText, finalSpec);
-        }
-      }
-      requestAnimationFrame(update);
-    }
-
-    if (delay && delay > 0) {
-      setTimeout(startAnimation, delay);
-    } else {
-      startAnimation();
-    }
+    if (window.WwNum) window.WwNum.write(el, text);
+    else el.textContent = text;
   }
 
   // ============================================================
@@ -770,13 +675,12 @@ function wwAccent() {
     return sum;
   }
 
-  function renderStats(trades, previousTrades, animate) {
+  function renderStats(trades, previousTrades) {
     // 'Açık işlem' kavramı yok: tüm istatistikler yalnızca KAPANMIŞ işlemlerden hesaplanır
     // (eskiden açık işlemler Toplam İşlem ve Win Rate paydasına giriyordu; trend karşılaştırmasında
     // önceki dönem kapalı, güncel dönem açık+kapalı idi).
     trades = window.WwMetrics.closedTrades(trades);
     previousTrades = previousTrades ? window.WwMetrics.closedTrades(previousTrades) : null;
-    animate = (animate !== undefined) ? animate : true;
 
     // Tüm metrikler ortak modülden (interface/shared/trade-metrics.js — testli)
     var m = window.WwMetrics.summarize(trades);
@@ -799,29 +703,25 @@ function wwAccent() {
     var rawProgress = monthlyTarget > 0 ? (monthPnL / monthlyTarget) * 100 : 0;
     var progressPercent = Math.min(100, Math.max(-100, rawProgress));
 
-    var isDesktop = window.innerWidth >= 960;
-    var useAnimation = animate && isDesktop;
-
-    animateNumber('stat-total', total, false, false, 0, useAnimation);
-    animateNumber('stat-pnl', totalPnL, true, false, 150, useAnimation);
-    animateNumber('stat-wins', wins, false, false, 300, useAnimation);
-    animateNumber('stat-losses', losses, false, false, 450, useAnimation);
-    animateNumber('stat-winrate', wr, false, true, 600, useAnimation);
+    writeNum(safeEl('stat-total'), String(total));
+    writeNum(safeEl('stat-pnl'), formatCurrency(totalPnL));
+    writeNum(safeEl('stat-wins'), String(wins));
+    writeNum(safeEl('stat-losses'), String(losses));
+    writeNum(safeEl('stat-winrate'), wr.toFixed(1) + '%');
 
     // Kazanç/kayıp yoksa "—"; drawdown yoksa nötr "$0" (eskiden kırmızı "+$0,00"); R:R girilmemişse "—"
-    setKpiValue('kpi-avg-win', m.wins ? formatCurrency(m.avgWin) : '—', m.wins ? 'positive' : '', m.wins ? currencySpec(m.avgWin) : null);
-    setKpiValue('kpi-avg-loss', m.losses ? formatCurrency(-m.avgLoss) : '—', m.losses ? 'negative' : '', m.losses ? currencySpec(-m.avgLoss) : null);
+    setKpiValue('kpi-avg-win', m.wins ? formatCurrency(m.avgWin) : '—', m.wins ? 'positive' : '');
+    setKpiValue('kpi-avg-loss', m.losses ? formatCurrency(-m.avgLoss) : '—', m.losses ? 'negative' : '');
     var pfEl = safeEl('kpi-pf');
-    if (pfEl) writeNum(pfEl, window.WwMetrics.formatProfitFactor(profitFactor),
-      typeof profitFactor === 'number' && isFinite(profitFactor) ? fixedSpec(profitFactor, 2) : null);
+    if (pfEl) writeNum(pfEl, window.WwMetrics.formatProfitFactor(profitFactor));
     var ddEl = setKpiValue('kpi-dd', m.maxDrawdown > 0 ? formatCompactCurrency(-m.maxDrawdown) : formatCompactCurrency(0).replace(/^\+/, ''),
-      m.maxDrawdown > 0 ? 'negative' : '', compactSpec(m.maxDrawdown > 0 ? -m.maxDrawdown : 0));
+      m.maxDrawdown > 0 ? 'negative' : '');
     if (ddEl) ddEl.title = m.maxDrawdown > 0 ? formatCurrency(-m.maxDrawdown) : '';
     var rrEl = safeEl('kpi-rr');
     if (rrEl) {
-      writeNum(rrEl, m.avgRR === null ? '—' : m.avgRR.toFixed(2), m.avgRR === null ? null : fixedSpec(m.avgRR, 2));
+      writeNum(rrEl, m.avgRR === null ? '—' : m.avgRR.toFixed(2));
       // R:R is saved from stop loss + take profit; say what is missing instead of a bare dash (same hint as analytics)
-      rrEl.title = m.avgRR === null ? (i18n.t('analytics_dash.no_rr_hint') || 'R:R verisi yok — işlemlere stop loss ve take profit ekleyin') : '';
+      rrEl.title = m.avgRR === null ? (i18n.t('analytics_dash.no_rr_hint') || 'R:R verisi yok — işlemlere stop loss ve take profit ekle') : '';
     }
 
     var goalPercentEl = safeEl('goal-percent');
@@ -833,7 +733,7 @@ function wwAccent() {
       } else {
         // Math.floor(-0.35) = -1% oluyordu (Performans kartı -0.3% gösterirken): kartla aynı biçim, tek ondalık
         var gp = Math.round(progressPercent * 10) / 10;
-        goalPercentEl.textContent = (gp === 0 ? 0 : gp).toLocaleString(window.WwTime && window.WwTime.numLocale ? window.WwTime.numLocale() : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+        writeNum(goalPercentEl, (gp === 0 ? 0 : gp).toLocaleString(window.WwTime && window.WwTime.numLocale ? window.WwTime.numLocale() : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%');
       }
     }
     var goalProgressEl = safeEl('goal-progress');
@@ -900,10 +800,10 @@ function wwAccent() {
   }
 
   // KPI değeri + renk sınıfı (sınıf HTML'de sabit olduğu için değere göre ayarlanır)
-  function setKpiValue(id, text, tone, spec) {
+  function setKpiValue(id, text, tone) {
     var el = safeEl(id);
     if (!el) return null;
-    writeNum(el, text, spec);
+    writeNum(el, text);
     el.title = text;
     el.classList.toggle('positive', tone === 'positive');
     el.classList.toggle('negative', tone === 'negative');
@@ -3009,8 +2909,7 @@ function wwAccent() {
 
       // Sayılar kartlar görünür olurken saymaya başlasın (eskiden strateji isteği beklenirken
       // iskeletin arkasında sayıyordu, kart açılınca sayım yarılanmış oluyordu)
-      renderStats(filtered, previous, true);
-      requestNumberFlow();
+      renderStats(filtered, previous);
 
       // Navbar plan rozeti panel içeriğiyle ilgisiz: beklenirse iskelet bir ağ isteği kadar fazla kalıyordu
       try { updatePlanBadge().catch(function () { }); } catch (e) { }

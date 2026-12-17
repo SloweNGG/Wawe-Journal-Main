@@ -25,7 +25,7 @@ const imports = [
 const faq = [
   {
     q: 'Which brokers and platforms work with Wawe Journal?',
-    a: 'cTrader, MetaTrader 4 and MetaTrader 5 connect directly and sync automatically. For Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA and any other platform, you upload an exported trade history as a CSV, Excel (.xlsx or .xls) or HTML file.',
+    a: 'cTrader, MetaTrader 4 and MetaTrader 5 connect directly and sync automatically. For Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA and any other platform, you upload an exported trade history as a CSV, Excel (.xlsx or .xls) or HTML file, or add trades from a screenshot with AI.',
   },
   {
     q: 'Is importing trades free?',
@@ -64,7 +64,7 @@ const schema = [
 ---
 <PageLayout
   title="Trading Journal Integrations: cTrader, MT5 & More"
-  description="Connect cTrader or MetaTrader 4/5 for automatic sync, or import trades from Tradovate, TradingView, Binance, Bybit, IBKR, XTB, OANDA or any CSV and Excel file. Free to start."
+  description="Sync cTrader or MetaTrader 4/5 automatically, or import from Tradovate, TradingView, Binance, Bybit, IBKR, XTB, OANDA, CSV and Excel. Free to start."
   crumb="Integrations"
   alternates={integrationAlternates()}
   schema={schema}
@@ -112,6 +112,17 @@ const schema = [
           </div>
         ))}
       </div>
+    </section>
+
+    <section class="fp-sec reveal" id="screenshot">
+      <h2>Add from a screenshot. <span class="dim">No export needed.</span></h2>
+      <p class="lead">If your platform has no export, or you only have your phone at hand, AI can read the trades from a screenshot.</p>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Capture the history screen</h3><p>Open the list of closed trades. The guide in the Add with AI tab tells you which screen to use on your platform.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>Paste it into Add Trade</h3><p>AI copies symbol, side, size, prices and P&amp;L. The image is sent to an AI provider to be read and is not stored by Wawe, so crop out your name and account number.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Check and save</h3><p>AI can misread a number, so nothing is saved until you confirm. It is on every plan, with a daily limit shared with the AI coach.</p></div>
+      </div>
+      <p class="fp-note"><a href="/#ai-add">See every platform by name →</a></p>
     </section>
 
     <section class="fp-sec reveal">

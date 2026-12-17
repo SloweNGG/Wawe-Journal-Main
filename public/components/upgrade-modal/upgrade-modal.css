@@ -362,6 +362,7 @@
   }
   .ww-up-btn-primary[data-ww-up],
   .ww-up-btn-secondary[data-ww-up] {
+    flex: none;   /* alt alta düzende flex: 1 yüksekliği yazı boyuna (20 px) eziyordu */
     width: 100%;
   }
 }

@@ -8,6 +8,7 @@ import { minifyDistAssets } from './scripts/minify-dist.mjs';
 import { i18nFallbackFill } from './scripts/i18n-fill.mjs';
 import { sitemapIntegration } from './scripts/sitemap.mjs';
 import { localizeIntegration } from './scripts/localize.mjs';
+import { firstLangIntegration } from './scripts/first-lang.mjs';
 
 // Her derlemeye özel TEK kimlik. Kullanıldığı yerler:
 //  - SpaRouter <meta name="ww-build">: açık sekmede deploy sonrası eski/yeni script karışmasın diye tam yükleme
@@ -70,7 +71,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // build:done kancaları sırayla çalışır. asset-version son baytlardan içerik hash'i hesaplar, bu yüzden dist'i
   // değiştiren her adım ondan ÖNCE: minify (JS/CSS dosyaları + HTML'deki satır içi script'ler, scripts/minify-dist.mjs)
-  // → i18n eksik anahtar doldurma (scripts/i18n-fill.mjs) → asset-version.
+  // → i18n eksik anahtar doldurma (scripts/i18n-fill.mjs) → ilk kare dili (scripts/first-lang.mjs) → asset-version.
   // localize (/tr/, /de/ kopyaları) damgalanmış HTML'den üretir → asset-version'dan sonra; sitemap onları da görsün → sitemap'ten önce.
   integrations: [
     // React adaları (yalnızca .jsx bileşenleri; sitenin geri kalanı vanilla JS kalır)
@@ -79,6 +80,7 @@ export default defineConfig({
     bundleAppScript(),
     minifyDistAssets(),
     i18nFallbackFill(),
+    firstLangIntegration(),
     assetVersionIntegration(BUILD_ID),
     localizeIntegration(),
     sitemapIntegration(),

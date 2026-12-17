@@ -1,8 +1,47 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const FILTERS = [
+  ['dashboard.filter.all', 'Tümü'],
+  ['dashboard.filter.week', 'Bu Hafta'],
+  ['dashboard.filter.month', 'Bu Ay'],
+  ['dashboard.filter.year', 'Bu Yıl'],
+  ['dashboard.filter.custom', 'Özel'],
+];
+const STATS = [
+  ['dashboard.stats.total_trades', 'Toplam İşlem'],
+  ['dashboard.stats.total_pnl', 'Toplam K/Z'],
+  ['dashboard.stats.win_rate', 'Win Rate'],
+  ['dashboard.kpi.profit_factor', 'Profit Factor'],
+  ['analytics_dash.sharpe_ratio', 'Sharpe Ratio'],
+];
+const KPIS = [
+  ['dashboard.kpi.avg_win', 'Ort. Kazanç'],
+  ['dashboard.kpi.avg_loss', 'Ort. Kayıp'],
+  ['analytics_dash.kpi.payoff', 'Kazanç/Kayıp Oranı'],
+  ['dashboard.kpi.max_drawdown', 'Maks. Drawdown'],
+  ['dashboard.kpi.avg_rr', 'Ort. R:R'],
+];
 ---
 <Layout lang="en" showQuickAdd={true} spa={true}>
 <Fragment slot="head">
+  <!-- Dil dosyası önden: bu sayfanın sayıları çeviriyi bekler (analytics.js i18nReady). Diğer sayfalar beklemez; orada önden
+       inmesi verinin gelişini geciktiriyor (ölçüldü). Adresler i18n.js LOCALE_URLS ile aynı olmalı. -->
+  <script is:inline>
+  (function () {
+    try {
+      var urls = {
+        en: '/i18n/locales/en.js?v=__WW_BUILD_ID__',
+        tr: '/i18n/locales/tr.js?v=__WW_BUILD_ID__',
+        de: '/i18n/locales/de.js?v=__WW_BUILD_ID__'
+      };
+      var l = document.createElement('link');
+      l.rel = 'modulepreload';
+      l.href = urls[localStorage.getItem('ww_language')] || urls.en;
+      document.head.appendChild(l);
+    } catch (e) { /* depolama kapalı: i18n.js kendisi ister */ }
+  })();
+  </script>
   <title data-i18n="analytics_dash.title">Analiz</title>
   
   <!-- PRO DASHBOARD CSS -->
@@ -132,10 +171,38 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </div>
 
-  <main class="pro-main" id="main-content">
-    <div style="display:flex;justify-content:center;align-items:center;min-height:60vh;flex-direction:column;gap:1rem;">
-      <div class="spinner"></div>
-      <p style="color:var(--muted);font-size:13px;font-family:var(--font);" data-i18n="analytics_dash.loading">Analiz yükleniyor...</p>
+  <!-- İLK KARE: analytics.js headerHtml() ile aynı düzen (başlık, filtreler, kartlar, KPI şeridi), değerler iskelet. Betikler
+       inince aynı yere gerçeği yazılır, hiçbir şey kaymaz. Eskiden burada boş bir yükleme çarkı vardı ve yavaş telefonda
+       başlık ~3 sn gelmiyordu. Düzen değişirse ikisini birlikte değiştirin (tests/analytics-first-frame.test.js). -->
+  <main class="pro-main is-loading" id="main-content">
+    <div class="page-header" inert>
+      <div class="ph-title">
+        <div class="ph-eyebrow"></div>
+        <div class="page-header-title-row"><h1 data-i18n="analytics_dash.heading">Performans Analizi</h1></div>
+        <div class="ph-meta" id="pro-header-meta"></div>
+      </div>
+      <div class="header-actions">
+        <div class="ph-prop-actions"></div>
+        <div class="date-filter-group">
+          {FILTERS.map(([key, label], i) => <button type="button" class:list={['date-filter-option', { active: i === 0 }]} data-i18n={key}>{label}</button>)}
+        </div>
+        <div class="ph-export">
+          <button type="button" class="ph-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="analytics_dash.export">Dışa aktar</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <button type="button" class="ph-btn ph-btn--accent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span data-i18n="analytics_dash.customize">Özelleştir</span></button>
+      </div>
+    </div>
+    <div class="pro-stats-grid">
+      {STATS.map(([key, label], i) => (
+        <div class="pstat-card">
+          <div class="pstat-top"><span class="pstat-label" data-i18n={key}>{label}</span><span class="pstat-delta"></span></div>
+          <div class="pstat-value">—</div>
+          {i === 2 ? <div class="pstat-bar"><span></span></div> : <div class="pstat-sub"></div>}
+        </div>
+      ))}
+    </div>
+    <div class="kpi-bar">
+      {KPIS.map(([key, label]) => <div class="kpi-item"><span class="kpi-label" data-i18n={key}>{label}</span><span class="kpi-value">—</span></div>)}
     </div>
   </main>
 
@@ -144,7 +211,7 @@ import Layout from '../layouts/Layout.astro';
        ============================================================ -->
 
   <!-- 1. ÜÇÜNCÜ PARTY KÜTÜPHANELER -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline defer></script>
 
   <!-- 2. CORE KONFİG VE İ18N (ES5) -->
   <script src="/config.js" is:inline defer></script>
@@ -180,7 +247,7 @@ import Layout from '../layouts/Layout.astro';
           } else {
             var errMsg = (typeof window !== 'undefined' && window.i18n && typeof window.i18n.t === 'function')
               ? window.i18n.t('analytics_dash.quick_add_error')
-              : 'Quick Add yüklenemedi. Sayfayı yenileyin.';
+              : 'Quick Add yüklenemedi. Sayfayı yenile.';
             alert(errMsg);
           }
         });

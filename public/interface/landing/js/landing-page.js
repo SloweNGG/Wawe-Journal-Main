@@ -9,7 +9,7 @@
 // Sayfa SPA değil (her açılış tam yükleme), bu yüzden data-page-script gerekmez.
 // ============================================================
     function waitForDeps(cb, maxMs) {
-      maxMs = maxMs || 8000;
+      maxMs = maxMs || 30000;   // SDK ziyaretçide sayfa yüklendikten sonra iner (index.astro); yavaş bağlantıda geç gelir
       var t0 = Date.now();
       (function check() {
         if (window.sb && typeof window.loadPlatformStats === 'function') {
@@ -17,7 +17,7 @@
           return;
         }
         if (Date.now() - t0 > maxMs) return;
-        setTimeout(check, 50);
+        setTimeout(check, Date.now() - t0 > 4000 ? 250 : 50);
       })();
     }
 
@@ -191,12 +191,13 @@
       e.preventDefault(); e.stopPropagation();
       var period = pricing && pricing.getAttribute('data-period') === 'yearly' ? 'yearly' : 'monthly';
       (async function() {
-        var dest = '/register?plan=' + period;
+        var authed = document.documentElement.classList.contains('ww-authed');   // SDK henüz inmediyse kayıtlı oturum
+        var dest = authed ? '/settings?plan=' + period + '#panel-plan' : '/register?plan=' + period;
         try {
           var sb = window.sb || window.supabase;
           if (sb && sb.auth) {
             var res = await sb.auth.getSession();
-            if (res && res.data && res.data.session) dest = '/settings?plan=' + period + '#panel-plan';
+            dest = res && res.data && res.data.session ? '/settings?plan=' + period + '#panel-plan' : '/register?plan=' + period;
           }
         } catch (err) { console.error(err); }
         window.location.href = dest;

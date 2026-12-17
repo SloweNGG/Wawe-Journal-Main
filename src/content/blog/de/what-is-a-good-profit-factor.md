@@ -75,7 +75,7 @@ Ein Profit-Faktor über das ganze Konto vermischt alles, was du tradest. Ein sta
 
 ## Verfolge ihn in Wawe Journal
 
-In [Wawe Journal](/) werden Profit-Faktor, Trefferquote, [Payoff-Ratio](/glossary/payoff-ratio) und Erwartungswert für jede Strategie aus deinen Netto-Ergebnissen berechnet, und du kannst dir Live-Trades, Backtest-Trades oder beides ansehen. Der [KI-Coach](/ai-trading-coach) kann deine Strategien nebeneinanderstellen und dir sagen, welche du streichen solltest. Wenn du eine Änderung testen willst, bevor du sie tradest, erfasst das [Backtest-Replay](/backtesting) jeden simulierten Trade in denselben Kennzahlen.
+In [Wawe Journal](/de/) werden Profit-Faktor, Trefferquote, [Payoff-Ratio](/glossary/payoff-ratio) und Erwartungswert für jede Strategie aus deinen Netto-Ergebnissen berechnet, und du kannst dir Live-Trades, Backtest-Trades oder beides ansehen. Der [KI-Coach](/de/ai-trading-coach) kann deine Strategien nebeneinanderstellen und dir sagen, welche du streichen solltest. Wenn du eine Änderung testen willst, bevor du sie tradest, erfasst das [Backtest-Replay](/de/backtesting) jeden simulierten Trade in denselben Kennzahlen.
 
 ## Das Wichtigste in Kürze
 

@@ -80,7 +80,7 @@ Hier zahlt sich das Journal aus. Beantworte jede Woche dieselben Fragen:
 4. Wie sahen meine Trades nach einem Verlust aus (Größe, Ergebnis)?
 5. Welcher Fehler-Tag kam am häufigsten vor, und was hat er gekostet?
 
-Wähle aus den Antworten **eine** Änderung für die nächste Woche. Eine Regel, die du einhältst, schlägt fünf, die du vergisst.
+Wähle aus den Antworten **eine** Änderung für die nächste Woche. Eine Regel, die du einhältst, schlägt fünf, die du vergisst. Den kompletten 30-Minuten-Ablauf findest du unter [Trades auswerten](/de/blog/trades-auswerten-wochenreview).
 
 ## Typische Fehler beim Journaling
 
@@ -95,7 +95,7 @@ Wähle aus den Antworten **eine** Änderung für die nächste Woche. Eine Regel,
 
 Eine Tabelle ist kostenlos und flexibel und ein guter Einstieg. Ihre Grenzen zeigen sich, wenn du oft tradest: Ausführungen von Hand abzutippen kostet Zeit, in Formeln schleichen sich Fehler ein, und für Auswertungen nach Setup, Session oder Wochentag musst du Pivot-Tabellen selbst bauen.
 
-Ein spezialisiertes Journal übernimmt die Buchhaltung für dich. In [Wawe Journal](/) zum Beispiel kommen Trades per Auto-Sync aus [MetaTrader 4/5](/integrations/metatrader) und [cTrader](/ctrader-trading-journal) oder per Kontoauszug-Import aus [Tradovate](/integrations/tradovate), [TradingView, Binance, Bybit und anderen](/integrations) herein; Trefferquote, Profit-Faktor, Erwartungswert und Drawdown werden für jede Strategie berechnet; und der [KI-Coach](/ai-trading-coach) beantwortet Fragen wie „Ab wann läuft mein Tag aus dem Ruder?“ anhand deiner eigenen Trades. Der kostenlose Plan umfasst Journaling, Importe und die wichtigsten Analysen.
+Ein spezialisiertes Journal übernimmt die Buchhaltung für dich. In [Wawe Journal](/de/) zum Beispiel kommen Trades per Auto-Sync aus [MetaTrader 4/5](/integrations/metatrader) und [cTrader](/ctrader-trading-journal) oder per Kontoauszug-Import aus [Tradovate](/integrations/tradovate), [TradingView, Binance, Bybit und anderen](/integrations) herein; Trefferquote, Profit-Faktor, Erwartungswert und Drawdown werden für jede Strategie berechnet; und der [KI-Coach](/de/ai-trading-coach) beantwortet Fragen wie „Ab wann läuft mein Tag aus dem Ruder?“ anhand deiner eigenen Trades. Der kostenlose Plan umfasst Journaling, Importe und die wichtigsten Analysen.
 
 Egal, welches Tool du nutzt: Den Unterschied macht die Routine oben.
 

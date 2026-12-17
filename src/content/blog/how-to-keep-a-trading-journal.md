@@ -80,7 +80,7 @@ This is where the journal pays off. Every week, answer the same questions:
 4. What did my trades after a loss look like (size, result)?
 5. Which mistake tag appeared most often, and what did it cost?
 
-Pick **one** change for next week from the answers. One rule you keep beats five you forget.
+Pick **one** change for next week from the answers. One rule you keep beats five you forget. The full 30-minute routine is in [how to review your trades](/blog/how-to-review-your-trades).
 
 ## Common journaling mistakes
 

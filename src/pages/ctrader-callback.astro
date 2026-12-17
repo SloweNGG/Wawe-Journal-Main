@@ -8,7 +8,7 @@ import Layout from '../layouts/Layout.astro';
   <Fragment slot="head">
     <title>cTrader Bağlantısı – Wawe Journal</title>
     <link rel="stylesheet" href="/settings/css/settings.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline></script>
+    <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline></script>
     <script src="/config.js" is:inline></script>
     <script src="/i18n.js" is:inline></script>
     <!-- window.journal (defter listesi / yeni defter): hesap seçiminde defter adları ve "diğer hesaplar için defter oluştur" -->
@@ -169,7 +169,7 @@ import Layout from '../layouts/Layout.astro';
       <span class="status-badge loading" id="status-badge">Yetkilendiriliyor</span>
       <h2 class="callback-title" id="callback-title">cTrader Hesabı Bağlanıyor</h2>
       <p class="callback-desc" id="callback-desc">
-        Güvenli bağlantı kuruluyor ve hesap bilgileriniz alınıyor, lütfen bekleyin...
+        Güvenli bağlantı kuruluyor ve hesap bilgilerin alınıyor, lütfen bekle...
       </p>
       <div id="cb-panel" class="cb-panel" style="display: none;"></div>
       <div id="action-container" style="display: none;">

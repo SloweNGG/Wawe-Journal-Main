@@ -5,7 +5,7 @@ seoTitle: "Positionsgröße berechnen: Forex-Formel mit Beispielen"
 description: "Positionsgröße berechnen: die Formel, Pip-Werte für USD-, JPY- und Cross-Paare sowie Gold, fünf Rechenbeispiele und Fehler, die dein Risiko verdoppeln."
 date: "2026-11-20"
 summary: "Die eine Formel hinter jeder Lotgröße, Pip-Werte für alle Paartypen und Gold, fünf Rechenbeispiele und die Fehler, die dein Risiko unbemerkt verdoppeln."
-cta: { href: "/tools/position-size-calculator", label: "Positionsgrößenrechner öffnen" }
+cta: { href: "/de/tools/position-size-calculator", label: "Positionsgrößenrechner öffnen" }
 ---
 
 Zwei Trader nehmen dasselbe EUR/USD-Setup mit demselben Stop. Der eine verliert am Stop 100 $, der andere 400 $. Gleiche Idee, gleicher Chart, viermal so viel Schaden. Der Unterschied ist die Positionsgröße, und sie entscheidet stärker als deine Einstiege darüber, ob du einen schlechten Monat überstehst.
@@ -99,7 +99,7 @@ Es gibt nicht die eine richtige Zahl, aber der Zielkonflikt ist immer derselbe: 
 | 5 | −2,5 % | −4,9 % | −9,6 % | −22,6 % |
 | 10 | −4,9 % | −9,6 % | −18,3 % | −40,1 % |
 
-Verlustserien von 8 bis 10 Trades sind bei einer Strategie mit 40 % bis 50 % Trefferquote normal, sobald du ein paar hundert Trades gemacht hast. Viele Trader landen bei 0,5 % bis 1 % pro Trade; in einer Prop-Firm-Challenge mit 5 % Tagesverlustlimit und 10 % maximalem Drawdown lässt dir 0,5 % den meisten Spielraum. Unser [Risk-of-Ruin-Rechner](/tools/risk-of-ruin-calculator) zeigt dir, wie sich jedes Risikoniveau auf deine Wahrscheinlichkeit auswirkt, ein Drawdown-Limit zu reißen.
+Verlustserien von 8 bis 10 Trades sind bei einer Strategie mit 40 % bis 50 % Trefferquote normal, sobald du ein paar hundert Trades gemacht hast. Viele Trader landen bei 0,5 % bis 1 % pro Trade; in einer Prop-Firm-Challenge mit 5 % Tagesverlustlimit und 10 % maximalem Drawdown lässt dir 0,5 % den meisten Spielraum. Unser [Risk-of-Ruin-Rechner](/de/tools/risk-of-ruin-calculator) zeigt dir, wie sich jedes Risikoniveau auf deine Wahrscheinlichkeit auswirkt, ein Drawdown-Limit zu reißen.
 
 ## Fünf Fehler bei der Positionsgröße, die dein echtes Risiko verdoppeln
 
@@ -109,11 +109,11 @@ Verlustserien von 8 bis 10 Trades sind bei einer Strategie mit 40 % bis 50 % Tre
 4. **Den Stop nach der Berechnung verschieben.** Erweiterst du einen 25-Pip-Stop nach dem Einstieg auf 40 Pips, werden aus 100 $ Risiko 160 $. Braucht die Idee einen weiteren Stop, berechne die Größe vor dem Einstieg neu.
 5. **Verlusttrades aufstocken.** Nachkaufen im Verlust (Averaging down) macht aus einem geplanten Verlust von 1R schnell 2R oder 3R. Wenn dein Plan kein Scaling-in vorsieht, gehört es nicht zum Trade.
 
-**Und der Hebel?** Der [Hebel](/glossary/leverage) ändert an dieser Rechnung nichts. Er legt nur fest, wie viel Margin der Broker für die Position blockiert: Der Verlust am Stop ist bei 1:30 und bei 1:500 gleich. Der [Hebelrechner](/tools/leverage-calculator) zeigt dir die Margin, den Hebel, den du wirklich fährst, und wie weit der Kurs bis zum Stop-out laufen kann.
+**Und der Hebel?** Der [Hebel](/glossary/leverage) ändert an dieser Rechnung nichts. Er legt nur fest, wie viel Margin der Broker für die Position blockiert: Der Verlust am Stop ist bei 1:30 und bei 1:500 gleich. Der [Hebelrechner](/de/tools/leverage-calculator) zeigt dir die Margin, den Hebel, den du wirklich fährst, und wie weit der Kurs bis zum Stop-out laufen kann.
 
 ## Prüf deine Positionsgröße im Journal
 
-Die Berechnung dauert zehn Sekunden; sich 200 Trades lang daran zu halten, ist der schwierige Teil. Genau da hilft ein Journal. Jeder Verlust, der deutlich unter −1R endete, ist ein Problem mit Positionsgröße oder Stop, und solche Trades fallen sofort auf, sobald alle deine Trades an einem Ort liegen. In [Wawe Journal](/) werden dein Durchschnittsgewinn, dein Durchschnittsverlust und dein [maximaler Drawdown](/glossary/max-drawdown) aus jedem Trade berechnet, den du erfasst oder synchronisierst, und der [KI-Coach](/ai-trading-coach) listet dir die Trades ohne Stop und die Verluste jenseits von −1R auf, samt dem, was sie dich gekostet haben.
+Die Berechnung dauert zehn Sekunden; sich 200 Trades lang daran zu halten, ist der schwierige Teil. Genau da hilft ein Journal. Jeder Verlust, der deutlich unter −1R endete, ist ein Problem mit Positionsgröße oder Stop, und solche Trades fallen sofort auf, sobald alle deine Trades an einem Ort liegen. In [Wawe Journal](/de/) werden dein Durchschnittsgewinn, dein Durchschnittsverlust und dein [maximaler Drawdown](/glossary/max-drawdown) aus jedem Trade berechnet, den du erfasst oder synchronisierst, und der [KI-Coach](/de/ai-trading-coach) listet dir die Trades ohne Stop und die Verluste jenseits von −1R auf, samt dem, was sie dich gekostet haben.
 
 ## Das Wichtigste in Kürze
 

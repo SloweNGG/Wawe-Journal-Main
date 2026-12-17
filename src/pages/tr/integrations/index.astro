@@ -20,7 +20,7 @@ const imports = [
 const faq = [
   {
     q: 'Wawe Journal hangi broker ve platformlarla çalışıyor?',
-    a: 'cTrader, MetaTrader 4 ve MetaTrader 5 doğrudan bağlanır ve otomatik senkronize olur. Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA ve diğer tüm platformlar için dışa aktardığın işlem geçmişini CSV, Excel (.xlsx veya .xls) ya da HTML dosyası olarak yüklersin.',
+    a: 'cTrader, MetaTrader 4 ve MetaTrader 5 doğrudan bağlanır ve otomatik senkronize olur. Tradovate, TradingView, Binance, Bybit, Interactive Brokers, XTB, OANDA ve diğer tüm platformlar için dışa aktardığın işlem geçmişini CSV, Excel (.xlsx veya .xls) ya da HTML dosyası olarak yüklersin. İşlemleri AI ile ekran görüntüsünden de ekleyebilirsin.',
   },
   {
     q: 'İşlem içe aktarma ücretsiz mi?',
@@ -109,6 +109,17 @@ const schema = [
           </div>
         ))}
       </div>
+    </section>
+
+    <section class="fp-sec reveal" id="screenshot">
+      <h2>Ekran görüntüsünden ekle. <span class="dim">Dosya dışa aktarman gerekmez.</span></h2>
+      <p class="lead">Platformun dışa aktarma sunmuyorsa ya da yanında yalnızca telefonun varsa, AI işlemleri ekran görüntüsünden okuyabilir.</p>
+      <div class="fp-grid">
+        <div class="fp-item"><span class="num">01</span><h3>Geçmiş ekranını çek</h3><p>Kapanan işlemler listesini aç. AI ile Ekle sekmesindeki rehber, platformunda hangi ekranı çekeceğini söyler.</p></div>
+        <div class="fp-item"><span class="num">02</span><h3>İşlem Ekle’ye yapıştır</h3><p>AI sembolü, yönü, büyüklüğü, fiyatları ve K/Z’yi aktarır. Görsel okunması için bir AI sağlayıcısına gönderilir, Wawe’de saklanmaz; adını ve hesap numaranı kırp.</p></div>
+        <div class="fp-item"><span class="num">03</span><h3>Kontrol et, kaydet</h3><p>AI bir rakamı yanlış okuyabilir, bu yüzden sen onaylamadan hiçbir şey kaydedilmez. Her planda var; günlük hakkı AI koçla ortaktır.</p></div>
+      </div>
+      <p class="fp-note"><a href="/tr/#ai-add">Tüm platformları tek tek gör →</a></p>
     </section>
 
     <section class="fp-sec reveal">

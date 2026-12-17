@@ -5,7 +5,7 @@ seoTitle: "FTMO Challenge Nasıl Geçilir: Kurallar, Hesap, Risk Planı"
 description: "FTMO challenge nasıl geçilir: 2-Step ve 1-Step kuralları net rakamlarla, challenge’ları bitiren kayıp serisi matematiği ve limitler içinde kalan risk planı."
 date: "2026-11-18"
 summary: "Net rakamlarla kurallar, başarısız challenge’ların çoğunun arkasındaki kayıp serisi matematiği ve seni limitlerin içinde tutan bir risk planı."
-cta: { href: "/tools/prop-firm-pass-probability", label: "Geçme olasılığını hesapla" }
+cta: { href: "/tr/tools/prop-firm-pass-probability", label: "Geçme olasılığını hesapla" }
 props: true
 ---
 
@@ -100,9 +100,9 @@ Kontrol ettiğimiz tarihte 2-Step challenge’da maksimum süre sınırı yok, y
 
 ## Ücret ödemeden önce geçme olasılığını tahmin et
 
-Kendi rakamlarını bir simülasyonla test edebilirsin. Win rate’ini, ortalama kazancını ve zararını, işlem başına riskini ve günlük işlem sayını ücretsiz [prop firma geçme olasılığı hesaplayıcısına](/tools/prop-firm-pass-probability) gir; araç challenge’ın Monte Carlo simülasyonunu çalıştırır. [Drawdown hesaplayıcısı](/tools/prop-firm-drawdown-calculator) da günlük ve maksimum kayıp kurallarına karşı bugün ne kadar alanın kaldığını gösterir.
+Kendi rakamlarını bir simülasyonla test edebilirsin. Win rate’ini, ortalama kazancını ve zararını, işlem başına riskini ve günlük işlem sayını ücretsiz [prop firma geçme olasılığı hesaplayıcısına](/tr/tools/prop-firm-pass-probability) gir; araç challenge’ın Monte Carlo simülasyonunu çalıştırır. [Drawdown hesaplayıcısı](/tr/tools/prop-firm-drawdown-calculator) da günlük ve maksimum kayıp kurallarına karşı bugün ne kadar alanın kaldığını gösterir.
 
-Challenge’ın kendisinde işlem yapıyorsan, [Wawe Journal’daki prop firma takipçisi](/prop-firm-tracker) senkronize edilen ya da içe aktarılan her işlemi Prag sıfırlama saati dahil FTMO ön ayarına göre kontrol eder ve kalan alanını panelinde göstergelerle gösterir.
+Challenge’ın kendisinde işlem yapıyorsan, [Wawe Journal’daki prop firma takipçisi](/tr/prop-firm-tracker) senkronize edilen ya da içe aktarılan her işlemi Prag sıfırlama saati dahil FTMO ön ayarına göre kontrol eder ve kalan alanını panelinde göstergelerle gösterir.
 
 ## Önemli çıkarımlar
 

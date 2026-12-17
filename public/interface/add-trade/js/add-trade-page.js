@@ -640,13 +640,13 @@
         if (!bulkTextarea) return;
         var text = bulkTextarea.value.trim();
         if (!text) {
-          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem girin!'), 'error');
+          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem gir!'), 'error');
           return;
         }
 
         var lines = text.split('\n').filter(function(l) { return l.trim(); });
         if (lines.length === 0) {
-          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem girin!'), 'error');
+          showToast(_t('addtrade.bulk_empty_error', null, 'Lütfen en az bir işlem gir!'), 'error');
           return;
         }
 

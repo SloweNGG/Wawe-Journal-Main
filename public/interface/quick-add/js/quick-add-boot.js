@@ -120,8 +120,8 @@
   function failMessage() {
     var msg = (global.i18n && typeof global.i18n.t === 'function')
       ? global.i18n.t('analytics_dash.quick_add_error')
-      : 'Quick Add yüklenemedi. Sayfayı yenileyin.';
-    if (!msg || msg === 'analytics_dash.quick_add_error') msg = 'Quick Add yüklenemedi. Sayfayı yenileyin.';
+      : 'Quick Add yüklenemedi. Sayfayı yenile.';
+    if (!msg || msg === 'analytics_dash.quick_add_error') msg = 'Quick Add yüklenemedi. Sayfayı yenile.';
     if (typeof global.showToast === 'function') global.showToast(msg, 'error');
     else alert(msg);
   }

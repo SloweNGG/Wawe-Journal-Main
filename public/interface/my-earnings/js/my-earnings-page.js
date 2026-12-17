@@ -42,21 +42,12 @@
       });
     }
 
-    // Tutarları kısa bir sayaçla yazar; hareket azaltma tercihinde doğrudan yazar
+    // Görününce 0'dan sayar, değişince kayar (interface/shared/num-write.js)
     function animateMoney(el, value) {
       if (!el) return;
-      var target = Number(value) || 0;
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce || target <= 0) { el.textContent = '$' + target.toFixed(2); return; }
-      var start = performance.now();
-      var duration = 900;
-      function step(now) {
-        var p = Math.min(1, (now - start) / duration);
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = '$' + (target * eased).toFixed(2);
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+      var text = '$' + (Number(value) || 0).toFixed(2);
+      if (window.WwNum) window.WwNum.write(el, text);
+      else el.textContent = text;
     }
 
     function copyToClipboard(text, msg) {
@@ -197,7 +188,7 @@
       }
 
       if (!address) {
-        var errAddr = t('earnings.toast_invalid_address', 'Lütfen geçerli bir cüzdan adresi girin.');
+        var errAddr = t('earnings.toast_invalid_address', 'Lütfen geçerli bir cüzdan adresi gir.');
         if (typeof window.showToast === 'function') window.showToast(errAddr, 'error');
         else alert(errAddr);
         return;
@@ -231,7 +222,7 @@
           else EARNINGS_STATE.btcAddress = address;
         }
 
-        var successMsg = t('earnings.toast_payout_success', 'Para çekme talebiniz başarıyla oluşturuldu! Admin onayından sonra cüzdanınıza transfer edilecektir.');
+        var successMsg = t('earnings.toast_payout_success', 'Para çekme talebin başarıyla oluşturuldu! Admin onayından sonra cüzdanına transfer edilecektir.');
         if (typeof window.showToast === 'function') {
           window.showToast(successMsg, 'success');
         } else {
@@ -424,13 +415,13 @@
       var note = document.getElementById('apply-note').value.trim();
 
       if (!instagram) {
-        var errInsta = t('earnings.toast_instagram_required', 'Lütfen Instagram adresinizi giriniz.');
+        var errInsta = t('earnings.toast_instagram_required', 'Lütfen Instagram adresini gir.');
         if (typeof window.showToast === 'function') window.showToast(errInsta, 'error');
         else alert(errInsta);
         return;
       }
       if (!followers) {
-        var errFol = t('earnings.toast_followers_required', 'Lütfen takipçi kitlenizi seçiniz.');
+        var errFol = t('earnings.toast_followers_required', 'Lütfen takipçi kitleni seç.');
         if (typeof window.showToast === 'function') window.showToast(errFol, 'error');
         else alert(errFol);
         return;
@@ -456,7 +447,7 @@
           throw new Error(res.error.message || 'Başvuru gönderilemedi.');
         }
 
-        var successMsg = t('earnings.toast_app_submitted', 'Partner başvurunuz başarıyla alındı! Değerlendirme sonucu bu sayfada görünecektir.');
+        var successMsg = t('earnings.toast_app_submitted', 'Partner başvurun başarıyla alındı! Değerlendirme sonucu bu sayfada görünecektir.');
         if (typeof window.showToast === 'function') window.showToast(successMsg, 'success');
         else alert(successMsg);
 
@@ -682,7 +673,7 @@
 
             return '<article class="earn-code-card">' +
               '<div class="earn-code-id">' +
-                '<span class="earn-code-kicker">' + escapeHtml(t('earnings.preview_label', 'PARTNER KODUNUZ')) + '</span>' +
+                '<span class="earn-code-kicker">' + escapeHtml(t('earnings.preview_label', 'PARTNER KODUN')) + '</span>' +
                 '<button type="button" class="earn-code-copy" data-copy-code="' + code + '" title="' + escapeHtml(t('earnings.copy_code', 'Kodu kopyala')) + '">' +
                   '<span>' + code + '</span>' +
                   '<span class="earn-code-copy-chip"><i data-lucide="copy"></i>' + escapeHtml(t('earnings.copy_code', 'Kodu kopyala')) + '</span></button>' +
@@ -714,8 +705,8 @@
         if (requestsList.length === 0) {
           payoutsTbody.innerHTML = '<tr class="is-empty"><td colspan="6"><div class="earn-empty">' +
             '<span class="earn-empty-icon"><i data-lucide="inbox"></i></span>' +
-            '<strong>' + escapeHtml(t('earnings.no_payouts', 'Henüz bir para çekme talebiniz bulunmuyor.')) + '</strong>' +
-            '<p>' + escapeHtml(t('earnings.no_payouts_hint', 'Çekilebilir bakiyeniz $20\'a ulaştığında "Para Çekme Talebi Gönder" ile ilk talebinizi oluşturabilirsiniz.')) + '</p>' +
+            '<strong>' + escapeHtml(t('earnings.no_payouts', 'Henüz bir para çekme talebin bulunmuyor.')) + '</strong>' +
+            '<p>' + escapeHtml(t('earnings.no_payouts_hint', 'Çekilebilir bakiyen $20\'a ulaştığında "Para Çekme Talebi Gönder" ile ilk talebini oluşturabilirsin.')) + '</p>' +
           '</div></td></tr>';
         } else {
           var curLang = (window.i18n && window.i18n.currentLang) || 'tr';

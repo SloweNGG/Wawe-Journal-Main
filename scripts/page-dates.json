@@ -1,7 +1,7 @@
 {
  "https://wawejournal.com/": {
-  "h": "1050637e19c1d90e",
-  "d": "2026-12-05"
+  "h": "38c759bdf3eb4706",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/about": {
   "h": "fdcafd1fc47a64c9",
@@ -12,132 +12,180 @@
   "d": "2026-12-02"
  },
  "https://wawejournal.com/ai-trading-coach": {
-  "h": "4f07a783659727e4",
-  "d": "2026-12-02"
+  "h": "0c0e076d82296d68",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/backtesting": {
   "h": "2a4d58969fa53b02",
   "d": "2026-12-02"
  },
  "https://wawejournal.com/blog": {
-  "h": "ae699a7f7024e849",
-  "d": "2026-12-03"
+  "h": "16755d5f85c3bcc3",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/forex-trading-sessions": {
-  "h": "14f8b809a7fa7079",
-  "d": "2026-12-03"
+  "h": "9f24e7361b48024e",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/how-to-backtest-a-trading-strategy": {
-  "h": "ce8f57c09479a3d0",
-  "d": "2026-12-03"
+  "h": "ee020ccf065b7352",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/how-to-calculate-position-size": {
-  "h": "8cb4fc254aa0a853",
+  "h": "d3941ece925832f8",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/how-to-export-mt5-trade-history": {
+  "h": "73c1e0766c9c43cd",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/how-to-keep-a-trading-journal": {
-  "h": "7980a211addff963",
-  "d": "2026-12-03"
+  "h": "651ab55f609b3513",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/how-to-pass-ftmo-challenge": {
-  "h": "b7b892013fcf6c78",
+  "h": "1549750219b64962",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/how-to-recover-from-a-drawdown": {
+  "h": "8ae8da6a6ee7fc19",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/how-to-review-your-trades": {
+  "h": "e4f1686af9796d8f",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/how-to-stop-overtrading": {
+  "h": "9fa78586017856c2",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/how-to-stop-revenge-trading": {
-  "h": "057a6dea135c8b10",
-  "d": "2026-12-03"
+  "h": "5ea5ae7aa34a2284",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/prop-firm-consistency-rule": {
+  "h": "d30ede0349a451af",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/blog/prop-firm-drawdown-static-vs-trailing": {
+  "h": "dca275babd10d758",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/trading-the-news-economic-calendar": {
-  "h": "647f48203ecd05d5",
-  "d": "2026-12-03"
+  "h": "f04ae86715a2b6c3",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/what-is-a-good-profit-factor": {
-  "h": "f18434e984a66adc",
-  "d": "2026-12-03"
+  "h": "4ae72952e1d27584",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/blog/win-rate-vs-risk-reward": {
-  "h": "28229963bc4d2d1f",
-  "d": "2026-12-03"
+  "h": "87f42b0c555c78f3",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/contact": {
-  "h": "7c62f3687a90c47a",
-  "d": "2026-11-20"
+  "h": "9f10b82a513b80ef",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/ctrader-trading-journal": {
   "h": "e9333be49e5a08cd",
   "d": "2026-11-18"
  },
  "https://wawejournal.com/de/": {
-  "h": "785d7acb9305dca5",
-  "d": "2026-12-05"
+  "h": "d8f31a1da85cae4b",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/about": {
-  "h": "80175a55008349d2",
-  "d": "2026-12-03"
+  "h": "9de456107ce8b6f6",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/affiliate": {
   "h": "4e7698f66c8d017d",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/ai-trading-coach": {
-  "h": "2f0598e4855a0f61",
-  "d": "2026-12-03"
+  "h": "f5700c85482607e0",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/backtesting": {
   "h": "f65940f518b9524f",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/blog": {
-  "h": "67af7eb2621ce619",
-  "d": "2026-12-03"
+  "h": "a74bb4476e0847d7",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/drawdown-aufholen": {
+  "h": "2b3e12bf0915b49b",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/forex-handelszeiten": {
-  "h": "30b454a18ffaeb57",
-  "d": "2026-12-03"
+  "h": "0188116150d48ce8",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/ftmo-challenge-bestehen": {
-  "h": "9531b2a5bb8a7920",
+  "h": "f62495c67f82e8bb",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/guter-profit-faktor": {
-  "h": "86dde03aaa7d9440",
-  "d": "2026-12-03"
+  "h": "2059c75df01379d7",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/mt5-handelshistorie-exportieren": {
+  "h": "d0674d682f4e8ca4",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/news-trading-wirtschaftskalender": {
-  "h": "7ecf0c1dbbb324c9",
-  "d": "2026-12-03"
+  "h": "06342ab861fddfcf",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/overtrading-stoppen": {
+  "h": "3dcac2d0dbd1a6ed",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/positionsgroesse-berechnen": {
-  "h": "d14b30b649e0c12d",
+  "h": "57c8b514f3af4fa7",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/prop-firm-consistency-rule": {
+  "h": "a7f06521a36a415d",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/revenge-trading-stoppen": {
-  "h": "9ec254dde0fab5fc",
-  "d": "2026-12-03"
+  "h": "23a797f3104592b9",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/statischer-vs-trailing-drawdown": {
+  "h": "06aa65310c09dfc7",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/de/blog/trades-auswerten-wochenreview": {
+  "h": "c9eae3114d29e765",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/trading-journal-fuehren": {
-  "h": "02c688828f44185d",
-  "d": "2026-12-03"
+  "h": "bcbd1fde27d715ff",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/trading-strategie-backtesten": {
-  "h": "1939328fb54b2619",
-  "d": "2026-12-03"
+  "h": "fecedb5cfc6e917c",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/blog/trefferquote-vs-chance-risiko-verhaeltnis": {
-  "h": "d547f2808fa0258c",
-  "d": "2026-12-03"
+  "h": "3e2405ea58fc3c38",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/contact": {
-  "h": "bce79cc42b8bc5f6",
-  "d": "2026-12-03"
+  "h": "c3d41cbde5a265f5",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/pricing": {
-  "h": "cd40589d5da72ff8",
-  "d": "2026-12-03"
+  "h": "4c6bfefa4d37d47b",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/prop-firm-tracker": {
-  "h": "69da59565977feb4",
-  "d": "2026-12-05"
+  "h": "643d6bb8d06b2206",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/de/tools": {
   "h": "a9a797cb1abedcb3",
@@ -148,11 +196,11 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools/consistency-rule-calculator": {
-  "h": "6d7543100a59bd31",
+  "h": "716b011b13911a1b",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/de/tools/drawdown-recovery-calculator": {
-  "h": "66223ad858838e6a",
+  "h": "d67ed5cef20dc504",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/de/tools/leverage-calculator": {
@@ -168,7 +216,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/de/tools/prop-firm-drawdown-calculator": {
-  "h": "b46a126614859715",
+  "h": "6c039230e4e2ddfe",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/de/tools/prop-firm-pass-probability": {
@@ -244,8 +292,8 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/integrations": {
-  "h": "62159f15d5a54091",
-  "d": "2026-12-03"
+  "h": "de4855876823ade4",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/integrations/binance": {
   "h": "b3e8966e4b6938b7",
@@ -264,8 +312,8 @@
   "d": "2026-12-16"
  },
  "https://wawejournal.com/integrations/metatrader": {
-  "h": "52bfce7947becd8d",
-  "d": "2026-12-05"
+  "h": "7742942722135a1d",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/integrations/oanda": {
   "h": "a63af816fa905d97",
@@ -284,43 +332,43 @@
   "d": "2026-11-18"
  },
  "https://wawejournal.com/pricing": {
-  "h": "4a2f05798318954f",
-  "d": "2026-12-02"
+  "h": "6f3b46effe6c766c",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/privacy": {
-  "h": "9abbb8aa508c023a",
-  "d": "2026-11-18"
+  "h": "a89b1f0aa49427f1",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/prop-firm-news-rules": {
   "h": "bbffb28879c96f64",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/prop-firm-tracker": {
-  "h": "78b803dcbadd9db6",
-  "d": "2026-12-05"
+  "h": "492398ba7ef0d96e",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/support": {
-  "h": "740dae839bea66ca",
-  "d": "2026-12-05"
+  "h": "e77aba969b7581ac",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/terms": {
   "h": "2e29a405aaa46944",
   "d": "2026-11-18"
  },
  "https://wawejournal.com/tools": {
-  "h": "6aacd6daaae687b3",
-  "d": "2026-12-03"
+  "h": "e4f82583597cac23",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/compounding-calculator": {
   "h": "becb7e721bb93251",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tools/consistency-rule-calculator": {
-  "h": "42e7f03e790d4c9d",
+  "h": "3f746bff67615132",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/drawdown-recovery-calculator": {
-  "h": "6f02f7961dead533",
+  "h": "ee9297ae81353273",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/leverage-calculator": {
@@ -332,11 +380,11 @@
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/position-size-calculator": {
-  "h": "44e0d4604babe3e1",
-  "d": "2026-12-03"
+  "h": "bde2a94cd2968747",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/prop-firm-drawdown-calculator": {
-  "h": "f75e18826bb1bfd8",
+  "h": "2ea347951ee14d02",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tools/prop-firm-pass-probability": {
@@ -344,72 +392,96 @@
   "d": "2026-12-05"
  },
  "https://wawejournal.com/tools/risk-of-ruin-calculator": {
-  "h": "cad0d730265eccc6",
+  "h": "676847ad46ebb715",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/": {
-  "h": "875c6ba22941290a",
-  "d": "2026-12-05"
+  "h": "d1301aae088b891b",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/about": {
-  "h": "360f8b2413b8558f",
-  "d": "2026-12-03"
+  "h": "8d8ff8d25d382265",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/affiliate": {
   "h": "c2c17e863523d67c",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/ai-trading-coach": {
-  "h": "0b8eeb6d311147fe",
-  "d": "2026-12-03"
+  "h": "72e1ca327536bc27",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/backtesting": {
   "h": "316353d808c9431f",
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/blog": {
-  "h": "4b6bc4058f640131",
-  "d": "2026-12-03"
+  "h": "e32b9fbd874774b5",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/asiri-islem-nasil-onlenir": {
+  "h": "32831d82700da283",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/drawdown-nasil-toparlanir": {
+  "h": "974221501c5030b0",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/forex-seanslari": {
-  "h": "7474e3a5e1f808eb",
-  "d": "2026-12-03"
+  "h": "9a9498438c5d9d69",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/ftmo-challenge-nasil-gecilir": {
-  "h": "f9619ea66a8bfdbc",
-  "d": "2026-12-03"
+  "h": "6ad300888986ab62",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/haberle-islem-ekonomik-takvim": {
-  "h": "1cf01b6a27b272d6",
-  "d": "2026-12-03"
+  "h": "46ef06f1ec10d847",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/haftalik-islem-degerlendirmesi": {
+  "h": "365933223203e127",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/islem-gunlugu-nasil-tutulur": {
-  "h": "e41b02313243fba0",
-  "d": "2026-12-03"
+  "h": "7e9463d9b6b7f2ee",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/iyi-bir-profit-factor-kac-olmali": {
-  "h": "a555ad2948680008",
-  "d": "2026-12-03"
+  "h": "afe4a3bee87a9d94",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/mt5-islem-gecmisi-disa-aktarma": {
+  "h": "bafb9359f5f5d197",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/pozisyon-buyuklugu-hesaplama": {
-  "h": "872431ea6f5b28a0",
+  "h": "38c8437801693bed",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/prop-firma-statik-trailing-drawdown": {
+  "h": "985eb54cadc041be",
+  "d": "2026-12-16"
+ },
+ "https://wawejournal.com/tr/blog/prop-firma-tutarlilik-kurali": {
+  "h": "02ea705bf0a52339",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/revenge-trading-nasil-onlenir": {
-  "h": "96984a19fe7a98c3",
-  "d": "2026-12-03"
+  "h": "8d2fa647b7e1e9cc",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/strateji-backtest-nasil-yapilir": {
-  "h": "ccabce7e3d0d9377",
-  "d": "2026-12-03"
+  "h": "fe798bd1855d51bf",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/blog/win-rate-mi-risk-odul-mu": {
-  "h": "0c0d59732d3a23e7",
-  "d": "2026-12-03"
+  "h": "bb827f7ae9d48347",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/contact": {
-  "h": "a30903d9d9f79cb3",
-  "d": "2026-12-03"
+  "h": "77ddeadd8104e0d4",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/glossary": {
   "h": "0efb05a3c9e6eea3",
@@ -472,8 +544,8 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/integrations": {
-  "h": "e898604650f4ffee",
-  "d": "2026-12-03"
+  "h": "6e890f2aac5e0a0f",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/integrations/binance": {
   "h": "4370e776cfd9dfd1",
@@ -492,8 +564,8 @@
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/integrations/metatrader": {
-  "h": "bc73d7d0f437eb78",
-  "d": "2026-12-05"
+  "h": "676a1546bdfc3ff3",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/integrations/oanda": {
   "h": "20e55a0a2efc48ce",
@@ -512,12 +584,12 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/pricing": {
-  "h": "638b7f6b1cb95b20",
-  "d": "2026-12-03"
+  "h": "640459c637670aa0",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/prop-firm-tracker": {
-  "h": "de2fd76a5f7c0414",
-  "d": "2026-12-05"
+  "h": "8cc4d23e7b411d1d",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/tools": {
   "h": "66796f41ca01a37d",
@@ -528,11 +600,11 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools/consistency-rule-calculator": {
-  "h": "33353a3a9beb8937",
+  "h": "cfa33bebcc787378",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/tools/drawdown-recovery-calculator": {
-  "h": "4aa8549eb6b36a01",
+  "h": "9d4d959220bee4c5",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/tools/leverage-calculator": {
@@ -548,7 +620,7 @@
   "d": "2026-12-03"
  },
  "https://wawejournal.com/tr/tools/prop-firm-drawdown-calculator": {
-  "h": "0f171e385cbd0d99",
+  "h": "563de9aaa2f67192",
   "d": "2026-12-16"
  },
  "https://wawejournal.com/tr/tools/prop-firm-pass-probability": {
@@ -564,19 +636,19 @@
   "d": "2026-12-02"
  },
  "https://wawejournal.com/vs/edgewonk": {
-  "h": "dba08911fa9b11d9",
-  "d": "2026-12-03"
+  "h": "1c2c6941ea235d7f",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/vs/tradervue": {
-  "h": "f753033a15c3889c",
-  "d": "2026-12-03"
+  "h": "96f0d1a97b4ad108",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/vs/tradesviz": {
-  "h": "0d94e4a9a3cbde8c",
-  "d": "2026-12-03"
+  "h": "3f2369ba6f463d40",
+  "d": "2026-12-16"
  },
  "https://wawejournal.com/vs/tradezella": {
-  "h": "2db7d592076861f3",
-  "d": "2026-12-03"
+  "h": "e956128b648510cc",
+  "d": "2026-12-16"
  }
 }

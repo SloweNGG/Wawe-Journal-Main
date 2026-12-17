@@ -1,0 +1,27 @@
+---
+// Kayan rakamlar: number-flow (React'sız özel öğe, ~5 KB gzip). public/interface/shared/num-write.js (WwNum) kullanır.
+// Layout.astro uygulama sayfalarına koyar. Paket inene kadar / inmezse WwNum sayaçla sayar.
+---
+<script>
+  import { canAnimate } from 'number-flow/lite';
+  import NumberFlow from 'number-flow';
+
+  type Parsed = { prefix: string; suffix: string; locale: string; format: object };
+
+  if (canAnimate) {
+    (window as any).wwNumberFlow = {
+      create() {
+        return new (NumberFlow as any)();
+      },
+      // İlk çağrı değeri olduğu gibi çizer, sonrakiler oradan kaydırır
+      set(flow: any, p: Parsed, value: number) {
+        flow.locales = p.locale;
+        flow.format = p.format;
+        flow.numberPrefix = p.prefix;
+        flow.numberSuffix = p.suffix;
+        flow.update(value);
+      },
+    };
+    window.dispatchEvent(new CustomEvent('ww:numbers-ready'));
+  }
+</script>

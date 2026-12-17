@@ -30,6 +30,8 @@ export interface BlogPost {
   lang: BlogLang;
   fm: BlogFrontmatter;
   Content: any;
+  /** Yazının başlıkları (içindekiler listesi için) */
+  headings: { depth: number; slug: string; text: string }[];
   minutes: number;
 }
 
@@ -50,6 +52,7 @@ function loadAll(): BlogPost[] {
       lang,
       fm: m.frontmatter as BlogFrontmatter,
       Content: m.Content,
+      headings: typeof m.getHeadings === 'function' ? m.getHeadings() : [],
       minutes: Math.max(1, Math.round(words / 230)),
     };
   });
@@ -69,15 +72,21 @@ export function allPosts(lang: BlogLang = 'en'): BlogPost[] {
  * Yeni yazı eklenince buraya da girer; listede olmayan yazının yerine sıradaki yazılar gösterilir.
  */
 export const RELATED: Record<string, string[]> = {
-  'how-to-keep-a-trading-journal': ['how-to-stop-revenge-trading', 'what-is-a-good-profit-factor', 'how-to-backtest-a-trading-strategy'],
-  'how-to-pass-ftmo-challenge': ['how-to-calculate-position-size', 'trading-the-news-economic-calendar', 'how-to-stop-revenge-trading'],
+  'how-to-keep-a-trading-journal': ['how-to-review-your-trades', 'what-is-a-good-profit-factor', 'how-to-export-mt5-trade-history'],
+  'how-to-review-your-trades': ['how-to-keep-a-trading-journal', 'how-to-stop-overtrading', 'what-is-a-good-profit-factor'],
+  'how-to-export-mt5-trade-history': ['how-to-keep-a-trading-journal', 'how-to-review-your-trades', 'how-to-backtest-a-trading-strategy'],
+  'how-to-pass-ftmo-challenge': ['prop-firm-drawdown-static-vs-trailing', 'prop-firm-consistency-rule', 'how-to-calculate-position-size'],
+  'prop-firm-drawdown-static-vs-trailing': ['how-to-pass-ftmo-challenge', 'prop-firm-consistency-rule', 'how-to-recover-from-a-drawdown'],
+  'prop-firm-consistency-rule': ['prop-firm-drawdown-static-vs-trailing', 'how-to-pass-ftmo-challenge', 'trading-the-news-economic-calendar'],
   'how-to-backtest-a-trading-strategy': ['win-rate-vs-risk-reward', 'what-is-a-good-profit-factor', 'forex-trading-sessions'],
-  'how-to-calculate-position-size': ['how-to-pass-ftmo-challenge', 'win-rate-vs-risk-reward', 'how-to-stop-revenge-trading'],
-  'win-rate-vs-risk-reward': ['what-is-a-good-profit-factor', 'how-to-calculate-position-size', 'how-to-backtest-a-trading-strategy'],
-  'how-to-stop-revenge-trading': ['how-to-keep-a-trading-journal', 'how-to-pass-ftmo-challenge', 'trading-the-news-economic-calendar'],
-  'forex-trading-sessions': ['trading-the-news-economic-calendar', 'how-to-backtest-a-trading-strategy', 'how-to-keep-a-trading-journal'],
-  'what-is-a-good-profit-factor': ['win-rate-vs-risk-reward', 'how-to-keep-a-trading-journal', 'forex-trading-sessions'],
-  'trading-the-news-economic-calendar': ['forex-trading-sessions', 'how-to-pass-ftmo-challenge', 'how-to-calculate-position-size'],
+  'how-to-calculate-position-size': ['prop-firm-drawdown-static-vs-trailing', 'win-rate-vs-risk-reward', 'how-to-recover-from-a-drawdown'],
+  'win-rate-vs-risk-reward': ['how-to-calculate-position-size', 'how-to-backtest-a-trading-strategy', 'how-to-export-mt5-trade-history'],
+  'how-to-stop-revenge-trading': ['how-to-stop-overtrading', 'how-to-recover-from-a-drawdown', 'how-to-keep-a-trading-journal'],
+  'how-to-stop-overtrading': ['how-to-stop-revenge-trading', 'how-to-review-your-trades', 'forex-trading-sessions'],
+  'how-to-recover-from-a-drawdown': ['how-to-stop-revenge-trading', 'how-to-calculate-position-size', 'how-to-backtest-a-trading-strategy'],
+  'forex-trading-sessions': ['trading-the-news-economic-calendar', 'how-to-stop-overtrading', 'how-to-export-mt5-trade-history'],
+  'what-is-a-good-profit-factor': ['win-rate-vs-risk-reward', 'how-to-stop-revenge-trading', 'trading-the-news-economic-calendar'],
+  'trading-the-news-economic-calendar': ['forex-trading-sessions', 'how-to-pass-ftmo-challenge', 'prop-firm-consistency-rule'],
 };
 
 export function relatedPosts(post: BlogPost, n = 3): BlogPost[] {
@@ -135,12 +144,13 @@ export const BLOG_UI = {
     updated: (d: string) => `Updated ${d}`,
     startFree: 'Start your journal free',
     moreGuides: 'More guides',
+    toc: 'In this guide',
     ctaH: 'Put it into practice.',
     ctaP: 'Wawe Journal is a free trading journal with analytics, an AI coach, backtest replay and prop firm tracking.',
     ctaBtn: 'Start for free',
     logosAria: 'Supported platforms',
     logosH: 'Bring your trades from the platform you already use.',
-    logosP: 'Auto-sync from cTrader, or import a statement from your broker or exchange. Every trade lands in one journal with the same metrics.',
+    logosP: 'Auto-sync from cTrader, MT4 and MT5, or import a statement from your broker or exchange. Every trade lands in one journal with the same metrics.',
     presets: 'Prop firm rule presets',
   },
   tr: {
@@ -156,12 +166,13 @@ export const BLOG_UI = {
     updated: (d: string) => `Güncellendi: ${d}`,
     startFree: 'Günlüğünü ücretsiz başlat',
     moreGuides: 'Diğer rehberler',
+    toc: 'Bu rehberde',
     ctaH: 'Öğrendiğini uygula.',
     ctaP: 'Wawe Journal; analiz, AI koç, backtest replay ve prop firma takibi sunan ücretsiz bir işlem günlüğü.',
     ctaBtn: 'Ücretsiz başla',
     logosAria: 'Desteklenen platformlar',
     logosH: 'İşlemlerini zaten kullandığın platformdan getir.',
-    logosP: 'cTrader’dan otomatik senkronize et ya da broker veya borsandan ekstre içe aktar. Her işlem aynı metriklerle tek bir günlükte toplanır.',
+    logosP: 'cTrader, MT4 ve MT5’ten otomatik senkronize et ya da broker veya borsandan ekstre içe aktar. Her işlem aynı metriklerle tek bir günlükte toplanır.',
     presets: 'Prop firma kural şablonları',
   },
   de: {
@@ -177,12 +188,13 @@ export const BLOG_UI = {
     updated: (d: string) => `Aktualisiert am ${d}`,
     startFree: 'Journal kostenlos starten',
     moreGuides: 'Weitere Ratgeber',
+    toc: 'In diesem Ratgeber',
     ctaH: 'Setz es in die Praxis um.',
     ctaP: 'Wawe Journal ist ein kostenloses Trading-Journal mit Auswertungen, KI-Coach, Backtest-Replay und Prop-Firm-Tracking.',
     ctaBtn: 'Kostenlos starten',
     logosAria: 'Unterstützte Plattformen',
     logosH: 'Hol deine Trades von der Plattform, die du schon nutzt.',
-    logosP: 'Automatischer Sync aus cTrader oder Import eines Kontoauszugs von Broker oder Börse. Jeder Trade landet in einem Journal mit denselben Kennzahlen.',
+    logosP: 'Automatischer Sync aus cTrader, MT4 und MT5 oder Import eines Kontoauszugs von Broker oder Börse. Jeder Trade landet in einem Journal mit denselben Kennzahlen.',
     presets: 'Prop-Firm-Regelvorlagen',
   },
 } satisfies Record<BlogLang, Record<string, unknown>>;

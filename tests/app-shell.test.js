@@ -186,12 +186,25 @@ describe('onboarding gate: loading', () => {
   it('Layout loads only the gate (defer, where onboarding.js was); nothing else references onboarding.css/.js', () => {
     assert.ok(!layout.includes('/interface/dashboard/css/onboarding.css'));
     assert.ok(!layout.includes('/interface/dashboard/js/onboarding.js'));
-    assert.match(layout, /\{isAppPage && \(\s*<script src="\/interface\/dashboard\/js\/onboarding-gate\.js" is:inline defer><\/script>\s*<script src="\/components\/ai-coach\/ai-coach\.js" is:inline defer><\/script>/);
+    assert.match(layout, /\{isAppPage && \(\s*<script src="\/interface\/dashboard\/js\/onboarding-gate\.js" is:inline defer><\/script>/);
     for (const p of fs.readdirSync('src/pages', { recursive: true })) {
       if (!String(p).endsWith('.astro')) continue;
       const src = fs.readFileSync('src/pages/' + p, 'utf8');
       assert.ok(!src.includes('onboarding.js') && !src.includes('onboarding.css'), p);
     }
+  });
+});
+
+// ---------------------------------------------------------------- koç + ekonomik takvim: sayfadan sonra
+describe('coach and economic calendar load after the page', () => {
+  it('no defer tag for them; one late loader outside the swapped container, coach first', () => {
+    assert.ok(!/<script src="\/components\/(ai-coach|econ-calendar)\//.test(layout));
+    const late = layout.slice(layout.indexOf('data-late='));
+    assert.ok(layout.indexOf('data-late=') > layout.indexOf('page-transition.js'));
+    assert.match(late, /coach: '\/components\/ai-coach\/ai-coach\.js\?v=__WW_BUILD_ID__'/);
+    assert.match(late, /econ: '\/components\/econ-calendar\/econ-calendar\.js\?v=__WW_BUILD_ID__'/);
+    assert.match(late, /s\.async = false/);
+    assert.match(late, /addEventListener\('load', go\)/);
   });
 });
 

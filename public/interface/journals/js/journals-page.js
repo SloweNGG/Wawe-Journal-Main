@@ -611,7 +611,7 @@
                 propToggle.checked = false;
                 if (inactiveCard) inactiveCard.style.display = 'block';
                 if (window.showToast) {
-                  window.showToast(jt('prop.err_quota_reached', 'Prop hesabı kotasına ulaştınız. ({count}/{limit})', { count: quota.count, limit: quota.limit }), 'warning');
+                  window.showToast(jt('prop.err_quota_reached', 'Prop hesabı kotasına ulaştın. ({count}/{limit})', { count: quota.count, limit: quota.limit }), 'warning');
                 }
                 return;
               }
@@ -672,7 +672,7 @@
       if (step > 1) {
         var nameVal = (document.getElementById('journal-name')?.value || '').trim();
         if (!nameVal) {
-          if (window.showToast) window.showToast(jt('journal.wiz.err_name_first', 'Lütfen önce hesap adını giriniz.'), 'warning');
+          if (window.showToast) window.showToast(jt('journal.wiz.err_name_first', 'Lütfen önce hesap adını gir.'), 'warning');
           document.getElementById('journal-name')?.focus();
           return;
         }
@@ -689,11 +689,11 @@
           var rTz = document.getElementById('prop-reset-tz-select')?.value;
 
           if (!startBal || startBal <= 0 || isNaN(startBal)) {
-            if (window.showToast) window.showToast(jt('prop.err_invalid_balance', 'Lütfen geçerli bir başlangıç bakiyesi giriniz.'), 'warning');
+            if (window.showToast) window.showToast(jt('prop.err_invalid_balance', 'Lütfen geçerli bir başlangıç bakiyesi gir.'), 'warning');
             return;
           }
           if (!sDate) {
-            if (window.showToast) window.showToast(jt('prop.err_select_start_date', 'Lütfen başlangıç tarihi seçiniz.'), 'warning');
+            if (window.showToast) window.showToast(jt('prop.err_select_start_date', 'Lütfen başlangıç tarihi seç.'), 'warning');
             return;
           }
           var todayStr = (window.WwTime ? window.WwTime.todayKey() : new Date().toISOString().slice(0, 10));
@@ -702,7 +702,7 @@
             return;
           }
           if (!rTz) {
-            if (window.showToast) window.showToast(jt('prop.err_select_reset_tz', 'Lütfen gün sonu / reset saat dilimini seçiniz.'), 'warning');
+            if (window.showToast) window.showToast(jt('prop.err_select_reset_tz', 'Lütfen gün sonu / reset saat dilimini seç.'), 'warning');
             return;
           }
         }
@@ -967,7 +967,7 @@
     }
 
     function render() {
-      var html = '<div class="ct-pick-list" role="radiogroup" aria-label="' + escapeHtml(jt('journal.wiz.existing_label', 'Mevcut cTrader Hesaplarınızdan Biriyle Eşleyin:')) + '">';
+      var html = '<div class="ct-pick-list" role="radiogroup" aria-label="' + escapeHtml(jt('journal.wiz.existing_label', 'Mevcut cTrader Hesaplarından Biriyle Eşle:')) + '">';
       accounts.forEach(function(a) {
         var sel = value === a.id, dis = a.access_revoked === true, pend = pending === a.id;
         var hasBal = a.balance !== null && a.balance !== undefined && isFinite(Number(a.balance));
@@ -993,7 +993,7 @@
         html += '<button type="button" role="radio" aria-checked="' + (value === NEW ? 'true' : 'false') + '" class="ct-pick-item ct-pick-new' + (value === NEW ? ' selected' : '') + '" data-v="' + NEW + '">' +
           '<span class="ct-pick-radio" aria-hidden="true"></span>' +
           '<span class="ct-pick-main"><span class="ct-pick-top"><b>' + escapeHtml(jt('ctrader.pick.new', 'Yeni bir cTrader hesabı bağla')) + '</b></span>' +
-          '<span class="ct-pick-sub">' + escapeHtml(jt('ctrader.pick.new_sub', 'cTrader yetkilendirme ekranına gidilir; dönüşte hangi hesabın bağlanacağını seçersiniz.')) + '</span></span>' +
+          '<span class="ct-pick-sub">' + escapeHtml(jt('ctrader.pick.new_sub', 'cTrader yetkilendirme ekranına gidilir; dönüşte hangi hesabın bağlanacağını seçersin.')) + '</span></span>' +
           '<span class="ct-pick-side"><i data-lucide="external-link"></i></span>' +
         '</button>';
       }
@@ -1005,15 +1005,15 @@
       if (pa) {
         html += '<div class="ct-pick-warn" role="alertdialog" aria-live="polite">' +
           '<div class="ct-pick-warn-title"><i data-lucide="alert-triangle"></i>' +
-            escapeHtml(jt('ctrader.pick.warn_title', 'Bu hesap zaten "{name}" defterine bağlı. Bu deftere de bağlamak istiyor musunuz?', { name: journalNameOf(pa) })) + '</div>' +
-          '<p>' + escapeHtml(jt('ctrader.pick.warn_text', 'Bir cTrader hesabı aynı anda tek deftere bağlanabilir. Devam ederseniz hesap "{name}" defterinden ayrılır; oradaki işlemler silinmez, hesabın son işlemleri bu deftere de aktarılır (iki defterde aynı işlemler olur).', { name: journalNameOf(pa) })) + '</p>' +
+            escapeHtml(jt('ctrader.pick.warn_title', 'Bu hesap zaten "{name}" defterine bağlı. Bu deftere de bağlamak istiyor musun?', { name: journalNameOf(pa) })) + '</div>' +
+          '<p>' + escapeHtml(jt('ctrader.pick.warn_text', 'Bir cTrader hesabı aynı anda tek deftere bağlanabilir. Devam edersen hesap "{name}" defterinden ayrılır; oradaki işlemler silinmez, hesabın son işlemleri bu deftere de aktarılır (iki defterde aynı işlemler olur).', { name: journalNameOf(pa) })) + '</p>' +
           '<div class="ct-pick-warn-actions">' +
             '<button type="button" class="ct-pick-yes">' + escapeHtml(jt('ctrader.pick.warn_yes', 'Evet, bu deftere bağla')) + '</button>' +
             '<button type="button" class="ct-pick-no">' + escapeHtml(jt('ctrader.pick.warn_no', 'Vazgeç')) + '</button>' +
           '</div></div>';
       } else if (sa && isOther(sa)) {
         html += '<div class="ct-pick-warn compact"><i data-lucide="info"></i>' +
-          escapeHtml(jt('ctrader.pick.will_move', 'Kaydettiğinizde hesap "{name}" defterinden ayrılıp bu deftere bağlanacak.', { name: journalNameOf(sa) })) + '</div>';
+          escapeHtml(jt('ctrader.pick.will_move', 'Kaydettiğinde hesap "{name}" defterinden ayrılıp bu deftere bağlanacak.', { name: journalNameOf(sa) })) + '</div>';
       }
       host.innerHTML = html;
       host.hidden = false;
@@ -1078,7 +1078,7 @@
     var linkedAcc = (window._allCtraderAccounts || []).find(function(a) { return a.journal_id === jId; });
     if (!linkedAcc) return;
 
-    if (!(await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğinize emin misiniz? (İşlemleriniz silinmez)')))) {
+    if (!(await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğine emin misin? (İşlemlerin silinmez)')))) {
       return;
     }
 
@@ -1195,8 +1195,8 @@
             var desc = document.getElementById('prop-quota-desc');
             if (desc) {
               desc.textContent = quota.isPro 
-                ? (window.i18n ? window.i18n.t('prop.quota_pro_desc') : 'Pro planda maksimum 10 aktif prop hesabı açabilirsiniz.') 
-                : (window.i18n ? window.i18n.t('prop.quota_desc') : 'Free planda yalnızca 1 aktif prop hesabı açabilirsiniz. Daha fazlası için Pro\'ya yükseltin.');
+                ? (window.i18n ? window.i18n.t('prop.quota_pro_desc') : 'Pro planda maksimum 10 aktif prop hesabı açabilirsin.') 
+                : (window.i18n ? window.i18n.t('prop.quota_desc') : 'Free planda 1 aktif prop hesabı oluşturabilirsin. Daha fazla hesap için Pro\'ya yükselt.');
             }
           }
         }).catch(function() {});
@@ -1517,7 +1517,7 @@
         var syncStateHtml;
         var accessRevoked = ctAcc.access_revoked === true;
         if (accessRevoked) {
-          syncStateHtml = '<span class="ct-sync-state error" title="' + escapeHtml(jt('ctrader.card.revoked_tip', 'cTrader son yetkilendirmede bu hesaba izin vermedi. Yetkilendir\'e basın ve cTrader ekranında bu hesabı da işaretleyin.')) + '">⚠ ' + escapeHtml(jt('ctrader.card.revoked', 'Erişim izni yok')) + '</span>';
+          syncStateHtml = '<span class="ct-sync-state error" title="' + escapeHtml(jt('ctrader.card.revoked_tip', 'cTrader son yetkilendirmede bu hesaba izin vermedi. Yetkilendir\'e bas ve cTrader ekranında bu hesabı da işaretle.')) + '">⚠ ' + escapeHtml(jt('ctrader.card.revoked', 'Erişim izni yok')) + '</span>';
         } else if (ctAcc.is_syncing) {
           syncStateHtml = '<span class="ct-sync-state syncing">Senkronlanıyor…</span>';
         } else if (ctAcc.last_error) {
@@ -1556,7 +1556,7 @@
               ${balanceHtml}
               ${syncStateHtml}
             </div>
-            ${('auto_sync' in ctAcc && !accessRevoked) ? `<label class="ct-auto" title="${escapeHtml(jt('ctrader.card.auto_tip', 'Açıksa siteyi açtığınızda son senkronun üzerinden 30 dakika geçmişse yeni kapanan işlemler arka planda aktarılır.'))}">
+            ${('auto_sync' in ctAcc && !accessRevoked) ? `<label class="ct-auto" title="${escapeHtml(jt('ctrader.card.auto_tip', 'Açıksa siteyi açtığında son senkronun üzerinden 30 dakika geçmişse yeni kapanan işlemler arka planda aktarılır.'))}">
               <input type="checkbox" class="ct-auto-input" data-acid="${escapeHtml(ctAcc.id)}" ${ctAcc.auto_sync ? 'checked' : ''} />
               <span class="ct-switch" aria-hidden="true"></span>
               <span class="ct-auto-text">${escapeHtml(jt('ctrader.card.auto', 'Siteye girdiğimde otomatik senkronla'))}</span>
@@ -1614,8 +1614,8 @@
           ${mt5BarHtml}
           ${connectHtml}
           <div class="journal-card-stats">
-            <span class="journal-card-count">${escapeHtml(tradesTxt).replace(/\d+/, function (m) { return '<b>' + m + '</b>'; })}</span>
-            <span class="journal-card-pnl ${pnlClass}">${pnlText}</span>
+            <span class="journal-card-count">${escapeHtml(tradesTxt).replace(/\d+/, function (m) { return '<b data-num>' + m + '</b>'; })}</span>
+            <span class="journal-card-pnl ${pnlClass}" data-num>${pnlText}</span>
           </div>
         </div>
       `;
@@ -1639,7 +1639,7 @@
           e.stopPropagation();
           dropdown.classList.remove('open');
           var acid = btnUnlink.dataset.acid;
-          if (await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğinize emin misiniz? (İşlemleriniz silinmez)'))) {
+          if (await askDisconnect(jt('journal.wiz.unlink_confirm', 'cTrader hesabının bu defterle olan bağlantısını kesmek istediğine emin misin? (İşlemlerin silinmez)'))) {
             try {
               await window.sb.rpc('unlink_ctrader_account', { p_account_id: acid });
               if (window.showToast) window.showToast('Bağlantı kesildi.', 'success');
@@ -1678,7 +1678,7 @@
             if (window.showToast) window.showToast(mt5Text(mt5Acc, 'mt5.menu.disconnected', 'MT5 bağlantısı kesildi.'), 'success');
             renderJournals();
           } catch (err) {
-            if (window.showToast) window.showToast(jt('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar deneyin.') + ' (' + (err && err.message) + ')', 'error');
+            if (window.showToast) window.showToast(jt('mt5.err.generic', 'Bağlanamadı. Lütfen tekrar dene.') + ' (' + (err && err.message) + ')', 'error');
           }
         };
       }
@@ -1696,12 +1696,12 @@
             if (!res || !res.data || res.data.success !== true) throw new Error((res && res.data && res.data.error) || '');
             if (ctAcc) ctAcc.auto_sync = want;
             if (window.showToast) window.showToast(want
-              ? jt('ctrader.card.auto_on', 'Otomatik senkron açıldı. Siteyi açtığınızda yeni işlemler kendiliğinden aktarılır.')
+              ? jt('ctrader.card.auto_on', 'Otomatik senkron açıldı. Siteyi açtığında yeni işlemler kendiliğinden aktarılır.')
               : jt('ctrader.card.auto_off', 'Otomatik senkron kapatıldı.'), 'success');
             try { var cm = JSON.parse(localStorage.getItem('ww_cached_ctrader_map') || 'null'); if (cm && cm[j.id]) { cm[j.id].auto_sync = want; localStorage.setItem('ww_cached_ctrader_map', JSON.stringify(cm)); } } catch (e2) {}
           } catch (err) {
             autoInput.checked = !want;
-            if (window.showToast) window.showToast(jt('ctrader.card.auto_failed', 'Ayar kaydedilemedi. Lütfen tekrar deneyin.') + (err && err.message ? ' (' + err.message + ')' : ''), 'error');
+            if (window.showToast) window.showToast(jt('ctrader.card.auto_failed', 'Ayar kaydedilemedi. Lütfen tekrar dene.') + (err && err.message ? ' (' + err.message + ')' : ''), 'error');
           } finally {
             if (wrap) wrap.classList.remove('busy');
           }
@@ -1764,6 +1764,7 @@
     });
     
     if (typeof lucide !== 'undefined') lucide.createIcons();
+    if (window.WwNum) window.WwNum.intro(grid);   // işlem sayısı ve kâr/zarar ilk çizimde 0'dan sayar
   }
 
   function tryRenderCachedJournals() {
@@ -2127,7 +2128,7 @@
                 p_journal_id: journalId
               });
               if (window.showToast) {
-                window.showToast(jt('journal.wiz.saved_linked', 'Hesap kaydedildi ve cTrader hesabınız bağlandı!'), 'success');
+                window.showToast(jt('journal.wiz.saved_linked', 'Hesap kaydedildi ve cTrader hesabın bağlandı!'), 'success');
               }
             } catch (ctLinkErr) {
               if (window.showToast) window.showToast(jt('journal.wiz.saved_link_failed', 'Hesap kaydedildi fakat broker bağlanamadı: {error}', { error: ctLinkErr.message }), 'warning');
@@ -2136,7 +2137,7 @@
             // Yeni cTrader OAuth yetkilendirmesi
             localStorage.setItem('ww_ctrader_target_journal', journalId);
             if (window.showToast) {
-              window.showToast(jt('journal.wiz.redirecting', 'Hesap oluşturuldu! cTrader yetkilendirme ekranına yönlendiriliyorsunuz...'), 'info');
+              window.showToast(jt('journal.wiz.redirecting', 'Hesap oluşturuldu! cTrader yetkilendirme ekranına yönlendiriliyorsun...'), 'info');
             }
             if (window.CTRADER_CONFIG && typeof window.CTRADER_CONFIG.getAuthUrl === 'function') {
               setTimeout(function() {
@@ -2348,7 +2349,7 @@
         if (window.CTRADER_CONFIG && typeof window.CTRADER_CONFIG.getAuthUrl === 'function') {
           window.location.href = window.CTRADER_CONFIG.getAuthUrl();
         } else {
-          if (window.showToast) window.showToast(jt('journal.broker.no_config', 'cTrader ayarları yüklenemedi. Sayfayı yenileyip tekrar deneyin.'), 'error');
+          if (window.showToast) window.showToast(jt('journal.broker.no_config', 'cTrader ayarları yüklenemedi. Sayfayı yenileyip tekrar dene.'), 'error');
         }
       };
     }

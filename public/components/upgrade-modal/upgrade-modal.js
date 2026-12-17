@@ -41,27 +41,27 @@
       feat_pro_3: 'Detaylı PDF performans raporu',
       feat_pro_4: '10 defter, 10 prop hesabı',
       feat_pro_5: 'Backtest Pro: 10 hesap, gelişmiş istatistik, çoklu grafik',
-      feat_pro_6: 'OverTrade uyarıları ve Tema Stüdyosu',
+      feat_pro_6: 'Aşırı işlem uyarıları ve Tema Stüdyosu',
       
       // Feature-specific Notice Titles & Descriptions
       notice_journal_title: 'Hesap Limitine Ulaşıldı',
-      notice_journal_desc: 'Maksimum defter sınırına ulaştınız. Ücretsiz planda en fazla 2 defter oluşturabilirsiniz.',
-      notice_journal_sub: 'Daha fazla hesap eklemek veya limitleri kaldırmak için yukarıdaki planlardan birini seçin.',
+      notice_journal_desc: 'Maksimum defter sınırına ulaştın. Ücretsiz planda en fazla 2 defter oluşturabilirsin.',
+      notice_journal_sub: 'Daha fazla hesap eklemek veya limitleri kaldırmak için yukarıdaki planlardan birini seç.',
 
       notice_dash_title: 'Özellik Dahil Değil',
-      notice_dash_desc: 'Analiz özelliği Ücretsiz planınıza dahil değildir.',
-      notice_dash_sub: 'Gelişmiş analitik panelini ve tüm göstergeleri açmak için yukarıdaki planlardan birini seçin.',
+      notice_dash_desc: 'Analiz özelliği Ücretsiz planına dahil değildir.',
+      notice_dash_sub: 'Gelişmiş analitik panelini ve tüm göstergeleri açmak için yukarıdaki planlardan birini seç.',
 
       notice_csv_title: 'Özellik Dahil Değil',
-      notice_csv_desc: 'Otomatik Eşitleme ve CSV İçe Aktarma Ücretsiz planınıza dahil değildir.',
-      notice_csv_sub: 'Devam etmek veya bu özelliğin kilidini açmak için yukarıdaki planlardan birini seçin.',
+      notice_csv_desc: 'Otomatik Eşitleme ve CSV İçe Aktarma Ücretsiz planına dahil değildir.',
+      notice_csv_sub: 'Devam etmek veya bu özelliğin kilidini açmak için yukarıdaki planlardan birini seç.',
 
       notice_default_title: 'Özellik Dahil Değil',
-      notice_default_desc: 'Bu özellik Ücretsiz planınıza dahil değildir.',
-      notice_default_sub: 'Daha yüksek limitlerle devam etmek veya özellikleri açmak için bir plana geçin.',
+      notice_default_desc: 'Bu özellik Ücretsiz planına dahil değildir.',
+      notice_default_sub: 'Daha yüksek limitlerle devam etmek veya özellikleri açmak için bir plana geç.',
       notice_bt_trades_title: 'Aylık İşlem Sınırına Ulaşıldı',
-      notice_bt_trades_desc: 'Ücretsiz planda cTrader verili backtest hesaplarında ayda en fazla belirli sayıda işlem açabilirsiniz. Açık pozisyonlarınızı kapatabilirsiniz; sentetik veriyle işlem sınırsızdır.',
-      notice_bt_trades_sub: 'Sınırsız işlem için Pro\'ya geçin.'
+      notice_bt_trades_desc: 'Ücretsiz planda cTrader verili backtest hesaplarında ayda en fazla belirli sayıda işlem açabilirsin. Açık pozisyonlarını kapatabilirsin; sentetik veriyle işlem sınırsızdır.',
+      notice_bt_trades_sub: 'Sınırsız işlem için Pro\'ya geç.'
     },
     en: {
       period_monthly: 'Monthly',
@@ -86,7 +86,7 @@
       feat_pro_3: 'Detailed PDF performance report',
       feat_pro_4: '10 journals, 10 prop accounts',
       feat_pro_5: 'Backtest Pro: 10 accounts, advanced stats, multi-chart',
-      feat_pro_6: 'OverTrade alerts and Theme Studio',
+      feat_pro_6: 'Overtrading alerts and Theme Studio',
       
       notice_journal_title: 'Account limit reached',
       notice_journal_desc: 'Creating additional trading journals is not included in your Free plan.',
@@ -130,26 +130,26 @@
       feat_pro_3: 'Detaillierter PDF-Leistungsbericht',
       feat_pro_4: '10 Journale, 10 Prop-Konten',
       feat_pro_5: 'Backtest Pro: 10 Konten, erweiterte Statistiken, Multi-Chart',
-      feat_pro_6: 'OverTrade-Warnungen und Theme Studio',
+      feat_pro_6: 'Overtrading-Warnungen und Theme Studio',
       
       notice_journal_title: 'Kontolimit erreicht',
-      notice_journal_desc: 'Das Erstellen weiterer Trading-Tagebücher ist in Ihrem Free-Plan nicht enthalten.',
-      notice_journal_sub: 'Wählen Sie oben einen Plan, um Ihr Limit zu erhöhen oder Features freizuschalten.',
+      notice_journal_desc: 'Das Erstellen weiterer Trading-Tagebücher ist in deinem Free-Plan nicht enthalten.',
+      notice_journal_sub: 'Wähle oben einen Plan, um dein Limit zu erhöhen oder Features freizuschalten.',
 
       notice_dash_title: 'Funktion nicht enthalten',
-      notice_dash_desc: 'Die Analyse ist in Ihrem Free-Plan nicht enthalten.',
-      notice_dash_sub: 'Wählen Sie oben einen Plan, um dieses Feature freizuschalten.',
+      notice_dash_desc: 'Die Analyse ist in deinem Free-Plan nicht enthalten.',
+      notice_dash_sub: 'Wähle oben einen Plan, um dieses Feature freizuschalten.',
 
       notice_csv_title: 'Funktion nicht enthalten',
-      notice_csv_desc: 'Auto-Sync / CSV-Import ist in Ihrem Free-Plan nicht enthalten.',
-      notice_csv_sub: 'Wählen Sie oben einen Plan, um dieses Feature freizuschalten.',
+      notice_csv_desc: 'Auto-Sync / CSV-Import ist in deinem Free-Plan nicht enthalten.',
+      notice_csv_sub: 'Wähle oben einen Plan, um dieses Feature freizuschalten.',
 
       notice_default_title: 'Funktion nicht enthalten',
-      notice_default_desc: 'Diese Funktion ist in Ihrem Free-Plan nicht enthalten.',
-      notice_default_sub: 'Wählen Sie oben einen Plan, um dieses Feature freizuschalten.',
+      notice_default_desc: 'Diese Funktion ist in deinem Free-Plan nicht enthalten.',
+      notice_default_sub: 'Wähle oben einen Plan, um dieses Feature freizuschalten.',
       notice_bt_trades_title: 'Monatliches Trade-Limit erreicht',
-      notice_bt_trades_desc: 'Im kostenlosen Plan haben Backtest-Konten mit cTrader-Daten ein monatliches Trade-Limit. Offene Positionen können Sie weiterhin schließen; mit synthetischen Daten ist der Handel unbegrenzt.',
-      notice_bt_trades_sub: 'Mit Pro handeln Sie unbegrenzt.'
+      notice_bt_trades_desc: 'Im kostenlosen Plan haben Backtest-Konten mit cTrader-Daten ein monatliches Trade-Limit. Offene Positionen kannst du weiterhin schließen; mit synthetischen Daten ist der Handel unbegrenzt.',
+      notice_bt_trades_sub: 'Mit Pro handelst du unbegrenzt.'
     }
   };
 

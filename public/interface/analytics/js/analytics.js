@@ -664,7 +664,7 @@ async function loadProData(scope) {
     var main = document.getElementById('main-content');
     if (main) {
       main.classList.remove('is-loading');
-      main.innerHTML = '\n          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:1rem;padding:2rem;">\n            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>\n            <h2 style="font-family:var(--font-display);font-size:1.5rem;color:var(--text);" data-i18n="analytics_dash.load_error_title">' + _t('analytics_dash.load_error_title', 'Yükleme Hatası') + '</h2>\n            <p style="color:var(--muted);max-width:400px;font-size:14px;font-family:var(--font);" data-i18n="analytics_dash.load_error_desc">' + _t('analytics_dash.load_error_desc', 'Gerekli modüller yüklenemedi. Lütfen sayfayı yenileyin.') + '</p>\n            <button onclick="location.reload()" class="btn btn-primary" style="padding:0.7rem 2rem;cursor:pointer;" data-i18n="analytics_dash.reload">' + _t('analytics_dash.reload', 'Sayfayı Yenile') + '</button>\n          </div>\n        ';
+      main.innerHTML = '\n          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:1rem;padding:2rem;">\n            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>\n            <h2 style="font-family:var(--font-display);font-size:1.5rem;color:var(--text);" data-i18n="analytics_dash.load_error_title">' + _t('analytics_dash.load_error_title', 'Yükleme Hatası') + '</h2>\n            <p style="color:var(--muted);max-width:400px;font-size:14px;font-family:var(--font);" data-i18n="analytics_dash.load_error_desc">' + _t('analytics_dash.load_error_desc', 'Gerekli modüller yüklenemedi. Lütfen sayfayı yenile.') + '</p>\n            <button onclick="location.reload()" class="btn btn-primary" style="padding:0.7rem 2rem;cursor:pointer;" data-i18n="analytics_dash.reload">' + _t('analytics_dash.reload', 'Sayfayı Yenile') + '</button>\n          </div>\n        ';
     }
     return;
   }
@@ -833,9 +833,15 @@ function mount(scope) {
     });
   }
 
-  // Düzeni hemen kur (yükleniyor durumunda), veriyi yükle
-  buildDashboardShell();
-  showSkeletons();
+  // Düzeni kur (yükleniyor durumunda), veriyi yükle. Çeviri daha inmediyse ilk kare (analytics.astro) ekranda kalır:
+  // düzen hemen kurulunca İngilizce/Almanca arayüz bir an Türkçeye dönüyordu. loadProData da çizmeden önce çeviriyi bekler.
+  function buildShell() {
+    if (!scope.alive || isDashboardDomRendered) return;
+    buildDashboardShell();
+    showSkeletons();
+  }
+  if (window.i18nReady && window.i18n && window.i18n.isReady && !window.i18n.isReady()) window.i18nReady.then(buildShell, buildShell);
+  else buildShell();
   loadProData(scope);
 }
 

@@ -5,7 +5,7 @@ seoTitle: "Win Rate mi Risk-Ödül mü? Hangisi Daha Önemli?"
 description: "Risk-ödül oranı olmadan win rate bir şey ifade etmez. Expectancy formülü, başa baş kazanma oranları ve aynı avantajın neden on kat risk taşıyabileceği."
 date: "2026-11-20"
 summary: "Expectancy formülü, her risk-ödül oranı için başa baş win rate ve aynı avantaja sahip iki stratejiden birinin neden on kat fazla risk taşıyabileceği."
-cta: { href: "/tools/risk-of-ruin-calculator", label: "Rakamlarını risk of ruin hesaplayıcısında test et" }
+cta: { href: "/tr/tools/risk-of-ruin-calculator", label: "Rakamlarını risk of ruin hesaplayıcısında test et" }
 ---
 
 "İşlemlerimin %70’ini kazanıyorum" lafı, "işlemlerimin %35’ini kazanıyorum" lafından daha iyi duyulur. Öyle olmayabilir. Kazançları küçük, kayıpları büyük olan %70 win rate para kaybettirir; kazançları kayıplarının üç katı olan %35 win rate ise gayet iyi kazandırır. Win rate ve risk-ödül ancak birlikte bir anlam taşır.
@@ -61,7 +61,7 @@ Bu yüzden faydalı soru "win rate’imi nasıl yükseltirim?" değil, "setup’
 - **Strateji 1:** %60 win rate, 1:1
 - **Strateji 2:** %40 win rate, 1:2
 
-İkisini de [risk of ruin hesaplayıcısından](/tools/risk-of-ruin-calculator) geçirdik: 10.000 simüle hesap, her birinde 200 işlem, işlem başına %1 risk ve ["batma" (ruin)](/tr/glossary/risk-of-ruin) eşiği olarak başlangıç bakiyesinden %10’luk düşüş, yani tipik bir prop firma challenge’ının max drawdown’ı.
+İkisini de [risk of ruin hesaplayıcısından](/tr/tools/risk-of-ruin-calculator) geçirdik: 10.000 simüle hesap, her birinde 200 işlem, işlem başına %1 risk ve ["batma" (ruin)](/tr/glossary/risk-of-ruin) eşiği olarak başlangıç bakiyesinden %10’luk düşüş, yani tipik bir prop firma challenge’ının max drawdown’ı.
 
 | | 1:1 ile %60 | 1:2 ile %40 |
 |---|---|---|
@@ -79,12 +79,12 @@ Düşük win rate’li stratejilerde yanlış bir şey yok; en iyi trend sisteml
 
 1. **İki rakamı da gerçek işlemlerden ölç.** Planlanan risk-ödül bir dilektir; günlüğündeki payoff oranı ise gerçektir. Birçok trader 1:2 planlar ama kârı erken aldığı için 1:1,2 gerçekleştirir.
 2. **Expectancy’ni setup bazında hesapla.** 50’den fazla işlemde negatif expectancy’si olan bir setup, win rate’i ne olursa olsun düzeltilmeli ya da bırakılmalı.
-3. **Pozisyonunu kayıp serilerine göre boyutlandır.** Win rate’in ne kadar düşükse, aynı güvenlik için işlem başına riskin o kadar küçük olmalı. [Pozisyon büyüklüğü hesaplayıcısı](/tools/position-size-calculator) bu riski lot büyüklüğüne çevirir.
+3. **Pozisyonunu kayıp serilerine göre boyutlandır.** Win rate’in ne kadar düşükse, aynı güvenlik için işlem başına riskin o kadar küçük olmalı. [Pozisyon büyüklüğü hesaplayıcısı](/tr/tools/position-size-calculator) bu riski lot büyüklüğüne çevirir.
 4. **Bir stratejiyi geçen haftaya bakarak yargılama.** %40 win rate’te sekiz kayıplık bir seri normaldir, avantajın kaybolduğunun işareti değildir.
 
 ## Günlüğünde takip et
 
-Bunların hepsi setup bazında gerçek rakamları gerektirir. [Wawe Journal’da](/) win rate’in, ortalama kazancın ve kaybın, [profit factor’ün](/tr/glossary/profit-factor) ve expectancy’n her strateji için kaydettiğin ya da senkronize ettiğin işlemlerden hesaplanır; [AI koç](/ai-trading-coach) da backtest’lerinin bu stratejiler hakkında söylediklerini de hesaba katarak stratejilerini yan yana karşılaştırabilir.
+Bunların hepsi setup bazında gerçek rakamları gerektirir. [Wawe Journal’da](/tr/) win rate’in, ortalama kazancın ve kaybın, [profit factor’ün](/tr/glossary/profit-factor) ve expectancy’n her strateji için kaydettiğin ya da senkronize ettiğin işlemlerden hesaplanır; [AI koç](/tr/ai-trading-coach) da backtest’lerinin bu stratejiler hakkında söylediklerini de hesaba katarak stratejilerini yan yana karşılaştırabilir.
 
 ## Önemli çıkarımlar
 

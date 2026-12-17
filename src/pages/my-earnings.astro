@@ -1429,7 +1429,7 @@ import Layout from '../layouts/Layout.astro';
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline></script>
   <script src="/config.js" is:inline></script>
   <script src="/i18n.js" is:inline></script>
   <script type="module" src="/src/bundle.js" is:inline defer></script>
@@ -1440,7 +1440,7 @@ import Layout from '../layouts/Layout.astro';
     <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
       <div>
         <h1 data-i18n="earnings.title">Kazançlarım & Para Çekme</h1>
-        <p style="color:var(--muted); font-size:13px; margin-top:2px;" data-i18n="earnings.subtitle">Referans komisyonlarınızı yönetin ve çekim talebi oluşturun</p>
+        <p style="color:var(--muted); font-size:13px; margin-top:2px;" data-i18n="earnings.subtitle">Referans komisyonlarını yönet ve çekim talebi oluştur</p>
       </div>
       <div id="top-action-buttons" style="display:none; gap:0.5rem; flex-wrap:wrap;">
         <button id="open-wallets-modal-btn" class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
@@ -1473,10 +1473,10 @@ import Layout from '../layouts/Layout.astro';
             </div>
 
             <h2 class="partner-hero-title" data-i18n="earnings.partner_hero_title">
-              Topluluğunuzu Büyütün, Her Satıştan Gelir Elde Edin
+              Topluluğunu Büyüt, Her Satıştan Gelir Elde Et
             </h2>
             <p class="partner-hero-desc" data-i18n="earnings.partner_hero_desc">
-              Wawe Journal ekosistemine yeni traderlar kazandırarak düzenli pasif gelir elde edin. Şeffaf komisyon ve kripto ile anında çekim imkanı.
+              Wawe Journal ekosistemine yeni traderlar kazandırarak düzenli pasif gelir elde et. Şeffaf komisyon ve kripto ile anında çekim imkanı.
             </p>
 
             <!-- Başvuru Durum Alanı (Dinamik JS ile yönetilir) -->
@@ -1497,10 +1497,10 @@ import Layout from '../layouts/Layout.astro';
               <div id="status-pending-app" class="partner-status-banner banner-pending" style="display:none;">
                 <div class="status-banner-header">
                   <i data-lucide="clock" style="width:20px; height:20px; color:#eab308;"></i>
-                  <span data-i18n="earnings.app_pending_title">Başvurunuz Değerlendiriliyor</span>
+                  <span data-i18n="earnings.app_pending_title">Başvurun Değerlendiriliyor</span>
                 </div>
                 <p style="font-size:13px; color:var(--muted); margin: 6px 0 0 0;" data-i18n="earnings.app_pending_desc">
-                  Partner başvurunuz ekibimiz tarafından incelenmektedir. Ortalama değerlendirme süresi 24-48 saattir.
+                  Partner başvurun ekibimiz tarafından incelenmektedir. Ortalama değerlendirme süresi 24-48 saattir.
                 </p>
               </div>
 
@@ -1508,7 +1508,7 @@ import Layout from '../layouts/Layout.astro';
               <div id="status-rejected-app" class="partner-status-banner banner-rejected" style="display:none;">
                 <div class="status-banner-header">
                   <i data-lucide="alert-circle" style="width:20px; height:20px; color:#ef4444;"></i>
-                  <span data-i18n="earnings.app_rejected_title">Başvurunuz Onaylanmadı</span>
+                  <span data-i18n="earnings.app_rejected_title">Başvurun Onaylanmadı</span>
                 </div>
                 <p id="app-rejection-reason" style="font-size:13px; color:var(--muted); margin: 6px 0 0 0; display:none;"></p>
                 <div id="app-countdown-wrap" style="margin-top:10px; font-size:13px; color:#ef4444; font-weight:600;">
@@ -1529,7 +1529,7 @@ import Layout from '../layouts/Layout.astro';
           <div class="partner-hero-visual" aria-hidden="true">
             <div class="partner-preview-card">
               <div class="partner-preview-head">
-                <span class="partner-preview-label" data-i18n="earnings.preview_label">PARTNER KODUNUZ</span>
+                <span class="partner-preview-label" data-i18n="earnings.preview_label">PARTNER KODUN</span>
                 <span class="partner-preview-tag" data-i18n="earnings.preview_example">Örnek</span>
               </div>
               <div class="partner-preview-code">
@@ -1538,11 +1538,11 @@ import Layout from '../layouts/Layout.astro';
               </div>
               <div class="partner-preview-rows">
                 <div class="partner-preview-row">
-                  <span data-i18n="earnings.preview_followers">Takipçileriniz</span>
+                  <span data-i18n="earnings.preview_followers">Takipçilerin</span>
                   <strong data-i18n="earnings.preview_discount">%10 indirim</strong>
                 </div>
                 <div class="partner-preview-row">
-                  <span data-i18n="earnings.preview_you_earn">Siz kazanırsınız</span>
+                  <span data-i18n="earnings.preview_you_earn">Sen kazanırsın</span>
                   <strong class="is-green" data-i18n="earnings.preview_commission">$2.40 / yeni abone</strong>
                 </div>
               </div>
@@ -1572,8 +1572,8 @@ import Layout from '../layouts/Layout.astro';
             <div class="step-icon-wrap"><i data-lucide="tag" style="width:18px; height:18px;"></i></div>
             <span class="partner-step-num">01</span>
           </div>
-          <h4 class="step-title" data-i18n="earnings.step1_title">Kodunuzu Alın</h4>
-          <p class="step-desc" data-i18n="earnings.step1_desc">Başvurunuz onaylandığında takipçilerinize özel % indirim kodu ve size komisyon hakkı tanımlanır.</p>
+          <h4 class="step-title" data-i18n="earnings.step1_title">Kodunu Al</h4>
+          <p class="step-desc" data-i18n="earnings.step1_desc">Başvurun onaylandığında takipçilerine özel % indirim kodu ve sana komisyon hakkı tanımlanır.</p>
         </div>
 
         <div class="partner-step-card">
@@ -1581,8 +1581,8 @@ import Layout from '../layouts/Layout.astro';
             <div class="step-icon-wrap"><i data-lucide="share-2" style="width:18px; height:18px;"></i></div>
             <span class="partner-step-num">02</span>
           </div>
-          <h4 class="step-title" data-i18n="earnings.step2_title">Paylaşın & Kazandırın</h4>
-          <p class="step-desc" data-i18n="earnings.step2_desc">Takipçileriniz indirimli fiyata abone olsun, profesyonel analiz araçlarıyla hesaplarını büyütsün.</p>
+          <h4 class="step-title" data-i18n="earnings.step2_title">Paylaş & Kazandır</h4>
+          <p class="step-desc" data-i18n="earnings.step2_desc">Takipçilerin indirimli fiyata abone olsun, profesyonel analiz araçlarıyla hesaplarını büyütsün.</p>
         </div>
 
         <div class="partner-step-card">
@@ -1590,8 +1590,8 @@ import Layout from '../layouts/Layout.astro';
             <div class="step-icon-wrap"><i data-lucide="wallet" style="width:18px; height:18px;"></i></div>
             <span class="partner-step-num">03</span>
           </div>
-          <h4 class="step-title" data-i18n="earnings.step3_title">Kripto ile Çekin</h4>
-          <p class="step-desc" data-i18n="earnings.step3_desc">Kodunuzla gelen her yeni abonelikten sabit $ komisyon kazanın, bakiyenizi dilediğiniz an BTC veya LTC ile çekin.</p>
+          <h4 class="step-title" data-i18n="earnings.step3_title">Kripto ile Çek</h4>
+          <p class="step-desc" data-i18n="earnings.step3_desc">Kodunla gelen her yeni abonelikten sabit $ komisyon kazan, bakiyeni dilediğin an BTC veya LTC ile çek.</p>
         </div>
       </div>
 
@@ -1608,14 +1608,14 @@ import Layout from '../layouts/Layout.astro';
           <i data-lucide="arrow-down-to-line"></i>
           <div>
             <strong data-i18n="earnings.fact_min_title">Minimum çekim $20</strong>
-            <span data-i18n="earnings.fact_min_desc">Bakiyeniz dolunca talep oluşturun</span>
+            <span data-i18n="earnings.fact_min_desc">Bakiyen dolunca talep oluştur</span>
           </div>
         </div>
         <div class="partner-fact">
           <i data-lucide="bitcoin"></i>
           <div>
             <strong data-i18n="earnings.fact_crypto_title">BTC & LTC ödeme</strong>
-            <span data-i18n="earnings.fact_crypto_desc">Kayıtlı cüzdanınıza gönderilir</span>
+            <span data-i18n="earnings.fact_crypto_desc">Kayıtlı cüzdanına gönderilir</span>
           </div>
         </div>
         <div class="partner-fact">
@@ -1689,8 +1689,8 @@ import Layout from '../layouts/Layout.astro';
           <div class="earn-section-heading">
             <span class="earn-stat-icon"><i data-lucide="ticket"></i></span>
             <div>
-              <h2 class="earn-section-title" data-i18n="earnings.table_title">Tanımlı Referans Kodlarınız</h2>
-              <p class="earn-section-sub" data-i18n="earnings.table_subtitle">Abonelik alımlarında kodunuz kullanıldıkça komisyon hesabınıza işlenir</p>
+              <h2 class="earn-section-title" data-i18n="earnings.table_title">Tanımlı Referans Kodların</h2>
+              <p class="earn-section-sub" data-i18n="earnings.table_subtitle">Abonelik alımlarında kodun kullanıldıkça komisyon hesabına işlenir</p>
             </div>
           </div>
         </div>
@@ -1794,7 +1794,7 @@ import Layout from '../layouts/Layout.astro';
 
         <div>
           <label style="display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;">
-            <span id="payout-address-label">Litecoin (LTC)</span> <span data-i18n="earnings.payout_address_label_suffix">CÜZDAN ADRESİNİZ</span>
+            <span id="payout-address-label">Litecoin (LTC)</span> <span data-i18n="earnings.payout_address_label_suffix">CÜZDAN ADRESİN</span>
           </label>
           <input type="text" id="payout-wallet-address" placeholder="Cüzdan adresinizi girin..." style="width:100%; padding:0.6rem 0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:var(--font); font-size:12px;">
           <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
@@ -1828,17 +1828,17 @@ import Layout from '../layouts/Layout.astro';
 
       <div class="earnings-modal-body">
         <p style="font-size:12px; color:var(--muted); margin:0;" data-i18n="earnings.modal_wallets_desc">
-          Para çekme taleplerinizde cüzdan adresleriniz otomatik olarak doldurulur. İstediğiniz zaman güncelleyebilirsiniz.
+          Para çekme taleplerinde cüzdan adreslerin otomatik olarak doldurulur. İstediğin zaman güncelleyebilirsin.
         </p>
 
         <div>
           <label style="display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;" data-i18n="earnings.ltc_address_label">Litecoin (LTC) Adresi</label>
-          <input type="text" id="pref-ltc-address" placeholder="LTC cüzdan adresiniz (örn: L... veya ltc1...)" style="width:100%; padding:0.6rem 0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:var(--font); font-size:12px;">
+          <input type="text" id="pref-ltc-address" placeholder="LTC cüzdan adresin (örn: L... veya ltc1...)" style="width:100%; padding:0.6rem 0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:var(--font); font-size:12px;">
         </div>
 
         <div>
           <label style="display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;" data-i18n="earnings.btc_address_label">Bitcoin (BTC) Adresi</label>
-          <input type="text" id="pref-btc-address" placeholder="BTC cüzdan adresiniz (örn: 1..., 3... veya bc1...)" style="width:100%; padding:0.6rem 0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:var(--font); font-size:12px;">
+          <input type="text" id="pref-btc-address" placeholder="BTC cüzdan adresin (örn: 1..., 3... veya bc1...)" style="width:100%; padding:0.6rem 0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:var(--font); font-size:12px;">
         </div>
       </div>
 
@@ -1860,7 +1860,7 @@ import Layout from '../layouts/Layout.astro';
         </div>
         <div class="apply-head-text">
           <h3 class="apply-title" data-i18n="earnings.modal_apply_title">WJ Partner Başvurusu</h3>
-          <p class="apply-sub" data-i18n="earnings.modal_apply_desc">Trading topluluğunuz veya kitleniz hakkında bilgi verin.</p>
+          <p class="apply-sub" data-i18n="earnings.modal_apply_desc">Trading topluluğun veya kitlen hakkında bilgi ver.</p>
         </div>
         <button type="button" class="apply-close" onclick="closeApplyModal()" aria-label="Kapat" data-i18n-title="common.close">
           <i data-lucide="x" style="width:16px; height:16px;"></i>
@@ -1872,7 +1872,7 @@ import Layout from '../layouts/Layout.astro';
           <!-- Instagram -->
           <div class="apply-field">
             <label class="apply-label" for="apply-instagram">
-              <span data-i18n="earnings.field_instagram">Instagram Adresiniz</span>
+              <span data-i18n="earnings.field_instagram">Instagram Adresin</span>
             </label>
             <div class="apply-input-wrap">
               <i data-lucide="instagram" style="width:16px; height:16px;"></i>
@@ -1896,7 +1896,7 @@ import Layout from '../layouts/Layout.astro';
 
           <!-- Kripto Kullanımı -->
           <div class="apply-field">
-            <span class="apply-label" data-i18n="earnings.field_crypto">Kripto para kullanıyor musunuz?</span>
+            <span class="apply-label" data-i18n="earnings.field_crypto">Kripto para kullanıyor musun?</span>
             <p class="apply-hint" data-i18n="earnings.field_crypto_desc">Affiliate komisyon ödemeleri BTC ve LTC ağları üzerinden yapılmaktadır.</p>
             <div class="apply-choices">
               <label class="crypto-radio-card apply-choice active" id="crypto-opt-yes-card" onclick="selectCryptoUsage(true)">
@@ -1919,7 +1919,7 @@ import Layout from '../layouts/Layout.astro';
               <span class="apply-optional" data-i18n="earnings.field_optional">İsteğe bağlı</span>
             </label>
             <textarea id="apply-note" class="apply-input apply-textarea" rows="3" maxlength="500"
-              placeholder="İçerik türünüz, trading analizleriniz ve topluluğunuz hakkında kısa bilgi..."
+              placeholder="İçerik türün, trading analizlerin ve topluluğun hakkında kısa bilgi..."
               data-i18n-placeholder="earnings.field_note_placeholder"
               oninput="updateApplyNoteCount()"></textarea>
             <div class="apply-counter"><span id="apply-note-count">0</span> / 500</div>

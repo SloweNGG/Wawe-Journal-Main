@@ -48,7 +48,7 @@ describe('normalizeCode / claimErrorText', () => {
     assert.match(M.claimErrorText('INVALID_CODE'), /süresi dolmuş/);
     assert.match(M.claimErrorText('TOO_MANY_ATTEMPTS'), /15 dakika/);
     assert.match(M.claimErrorText('INVALID_JOURNAL'), /Defter/);
-    assert.match(M.claimErrorText('???'), /tekrar deneyin/);
+    assert.match(M.claimErrorText('???'), /tekrar dene/);
   });
   it('i18n varsa çeviri kullanılır, yer tutucular doldurulur', () => {
     const W = load({ i18n: { t: (k) => (k === 'mt5.err.too_many' ? 'Too many' : k) } });

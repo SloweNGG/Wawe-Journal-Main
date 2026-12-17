@@ -34,8 +34,7 @@ const skelCandles = (() => {
        are NOT loaded here (2026-12-03, perf): the account list (the first screen, LCP) does not draw a chart. backtest.js
        (REPLAY_MODULES, ensureReplayModules) loads them when an account opens; the preflight script below preloads the chart library
        when an account is about to be reopened. tests/backtest-lazy-replay.test.js keeps both lists in step. -->
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" as="script" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline defer></script>
   <!-- SortableJS: istatistik paneli sürüklenebilir çizilince yüklenir (bt-stats.js → WwLazy, perf 2c) -->
   <script src="/config.js" is:inline defer></script>
   <script src="/i18n.js" is:inline defer></script>
@@ -92,7 +91,7 @@ const skelCandles = (() => {
         <a class="bt-link" href="/journals" data-i18n="backtest.ctrader.reconnect">cTrader bağlantısını yenile</a>
       </p>
       <p id="bt-storage-warning" class="bt-banner bt-banner-error" role="status" hidden data-i18n="backtest.storage_unavailable">Tarayıcı depolaması kullanılamıyor: hesaplar kaydedilmiyor, sayfa kapanınca kaybolur.</p>
-      <p id="bt-quota-note" class="bt-hint" data-i18n="backtest.quota.over_limit" hidden>Plan limitinin üzerindesiniz; mevcut hesaplar çalışmaya devam eder.</p>
+      <p id="bt-quota-note" class="bt-hint" data-i18n="backtest.quota.over_limit" hidden>Plan limitinin üzerindesin; mevcut hesaplar çalışmaya devam eder.</p>
 
       <!-- skeleton cards in the shape of a real account card (renderList replaces them; the retry button restores them) -->
       <div id="bt-accounts" class="bt-accounts" aria-busy="true">
@@ -148,7 +147,7 @@ const skelCandles = (() => {
         <span data-i18n="backtest.load_error">Hesaplar yüklenemedi.</span>
         <button type="button" id="bt-list-retry-btn" class="btn btn-ghost"><span data-i18n="backtest.retry">Tekrar dene</span></button>
       </div>
-      <p id="bt-demo" class="bt-banner" data-i18n="backtest.demo_mode" hidden>Demo modunda backtest kullanılamaz. Lütfen giriş yapın.</p>
+      <p id="bt-demo" class="bt-banner" data-i18n="backtest.demo_mode" hidden>Demo modunda backtest kullanılamaz. Lütfen giriş yap.</p>
       <!-- boot failed (a library missing, the session check or the account list hung): never an endless skeleton -->
       <div id="bt-fatal" class="bt-banner bt-banner-error" role="alert" hidden>
         <span data-i18n="backtest.deps_error">Backtest yüklenemedi. Sayfayı yenileyip tekrar dene.</span>

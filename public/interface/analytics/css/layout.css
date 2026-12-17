@@ -246,8 +246,13 @@
 
 @media (max-width: 768px) {
   .dashboard-grid {
-    --row-h: 190px;
+    --row-h: 210px;
     grid-template-columns: 1fr;
+  }
+  /* Tek sütunda strateji tablosu iki satır kaplamaz: üç dört strateji sığar, fazlası kutunun içinde kayar */
+  .grid-item.h-tall:has(.strategy-compare) {
+    grid-row: auto;
+    min-height: 270px;
   }
   /* Tek sütunda genişlik seçimi etkisiz; yükseklik seçimi korunur */
   .grid-item.size-md,
@@ -266,7 +271,7 @@
 
 @media (max-width: 480px) {
   .dashboard-grid {
-    --row-h: 180px;
+    --row-h: 210px;
   }
   .page-header h1 {
     font-size: 1.2rem;
@@ -275,6 +280,6 @@
 
 @media (max-width: 374px) {
   .dashboard-grid {
-    --row-h: 160px;   /* ⭐ FIX: çok küçük ekran */
+    --row-h: 200px;
   }
 }

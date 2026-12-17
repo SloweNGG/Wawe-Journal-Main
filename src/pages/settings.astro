@@ -1080,8 +1080,7 @@ import Layout from '../layouts/Layout.astro';
     }
   </style>
 
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" as="script" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline defer></script>
   <script src="/config.js" is:inline defer></script>
   <script src="/i18n.js" is:inline defer></script>
   <script type="module" src="/src/bundle.js" is:inline defer></script>
@@ -1124,7 +1123,7 @@ import Layout from '../layouts/Layout.astro';
       </button>
       <button class="settings-tab-btn" data-panel="panel-overtrade">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Over Trade</span>
+        <span data-i18n="settings.overtrade">Aşırı İşlem</span>
       </button>
       <button class="settings-tab-btn" data-panel="panel-advanced">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -1168,7 +1167,7 @@ import Layout from '../layouts/Layout.astro';
           </button>
           <button class="sidebar-nav-item" data-panel="panel-overtrade">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>Over Trade</span>
+            <span data-i18n="settings.overtrade">Aşırı İşlem</span>
           </button>
           <button class="sidebar-nav-item" data-panel="panel-advanced">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -1272,7 +1271,7 @@ import Layout from '../layouts/Layout.astro';
         <h3 id="confirm-title">⚠️ Dikkat!</h3>
       </div>
       <div class="confirm-modal-body">
-        <p id="confirm-message">Bu işlem geri alınamaz. Devam etmek istediğinize emin misiniz?</p>
+        <p id="confirm-message">Bu işlem geri alınamaz. Devam etmek istediğine emin misin?</p>
         <div id="confirm-warning" class="warning-text" style="display:none;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>

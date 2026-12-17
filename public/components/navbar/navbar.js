@@ -911,15 +911,15 @@ window.renderNotifications = function() {
     if (currentTab === 'unread') {
       emptyIcon = 'check-circle-2';
       emptyTitle = t('noti.empty_unread_title', 'Tüm Bildirimler Okundu!');
-      emptyDesc = t('noti.empty_unread_desc', 'Okunmamış herhangi bir bildirim veya risk uyarınız bulunmuyor.');
+      emptyDesc = t('noti.empty_unread_desc', 'Okunmamış herhangi bir bildirim veya risk uyarın bulunmuyor.');
     } else if (currentTab === 'risk') {
       emptyIcon = 'shield-check';
       emptyTitle = t('noti.empty_risk_title', 'Risk Uyarısı Bulunmuyor');
-      emptyDesc = t('noti.empty_risk_desc', 'Tüm işlemleriniz ve overtrade risk limitleriniz güvenli seviyede.');
+      emptyDesc = t('noti.empty_risk_desc', 'Tüm işlemlerin ve overtrade risk limitlerin güvenli seviyede.');
     } else if (currentTab === 'system') {
       emptyIcon = 'bell-off';
       emptyTitle = t('noti.empty_system_title', 'Sistem Bildirimi Yok');
-      emptyDesc = t('noti.empty_system_desc', 'Hesabınız veya platform duyurularıyla ilgili yeni bir bildirim yok.');
+      emptyDesc = t('noti.empty_system_desc', 'Hesabın veya platform duyurularıyla ilgili yeni bir bildirim yok.');
     }
 
     body.innerHTML = `
@@ -1160,9 +1160,9 @@ window.loadNotifications = async function() {
         var criticalText = t('noti.tag_critical', 'KRİTİK RİSK');
         var warningText = t('noti.tag_warning', 'RİSK UYARISI');
         var critTitle = t('noti.overtrade_warning_title', 'Kritik Risk Limiti Aşıldı!');
-        var warnTitle = t('noti.overtrade_warning_title', 'Over Trade Uyarısı');
+        var warnTitle = t('noti.overtrade_warning_title', 'Aşırı İşlem Uyarısı');
 
-        var msg = w.message || 'Belirlenen işlem limitinize yaklaştınız.';
+        var msg = w.message || 'Belirlediğin işlem limitine yaklaştın.';
         if (w.type === 'daily_loss') {
           var cSym = (typeof window.getCurrencySymbol === 'function') ? window.getCurrencySymbol() : (window.currencySymbol || '$');
           var absCur = Math.abs(Number(w.current) || 0);
@@ -1301,8 +1301,8 @@ window.loadNotifications = async function() {
               type: 'warning',
               tagText: t('noti.tag_premium', 'PRO'),
               iconName: 'hourglass',
-              title: t('noti.premium_expired_title', 'Pro Süreniz Sona Erdi'),
-              message: t('noti.premium_expired_desc', 'Pro üyeliğinizin süresi doldu. Özellikleri kesintisiz kullanmak için planınızı yenileyebilirsiniz.'),
+              title: t('noti.premium_expired_title', 'Pro Süren Sona Erdi'),
+              message: t('noti.premium_expired_desc', 'Pro üyeliğinin süresi doldu. Özellikleri kesintisiz kullanmak için planını yenileyebilirsin.'),
               stats: null,
               is_read: isClientNotifDismissed(expId),
               created_at: expDate.getTime(),
@@ -1318,7 +1318,7 @@ window.loadNotifications = async function() {
               tagText: t('noti.tag_premium', 'PRO'),
               iconName: 'crown',
               title: t('noti.premium_expiring_title', 'Pro Süresi Doluyor'),
-              message: t('noti.premium_expiring_desc', 'Pro aboneliğinizin bitmesine {days} gün kaldı.', { days: daysLeft }),
+              message: t('noti.premium_expiring_desc', 'Pro aboneliğinin bitmesine {days} gün kaldı.', { days: daysLeft }),
               stats: null,
               is_read: isClientNotifDismissed(expiringId),
               created_at: Date.now() - 1800000,
@@ -1366,7 +1366,7 @@ window.loadNotifications = async function() {
               tagText: t('noti.tag_finance', 'FİNANS'),
               iconName: 'alert-circle',
               title: t('noti.payment_failed_title', 'Ödeme Tamamlanamadı'),
-              message: t('noti.payment_failed_desc', '{plan} Pro ödeme işleminiz zaman aşımına uğradı veya tamamlanamadı.', {
+              message: t('noti.payment_failed_desc', '{plan} Pro ödeme işlemin zaman aşımına uğradı veya tamamlanamadı.', {
                 plan: planLabel
               }),
               stats: null,
@@ -1521,7 +1521,7 @@ function loadLucideIcons() {
     return;
   }
   var script = document.createElement('script');
-  script.src = 'https://unpkg.com/lucide@latest';
+  script.src = '/interface/shared/vendor/lucide-subset.js?v=__WW_BUILD_ID__';
   script.defer = true;
   script.onload = function() {
     if (typeof lucide !== 'undefined') {
@@ -1622,7 +1622,7 @@ function getNavbarHTML(translations) {
             <div class="bell-panel-footer">
               <a href="/settings#panel-overtrade" class="bell-footer-link" onclick="window.wwGoToOvertradeSettings(event)">
                 <i data-lucide="sliders-horizontal"></i>
-                <span data-i18n="noti.overtrade_settings">${tt('noti.overtrade_settings', 'Overtrade ve Risk Ayarları')}</span>
+                <span data-i18n="noti.overtrade_settings">${tt('noti.overtrade_settings', 'Aşırı İşlem ve Risk Ayarları')}</span>
               </a>
             </div>
           </div>
@@ -1750,7 +1750,7 @@ function getNavbarHTML(translations) {
             <i data-lucide="palette" style="width:16px;height:16px;"></i> <span data-i18n="nav.theme_customization">${tt('nav.theme_customization', 'Tema Özelleştirme')}</span>
           </a>
           <a href="/settings#panel-overtrade" onclick="closeMobileMenuAndNavigate(event, '/settings#panel-overtrade')">
-            <i data-lucide="bell" style="width:16px;height:16px;"></i> <span data-i18n="nav.overtrade_alert">${tt('nav.overtrade_alert', 'Over Trade Uyarısı')}</span>
+            <i data-lucide="bell" style="width:16px;height:16px;"></i> <span data-i18n="nav.overtrade_alert">${tt('nav.overtrade_alert', 'Aşırı İşlem Uyarısı')}</span>
           </a>
           <a href="/settings#panel-plan" class="go-pro" onclick="closeMobileMenuAndNavigate(event, '/settings#panel-plan')">
             <i data-lucide="rocket" style="width:16px;height:16px;"></i> <span data-i18n="nav.upgrade_pro">${tt('nav.upgrade_pro', "Pro'ya Geç →")}</span>
@@ -3004,8 +3004,8 @@ function maybeAutoSyncCtrader(status) {
     notify: function(code, acc) {
       var label = window.WwCtSync.accountLabel(acc);
       toastFn(code === 'ACCESS_REVOKED'
-        ? t('ctrader.auto.access_revoked', 'Otomatik senkron yapılamadı ({account}): cTrader bu hesaba erişim izni vermiyor. Hesaplar sayfasından yeniden yetkilendirin.', { account: label })
-        : t('ctrader.auto.reconnect', 'Otomatik senkron yapılamadı: cTrader bağlantısının süresi dolmuş. Hesaplar sayfasından yeniden bağlayın.'), 'warning');
+        ? t('ctrader.auto.access_revoked', 'Otomatik senkron yapılamadı ({account}): cTrader bu hesaba erişim izni vermiyor. Hesaplar sayfasından yeniden yetkilendir.', { account: label })
+        : t('ctrader.auto.reconnect', 'Otomatik senkron yapılamadı: cTrader bağlantısının süresi dolmuş. Hesaplar sayfasından yeniden bağla.'), 'warning');
     }
   }).then(function(r) {
     if (!r || !r.ran) return;
@@ -3076,8 +3076,8 @@ window.wwSyncCtrader = async function(e, ctid, journalId, btn) {
     } catch (syncErr) {
       if (syncErr.code === 'NEEDS_RECONNECT' || syncErr.code === 'ACCESS_REVOKED') {
         toastFn(syncErr.code === 'ACCESS_REVOKED'
-          ? t('ctrader.err.access_revoked', 'Bu cTrader hesabına erişim izni yok. cTrader ile yeniden yetkilendirirken bu hesabı da seçin.')
-          : t('ctrader.err.reconnect', 'cTrader yetkilendirme süresi dolmuş. Lütfen hesabı yeniden bağlayın.'), 'warning');
+          ? t('ctrader.err.access_revoked', 'Bu cTrader hesabına erişim izni yok. cTrader ile yeniden yetkilendirirken bu hesabı da seç.')
+          : t('ctrader.err.reconnect', 'cTrader yetkilendirme süresi dolmuş. Lütfen hesabı yeniden bağla.'), 'warning');
         if (!/\/journals(\.html)?$/.test(window.location.pathname)) {
           setTimeout(function() { window.location.href = '/journals'; }, 1500);
         } else if (typeof window.loadTrades === 'function') {
@@ -3097,7 +3097,7 @@ window.wwSyncCtrader = async function(e, ctid, journalId, btn) {
     // gösterirdi (bakiye/uyarılar hiç görünmüyordu). Bu yüzden özet tek bildirimde, uyarılar ise sırayla gösterilir.
     var summary = totalInserted > 0
       ? ('✅ ' + totalInserted + ' yeni cTrader işlemi aktarıldı')
-      : 'cTrader hesabınız güncel, yeni kapanmış işlem bulunamadı';
+      : 'cTrader hesabın güncel, yeni kapanmış işlem bulunamadı';
     var notes = [];            // [mesaj, tür] — özetten sonra sırayla gösterilir
     var balanceNote = false;
 
@@ -3118,7 +3118,7 @@ window.wwSyncCtrader = async function(e, ctid, journalId, btn) {
       notes.push(['Bakiye alınamadı: sunucudaki senkron fonksiyonu güncel değil (ctrader-sync yeniden deploy edilmeli).', 'warning']);
     }
     if (data.done === false) {
-      notes.push(['Geçmişin tamamı henüz alınamadı. Kalanını almak için tekrar senkronlayın.', 'warning']);
+      notes.push(['Geçmişin tamamı henüz alınamadı. Kalanını almak için tekrar senkronla.', 'warning']);
     }
     // Sunucu uyarıları (lot bilgisi alınamayan işlemler vb.); tekrar edenler tekilleştirilir, bakiye notuyla aynı olan elenir
     allWarnings

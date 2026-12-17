@@ -204,12 +204,15 @@ export async function fetchPricesFromDB(force = false) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+function startPrices() {
   setTimeout(function() {
     updateHomePrices();
     fetchPricesFromDB();
   }, 300);
-});
+}
+// Ana sayfa bu paketi sayfa yüklendikten sonra çalıştırır (index.astro): o zaman DOMContentLoaded geçmiştir
+if (document.readyState !== 'loading') startPrices();
+else document.addEventListener('DOMContentLoaded', startPrices);
 
 
 if (window.i18n && i18n.onChange) {

@@ -366,7 +366,7 @@
   // ============================================================
   function applyStatValueSize(el, text, extraCls) {
     if (!el) return;
-    el.textContent = text;
+    if (window.WwNum) window.WwNum.write(el, text); else el.textContent = text;   // görününce 0'dan sayar, filtre değişince kayar
     var base = 'stat-card-value' + (extraCls ? ' ' + extraCls : '');
     var len = (text || '').length;
     var sizeCls = '';
@@ -1091,7 +1091,7 @@
     if (!modal) return;
     pendingDeleteId = id;
     var txt = safeEl('del-confirm-text');
-    if (txt) txt.textContent = _tf('trades.delete_confirm', 'Bu işlemi silmek istediğinize emin misiniz?');
+    if (txt) txt.textContent = _tf('trades.delete_confirm', 'Bu işlemi silmek istediğine emin misin?');
     modal.classList.add('active');
     refreshIcons();
   }
@@ -1141,7 +1141,7 @@
       return;
     }
     
-    var confirmText = _t('trades.bulk_confirm_text', { count: count }) || (count + ' işlemi silmek istediğinize emin misiniz?');
+    var confirmText = _t('trades.bulk_confirm_text', { count: count }) || (count + ' işlemi silmek istediğine emin misin?');
     
     var countEl = safeEl('bulk-count-text');
     if (countEl) countEl.textContent = confirmText;
@@ -1227,7 +1227,7 @@
     if (idEl) idEl.value = t.id;
     if (instrumentEl) instrumentEl.value = t.instrument || 'forex';
     if (symbolEl) symbolEl.value = t.symbol || '';
-    if (directionEl) directionEl.value = t.direction || 'LONG';
+    if (directionEl) directionEl.value = t.direction === 'BUY' ? 'LONG' : t.direction === 'SELL' ? 'SHORT' : (t.direction || 'LONG');   // içe aktarılan eski kayıtlarda BUY/SELL olabilir
     if (lotEl) lotEl.value = t.lot ?? '';
     if (entryEl) entryEl.value = t.entry_price ?? '';
     if (exitEl) exitEl.value = t.exit_price ?? '';

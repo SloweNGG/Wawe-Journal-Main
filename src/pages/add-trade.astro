@@ -226,7 +226,7 @@ import Layout from '../layouts/Layout.astro';
       gap: 8px;
       margin-top: 4px;
     }
-    .strategy-chip {
+    :global(.strategy-chip) {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -245,42 +245,42 @@ import Layout from '../layouts/Layout.astro';
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .strategy-chip:hover {
+    :global(.strategy-chip:hover) {
       border-color: var(--accent);
       color: var(--text);
       background: rgba(var(--ac-rgb), 0.04);
       transform: translateY(-1px);
     }
-    .strategy-chip.active {
+    :global(.strategy-chip.active) {
       border-color: var(--accent);
       background: rgba(var(--ac-rgb), 0.12);
       color: var(--accent2);
       box-shadow: 0 0 0 2px rgba(var(--ac-rgb), 0.15);
     }
-    .strategy-chip .chip-color {
+    :global(.strategy-chip .chip-color) {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.1);
     }
-    .strategy-chip .chip-check {
+    :global(.strategy-chip .chip-check) {
       margin-left: auto;
       font-size: 12px;
       opacity: 0;
       transition: opacity 0.2s;
     }
-    .strategy-chip.active .chip-check {
+    :global(.strategy-chip.active .chip-check) {
       opacity: 1;
       color: var(--accent);
     }
-    .strategy-chip .chip-name {
+    :global(.strategy-chip .chip-name) {
       flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .strategy-chip-empty {
+    :global(.strategy-chip-empty) {
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
@@ -288,11 +288,11 @@ import Layout from '../layouts/Layout.astro';
       padding: 0.5rem;
       font-family: var(--font);
     }
-    .strategy-chip-empty a {
+    :global(.strategy-chip-empty a) {
       color: var(--accent);
       text-decoration: none;
     }
-    .strategy-chip-empty a:hover { text-decoration: underline; }
+    :global(.strategy-chip-empty a:hover) { text-decoration: underline; }
     
     .strategy-header {
       display: flex;
@@ -499,8 +499,7 @@ import Layout from '../layouts/Layout.astro';
     }
   </style>
 
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" as="script" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" is:inline defer></script>
+  <script src="/interface/shared/vendor/supabase-2.117.3.js" is:inline defer></script>
   <script src="/config.js" is:inline defer></script>
   <script src="/i18n.js" is:inline defer></script>
   <script type="module" src="/src/bundle.js" is:inline defer></script>
@@ -547,7 +546,7 @@ import Layout from '../layouts/Layout.astro';
       </div>
       <div class="import-banner-text">
         <p data-i18n="addtrade.import_title">Toplu içe aktarma (CSV)</p>
-        <span data-i18n="addtrade.import_desc">MT4/MT5 veya Excel'den dışa aktardığınız dosyayı yükleyin</span>
+        <span data-i18n="addtrade.import_desc">MT4/MT5 veya Excel'den dışa aktardığın dosyayı yükle</span>
       </div>
       <span class="import-banner-badge">CSV</span>
     </div>
@@ -727,7 +726,7 @@ import Layout from '../layouts/Layout.astro';
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
         <span data-i18n="addtrade.bulk_title">Toplu İşlem Ekle</span>
       </h3>
-      <p data-i18n="addtrade.bulk_desc">Her satıra bir işlem gelecek şekilde aşağıdaki formatta girin:</p>
+      <p data-i18n="addtrade.bulk_desc">Her satıra bir işlem gelecek şekilde aşağıdaki formatta gir:</p>
       <p style="font-size:11px;font-family:var(--font-mono);color:var(--muted);background:var(--surface2);padding:6px 10px;border-radius:6px;">
         <span data-i18n="addtrade.bulk_format_header">sembol,yön,lot,giriş,çıkış,tarih,not</span><br>
         <span data-i18n="addtrade.bulk_format_example">EURUSD,LONG,0.10,1.08500,1.09000,2026-01-15,İlk işlem</span>

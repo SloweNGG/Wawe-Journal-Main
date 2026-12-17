@@ -80,6 +80,15 @@
 .social-link:hover { color: #fff; }
 .copy { font-size: 12px; color: var(--dim); }
 
+/* phone: footer links and the logo are easy to hit with a thumb (they were 18-22 px tall, 8 px apart) */
+@media (max-width: 767px) {
+  .foot-col { gap: 0; }
+  .foot-col > a { display: flex; align-items: center; min-height: 40px; }
+  .foot-col > .foot-h { margin-bottom: 4px; }
+  .lp-nav .brand, .brand { min-width: 44px; min-height: 44px; }
+  .more-link { display: inline-flex; align-items: center; min-height: 40px; }
+}
+
 /* legal disclosures (LegalDisclosures.astro): short notice + collapsible full text */
 .disclosures { display: grid; gap: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 24px; }
 .disclosures p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--dim); }

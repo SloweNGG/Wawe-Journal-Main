@@ -72,7 +72,7 @@
     function applyDynamicTexts() {
       var pasteKey = IS_MAC ? '⌘V' : 'Ctrl+V';
       var pasteEl = document.getElementById('paste-hint-text');
-      if (pasteEl) pasteEl.textContent = T('bug_report.paste_hint', 'Görseli yapıştırın ({key}) veya sürükleyin', { key: pasteKey });
+      if (pasteEl) pasteEl.textContent = T('bug_report.paste_hint', 'Görseli yapıştır ({key}) veya sürükle', { key: pasteKey });
 
       var diagLabel = document.getElementById('diag-toggle-label');
       if (diagLabel) {
@@ -396,7 +396,7 @@
     function handleFile(file) {
       if (!file) return false;
       if (ALLOWED_IMAGE_TYPES.indexOf(file.type) === -1) {
-        var typeMsg = T('bug_report.err_image_only', 'Yalnızca PNG, JPG veya WEBP görsel ekleyebilirsiniz.');
+        var typeMsg = T('bug_report.err_image_only', 'Yalnızca PNG, JPG veya WEBP görsel ekleyebilirsin.');
         if (typeof showToast === 'function') showToast(typeMsg, 'error');
         else alert(typeMsg);
         return false;
@@ -620,8 +620,8 @@
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
               </svg>
             </div>
-            <p class="empty-title" data-i18n="bug_report.empty_title">${escapeHtml(T('bug_report.empty_title', 'Henüz bir bildiriminiz yok'))}</p>
-            <p class="empty-desc" data-i18n="bug_report.empty_desc">${escapeHtml(T('bug_report.empty_desc', 'Bir hata veya öneri ilettiğinizde burada görünür; ekibimizin yanıtları da buraya düşer.'))}</p>
+            <p class="empty-title" data-i18n="bug_report.empty_title">${escapeHtml(T('bug_report.empty_title', 'Henüz bir bildirimin yok'))}</p>
+            <p class="empty-desc" data-i18n="bug_report.empty_desc">${escapeHtml(T('bug_report.empty_desc', 'Bir hata veya öneri ilettiğinde burada görünür; ekibimizin yanıtları da buraya düşer.'))}</p>
             <button type="button" class="btn-empty-compose" id="btn-empty-create">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               <span data-i18n="bug_report.tab_new">${escapeHtml(T('bug_report.tab_new', 'Yeni Bildirim'))}</span>
@@ -781,7 +781,7 @@
       }
       if (p.screenshot_url) {
         lines.push('');
-        lines.push(T('bug_report.fallback_screenshot_note', 'Not: Ekran görüntüsünü e-postaya ayrıca ekleyin.'));
+        lines.push(T('bug_report.fallback_screenshot_note', 'Not: Ekran görüntüsünü e-postaya ayrıca ekle.'));
       }
       return lines.join('\n');
     }
@@ -835,7 +835,7 @@
         copyText(fallbackText).then(function () {
           if (typeof showToast === 'function') showToast(T('bug_report.fallback_copied', 'Rapor panoya kopyalandı'), 'success');
         }).catch(function () {
-          if (typeof showToast === 'function') showToast(T('bug_report.fallback_copy_failed', 'Kopyalanamadı; metni elle seçip kopyalayın.'), 'error');
+          if (typeof showToast === 'function') showToast(T('bug_report.fallback_copy_failed', 'Kopyalanamadı; metni elle seçip kopyala.'), 'error');
         });
       });
     }
@@ -850,7 +850,7 @@
         e.preventDefault();
 
         if (isUserBanned) {
-          var banMsg = T('bug_report.banned_toast', 'Hata bildirme yetkiniz askıya alınmış. Yeni bildirim gönderemezsiniz.');
+          var banMsg = T('bug_report.banned_toast', 'Hata bildirme yetkin askıya alınmış. Yeni bildirim gönderemezsin.');
           if (typeof showToast === 'function') showToast(banMsg, 'error');
           else alert(banMsg);
           return;
@@ -865,7 +865,7 @@
         var includeSys = document.getElementById('include-system-info')?.checked;
 
         if (!subject || isUntouchedTemplate(desc)) {
-          var reqMsg = (window.i18n && window.i18n.t) ? window.i18n.t('bug_report.err_required') : 'Lütfen konu başlığı ve açıklama alanlarını doldurunuz.';
+          var reqMsg = (window.i18n && window.i18n.t) ? window.i18n.t('bug_report.err_required') : 'Lütfen konu başlığı ve açıklama alanlarını doldur.';
           if (typeof showToast === 'function') showToast(reqMsg, 'error');
           else alert(reqMsg);
           return;
@@ -971,7 +971,7 @@
           updateSubmitState();
           showSendFallback(buildReportText(payload));
           if (typeof showToast === 'function') {
-            showToast(T('bug_report.send_failed', 'Rapor gönderilemedi. Metniniz korunuyor; kopyalayıp e-postayla iletebilirsiniz.'), 'error');
+            showToast(T('bug_report.send_failed', 'Rapor gönderilemedi. Metnin korunuyor; kopyalayıp e-postayla iletebilirsin.'), 'error');
           }
           return;
         }
@@ -1010,8 +1010,8 @@
           var rawId = savedReport && savedReport.id != null ? String(savedReport.id) : '';
           var shortId = /^\d+$/.test(rawId) ? rawId : rawId.replace(/^report-/, '').replace(/-/g, '').slice(-6).toUpperCase();
           showToast(shortId
-            ? T('bug_report.sent_id', 'Bildiriminiz iletildi · #{id}', { id: shortId })
-            : T('bug_report.success_title', 'Raporunuz başarıyla iletildi!'), 'success');
+            ? T('bug_report.sent_id', 'Bildirimin iletildi · #{id}', { id: shortId })
+            : T('bug_report.success_title', 'Raporun başarıyla iletildi!'), 'success');
         }
       });
 
@@ -1033,7 +1033,7 @@
     if (!draftRestored) applyTemplate(false);
     updateSubmitState();
     if (draftRestored && typeof showToast === 'function') {
-      setTimeout(function () { showToast(T('bug_report.draft_restored', 'Kaydedilmemiş taslağınız geri yüklendi'), 'info'); }, 300);
+      setTimeout(function () { showToast(T('bug_report.draft_restored', 'Kaydedilmemiş taslağın geri yüklendi'), 'info'); }, 300);
     }
 
     // Çeviriler yüklenince / dil değişince JS metinlerini ve dokunulmamış şablonu yenile

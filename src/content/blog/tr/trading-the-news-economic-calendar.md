@@ -5,7 +5,7 @@ seoTitle: "Haberle İşlem: Ekonomik Takvim Nasıl Kullanılır?"
 description: "Ekonomik takvim rehberi: forex ve altını hangi veriler oynatır, haber anında spread ve stoplara ne olur, 3 yaklaşım ve haberin sana maliyeti nasıl ölçülür."
 date: "2026-11-20"
 summary: "Forex ve altını hangi veriler hareket ettirir, açıklama anında spread ve stoplara ne olur, haberlere karşı üç yaklaşım ve haberin sana maliyetini nasıl ölçersin."
-cta: { href: "/ai-trading-coach", label: "Koçun takvimi nasıl kullandığını gör" }
+cta: { href: "/tr/ai-trading-coach", label: "Koçun takvimi nasıl kullandığını gör" }
 ---
 
 Temiz bir setup, makul bir stop ve sonra birden gelen 40 pip’lik bir mum. Çoğu trader ekonomik takvimi böyle öğrenir: geleceğinden haberi olmadığı bir veri yüzünden stop olarak. Haberle işlem yapmak rakamı tahmin etmek değildir. Piyasanın *ne zaman* sıçrayabileceğini bilmek ve ne yapacağına bu olmadan *önce* karar vermektir.
@@ -76,7 +76,7 @@ Birçok trader, az sayıda haber işleminin en kötü zararlarının büyük bir
 
 ## Wawe Journal’da ekonomik takvim
 
-[Wawe Journal](/) haftanın ekonomik takvimini yerleşik olarak sunar. Menüdeki bir rozet, gerçekten işlem yaptığın paritelere göre filtrelenmiş olarak bir sonraki veriye geri sayar ve haftanın olaylarını etki dereceleriyle gösteren bir panel açar. İşlem takvimi sayfasında her gün, P&L’inin yanında o gün kaç veri açıklandığını gösterir; böylece kötü günlerinin haber günleri olup olmadığını bir bakışta görürsün. [AI koç](/ai-trading-coach) da haftanın takvimini bilir: paritelerin için hangi yüksek etkili verilerin yaklaştığını ona sor.
+[Wawe Journal](/tr/) haftanın ekonomik takvimini yerleşik olarak sunar. Menüdeki bir rozet, gerçekten işlem yaptığın paritelere göre filtrelenmiş olarak bir sonraki veriye geri sayar ve haftanın olaylarını etki dereceleriyle gösteren bir panel açar. İşlem takvimi sayfasında her gün, P&L’inin yanında o gün kaç veri açıklandığını gösterir; böylece kötü günlerinin haber günleri olup olmadığını bir bakışta görürsün. [AI koç](/tr/ai-trading-coach) da haftanın takvimini bilir: paritelerin için hangi yüksek etkili verilerin yaklaştığını ona sor.
 
 ## Önemli çıkarımlar
 

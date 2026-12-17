@@ -5,7 +5,7 @@ seoTitle: "Strateji Backtest Nasıl Yapılır? Manuel, Adım Adım"
 description: "Adım adım manuel backtest rehberi: test edilebilir kurallar, veri seçimi, örneklem büyüklüğü, sahte avantaj yaratan yanılgılar ve sonuçları doğru okumak."
 date: "2026-11-18"
 summary: "Test edilebilir kurallar yaz, doğru veriyi seç, sahte avantaj yaratan yanılgılardan kaçın ve sonuçları doğru metriklerle oku."
-cta: { href: "/backtesting", label: "Mum mum backtest replay’i dene" }
+cta: { href: "/tr/backtesting", label: "Mum mum backtest replay’i dene" }
 ---
 
 Backtest, para riske etmeden önce tek bir soruya cevap verir: *Bu strateji, tam olarak kurallarına göre işlem yapıldığında geçmiş veride bir avantaj sağladı mı?* Özensiz yapılırsa bambaşka bir soruya cevap verir: *Ne olduğunu zaten bildiğime göre, işe yarayacak işlemler bulabilir miyim?* Bu durumda sonuç, canlıda göreceğin her şeyden çok daha iyi görünür.
@@ -89,7 +89,7 @@ Pozitif bir backtest’ten sonra stratejiyi birkaç hafta demo hesapta ya da kü
 
 ## Wawe Journal’da backtest
 
-[Wawe Journal’daki backtest replay](/backtesting) tam olarak bu süreç için tasarlandı. Bir sembol, M1’den D1’e kadar bir zaman dilimi ve bir başlangıç tarihi seçersin; sonra mum mum ilerlersin ya da saniyede 10 muma kadar hızda oynatırsın. Çizim araçları ve çoklu grafik düzenleri de var. Emirler lot büyüklüğü, stop loss ve take profit taşır; spread ve komisyon uygulanır. Sentetik veri pratik için hazır; bir önceki güne kadar gerçek mumları oynatmak için cTrader’ı bağla ve bu backtest işlemlerini bir günlüğe bağla. Expectancy, profit factor ve drawdown orada senin için hesaplanır. Ücretsiz plan bir backtest hesabı içerir.
+[Wawe Journal’daki backtest replay](/tr/backtesting) tam olarak bu süreç için tasarlandı. Bir sembol, M1’den D1’e kadar bir zaman dilimi ve bir başlangıç tarihi seçersin; sonra mum mum ilerlersin ya da saniyede 10 muma kadar hızda oynatırsın. Çizim araçları ve çoklu grafik düzenleri de var. Emirler lot büyüklüğü, stop loss ve take profit taşır; spread ve komisyon uygulanır. Sentetik veri pratik için hazır; bir önceki güne kadar gerçek mumları oynatmak için cTrader’ı bağla ve bu backtest işlemlerini bir günlüğe bağla. Expectancy, profit factor ve drawdown orada senin için hesaplanır. Ücretsiz plan bir backtest hesabı içerir.
 
 ## Önemli çıkarımlar
 

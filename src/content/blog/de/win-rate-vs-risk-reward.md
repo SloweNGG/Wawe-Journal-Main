@@ -5,7 +5,7 @@ seoTitle: "Trefferquote vs. Chance-Risiko-Verhältnis: Was zählt mehr?"
 description: "Trefferquote ohne Chance-Risiko-Verhältnis sagt nichts: Erwartungswert-Formel, Break-even-Trefferquoten und warum derselbe Edge 10-mal mehr Risiko tragen kann."
 date: "2026-11-20"
 summary: "Die Erwartungswert-Formel, die Break-even-Trefferquote für jedes CRV und warum zwei Strategien mit demselben Edge zehnmal so viel Risiko tragen können."
-cta: { href: "/tools/risk-of-ruin-calculator", label: "Teste deine Zahlen im Risk-of-Ruin-Rechner" }
+cta: { href: "/de/tools/risk-of-ruin-calculator", label: "Teste deine Zahlen im Risk-of-Ruin-Rechner" }
 ---
 
 „Ich gewinne 70 % meiner Trades“ klingt besser als „Ich gewinne 35 % meiner Trades“. Muss es aber nicht sein. Eine Trefferquote von 70 % mit kleinen Gewinnern und großen Verlierern verliert Geld, und eine Trefferquote von 35 % mit Gewinnern, die dreimal so groß sind wie die Verlierer, verdient ordentlich. Trefferquote und Chance-Risiko-Verhältnis ergeben nur zusammen einen Sinn.
@@ -61,7 +61,7 @@ Hier kommt der Teil, den der Erwartungswert verschweigt. Nimm zwei Strategien mi
 - **Strategie 1:** 60 % Trefferquote, 1:1
 - **Strategie 2:** 40 % Trefferquote, 1:2
 
-Wir haben beide durch den [Risk-of-Ruin-Rechner](/tools/risk-of-ruin-calculator) laufen lassen: 10.000 simulierte Konten, je 200 Trades, 1 % Risiko pro Trade und [„Ruin“](/glossary/risk-of-ruin) definiert als ein Rückgang von 10 % gegenüber dem Startkapital, also der maximale Drawdown einer typischen Prop-Firm-Challenge.
+Wir haben beide durch den [Risk-of-Ruin-Rechner](/de/tools/risk-of-ruin-calculator) laufen lassen: 10.000 simulierte Konten, je 200 Trades, 1 % Risiko pro Trade und [„Ruin“](/glossary/risk-of-ruin) definiert als ein Rückgang von 10 % gegenüber dem Startkapital, also der maximale Drawdown einer typischen Prop-Firm-Challenge.
 
 | | 60 % bei 1:1 | 40 % bei 1:2 |
 |---|---|---|
@@ -79,12 +79,12 @@ An Strategien mit niedriger Trefferquote ist nichts falsch; viele der besten Tre
 
 1. **Miss beide Zahlen anhand echter Trades.** Das geplante CRV ist ein Wunsch; die Payoff-Ratio aus deinem Journal ist die Realität. Viele Trader planen 1:2 und realisieren 1:1,2, weil sie Gewinne zu früh mitnehmen.
 2. **Berechne deinen Erwartungswert pro Setup.** Ein Setup mit negativem Erwartungswert über 50+ Trades solltest du überarbeiten oder streichen, egal wie hoch seine Trefferquote ist.
-3. **Wähle die Positionsgröße passend zu deinen Verlustserien.** Je niedriger deine Trefferquote, desto kleiner muss dein Risiko pro Trade für dieselbe Sicherheit sein. Der [Positionsgrößenrechner](/tools/position-size-calculator) rechnet dieses Risiko in eine Lotgröße um.
+3. **Wähle die Positionsgröße passend zu deinen Verlustserien.** Je niedriger deine Trefferquote, desto kleiner muss dein Risiko pro Trade für dieselbe Sicherheit sein. Der [Positionsgrößenrechner](/de/tools/position-size-calculator) rechnet dieses Risiko in eine Lotgröße um.
 4. **Beurteile eine Strategie nicht nach der letzten Woche.** Bei 40 % Trefferquote ist eine Serie von acht Verlusten normal und kein Zeichen dafür, dass der Edge weg ist.
 
 ## Verfolge es in deinem Journal
 
-Für all das brauchst du die echten Zahlen, aufgeteilt nach Setup. In [Wawe Journal](/) werden deine Trefferquote, dein Durchschnittsgewinn und -verlust, dein [Profit-Faktor](/glossary/profit-factor) und dein Erwartungswert für jede Strategie aus den Trades berechnet, die du erfasst oder synchronisierst, und der [KI-Coach](/ai-trading-coach) kann deine Strategien nebeneinander vergleichen, einschließlich dessen, was deine Backtests über sie sagen.
+Für all das brauchst du die echten Zahlen, aufgeteilt nach Setup. In [Wawe Journal](/de/) werden deine Trefferquote, dein Durchschnittsgewinn und -verlust, dein [Profit-Faktor](/glossary/profit-factor) und dein Erwartungswert für jede Strategie aus den Trades berechnet, die du erfasst oder synchronisierst, und der [KI-Coach](/de/ai-trading-coach) kann deine Strategien nebeneinander vergleichen, einschließlich dessen, was deine Backtests über sie sagen.
 
 ## Das Wichtigste in Kürze
 

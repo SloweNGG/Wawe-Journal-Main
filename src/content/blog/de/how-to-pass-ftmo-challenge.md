@@ -5,7 +5,7 @@ seoTitle: "FTMO-Challenge bestehen: Regeln, Mathe & Risikoplan"
 description: "FTMO-Challenge bestehen: 2-Step- und 1-Step-Regeln in klaren Zahlen, die Mathematik der Verlustserien und ein Risikoplan, der dich in den Limits hält."
 date: "2026-11-18"
 summary: "Die Regeln in klaren Zahlen, die Mathematik der Verlustserien hinter den meisten gescheiterten Challenges und ein Risikoplan, der dich innerhalb der Limits hält."
-cta: { href: "/tools/prop-firm-pass-probability", label: "Bestehenswahrscheinlichkeit schätzen" }
+cta: { href: "/de/tools/prop-firm-pass-probability", label: "Bestehenswahrscheinlichkeit schätzen" }
 props: true
 ---
 
@@ -100,9 +100,9 @@ Weil [kein einzelner Tag mehr als die Hälfte des Gewinns ausmachen darf](/gloss
 
 ## Schätze deine Bestehenswahrscheinlichkeit, bevor du bezahlst
 
-Du kannst deine eigenen Zahlen mit einer Simulation testen. Gib deine Trefferquote, deinen durchschnittlichen Gewinn und Verlust, dein Risiko pro Trade und deine Trades pro Tag in den kostenlosen [Prop-Firm-Rechner für die Bestehenswahrscheinlichkeit](/tools/prop-firm-pass-probability) ein, der eine Monte-Carlo-Simulation der Challenge durchführt. Der [Drawdown-Rechner](/tools/prop-firm-drawdown-calculator) zeigt dir, wie viel Spielraum du heute noch bis zur Tagesverlust- und zur Maximalverlust-Regel hast.
+Du kannst deine eigenen Zahlen mit einer Simulation testen. Gib deine Trefferquote, deinen durchschnittlichen Gewinn und Verlust, dein Risiko pro Trade und deine Trades pro Tag in den kostenlosen [Prop-Firm-Rechner für die Bestehenswahrscheinlichkeit](/de/tools/prop-firm-pass-probability) ein, der eine Monte-Carlo-Simulation der Challenge durchführt. Der [Drawdown-Rechner](/de/tools/prop-firm-drawdown-calculator) zeigt dir, wie viel Spielraum du heute noch bis zur Tagesverlust- und zur Maximalverlust-Regel hast.
 
-Wenn du die Challenge selbst tradest, prüft der [Prop-Firm-Tracker in Wawe Journal](/prop-firm-tracker) jeden synchronisierten oder importierten Trade gegen die FTMO-Vorlage, inklusive der Prager Reset-Zeit, und zeigt den verbleibenden Spielraum als Anzeigen auf deinem Dashboard.
+Wenn du die Challenge selbst tradest, prüft der [Prop-Firm-Tracker in Wawe Journal](/de/prop-firm-tracker) jeden synchronisierten oder importierten Trade gegen die FTMO-Vorlage, inklusive der Prager Reset-Zeit, und zeigt den verbleibenden Spielraum als Anzeigen auf deinem Dashboard.
 
 ## Das Wichtigste in Kürze
 
