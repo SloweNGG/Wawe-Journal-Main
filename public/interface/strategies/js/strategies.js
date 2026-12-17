@@ -499,61 +499,112 @@ function whenApexReady(callback, el) {
 }
 
 // ============================================================
-// DRAW SPARKLINE - ApexCharts
+// DRAW SPARKLINE - kütüphanesiz SVG
 // ============================================================
+// Kart grafikleri eskiden ApexCharts ile çiziliyordu: kartlar ilk ekranda olduğu için 210 KB'lık kütüphane
+// sayfa açılır açılmaz iniyor ve tek parça uzun bir görev (yavaş telefonda ~0,8 sn takılma) yaratıyordu.
+// Aynı görünüm (yumuşak çizgi, 2 px, alttan solan dolgu, soldan açılma) birkaç satır SVG ile çizilir;
+// ApexCharts yalnızca karşılaştırma grafikleri ekrana yaklaşınca ya da equity penceresi açılınca iner.
+var SVG_NS = 'http://www.w3.org/2000/svg';
+var _sparkSeq = 0;
+
+// Monoton kübik eğri (Fritsch-Carlson): noktalar arasında taşma yapmaz, ApexCharts 'smooth' görünümüne yakın
+function sparkPath(pts) {
+  var n = pts.length;
+  if (n < 2) return '';
+  var dx = [], m = [], t = [];
+  for (var i = 0; i < n - 1; i++) {
+    dx[i] = pts[i + 1][0] - pts[i][0];
+    m[i] = dx[i] ? (pts[i + 1][1] - pts[i][1]) / dx[i] : 0;
+  }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (var k = 1; k < n - 1; k++) t[k] = (m[k - 1] * m[k] <= 0) ? 0 : (m[k - 1] + m[k]) / 2;
+  for (var j = 0; j < n - 1; j++) {
+    if (!m[j]) { t[j] = 0; t[j + 1] = 0; continue; }
+    var a = t[j] / m[j], b = t[j + 1] / m[j], h = a * a + b * b;
+    if (h > 9) { var r = 3 / Math.sqrt(h); t[j] = r * a * m[j]; t[j + 1] = r * b * m[j]; }
+  }
+  var f = function (v) { return Math.round(v * 100) / 100; };
+  var d = 'M' + f(pts[0][0]) + ',' + f(pts[0][1]);
+  for (var q = 0; q < n - 1; q++) {
+    var c = dx[q] / 3;
+    d += 'C' + f(pts[q][0] + c) + ',' + f(pts[q][1] + t[q] * c) + ' ' +
+         f(pts[q + 1][0] - c) + ',' + f(pts[q + 1][1] - t[q + 1] * c) + ' ' +
+         f(pts[q + 1][0]) + ',' + f(pts[q + 1][1]);
+  }
+  return d;
+}
+
 function drawSparkline(containerId, data, color) {
-  whenApexReady(function() {
-    try {
-      var container = document.getElementById(containerId);
-      if (!container) return;
-      if (sparkCharts[containerId]) {
-        try { sparkCharts[containerId].destroy(); } catch(e) {}
-        sparkCharts[containerId] = null;
-      }
-      container.innerHTML = '';
-
-      var plotData = (data && data.length === 1) ? [0, data[0]] : (data || []);
-      if (!plotData.length) return;
-
-      var isNeg = plotData[plotData.length - 1] < 0;
-      var lineColor = isNeg ? '#ef4444' : (color || '#8b5cf6');
-
-      var options = {
-        series: [{ name: 'Equity', data: plotData }],
-        chart: {
-          type: 'area',
-          height: 42,
-          sparkline: { enabled: true },
-          animations: { enabled: true, speed: 500 },
-          background: 'transparent',
-          toolbar: { show: false }
-        },
-        stroke: {
-          curve: 'smooth',
-          width: 2,
-          colors: [lineColor]
-        },
-        fill: {
-          type: 'gradient',
-          gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.38,
-            opacityTo: 0.02,
-            stops: [0, 100]
-          }
-        },
-        colors: [lineColor],
-        markers: { size: 0 },
-        tooltip: { enabled: false },
-        grid: { show: false }
-      };
-
-      sparkCharts[containerId] = new ApexCharts(container, options);
-      sparkCharts[containerId].render();
-    } catch(e) {
-      console.warn('drawSparkline error:', e);
+  try {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    if (sparkCharts[containerId]) {
+      try { sparkCharts[containerId].destroy(); } catch(e) {}
+      sparkCharts[containerId] = null;
     }
-  }, document.getElementById(containerId));   // kart ekrana yaklaşınca ApexCharts yüklenir
+    container.innerHTML = '';
+
+    var plotData = (data && data.length === 1) ? [0, data[0]] : (data || []);
+    plotData = plotData.map(function (v) { return Number(v) || 0; });
+    if (!plotData.length) return;
+
+    var isNeg = plotData[plotData.length - 1] < 0;
+    var lineColor = isNeg ? '#ef4444' : (color || '#8b5cf6');
+
+    // viewBox genişliği 100, yükseklik 42; preserveAspectRatio=none ile karta yayılır, çizgi kalınlığı sabit kalır.
+    // Dikey ölçek verinin gerçek aralığı (ApexCharts "yuvarlak" eksene genişletip çizgiyi basıklaştırıyordu); üst/alt boşluk 5 px.
+    var W = 100, H = 42, PAD = 5;
+    var min = Math.min.apply(null, plotData), max = Math.max.apply(null, plotData);
+    var span = max - min;
+    var pts = plotData.map(function (v, i) {
+      var x = plotData.length > 1 ? (i / (plotData.length - 1)) * W : 0;
+      var y = span ? PAD + (1 - (v - min) / span) * (H - 2 * PAD) : H / 2;
+      return [x, y];
+    });
+    var line = sparkPath(pts);
+    var gid = 'spark-grad-' + (++_sparkSeq);
+
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'sc-spark-svg');
+
+    var defs = document.createElementNS(SVG_NS, 'defs');
+    var grad = document.createElementNS(SVG_NS, 'linearGradient');
+    grad.setAttribute('id', gid);
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0'); grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+    [['0%', '0.38'], ['100%', '0.02']].forEach(function (st) {
+      var stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', st[0]);
+      stop.setAttribute('stop-color', lineColor);
+      stop.setAttribute('stop-opacity', st[1]);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    var area = document.createElementNS(SVG_NS, 'path');
+    area.setAttribute('d', line + 'L' + W + ',' + H + 'L0,' + H + 'Z');
+    area.setAttribute('fill', 'url(#' + gid + ')');
+    svg.appendChild(area);
+
+    var stroke = document.createElementNS(SVG_NS, 'path');
+    stroke.setAttribute('d', line);
+    stroke.setAttribute('fill', 'none');
+    stroke.setAttribute('stroke', lineColor);
+    stroke.setAttribute('stroke-width', '2');
+    stroke.setAttribute('stroke-linecap', 'round');
+    stroke.setAttribute('stroke-linejoin', 'round');
+    stroke.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(stroke);
+
+    container.appendChild(svg);
+    sparkCharts[containerId] = { destroy: function () { if (svg.parentNode) svg.parentNode.removeChild(svg); } };
+  } catch(e) {
+    console.warn('drawSparkline error:', e);
+  }
 }
 
 // ============================================================
@@ -680,7 +731,7 @@ function renderStrategiesGrid() {
   container.innerHTML = '<div class="strategies-grid">' + cards.join('') + '</div>';
   if (window.WwNum) window.WwNum.intro(container);
 
-  // ⭐ Sparkline'ları ApexCharts ile çiz
+  // ⭐ Sparkline'ları çiz (SVG, kütüphanesiz)
   for (var sIdx = 0; sIdx < strategiesList.length; sIdx++) {
     var s = strategiesList[sIdx];
     var perf = getStrategyPerformance(s.id);
@@ -1136,6 +1187,10 @@ function openEquityModal(strategyId) {
 
     var look = getStrategiesChartLook();
     var labels = perf.tradesDetail.map(function(t, i) { return fmtDate(t.trade_date); });
+    // Eksende kısa tarih (gün.ay); tam tarih (yıl dahil) ipucunda. Tam tarih eksene sığmıyor, telefonda "0…" diye kesiliyordu.
+    var shortLabels = perf.tradesDetail.map(function(t) {
+      try { return window.WwTime.formatDate(t.trade_date, undefined, { day: '2-digit', month: '2-digit', year: undefined }) || ''; } catch(e) { return ''; }
+    });
     var isNeg = perf.pnlSeries[perf.pnlSeries.length - 1] < 0;
     var lineColor = isNeg ? '#ef4444' : (s.color || '#8b5cf6');
 
@@ -1182,13 +1237,15 @@ function openEquityModal(strategyId) {
         yaxis: { lines: { show: true } }
       },
       xaxis: {
-        categories: labels,
-        tickAmount: 8,
+        categories: shortLabels,
+        // Etiket sayısı genişliğe göre (her etikete ~64 px): telefonda 4 civarı, masaüstünde 8. Kırpma kapalı,
+        // tam "gün.ay" görünür; eskiden sabit 8 etiket + kırpma telefonda "0…" yazıyordu.
+        tickAmount: Math.max(2, Math.min(8, Math.floor(((equityEl.clientWidth || 600) - 70) / 64), shortLabels.length - 1)),
         labels: {
           style: look.axis,
           rotate: 0,
           hideOverlappingLabels: true,
-          trim: true
+          trim: false
         },
         axisBorder: { show: false },
         axisTicks: { show: false }
@@ -1202,6 +1259,9 @@ function openEquityModal(strategyId) {
       },
       tooltip: {
         theme: look.mode,
+        x: {
+          formatter: function(v, o) { return (o && labels[o.dataPointIndex]) || v; }
+        },
         y: {
           formatter: function(v) { return formatCurrencySafe(v); }
         },
