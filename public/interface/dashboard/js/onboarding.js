@@ -78,6 +78,16 @@
     return fallback || key;
   }
 
+  // Yüzde, sayfanın dilinde: tr "%50", en "50%", de "50 %"
+  function pctText(n) {
+    var lang = (document.documentElement.lang || 'tr').slice(0, 2);
+    try {
+      return new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format(n / 100);
+    } catch (e) {
+      return '%' + n;
+    }
+  }
+
   // ------------------------------------------------------------
   // LUCIDE ICONS HELPER
   // ------------------------------------------------------------
@@ -1822,7 +1832,7 @@
             </div>
           </div>
           <div class="wj-tasks-header-right">
-            <span class="wj-tasks-pct-pill">%${pct}</span>
+            <span class="wj-tasks-pct-pill">${pctText(pct)}</span>
             <button class="wj-tasks-min-btn" id="wj-tasks-min-btn" title="Küçült">–</button>
             <button class="wj-tasks-dismiss-btn" id="wj-tasks-dismiss-btn" title="Kapat">✕</button>
           </div>
