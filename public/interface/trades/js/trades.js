@@ -1283,6 +1283,31 @@
   // DÜZENLEME
   // ============================================================
   
+  // Düzenle → Kaydet: veritabanına yalnızca GERÇEKTEN değişen alanlar gider. DB her rakam değişikliğini trade_edits'e yazar
+  // (trades_audit) ve listede "Düzenlendi" gösterir; değişmeyen değerleri yeniden yazmak (boş çarpanı varsayılanla doldurmak,
+  // boş komisyonu 0 yazmak) kullanıcının yapmadığı bir düzenleme kaydı bırakırdı. Testi: tests/trade-edit-diff.test.js
+  var EDIT_NUM_FIELDS = { lot: 1, entry_price: 1, exit_price: 1, stop_loss: 1, take_profit: 1, gross_pnl: 1, commission: 1, swap: 1, pnl: 1, rr_ratio: 1, multiplier: 1 };
+  var EDIT_EMPTY_IS_ZERO = { commission: 1, swap: 1 };   // sütun varsayılanı 0: boş ile 0 aynı şeydir
+  function editBlank(v) { return v === null || v === undefined || v === ''; }
+  function sameEditValue(field, a, b) {
+    if (EDIT_NUM_FIELDS[field]) {
+      var x = editBlank(a) ? null : Number(a), y = editBlank(b) ? null : Number(b);
+      if (EDIT_EMPTY_IS_ZERO[field]) { if (x === null) x = 0; if (y === null) y = 0; }
+      if (x === null || y === null) return x === y;
+      return Math.abs(x - y) < 1e-9;
+    }
+    if (field === 'trade_date') {
+      var ta = Date.parse(a), tb = Date.parse(b);
+      if (!isNaN(ta) && !isNaN(tb)) return ta === tb;
+    }
+    return (editBlank(a) ? null : String(a)) === (editBlank(b) ? null : String(b));
+  }
+  function changedEditFields(orig, next) {
+    var patch = {};
+    Object.keys(next).forEach(function (k) { if (!orig || !sameEditValue(k, orig[k], next[k])) patch[k] = next[k]; });
+    return patch;
+  }
+
   function openEdit(id) {
     var t = allTrades.find(function(x) { return x.id === id; });
     if (!t) return;
@@ -1908,7 +1933,7 @@
             // ── PnL koruma mantığı ──────────────────────────────
             var originalTrade = allTrades.find(function(x) { return x.id === id; });
             var storedPnl = originalTrade ? parseFloat(originalTrade.pnl) : NaN;
-            var pnl;
+            var pnl, recalculated = false;
             var gross_pnl = originalTrade ? originalTrade.gross_pnl : null;
 
             var entryUnchanged  = originalTrade && (parseFloat(originalTrade.entry_price) === entry);
@@ -1926,6 +1951,7 @@
                 !isNaN(storedPnl) && entryUnchanged && exitUnchanged && lotUnchanged && dirUnchanged && commUnchanged && swapUnchanged) {
               pnl = storedPnl;
             } else if (exit) {
+              recalculated = true;
               var raw = window.calcPnL(entry, exit, lot, direction, 'other', mult);
               var curr = (typeof window.getCurrencySymbol === 'function' ? window.getCurrencySymbol() : '') || localStorage.getItem('ww_currency') || '$';
               var gross = ((curr === '€' || curr === 'EUR') && /^EURUSD/.test(String(symbol).toUpperCase().replace(/[^A-Z]/g, '')) && exit > 0) ? (raw / exit) : raw;
@@ -1944,14 +1970,21 @@
                 showToast(_t('common.db_connection_error'), 'error');
                 return;
               }
-              var { error } = await sb.from('trades').update({
-                instrument: instrument, symbol: symbol, direction: direction, lot: lot, 
+              var patch = changedEditFields(originalTrade, {
+                instrument: instrument, symbol: symbol, direction: direction, lot: lot,
                 entry_price: isNaN(entry) ? null : entry, exit_price: exit,
                 stop_loss: sl, take_profit: tp,
                 gross_pnl: gross_pnl, commission: commission, swap: swap,
                 trade_date: tradeDate, notes: notes || null,
                 pnl: pnl, rr_ratio: rr, multiplier: mult, strategy_id: strategyId
-              }).eq('id', id);
+              });
+              // Çarpan yalnızca K/Z hesabında kullanılır: K/Z yeniden hesaplanmadıysa ve enstrüman aynıysa yazılmaz
+              // ('other' hariç: orada kullanıcı çarpanı kendisi girer)
+              if (!recalculated && instrument !== 'other' && !('instrument' in patch)) delete patch.multiplier;
+              var error = null;
+              if (Object.keys(patch).length) {
+                error = (await sb.from('trades').update(patch).eq('id', id)).error;
+              }
             
               if (error) {
                 if (errEl) {
