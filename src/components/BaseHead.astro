@@ -28,6 +28,12 @@ const {
 const ogPath = '/og' + Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') + '.jpg';
 const ogImage = ogImageProp
   || (!noIndex && ogPath !== '/og.jpg' && fs.existsSync(path.join(process.cwd(), 'public', ogPath)) ? 'https://wawejournal.com' + ogPath : 'https://wawejournal.com/og-image.jpg');
+// Cloudflare Web Analytics: çerezsiz ziyaret sayımı (sayfa adresi, geldiği site, tarayıcı, ülke; kişi profili yok).
+// Token Cloudflare panelinden gelir (Web Analytics → site → JS snippet içindeki "token"); gizli değildir, sayfa kaynağında
+// görünür. Boşsa sayaç hiç yüklenmez. WW_CF_BEACON_TOKEN ortam değişkeni yalnızca yerel testte kullanılır.
+// Panelde bu sitenin "automatic setup" seçeneği KAPALI olmalı (2026-12-18'de kapatıldı): açık olursa Cloudflare sayacı ikinci kez
+// ekler ve her ziyaret iki kez sayılır. Pages projesindeki Web Analytics anahtarı da kapalı kalmalı.
+const CF_BEACON_TOKEN = process.env.WW_CF_BEACON_TOKEN || '2657e6e68e1f4f2ba174e6f302d62549';
 ---
 
 <!-- www → ana alan adı: oturum (localStorage), giriş yönlendirmeleri ve Edge Function CORS listeleri
@@ -35,6 +41,22 @@ const ogImage = ogImageProp
 <script is:inline>
 if (location.hostname === 'www.wawejournal.com') location.replace('https://wawejournal.com' + location.pathname + location.search + location.hash);
 </script>
+
+<!-- Ziyaret sayacı (Cloudflare Web Analytics, çerezsiz). Yalnızca canlı alan adında yüklenir: yerel ve *.pages.dev önizlemeleri
+     sayılmaz. spa: true → uygulama içi geçişler (Astro router, history.pushState) de sayfa görüntüleme sayılır. Script <head>'de:
+     SPA geçişinde router aynı inline script'i yeniden çalıştırmaz; yine de __wwCfBeacon iki kez yüklenmesini engeller. -->
+{CF_BEACON_TOKEN && (
+<script is:inline define:vars={{ cfBeaconToken: CF_BEACON_TOKEN }}>
+if (location.hostname === 'wawejournal.com' && !window.__wwCfBeacon) {
+  window.__wwCfBeacon = 1;
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: cfBeaconToken, spa: true }));
+  document.head.appendChild(s);
+}
+</script>
+)}
 
 <!-- ⭐ GLOBAL LOGGER — production'da debug log'ları susturur -->
 <!-- Kullanım: wwLog.log(...) / wwLog.warn(...) / wwLog.error(...) -->
