@@ -700,6 +700,22 @@ body.light-theme .period-pill-btn.active { color: var(--accent); background: #ff
 .visits-list-empty { padding: 0.4rem 0; font-size: 12.5px; color: var(--muted); }
 .visits-note { margin: 1rem 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
+/* Ziyaretçi küresi (admin-globe.js) */
+.globe-card { margin-bottom: 0; }
+.globe-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.25rem; align-items: start; }
+.globe-stage { position: relative; height: 420px; overflow: hidden; border-radius: var(--adm-radius-sm); }
+.globe-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.globe-canvas:active { cursor: grabbing; }
+.globe-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); pointer-events: none; }
+.globe-status[hidden], .globe-tip[hidden] { display: none; }
+.globe-tip { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: 2px; padding: 0.45rem 0.6rem; background: var(--adm-card); border: 1px solid var(--border2, var(--border)); border-radius: var(--adm-radius-sm); font-size: 12px; color: var(--muted); pointer-events: none; white-space: nowrap; z-index: 2; }
+.globe-tip strong { font-size: 13px; color: var(--text); }
+.globe-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+.globe-total-val { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
+.globe-total-lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.globe-side .visits-row { cursor: pointer; }
+.globe-ago { margin-left: 0.35rem; font-size: 11px; color: var(--green); }
+
 .plan-summary-bars { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
 .plan-summary-item {
   display: flex;
@@ -1302,6 +1318,9 @@ body.light-theme .field input[type="date"] { color-scheme: light; }
   .overview-bottom-row,
   .charts-grid { grid-template-columns: 1fr; }
   .visits-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .globe-body { grid-template-columns: 1fr; }
+  .globe-stage { height: 340px; }
+
   .charts-grid-full { grid-column: 1; }
   .ban-form-grid { grid-template-columns: 1fr; }
 }

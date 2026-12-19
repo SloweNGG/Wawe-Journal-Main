@@ -1162,6 +1162,7 @@ function renderOverviewContent(period) {
       '</div>' +
 
       '<div class="s-card visits-card" id="overview-visits">' + siteVisitsLoadingMarkup(period) + '</div>' +
+      '<div class="s-card globe-card" id="overview-globe"></div>' +
 
       '<div class="overview-bottom-row">' +
         '<div class="s-card">' +
@@ -1193,6 +1194,7 @@ function renderOverviewContent(period) {
   };
 
   loadSiteVisits(period, container);
+  if (window.adminGlobe) window.adminGlobe.mount(document.getElementById('overview-globe'));
 
   if (typeof ApexCharts === 'undefined') {
     wwLog.warn('ApexCharts henüz yüklenmedi');

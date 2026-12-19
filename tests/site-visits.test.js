@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { fetchVisits } from '../supabase/functions/_shared/site-visits.ts';
+import { fetchVisits, fetchGlobe } from '../supabase/functions/_shared/site-visits.ts';
 
 const CFG = { token: 'tok', account: 'acc', siteTag: 'tag' };
 const NOW = new Date('2026-12-18T10:30:00Z');
@@ -102,5 +102,60 @@ describe('site-visits: fonksiyon ve panel bağlantıları', () => {
     const fn = new Function(src + '; return siteVisitsReferrers;')();
     const out = fn([{ key: 'wawejournal.com' }, { key: 'www.wawejournal.com' }, { key: 'google.com' }, { key: '' }]);
     assert.deepEqual(out.map((r) => r.key), ['google.com', '']);
+  });
+});
+
+describe('site-visits: dünya küresi', () => {
+  it('canlı: son 30 dakika, ülke başına toplar ve en son dakikayı tutar; bilinmeyen/Tor atlanır', async () => {
+    const { fn, calls } = fakeFetch({ data: { viewer: { accounts: [{ rows: [
+      g(2, 1, { countryName: 'TR', datetimeMinute: '2026-12-18T10:28:00Z' }),
+      g(1, 1, { countryName: 'TR', datetimeMinute: '2026-12-18T10:05:00Z' }),
+      g(1, 0, { countryName: 'DE', datetimeMinute: '2026-12-18T10:10:00Z' }),
+      g(5, 5, { countryName: 'XX', datetimeMinute: '2026-12-18T10:20:00Z' }),
+      g(5, 5, { countryName: 'T1', datetimeMinute: '2026-12-18T10:20:00Z' }),
+    ] }] } } });
+    const r = await fetchGlobe(CFG, 'live', NOW, fn);
+    assert.deepEqual(calls[0].body.variables.filter.AND[0], { datetime_geq: '2026-12-18T10:00:00.000Z', datetime_leq: '2026-12-18T10:30:00.000Z' });
+    assert.match(calls[0].body.query, /datetimeMinute/);
+    assert.deepEqual(r.countries.map((c) => ({ ...c })), [
+      { key: 'TR', views: 3, visits: 2, last: '2026-12-18T10:28:00Z' },
+      { key: 'DE', views: 1, visits: 0, last: '2026-12-18T10:10:00Z' },
+    ]);
+    assert.deepEqual({ ...r.totals }, { views: 4, visits: 2 });
+  });
+
+  it('7/30 gün: ülke toplamları, gün başından itibaren (UTC)', async () => {
+    const { fn, calls } = fakeFetch({ data: { viewer: { accounts: [{ rows: [g(10, 4, { countryName: 'tr' }), g(3, 3, { countryName: 'US' })] }] } } });
+    const r = await fetchGlobe(CFG, 30, NOW, fn);
+    assert.equal(calls[0].body.variables.filter.AND[0].datetime_geq, '2026-11-19T00:00:00.000Z');
+    assert.deepEqual(r.countries.map((c) => ({ ...c })), [{ key: 'TR', views: 10, visits: 4 }, { key: 'US', views: 3, visits: 3 }]);
+  });
+
+  it('fonksiyon küre isteğini ayrı önbellekle karşılar; panel kartı bağlı', () => {
+    const fnSrc = fs.readFileSync(new URL('../supabase/functions/site-visits/index.ts', import.meta.url), 'utf8');
+    const js = fs.readFileSync(new URL('../public/interface/admin/js/admin-dashboard.js', import.meta.url), 'utf8');
+    const globe = fs.readFileSync(new URL('../public/interface/admin/js/admin-globe.js', import.meta.url), 'utf8');
+    const page = fs.readFileSync(new URL('../src/pages/admin.astro', import.meta.url), 'utf8');
+    assert.match(fnSrc, /body\?\.globe !== undefined/);
+    assert.match(fnSrc, /LIVE_CACHE_MS = 30 \* 1000/);
+    assert.match(js, /id="overview-globe"/);
+    assert.match(js, /window\.adminGlobe\.mount\(document\.getElementById\('overview-globe'\)\)/);
+    assert.match(page, /admin-globe\.js" is:inline defer data-page-script/);
+    assert.ok(page.indexOf('admin-globe.js') < page.indexOf('admin-dashboard.js'));
+    // kütüphaneler sürümü sabit, yalnızca jsdelivr'den
+    for (const m of globe.match(/CDN \+ '[^']+'/g)) assert.match(m, /@\d+\.\d+\.\d+\//);
+    assert.match(globe, /if \(!canvas\.isConnected\) \{ dispose\(\); return; \}/);
+  });
+
+  it('ülke tablosu: kod, ISO numarası ve konum doğru', () => {
+    const globe = fs.readFileSync(new URL('../public/interface/admin/js/admin-globe.js', import.meta.url), 'utf8');
+    const table = /var COUNTRY_TABLE = '([^']+)'/.exec(globe)[1];
+    const rows = Object.fromEntries(table.split(',').map((s) => { const p = s.split(':'); return [p[0], p.slice(1).map(Number)]; }));
+    assert.ok(Object.keys(rows).length > 230);
+    const near = (code, num, lon, lat) => {
+      assert.equal(rows[code][0], num, code);
+      assert.ok(Math.abs(rows[code][1] - lon) < 4 && Math.abs(rows[code][2] - lat) < 4, code + ' ' + rows[code]);
+    };
+    near('TR', 792, 35, 39); near('US', 840, -99, 40); near('AU', 36, 134, -25); near('FR', 250, 2.5, 46.5); near('NO', 578, 12, 64); near('IN', 356, 79, 22);
   });
 });
