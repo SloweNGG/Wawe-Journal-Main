@@ -974,7 +974,7 @@ function destroyOverviewCharts() {
     return;
   }
   var c = window.adminState.charts;
-  ['overviewUserChart', 'overviewRevenueChart', 'overviewPlanDonut'].forEach(function(key) {
+  ['overviewUserChart', 'overviewRevenueChart', 'overviewPlanDonut', 'overviewVisitsChart'].forEach(function(key) {
     if (c[key]) {
       try { c[key].destroy(); } catch (e) {}
       c[key] = null;
@@ -1161,6 +1161,8 @@ function renderOverviewContent(period) {
         '</div>' +
       '</div>' +
 
+      '<div class="s-card visits-card" id="overview-visits">' + siteVisitsLoadingMarkup(period) + '</div>' +
+
       '<div class="overview-bottom-row">' +
         '<div class="s-card">' +
           '<div class="s-card-header"><div class="header-icon">' + adminIconSvg('<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10h-10z"/>', 16) + '</div>' +
@@ -1189,6 +1191,8 @@ function renderOverviewContent(period) {
     var go = e.target.closest('[data-goto-panel]');
     if (go) switchPanel(go.getAttribute('data-goto-panel'));
   };
+
+  loadSiteVisits(period, container);
 
   if (typeof ApexCharts === 'undefined') {
     wwLog.warn('ApexCharts henüz yüklenmedi');
@@ -1266,6 +1270,147 @@ function renderOverviewContent(period) {
       adminState.charts.overviewPlanDonut.render();
     }
   }, 50);
+}
+
+// ============================================================
+// SİTE ZİYARETLERİ (Cloudflare Web Analytics, site-visits fonksiyonu)
+// ============================================================
+// Haftalık görünüm son 7 günü, aylık ve yıllık görünüm son 30 günü gösterir (sayaç 2026-12-18'de kuruldu).
+function siteVisitsDays(period) { return period === 'week' ? 7 : 30; }
+
+var siteVisitsCache = {};   // { days: { at, data } } — panel içinde dönem değiştirirken tekrar istek atmasın
+var SITE_VISITS_CACHE_MS = 5 * 60 * 1000;
+
+var SITE_VISITS_ICON = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+
+function siteVisitsHeader(days, totals) {
+  var stats = totals
+    ? '<div class="visits-header-stats">' +
+        '<div class="chart-corner-stat"><span class="corner-val">' + adminMoney0(totals.visits) + '</span><span class="corner-lbl">Ziyaret</span></div>' +
+        '<div class="chart-corner-stat"><span class="corner-val text-emerald">' + adminMoney0(totals.views) + '</span><span class="corner-lbl">Sayfa görüntüleme</span></div>' +
+      '</div>'
+    : '';
+  return '<div class="s-card-header"><div class="header-icon tone-blue">' + adminIconSvg(SITE_VISITS_ICON, 16) + '</div>' +
+    '<div><h2>Site Ziyaretleri</h2><p>Son ' + days + ' gün · wawejournal.com · Cloudflare Web Analytics</p></div>' + stats + '</div>';
+}
+
+function siteVisitsLoadingMarkup(period) {
+  return siteVisitsHeader(siteVisitsDays(period), null) +
+    '<div class="s-card-body"><div class="admin-loading"><div class="spinner"></div><span>Ziyaret verisi yükleniyor...</span></div></div>';
+}
+
+function siteVisitsMessage(period, text) {
+  return siteVisitsHeader(siteVisitsDays(period), null) + '<div class="s-card-body"><div class="empty-state"><p>' + escapeHtml(text) + '</p></div></div>';
+}
+
+var SITE_VISITS_DEVICES = { desktop: 'Bilgisayar', mobile: 'Telefon', tablet: 'Tablet' };
+
+function siteVisitsLabel(kind, key) {
+  if (kind === 'referrers') return key ? key.replace(/^www\./, '') : 'Doğrudan / bilinmiyor';
+  if (kind === 'devices') return SITE_VISITS_DEVICES[String(key).toLowerCase()] || (key || 'Bilinmiyor');
+  return key || 'Bilinmiyor';
+}
+
+// Kendi sitemizden gelen geçişler "kaynak" değildir (site içi tıklama); listeden çıkarılır
+function siteVisitsReferrers(list) {
+  return (list || []).filter(function(r) { return !/(^|\.)wawejournal\.com$/i.test(String(r.key || '')); });
+}
+
+function siteVisitsList(title, kind, list, valueKey) {
+  var rows = (list || []).filter(function(r) { return r[valueKey] > 0; }).slice(0, 6);
+  var max = rows.reduce(function(m, r) { return Math.max(m, r[valueKey]); }, 0) || 1;
+  var body = rows.length === 0
+    ? '<div class="visits-list-empty">Henüz veri yok</div>'
+    : rows.map(function(r) {
+        var label = siteVisitsLabel(kind, r.key);
+        return '<div class="visits-row" title="' + escapeHtml(label) + '">' +
+          '<span class="visits-row-bar" style="width:' + Math.max(2, Math.round(r[valueKey] / max * 100)) + '%"></span>' +
+          '<span class="visits-row-label">' + escapeHtml(label) + '</span>' +
+          '<span class="visits-row-val">' + adminMoney0(r[valueKey]) + '</span>' +
+        '</div>';
+      }).join('');
+  return '<div class="visits-list"><div class="visits-list-title">' + title + '</div>' + body + '</div>';
+}
+
+async function fetchSiteVisits(days) {
+  var hit = siteVisitsCache[days];
+  if (hit && Date.now() - hit.at < SITE_VISITS_CACHE_MS) return hit.data;
+  var client = getSbClient();
+  var sessionRes = client ? await client.auth.getSession() : null;
+  var session = sessionRes && sessionRes.data && sessionRes.data.session;
+  if (!session || !window.SUPABASE_URL) throw new Error('Oturum bulunamadı');
+  var res = await fetch(window.SUPABASE_URL + '/functions/v1/site-visits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token, 'apikey': window.SUPABASE_ANON_KEY || '' },
+    body: JSON.stringify({ days: days })
+  });
+  var data = await res.json().catch(function() { return null; });
+  if (res.status === 404) throw new Error('not_deployed');
+  if (data && data.error === 'not_configured') throw new Error('not_configured');
+  if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + res.status));
+  siteVisitsCache[days] = { at: Date.now(), data: data };
+  return data;
+}
+
+async function loadSiteVisits(period, container) {
+  var days = siteVisitsDays(period);
+  var stale = function() {
+    return document.getElementById('overview-content') !== container || adminState.overviewPeriod !== period;
+  };
+  var data;
+  try {
+    data = await fetchSiteVisits(days);
+  } catch (e) {
+    if (stale()) return;
+    var card = document.getElementById('overview-visits');
+    if (!card) return;
+    var msg = e.message === 'not_deployed' || e.message === 'not_configured'
+      ? 'Ziyaret sayıları henüz bağlanmadı. Cloudflare bağlantısı kurulunca burada görünecek.'
+      : 'Ziyaret verisi şu an alınamadı. Biraz sonra tekrar dene.';
+    card.innerHTML = siteVisitsMessage(period, msg);
+    if (e.message !== 'not_deployed' && e.message !== 'not_configured') wwLog.warn('site-visits:', e.message);
+    return;
+  }
+  if (stale()) return;
+  var cardEl = document.getElementById('overview-visits');
+  if (!cardEl) return;
+
+  cardEl.innerHTML = siteVisitsHeader(days, data.totals) +
+    '<div class="s-card-body">' +
+      '<div id="overviewVisitsChart"></div>' +
+      '<div class="visits-lists">' +
+        siteVisitsList('En çok açılan sayfalar', 'pages', data.pages, 'views') +
+        siteVisitsList('Nereden geldiler', 'referrers', siteVisitsReferrers(data.referrers), 'visits') +
+        siteVisitsList('Ülkeler', 'countries', data.countries, 'visits') +
+        siteVisitsList('Cihaz', 'devices', data.devices, 'visits') +
+      '</div>' +
+      '<p class="visits-note">Ziyaret: siteye dışarıdan gelip açılan ilk sayfa. Sayfa görüntüleme: açılan bütün sayfalar. Botlar sayılmaz; kişi başı ayrım yapılmaz (çerez yok). Günler UTC.</p>' +
+    '</div>';
+
+  if (typeof ApexCharts === 'undefined') return;
+  var chartEl = document.getElementById('overviewVisitsChart');
+  if (!chartEl) return;
+  var theme = getAdminApexTheme();
+  var labels = (data.daily || []).map(function(d) {
+    var dt = new Date(d.date + 'T00:00:00Z');
+    return dt.getUTCDate() + ' ' + ADMIN_TR_MONTHS[dt.getUTCMonth()];
+  });
+  var views = (data.daily || []).map(function(d) { return d.views; });
+  var visits = (data.daily || []).map(function(d) { return d.visits; });
+  if (adminState.charts.overviewVisitsChart) {
+    try { adminState.charts.overviewVisitsChart.destroy(); } catch (e2) {}
+  }
+  adminState.charts.overviewVisitsChart = new ApexCharts(chartEl, adminApex(theme, {
+    series: [{ name: 'Ziyaret', data: visits }, { name: 'Sayfa görüntüleme', data: views }],
+    chart: { type: 'area', height: 260, zoom: { enabled: false }, animations: { enabled: false } },
+    colors: [theme.accent, theme.green],
+    fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02, stops: [0, 95, 100] } },
+    stroke: { curve: 'smooth', width: 2.5 },
+    xaxis: adminCategoryAxis(labels, theme),
+    yaxis: adminCountAxis(views, theme),
+    legend: { show: true, position: 'top', horizontalAlign: 'left' }
+  }));
+  adminState.charts.overviewVisitsChart.render();
 }
 
 window.renderOverviewContent = renderOverviewContent;

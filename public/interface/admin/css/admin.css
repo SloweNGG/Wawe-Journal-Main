@@ -686,6 +686,20 @@ body.light-theme .period-pill-btn.active { color: var(--accent); background: #ff
 
 .overview-bottom-row { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 1.25rem; }
 
+/* Site ziyaretleri kartı (Cloudflare Web Analytics) */
+.visits-card { margin-bottom: 0; }
+.visits-header-stats { display: flex; gap: 1.5rem; margin-left: auto; }
+.visits-header-stats .chart-corner-stat { margin-left: 0; }
+.visits-lists { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.visits-list { min-width: 0; }
+.visits-list-title { margin-bottom: 0.5rem; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.visits-row { position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.55rem; margin-bottom: 0.3rem; border-radius: var(--adm-radius-sm); font-size: 12.5px; overflow: hidden; }
+.visits-row-bar { position: absolute; inset: 0 auto 0 0; background: var(--adm-accent-soft); border-radius: inherit; }
+.visits-row-label { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.visits-row-val { position: relative; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.visits-list-empty { padding: 0.4rem 0; font-size: 12.5px; color: var(--muted); }
+.visits-note { margin: 1rem 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
 .plan-summary-bars { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
 .plan-summary-item {
   display: flex;
@@ -1274,6 +1288,7 @@ body.light-theme .field input[type="date"] { color-scheme: light; }
    ============================================================ */
 @media (max-width: 1200px) {
   .overview-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .visits-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1024px) {
@@ -1286,6 +1301,7 @@ body.light-theme .field input[type="date"] { color-scheme: light; }
   .overview-charts-row,
   .overview-bottom-row,
   .charts-grid { grid-template-columns: 1fr; }
+  .visits-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .charts-grid-full { grid-column: 1; }
   .ban-form-grid { grid-template-columns: 1fr; }
 }
@@ -1426,6 +1442,8 @@ body.light-theme .field input[type="date"] { color-scheme: light; }
 }
 
 @media (max-width: 560px) {
+  .visits-lists { grid-template-columns: 1fr; }
+  .visits-header-stats { width: 100%; margin-left: 0; }
   .overview-kpi-grid { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr; }
   .stats-grid,
